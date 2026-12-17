@@ -386,3 +386,39 @@ details.sk p{margin:8px 0 2px;white-space:pre-line;color:var(--mut);font-size:14
 .skfull br+br{display:none}
 @media(max-width:780px){.spprio{flex-direction:column;align-items:flex-start;gap:12px}.spprio ol{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;counter-reset:p}.spprio li+li::before{content:none}.spprio li::after{counter-increment:p}}
 .sph::before{background:linear-gradient(180deg,transparent 50%,var(--bg) 98%),radial-gradient(60% 80% at 30% 55%,color-mix(in oklab,var(--ec) 42%,transparent),transparent 72%)}
+
+/* ---------- Aba Builds (SP) ---------- */
+.bhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.bhead .lead{margin:0}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:16px}
+.bc{position:relative;display:flex;flex-direction:column;gap:14px;padding:18px;border-radius:16px;background:var(--card);border:1px solid var(--line);cursor:pointer;overflow:hidden;isolation:isolate;transition:border-color .15s}
+.bc::before{content:"";position:absolute;inset:0 0 auto 0;height:110px;z-index:-1;background:linear-gradient(180deg,color-mix(in oklab,var(--ec) 22%,transparent),transparent)}
+.bc:hover,.bc:focus-visible{border-color:color-mix(in oklab,var(--ec) 55%,var(--line2));outline:none}
+.bc header{display:flex;align-items:center;gap:14px}
+.bc header>div{flex:1}
+.bc .bust{width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:top;background:var(--card2);box-shadow:0 0 0 2px var(--ec)}
+.bc h3{font-size:24px}
+.bmeta{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut);margin-top:3px}
+.bmeta img{width:16px;height:16px}
+.bc .tier{min-width:40px;height:28px}
+.brow{display:grid;gap:10px}
+.brow.two{grid-template-columns:1fr 1fr}
+.bitem{display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;background:var(--card2)}
+.bitem b{display:block;font-size:14px;line-height:1.25;font-weight:600}
+.bitem .lab{display:block;font-size:11.5px;color:var(--mut);margin-bottom:2px}
+.bitem .sm{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.bitem img,.bitem .noimg{flex:none;border-radius:10px;object-fit:contain;background:#262b38}
+.bitem .mot{width:58px;height:58px}
+.bitem .mot.r5{background:linear-gradient(160deg,#5a4626,#262b38)}
+.bitem .mot.r4{background:linear-gradient(160deg,#41365e,#262b38)}
+.bitem .sq{width:44px;height:44px}
+.bitem .gem{width:34px;height:34px;border-radius:50%;margin-right:-8px}
+.bitem .gem+div,.bitem .gem:last-of-type{margin-right:0}
+.set4{display:grid;grid-template-columns:repeat(2,26px);gap:3px;flex:none}
+.set4 img{width:26px;height:26px;border-radius:6px}
+span.set4.noimg{width:55px;height:55px}
+.bfoot{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:end;padding-top:12px;border-top:1px solid var(--line)}
+.bfoot .lab{display:block;font-size:11.5px;color:var(--mut);margin-bottom:5px}
+.sko{display:flex;align-items:center;gap:3px}
+.skc img,.skc .noimg{display:block;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#2b3040,#1b1f2a);border:1px solid #3b4254;padding:3px}
+@media(max-width:520px){.brow.two{grid-template-columns:1fr}.bfoot{grid-template-columns:1fr}}

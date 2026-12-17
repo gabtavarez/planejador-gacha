@@ -76,6 +76,38 @@ function psySec(k,E){
   return `<section id="sp-psy"><h2>Psyche</h2><ol class="sppsy">${ps.map(([n,d],i)=>`<li><details><summary>${E&&E.psi?`<img src="${IMG(E.psi)}" alt="">`:''}<span class="pn">P${i+1}</span><b>${esc(n)}</b></summary><p>${esc(clean(d))}</p></details></li>`).join('')}</ol></section>`;
 }
 
+/* ---------- Aba Builds (Silver Palace) ---------- */
+let bfilt='mine';
+window.spBuildsView=function(g){
+  const D=SB.data;if(!D){loadSB().then(()=>render());return '<p class="mut">Carregando builds…</p>'}
+  const own=n=>{const c=g.chars.find(x=>x.n===n);return c&&owned(g,c.id)};
+  let names=Object.keys(g.b);
+  names.sort((a,b)=>(own(b)?1:0)-(own(a)?1:0)||(TORD((ctier(g,a)||{}).tier)-TORD((ctier(g,b)||{}).tier)));
+  const nMine=names.filter(own).length;
+  if(bfilt==='mine'&&nMine)names=names.filter(own);
+  const ic=(k,cls='')=>k?`<img class="${cls}" src="${IMG(k)}" alt="" loading="lazy">`:'<span class="noimg '+cls+'"></span>';
+  return `<div class="bhead"><p class="lead">Toque num personagem pra ver a build completa.</p>
+  <div class="seg" role="group"><button data-bf="mine" aria-pressed="${bfilt==='mine'}">Os meus (${nMine})</button><button data-bf="all" aria-pressed="${bfilt==='all'}">Todos (${Object.keys(g.b).length})</button></div></div>
+  <div class="bgrid">${names.map(n=>{const c=g.chars.find(x=>x.n===n);if(!c)return '';const b=g.b[n],E=D.chars[n],ct=ctier(g,n);
+    const m=D.mots[b.w[0]];const setN=b.set[0].replace(/\s*\(.*\)\s*$/,'').trim();const S=D.suits[setN];const x=parseX(b.x);const ep=D.eps[x.ep[0]];
+    const ab=E?E.ab:[];
+    return `<article class="bc" data-info="${c.id}" role="button" tabindex="0" style="--ec:${elCol(g,c)}" aria-label="Build de ${esc(n)}">
+    <header>${ICON.sp&&ICON.sp[c.id]?`<img class="bust" src="${ICON.sp[c.id]}" alt="">`:''}<div><h3>${esc(n)}</h3><span class="bmeta">${elIco(g,c.e,'')}${esc(c.s||'')}</span></div>
+      ${ct?`<span class="tier t${String(TORD(ct.tier)).replace('.','_')}">${esc(ct.tier)}</span>`:''}${own(n)?'':'<span class="pill">Não tem</span>'}</header>
+    <div class="brow"><div class="bitem big">${ic(m&&m.i,'mot r'+(m?m.r:''))}<div><span class="lab">Motive</span><b>${esc(b.w[0])}</b>${b.w[1]?`<span class="sm">ou ${esc(b.w.slice(1).join(', '))}</span>`:''}</div></div></div>
+    <div class="brow"><div class="bitem">${S?`<span class="set4">${['Head','Neck','Secondary Weapon','Accessory'].map(sl=>ic(S.i[sl])).join('')}</span>`:'<span class="noimg set4"></span>'}<div><span class="lab">Implements</span><b>${esc(setN)}</b>${b.set[1]?`<span class="sm">ou ${esc(b.set.slice(1).map(s=>s.replace(/\s*\(.*\)/,'')).join(', '))}</span>`:''}</div></div></div>
+    <div class="brow two">
+      ${x.ep[0]?`<div class="bitem">${ic(ep&&ep.i,'sq')}<div><span class="lab">Epiphany</span><b>${esc(x.ep[0])}</b></div></div>`:''}
+      ${x.cat.length?`<div class="bitem">${x.cat.map(cn=>ic(D.cats[cn]&&D.cats[cn][0].i,'gem')).join('')}<div><span class="lab">Catalysts</span><b>${x.cat.map(esc).join(' + ')}</b></div></div>`:''}
+    </div>
+    <div class="bfoot"><div><span class="lab">Atributo principal</span><div class="chain">${chain(b.main).map(t=>t==='>'?'<span class="gt">›</span>':t==='='?'<span class="gt">=</span>':`<span class="stat">${statIco(D,t)}${esc(t)}</span>`).join('')}</div></div>
+      <div><span class="lab">Skills</span><div class="sko">${b.sk.map((k,i)=>{const a=ab.find(y=>y.t===BKEY[k]);return `${i?'<span class="gt">›</span>':''}<span class="skc" title="${esc(skName(g,k))}">${ic(a&&a.i)}</span>`}).join('')}</div></div></div>
+    </article>`}).join('')}</div>
+  ${g.bmiss.length?`<p class="note">Sem build publicada ainda: ${g.bmiss.map(esc).join(', ')}.</p>`:''}`;
+};
+document.addEventListener('click',e=>{const f=e.target.closest('[data-bf]');if(f){bfilt=f.dataset.bf;render()}});
+loadSB();
+
 window.openSPPage=async function(g,c){
   const [kits,D]=await Promise.all([loadKits('sp'),loadSB()]);
   const k=kits[c.n];const E=D&&D.chars[c.n];const b=g.b[c.n];const ct=ctier(g,c.n);
