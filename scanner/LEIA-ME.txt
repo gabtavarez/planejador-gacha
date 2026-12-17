@@ -1,0 +1,13 @@
+SP Scanner - Silver Palace -> Planejador gacha
+
+1. Dê dois cliques em iniciar.bat (aceite o pedido de administrador; o jogo só aceita as teclas assim).
+   Na primeira vez ele instala as dependências (precisa de Python instalado).
+2. Deixe o jogo em tela cheia ou janela sem borda, no monitor principal.
+3. Inventário: abra o Inventário (qualquer aba) e aperte F8. Ele passa pelas abas sozinho (tecla E)
+   e rola a lista. Não mexa no mouse até terminar.
+4. Personagens: abra a tela do primeiro personagem (aba Identidade) e aperte F9. Ele lê nível,
+   Métodos e Motive de cada um e passa pro próximo (tecla E).
+5. No fim, o resultado vai pra área de transferência. No Planejador (Silver Palace > Planejador),
+   aperte Ctrl+V. Pronto.
+
+F10 cancela/fecha. O resultado também fica salvo em sp_scan.json.

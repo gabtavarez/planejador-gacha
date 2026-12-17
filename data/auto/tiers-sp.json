@@ -1,0 +1,142 @@
+{
+ "updated": "2026-12-14",
+ "src": "https://prydwen.gg/silver-palace/team-tier-list",
+ "mode": "Experimento Mental",
+ "teams": [
+  {
+   "tier": "T0",
+   "name": "Cinderella DPS",
+   "tags": "",
+   "slots": [
+    [
+     "Cinderella"
+    ],
+    [
+     "Tinsley",
+     "Captain Kaboom"
+    ],
+    [
+     "Cynthia II"
+    ],
+    [
+     "Gratia",
+     "Firtho",
+     "Feys"
+    ]
+   ]
+  },
+  {
+   "tier": "T0.5",
+   "name": "Detective DPS",
+   "tags": "",
+   "slots": [
+    [
+     "Detective"
+    ],
+    [
+     "Tinsley",
+     "Captain Kaboom"
+    ],
+    [
+     "Susan",
+     "Cynthia II"
+    ],
+    [
+     "Gratia",
+     "Firtho",
+     "Feys"
+    ]
+   ]
+  },
+  {
+   "tier": "T0.5",
+   "name": "Rex DPS",
+   "tags": "",
+   "slots": [
+    [
+     "Rex"
+    ],
+    [
+     "Tinsley",
+     "Captain Kaboom",
+     "Lorin"
+    ],
+    [
+     "Grimm"
+    ],
+    [
+     "Gratia",
+     "Firtho",
+     "Feys"
+    ]
+   ]
+  },
+  {
+   "tier": "T1",
+   "name": "Tinsley DPS",
+   "tags": "Expert -1",
+   "slots": [
+    [
+     "Tinsley"
+    ],
+    [
+     "Cynthia II"
+    ],
+    [
+     "Gucia"
+    ],
+    [
+     "Gratia",
+     "Firtho",
+     "Feys"
+    ]
+   ]
+  },
+  {
+   "tier": "T1.5",
+   "name": "Alf DPS",
+   "tags": "",
+   "slots": [
+    [
+     "Alf"
+    ],
+    [
+     "Tinsley",
+     "Captain Kaboom"
+    ],
+    [
+     "Morgane"
+    ],
+    [
+     "Gratia",
+     "Firtho",
+     "Feys"
+    ]
+   ]
+  },
+  {
+   "tier": "T2",
+   "name": "Bentham DPS",
+   "tags": "",
+   "slots": [
+    [
+     "Bentham"
+    ],
+    [
+     "Tinsley",
+     "Captain Kaboom"
+    ],
+    [
+     "Argos",
+     "Morgane"
+    ],
+    [
+     "Gratia",
+     "Firtho",
+     "Feys"
+    ]
+   ]
+  }
+ ],
+ "chars": {}
+}

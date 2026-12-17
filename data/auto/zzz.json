@@ -1,0 +1,610 @@
+{
+ "game": "zzz",
+ "updated": "2026-12-17",
+ "version": "",
+ "chars": [
+  {
+   "id": "1691",
+   "n": "Hugie",
+   "r": "S",
+   "e": "Ice",
+   "s": "Ruptura",
+   "o": 1691,
+   "img": true
+  },
+  {
+   "id": "1671",
+   "n": "Cecilia",
+   "r": "S",
+   "e": "Wind",
+   "s": "Suporte",
+   "o": 1671,
+   "img": true
+  },
+  {
+   "id": "1661",
+   "n": "Robin",
+   "r": "S",
+   "e": "Ether",
+   "s": "Defesa",
+   "o": 1661,
+   "img": true
+  },
+  {
+   "id": "1651",
+   "n": "Kafka",
+   "r": "S",
+   "e": "Electric",
+   "s": "Anomalia",
+   "o": 1651,
+   "img": true
+  },
+  {
+   "id": "1641",
+   "n": "Phoenix",
+   "r": "S",
+   "e": "Fire",
+   "s": "Anomalia",
+   "o": 1641,
+   "img": true
+  },
+  {
+   "id": "1631",
+   "n": "Severian",
+   "r": "S",
+   "e": "Wind",
+   "s": "Ataque",
+   "o": 1631,
+   "img": true
+  },
+  {
+   "id": "1621",
+   "n": "Roxy",
+   "r": "S",
+   "e": "Wind",
+   "s": "Stun",
+   "o": 1621,
+   "img": true
+  },
+  {
+   "id": "1611",
+   "n": "Claret",
+   "r": "S",
+   "e": "Electric",
+   "s": "Armorer",
+   "o": 1611,
+   "img": true
+  },
+  {
+   "id": "1601",
+   "n": "Sunbringer",
+   "r": "S",
+   "e": "Fire",
+   "s": "Armorer",
+   "o": 1601,
+   "img": true
+  },
+  {
+   "id": "1591",
+   "n": "Sigrid",
+   "r": "S",
+   "e": "Ice",
+   "s": "Ataque",
+   "o": 1591,
+   "img": true
+  },
+  {
+   "id": "1581",
+   "n": "Remielle",
+   "r": "S",
+   "e": "Lumiflux",
+   "s": "Anomalia",
+   "o": 1581,
+   "img": true
+  },
+  {
+   "id": "1571",
+   "n": "Norma",
+   "r": "S",
+   "e": "Fire",
+   "s": "Stun",
+   "o": 1571,
+   "img": true
+  },
+  {
+   "id": "1561",
+   "n": "Velina",
+   "r": "S",
+   "e": "Wind",
+   "s": "Anomalia",
+   "o": 1561,
+   "img": true
+  },
+  {
+   "id": "1551",
+   "n": "Pyrois",
+   "r": "S",
+   "e": "Ether",
+   "s": "Ataque",
+   "o": 1551,
+   "img": true
+  },
+  {
+   "id": "1541",
+   "n": "Promeia",
+   "r": "S",
+   "e": "Ice",
+   "s": "Anomalia",
+   "o": 1541,
+   "img": true
+  },
+  {
+   "id": "1531",
+   "n": "Starlight - Billy",
+   "r": "S",
+   "e": "Physical",
+   "s": "Ruptura",
+   "o": 1531,
+   "img": true
+  },
+  {
+   "id": "1521",
+   "n": "Cissia",
+   "r": "S",
+   "e": "Electric",
+   "s": "Ataque",
+   "o": 1521,
+   "img": true
+  },
+  {
+   "id": "1511",
+   "n": "Nangong Yu",
+   "r": "S",
+   "e": "Ether",
+   "s": "Stun",
+   "o": 1511,
+   "img": true
+  },
+  {
+   "id": "1501",
+   "n": "Aria",
+   "r": "S",
+   "e": "Ether",
+   "s": "Anomalia",
+   "o": 1501,
+   "img": true
+  },
+  {
+   "id": "1491",
+   "n": "Sunna",
+   "r": "S",
+   "e": "Physical",
+   "s": "Suporte",
+   "o": 1491,
+   "img": true
+  },
+  {
+   "id": "1481",
+   "n": "Dialyn",
+   "r": "S",
+   "e": "Physical",
+   "s": "Stun",
+   "o": 1481,
+   "img": true
+  },
+  {
+   "id": "1471",
+   "n": "Banyue",
+   "r": "S",
+   "e": "Fire",
+   "s": "Ruptura",
+   "o": 1471,
+   "img": true
+  },
+  {
+   "id": "1461",
+   "n": "Seed",
+   "r": "S",
+   "e": "Electric",
+   "s": "Ataque",
+   "o": 1461,
+   "img": true
+  },
+  {
+   "id": "1451",
+   "n": "Lucia",
+   "r": "S",
+   "e": "Ether",
+   "s": "Suporte",
+   "o": 1451,
+   "img": true
+  },
+  {
+   "id": "1431",
+   "n": "Ye Shunguang",
+   "r": "S",
+   "e": "Physical",
+   "s": "Ataque",
+   "o": 1431,
+   "img": true
+  },
+  {
+   "id": "1411",
+   "n": "Yuzuha",
+   "r": "S",
+   "e": "Physical",
+   "s": "Suporte",
+   "o": 1411,
+   "img": true
+  },
+  {
+   "id": "1401",
+   "n": "Alice",
+   "r": "S",
+   "e": "Physical",
+   "s": "Anomalia",
+   "o": 1401,
+   "img": true
+  },
+  {
+   "id": "1391",
+   "n": "Ju Fufu",
+   "r": "S",
+   "e": "Fire",
+   "s": "Stun",
+   "o": 1391,
+   "img": true
+  },
+  {
+   "id": "1381",
+   "n": "Soldier 0 - Anby",
+   "r": "S",
+   "e": "Electric",
+   "s": "Ataque",
+   "o": 1381,
+   "img": true
+  },
+  {
+   "id": "1371",
+   "n": "Yixuan",
+   "r": "S",
+   "e": "Ether",
+   "s": "Ruptura",
+   "o": 1371,
+   "img": true
+  },
+  {
+   "id": "1361",
+   "n": "Trigger",
+   "r": "S",
+   "e": "Electric",
+   "s": "Stun",
+   "o": 1361,
+   "img": true
+  },
+  {
+   "id": "1341",
+   "n": "Zhao",
+   "r": "S",
+   "e": "Ice",
+   "s": "Defesa",
+   "o": 1341,
+   "img": true
+  },
+  {
+   "id": "1331",
+   "n": "Vivian",
+   "r": "S",
+   "e": "Ether",
+   "s": "Anomalia",
+   "o": 1331,
+   "img": true
+  },
+  {
+   "id": "1321",
+   "n": "Evelyn",
+   "r": "S",
+   "e": "Fire",
+   "s": "Ataque",
+   "o": 1321,
+   "img": true
+  },
+  {
+   "id": "1311",
+   "n": "Astra Yao",
+   "r": "S",
+   "e": "Ether",
+   "s": "Suporte",
+   "o": 1311,
+   "img": true
+  },
+  {
+   "id": "1301",
+   "n": "Orphie & Magus",
+   "r": "S",
+   "e": "Fire",
+   "s": "Ataque",
+   "o": 1301,
+   "img": true
+  },
+  {
+   "id": "1291",
+   "n": "Hugo",
+   "r": "S",
+   "e": "Ice",
+   "s": "Ataque",
+   "o": 1291,
+   "img": true
+  },
+  {
+   "id": "1261",
+   "n": "Jane",
+   "r": "S",
+   "e": "Physical",
+   "s": "Anomalia",
+   "o": 1261,
+   "img": true
+  },
+  {
+   "id": "1251",
+   "n": "Qingyi",
+   "r": "S",
+   "e": "Electric",
+   "s": "Stun",
+   "o": 1251,
+   "img": true
+  },
+  {
+   "id": "1241",
+   "n": "Zhu Yuan",
+   "r": "S",
+   "e": "Ether",
+   "s": "Ataque",
+   "o": 1241,
+   "img": true
+  },
+  {
+   "id": "1221",
+   "n": "Yanagi",
+   "r": "S",
+   "e": "Electric",
+   "s": "Anomalia",
+   "o": 1221,
+   "img": true
+  },
+  {
+   "id": "1211",
+   "n": "Rina",
+   "r": "S",
+   "e": "Electric",
+   "s": "Suporte",
+   "o": 1211,
+   "img": true
+  },
+  {
+   "id": "1201",
+   "n": "Harumasa",
+   "r": "S",
+   "e": "Electric",
+   "s": "Ataque",
+   "o": 1201,
+   "img": true
+  },
+  {
+   "id": "1191",
+   "n": "Ellen",
+   "r": "S",
+   "e": "Ice",
+   "s": "Ataque",
+   "o": 1191,
+   "img": true
+  },
+  {
+   "id": "1181",
+   "n": "Grace",
+   "r": "S",
+   "e": "Electric",
+   "s": "Anomalia",
+   "o": 1181,
+   "img": true
+  },
+  {
+   "id": "1171",
+   "n": "Burnice",
+   "r": "S",
+   "e": "Fire",
+   "s": "Anomalia",
+   "o": 1171,
+   "img": true
+  },
+  {
+   "id": "1161",
+   "n": "Lighter",
+   "r": "S",
+   "e": "Fire",
+   "s": "Stun",
+   "o": 1161,
+   "img": true
+  },
+  {
+   "id": "1141",
+   "n": "Lycaon",
+   "r": "S",
+   "e": "Ice",
+   "s": "Stun",
+   "o": 1141,
+   "img": true
+  },
+  {
+   "id": "1101",
+   "n": "Koleda",
+   "r": "S",
+   "e": "Fire",
+   "s": "Stun",
+   "o": 1101,
+   "img": true
+  },
+  {
+   "id": "1091",
+   "n": "Miyabi",
+   "r": "S",
+   "e": "Ice",
+   "s": "Anomalia",
+   "o": 1091,
+   "img": true
+  },
+  {
+   "id": "1071",
+   "n": "Caesar",
+   "r": "S",
+   "e": "Physical",
+   "s": "Defesa",
+   "o": 1071,
+   "img": true
+  },
+  {
+   "id": "1051",
+   "n": "Yidhari",
+   "r": "S",
+   "e": "Ice",
+   "s": "Ruptura",
+   "o": 1051,
+   "img": true
+  },
+  {
+   "id": "1041",
+   "n": "Soldier 11",
+   "r": "S",
+   "e": "Fire",
+   "s": "Ataque",
+   "o": 1041,
+   "img": true
+  },
+  {
+   "id": "1021",
+   "n": "Nekomata",
+   "r": "S",
+   "e": "Physical",
+   "s": "Ataque",
+   "o": 1021,
+   "img": true
+  },
+  {
+   "id": "1441",
+   "n": "Manato",
+   "r": "A",
+   "e": "Fire",
+   "s": "Ruptura",
+   "o": 1441,
+   "img": true
+  },
+  {
+   "id": "1421",
+   "n": "Pan Yinhu",
+   "r": "A",
+   "e": "Physical",
+   "s": "Defesa",
+   "o": 1421,
+   "img": true
+  },
+  {
+   "id": "1351",
+   "n": "Pulchra",
+   "r": "A",
+   "e": "Physical",
+   "s": "Stun",
+   "o": 1351,
+   "img": true
+  },
+  {
+   "id": "1281",
+   "n": "Piper",
+   "r": "A",
+   "e": "Physical",
+   "s": "Anomalia",
+   "o": 1281,
+   "img": true
+  },
+  {
+   "id": "1271",
+   "n": "Seth",
+   "r": "A",
+   "e": "Electric",
+   "s": "Defesa",
+   "o": 1271,
+   "img": true
+  },
+  {
+   "id": "1151",
+   "n": "Lucy",
+   "r": "A",
+   "e": "Fire",
+   "s": "Suporte",
+   "o": 1151,
+   "img": true
+  },
+  {
+   "id": "1131",
+   "n": "Soukaku",
+   "r": "A",
+   "e": "Ice",
+   "s": "Suporte",
+   "o": 1131,
+   "img": true
+  },
+  {
+   "id": "1121",
+   "n": "Ben",
+   "r": "A",
+   "e": "Fire",
+   "s": "Defesa",
+   "o": 1121,
+   "img": true
+  },
+  {
+   "id": "1111",
+   "n": "Anton",
+   "r": "A",
+   "e": "Electric",
+   "s": "Ataque",
+   "o": 1111,
+   "img": true
+  },
+  {
+   "id": "1081",
+   "n": "Billy",
+   "r": "A",
+   "e": "Physical",
+   "s": "Ataque",
+   "o": 1081,
+   "img": true
+  },
+  {
+   "id": "1061",
+   "n": "Corin",
+   "r": "A",
+   "e": "Physical",
+   "s": "Ataque",
+   "o": 1061,
+   "img": true
+  },
+  {
+   "id": "1031",
+   "n": "Nicole",
+   "r": "A",
+   "e": "Ether",
+   "s": "Suporte",
+   "o": 1031,
+   "img": true
+  },
+  {
+   "id": "1011",
+   "n": "Anby",
+   "r": "A",
+   "e": "Electric",
+   "s": "Stun",
+   "o": 1011,
+   "img": true
+  }
+ ]
+}

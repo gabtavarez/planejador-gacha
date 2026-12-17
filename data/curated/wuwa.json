@@ -1,0 +1,523 @@
+{
+ "id": "wuwa",
+ "name": "Wuthering Waves",
+ "short": "WuWa",
+ "def": [
+  "1602",
+  "1601",
+  "1511",
+  "1509",
+  "1505",
+  "1503",
+  "1410",
+  "1403",
+  "1402",
+  "1308",
+  "1307",
+  "1306",
+  "1303",
+  "1504",
+  "1210",
+  "1204",
+  "1203",
+  "1202",
+  "1109",
+  "1108",
+  "1106",
+  "1103",
+  "1102"
+ ],
+ "el": {
+  "Havoc": [
+   "Havoc",
+   "#b0305f"
+  ],
+  "Spectro": [
+   "Spectro",
+   "#c9a227"
+  ],
+  "Aero": [
+   "Aero",
+   "#2bb673"
+  ],
+  "Electro": [
+   "Electro",
+   "#7b5cff"
+  ],
+  "Fusion": [
+   "Fusion",
+   "#e4572e"
+  ],
+  "Glacio": [
+   "Glacio",
+   "#3fa7d6"
+  ]
+ },
+ "always": [
+  "Rover"
+ ],
+ "rlabel": {
+  "5": "5 estrelas",
+  "4": "4 estrelas"
+ },
+ "rshort": {
+  "5": "5★",
+  "4": "4★"
+ },
+ "asc": {
+  "lead": "Augusta é o time mais forte da conta. Hiyuki com Lucilla vem logo atrás; Aemeath é o terceiro time.",
+  "prio": [
+   [
+    "Augusta",
+    "DPS Electro",
+    "Time 1"
+   ],
+   [
+    "Iuno",
+    "Amplificadora da Augusta",
+    "Time 1"
+   ],
+   [
+    "Shorekeeper",
+    "Suporte e cura",
+    "Time 1"
+   ],
+   [
+    "Hiyuki",
+    "DPS Glacio (T0)",
+    "Time 2"
+   ],
+   [
+    "Lucilla",
+    "Híbrida; ativa o Snow Rust da Hiyuki",
+    "Time 2"
+   ],
+   [
+    "Suisui",
+    "Suporte (T0)",
+    "Time 2"
+   ],
+   [
+    "Aemeath",
+    "DPS Fusion (T0.5)",
+    "Time 3"
+   ],
+   [
+    "Lynae",
+    "Híbrida (T0.5)",
+    "Time 3"
+   ],
+   [
+    "Verina",
+    "Cura",
+    "Reserva"
+   ]
+  ],
+  "order": [
+   [
+    "Nível + ascensão",
+    "Augusta, depois Hiyuki"
+   ],
+   [
+    "Arma no nível do personagem",
+    "DPS primeiro"
+   ],
+   [
+    "Forte (talentos)",
+    "Skills de dano do DPS e Outro/Intro dos suportes"
+   ],
+   [
+    "Echoes (artefatos)",
+    "Main stat certo antes de substat"
+   ],
+   [
+    "Sequências (constelações)",
+    "Não gastar"
+   ]
+  ],
+  "tHead": [
+   "Personagem",
+   "Nível",
+   "Arma",
+   "Forte"
+  ],
+  "targets": [
+   [
+    "Augusta / Hiyuki",
+    "90",
+    "90",
+    "10 nas principais"
+   ],
+   [
+    "Aemeath",
+    "90",
+    "80-90",
+    "8-10"
+   ],
+   [
+    "Iuno / Lucilla / Lynae",
+    "80-90",
+    "80",
+    "8"
+   ],
+   [
+    "Shorekeeper / Suisui / Verina",
+    "80",
+    "70-80",
+    "Outro e cura 8"
+   ]
+  ],
+  "foot": "Tier list do Prydwen (3.7) e guias de time. Metas são recomendação."
+ },
+ "pullLead": "Mornye fica de fora, como você pediu. A Suisui fecha o melhor time da Hiyuki.",
+ "pulls": [
+  {
+   "c": "Suisui",
+   "win": "até 21/12",
+   "dec": "Puxar",
+   "why": "Terceira vaga do melhor time da Hiyuki no Prydwen"
+  },
+  {
+   "c": "Lucielle",
+   "win": "4.0 fase 2 (~12/01)",
+   "dec": "Puxar",
+   "why": "Suporte e cura com buff de Tune; fecha Aemeath + Lynae"
+  },
+  {
+   "c": "Anna",
+   "win": "4.0 fase 1 (22/12)",
+   "dec": "Opcional",
+   "why": "Gira em Ataque Básico; só pela novidade"
+  },
+  {
+   "c": "Mornye",
+   "win": "4.0 fase 1 (22/12)",
+   "dec": "Pular",
+   "why": "Você não quer"
+  }
+ ],
+ "teamLead": "Três times com o elenco atual; a Lucielle troca o improviso do Time 3.",
+ "teams": [
+  {
+   "name": "Augusta",
+   "m": [
+    "Augusta",
+    "Iuno",
+    "Shorekeeper"
+   ],
+   "now": true,
+   "note": "Iuno existe pra amplificar a Augusta.",
+   "src": [
+    "GuruGamer (premium)",
+    "Sportskeeda",
+    "Prydwen"
+   ]
+  },
+  {
+   "name": "Augusta F2P",
+   "m": [
+    "Augusta",
+    "Mortefi",
+    "Verina"
+   ],
+   "now": true,
+   "note": "Libera Iuno e Shorekeeper pra outros times.",
+   "src": [
+    "GuruGamer",
+    "Sportskeeda"
+   ]
+  },
+  {
+   "name": "Hiyuki",
+   "m": [
+    "Hiyuki",
+    "Lucilla",
+    "Verina"
+   ],
+   "now": true,
+   "note": "Verina até a Suisui chegar.",
+   "src": [
+    "Adaptação minha"
+   ]
+  },
+  {
+   "name": "Aemeath",
+   "m": [
+    "Aemeath",
+    "Lynae",
+    "Baizhi"
+   ],
+   "now": true,
+   "note": "Baizhi até a Lucielle chegar.",
+   "src": [
+    "LDShop (base Aemeath + Lynae)"
+   ]
+  },
+  {
+   "name": "Hiyuki ideal",
+   "m": [
+    "Hiyuki",
+    "Lucilla",
+    "Suisui"
+   ],
+   "now": false,
+   "note": "Lucilla ativa o Snow Rust; Chisa é a alternativa.",
+   "src": [
+    "Prydwen",
+    "GenshinBuilds",
+    "AllThings.How"
+   ]
+  },
+  {
+   "name": "Aemeath com Lucielle",
+   "m": [
+    "Aemeath",
+    "Lynae",
+    "Lucielle"
+   ],
+   "now": false,
+   "note": "Lucielle buffa Tune Rupture.",
+   "src": [
+    "Kit no nanoka"
+   ]
+  }
+ ],
+ "b": {
+  "Augusta": {
+   "w": [
+    "Thunderflare Dominion (assinatura)",
+    "Verdant Summit",
+    "Ages of Harvest"
+   ],
+   "set": [
+    "Crown of Valor + 2pc Void Thunder"
+   ],
+   "x": "The False Sovereign",
+   "main": "CRIT / Electro% / ATK%",
+   "sub": "ER (até bastar) > CRIT > ATK% = Heavy%",
+   "sk": [
+    "lib",
+    "for",
+    "bas",
+    "ski",
+    "int"
+   ],
+   "src": "https://www.prydwen.gg/wuthering-waves/characters/augusta"
+  },
+  "Iuno": {
+   "w": [
+    "Moongazer's Sigil (assinatura)",
+    "Verity's Handle",
+    "Blazing Justice"
+   ],
+   "set": [
+    "Sub-DPS: Moonlit Clouds",
+    "DPS: Crown of Valor"
+   ],
+   "x": "Impermanence Heron (Moonlit) / Lady of the Sea (Crown)",
+   "main": "CRIT / Aero% / ATK%",
+   "sub": "ER > CRIT > Liberation% = ATK%",
+   "sk": [
+    "for",
+    "lib",
+    "bas",
+    "ski",
+    "int"
+   ],
+   "src": "https://www.prydwen.gg/wuthering-waves/characters/iuno"
+  },
+  "Shorekeeper": {
+   "w": [
+    "Stellar Symphony (assinatura)",
+    "Variation",
+    "Rectifier#25"
+   ],
+   "set": [
+    "Rejuvenating Glow"
+   ],
+   "x": "Fallacy of No Return",
+   "main": "CRIT DMG ou HP% / ER / HP%",
+   "sub": "ER (~230%) > CRIT DMG > HP%",
+   "sk": [
+    "int",
+    "ski",
+    "bas",
+    "for",
+    "lib"
+   ],
+   "src": "https://www.prydwen.gg/wuthering-waves/characters/the-shorekeeper"
+  },
+  "Hiyuki": {
+   "w": [
+    "Frostburn (assinatura)",
+    "Blazing Brilliance",
+    "Emerald of Genesis"
+   ],
+   "set": [
+    "Wishes of Quiet Snowfall"
+   ],
+   "x": "Reminiscence: Threnodian – Voidborne Construct",
+   "main": "CRIT / Glacio% / ATK%",
+   "sub": "ER > CRIT (até 75%) > ATK% > Liberation%",
+   "sk": [
+    "lib",
+    "bas",
+    "for",
+    "ski",
+    "int"
+   ],
+   "src": "https://www.prydwen.gg/wuthering-waves/characters/hiyuki"
+  },
+  "Lucilla": {
+   "w": [
+    "Freeze Frame",
+    "Whispers of Sirens",
+    "Stringmaster"
+   ],
+   "set": [
+    "Time Hiyuki: Wishes of Quiet Snowfall",
+    "Times Echo: Moonlit Clouds"
+   ],
+   "x": "Glommoth (time Hiyuki)",
+   "main": "CRIT / Glacio% / ATK%",
+   "sub": "CRIT > ATK% > Basic%",
+   "sk": [
+    "lib",
+    "ski",
+    "for",
+    "int",
+    "bas"
+   ],
+   "src": "https://www.prydwen.gg/wuthering-waves/characters/lucilla"
+  },
+  "Suisui": {
+   "w": [
+    "Firstlight's Herald (assinatura)",
+    "Stellar Symphony",
+    "Variation"
+   ],
+   "set": [
+    "Song of Feathered Trace",
+    "Alt: Rejuvenating Glow"
+   ],
+   "x": "Forbidden Bastion",
+   "main": "CRIT DMG / ER + ER ou HP% / HP%",
+   "sub": "ER (até 260%) > CRIT DMG > HP%",
+   "sk": [
+    "int",
+    "for",
+    "ski",
+    "lib",
+    "bas"
+   ],
+   "src": "https://www.prydwen.gg/wuthering-waves/characters/suisui"
+  },
+  "Aemeath": {
+   "w": [
+    "Everbright Polestar (assinatura)",
+    "Emerald of Genesis",
+    "Red Spring"
+   ],
+   "set": [
+    "Trailblazing Star"
+   ],
+   "x": "Sigillum",
+   "main": "CRIT / Fusion% + ATK% / ATK%",
+   "sub": "ER > CRIT > ATK% > Liberation%",
+   "sk": [
+    "lib",
+    "for",
+    "ski",
+    "bas",
+    "int"
+   ],
+   "src": "https://www.prydwen.gg/wuthering-waves/characters/aemeath"
+  },
+  "Lynae": {
+   "w": [
+    "Spectrum Blaster (assinatura)",
+    "Phasic Homogenizer",
+    "Woodland Aria"
+   ],
+   "set": [
+    "Pact of Neonlight Leap"
+   ],
+   "x": "Hyvatia",
+   "main": "CRIT / Spectro% / ATK%",
+   "sub": "ER > CRIT > ATK%",
+   "sk": [
+    "for",
+    "lib",
+    "bas",
+    "int",
+    "ski"
+   ],
+   "src": "https://www.prydwen.gg/wuthering-waves/characters/lynae"
+  },
+  "Verina": {
+   "w": [
+    "Variation",
+    "Rectifier#25",
+    "Call of the Abyss"
+   ],
+   "set": [
+    "Rejuvenating Glow"
+   ],
+   "x": "Fallacy of No Return",
+   "main": "CRIT Rate ou ATK% / ER / ATK%",
+   "sub": "ER > CRIT > ATK%",
+   "sk": [
+    "for",
+    "lib",
+    "ski",
+    "bas",
+    "int"
+   ],
+   "src": "https://www.prydwen.gg/wuthering-waves/characters/verina"
+  }
+ },
+ "bl": {
+  "w": "Arma",
+  "set": "Echoes (artefatos)",
+  "main": "Main stats (custo 4/3/1)",
+  "x": "Echo principal",
+  "skills": [
+   [
+    "bas",
+    "Ataque Básico"
+   ],
+   [
+    "ski",
+    "Skill"
+   ],
+   [
+    "for",
+    "Forte Circuit"
+   ],
+   [
+    "lib",
+    "Liberation"
+   ],
+   [
+    "int",
+    "Intro"
+   ]
+  ],
+  "smax": 10,
+  "core": null,
+  "lvmax": 90,
+  "wmax": 90,
+  "wl": "Arma"
+ },
+ "bmiss": [
+  "Lucielle"
+ ],
+ "elimg": {
+  "Glacio": "/img/el/wuwa/Glacio.webp",
+  "Fusion": "/img/el/wuwa/Fusion.webp",
+  "Electro": "/img/el/wuwa/Electro.webp",
+  "Aero": "/img/el/wuwa/Aero.webp",
+  "Spectro": "/img/el/wuwa/Spectro.webp",
+  "Havoc": "/img/el/wuwa/Havoc.webp"
+ }
+}

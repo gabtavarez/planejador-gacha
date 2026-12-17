@@ -1,0 +1,214 @@
+// Atualiza os dados do planejador a partir de nanoka.cc, Prydwen e SP Everness.
+// Cada fonte é independente: se uma falhar, as outras continuam e o arquivo antigo é mantido.
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import * as cheerio from 'cheerio';
+import sharp from 'sharp';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const D = (...p) => path.join(ROOT, 'data', ...p);
+const UA = { 'user-agent': 'planejador-gacha-bot (uso pessoal; github.com/gabtavarez/planejador-gacha)' };
+const today = new Date().toISOString();
+const log = (...a) => console.log('[update]', ...a);
+const readJSON = async (f, def) => { try { return JSON.parse(await fs.readFile(f, 'utf8')); } catch { return def; } };
+const writeJSON = async (f, v, pretty = false) => {
+  const txt = JSON.stringify(v, null, pretty ? 1 : 0);
+  const old = await fs.readFile(f, 'utf8').catch(() => '');
+  if (old !== txt) { await fs.writeFile(f, txt); log('escrito', path.relative(ROOT, f)); return true; }
+  return false;
+};
+const getJSON = async (u) => { const r = await fetch(u, { headers: UA }); if (!r.ok) throw new Error(`${u} ${r.status}`); return r.json(); };
+const getText = async (u) => { const r = await fetch(u, { headers: UA }); if (!r.ok) throw new Error(`${u} ${r.status}`); return r.text(); };
+async function pool(items, n, fn) { const out = []; let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const k = i++; out[k] = await fn(items[k]).catch((e) => { log('erro', String(e).slice(0, 160)); return null; }); } })); return out; }
+const exists = (f) => fs.access(f).then(() => true, () => false);
+
+const meta = await readJSON(D('meta.json'), { sources: {} });
+meta.sources ||= {};
+const mark = (k, ok, extra = {}) => { meta.sources[k] = { ok, at: today, ...extra }; };
+
+// ---------- nanoka: personagens, ícones e kits (ZZZ e WuWa) ----------
+const strip = (s) => String(s || '').replace(/<[^>]+>/g, '').replace(/\n+/g, '\n').trim();
+
+async function iconZZZ(url, out) {
+  const buf = Buffer.from(await (await fetch(url, { headers: UA })).arrayBuffer());
+  await sharp(buf).trim().resize({ height: 420, withoutEnlargement: true }).webp({ quality: 85 }).toFile(out);
+}
+async function iconPlain(url, out, size = 256) {
+  const buf = Buffer.from(await (await fetch(url, { headers: UA })).arrayBuffer());
+  await sharp(buf).resize({ width: size, withoutEnlargement: true }).webp({ quality: 86 }).toFile(out);
+}
+
+async function nanoka(gid, key) {
+  const man = await getJSON('https://static.nanoka.cc/manifest.json');
+  const m = man[key];
+  const live = m.live, latest = m.latest;
+  const base = (v) => `https://static.nanoka.cc/${key}/${v}`;
+  const autoF = D('auto', `${gid}.json`);
+  const auto = await readJSON(autoF, { chars: [] });
+  const known = Object.fromEntries(auto.chars.map((c) => [c.id, c]));
+  const listLive = await getJSON(`${base(live)}/character.json`);
+  const listLatest = await getJSON(`${base(latest)}/character.json`).catch(() => listLive);
+  // aprende os códigos de elemento/função a partir dos personagens já conhecidos
+  const elMap = {}, spMap = {};
+  const elCode = (x) => gid === 'zzz' ? x.element : x.element;
+  const spCode = (x) => gid === 'zzz' ? x.type : x.weapon;
+  for (const [id, x] of Object.entries(listLatest)) if (known[id]) { elMap[elCode(x)] = known[id].e; spMap[spCode(x)] = known[id].s; }
+  const chars = [];
+  for (const [id, x] of Object.entries(listLatest)) {
+    if (gid === 'wuwa' && /^Rover/i.test(x.en || '')) continue;
+    if (!x.en) continue;
+    const isNew = !listLive[id];
+    const r = gid === 'zzz' ? (x.rank >= 4 ? 'S' : 'A') : String(x.rank);
+    const num = gid === 'wuwa' ? parseInt((String(x.icon).match(/IconRoleHead256_(\d+)_/) || [])[1] || '0', 10) : parseInt(id, 10);
+    const c = { ...(known[id] || {}), id, n: known[id]?.n || x.en, r, e: elMap[elCode(x)] || known[id]?.e || String(elCode(x)), s: spMap[spCode(x)] ?? known[id]?.s ?? '', o: num };
+    if (isNew) c.new = true; else delete c.new;
+    const imgF = path.join(ROOT, 'img', gid, `${id}.webp`);
+    if (!(await exists(imgF))) {
+      try {
+        if (gid === 'zzz') await iconZZZ(`https://static.nanoka.cc/assets/zzz/${x.icon}.webp`, imgF);
+        else await iconPlain(`https://static.nanoka.cc/assets/ww/UIResources/Common/Image/IconRoleHead256/T_IconRoleHead256_${num}_UI.webp`, imgF);
+        log('ícone novo', gid, c.n);
+      } catch (e) { log('sem ícone', gid, c.n, String(e).slice(0, 80)); }
+    }
+    c.img = await exists(imgF);
+    chars.push(c);
+  }
+  chars.sort((a, b) => (a.r === b.r ? b.o - a.o : String(b.r).localeCompare(String(a.r))));
+  await writeJSON(autoF, { game: gid, updated: today, version: live, latest, chars }, true);
+
+  // kits
+  const kitsF = D('auto', `kits-${gid}.json`);
+  const kits = await readJSON(kitsF, {});
+  if (gid === 'zzz') {
+    const noun = await getJSON(`${base(live)}/en/noun.json`).catch(() => ({}));
+    const nounL = await getJSON(`${base(latest)}/en/noun.json`).catch(() => noun);
+    const clean = (s, nn) => String(s || '').replace(/<Term:(\d+)><\/Term>/g, (q, i) => nn[i]?.name || '').replace(/<IconMap:Icon_(\w+)>/g, (q, a) => `[${a}]`).replace(/<[^>]+>/g, '').replace(/\n+/g, '\n').trim();
+    await pool(chars, 6, async (c) => {
+      const v = c.new ? latest : live, nn = c.new ? nounL : noun;
+      const d = await getJSON(`${base(v)}/en/character/${c.id}.json`);
+      const cat = { basic: 'bas', dodge: 'dod', assist: 'ast', special: 'spe', chain: 'cha' }, sk = {};
+      for (const k in cat) sk[cat[k]] = (d.skill?.[k]?.description || []).filter((x) => x.name && x.desc).slice(0, 7).map((x) => [clean(x.name, nn), clean(x.desc, nn).slice(0, 420)]);
+      const lv = Object.values(d.passive?.level || {}); const last = lv[lv.length - 1] || {};
+      kits[c.id] = { f: Object.values(d.camp || {})[0] || '', full: d.partner_info?.full_name || '', bio: clean(d.partner_info?.profile_desc, nn).slice(0, 400), sk,
+        core: (last.name || []).map((nm, i) => [clean(nm, nn), clean((last.desc || [])[i], nn).slice(0, 700)]),
+        tal: Object.values(d.talent || {}).map((t) => [clean(t.name, nn), clean(t.desc, nn).slice(0, 300)]) };
+    });
+  } else {
+    const clean = (s, p) => String(s || '').replace(/\{(\d+)\}/g, (q, i) => (p && p[i] != null ? p[i] : '')).replace(/\{Cus:[^}]*?(PC|S)=([^ }]+)[^}]*\}/g, '$2').replace(/<te[^>]*>|<\/te>/g, '').replace(/<size=\d+><\/size>/g, '').replace(/<[^>]+>/g, '').replace(/\n+/g, '\n').trim();
+    await pool(chars, 6, async (c) => {
+      const d = await getJSON(`${base(c.new ? latest : live)}/en/character/${c.id}.json`);
+      const sk = [];
+      for (const n of Object.values(d.skill_trees || {})) if (n.skill?.name && n.node_type <= 2) {
+        const p = n.skill.param ? (Array.isArray(n.skill.param[0]) ? n.skill.param.map((a) => a[a.length - 1]) : n.skill.param) : null;
+        sk.push([clean(n.skill.name), clean(n.skill.desc, p).slice(0, 520)]);
+      }
+      kits[c.id] = { tags: Object.values(d.tag || {}).map((t) => t.name), bio: clean(d.desc).slice(0, 380), sk: sk.slice(0, 12), ch: Object.values(d.chains || {}).map((x) => [clean(x.name), clean(x.desc, x.param).slice(0, 320)]) };
+    });
+  }
+  await writeJSON(kitsF, kits);
+  return { live, latest, chars: chars.length, novos: chars.filter((c) => c.new).map((c) => c.n) };
+}
+
+// ---------- Prydwen: tier lists ----------
+const nameOf = ($, el) => ($(el).attr('alt') || $(el).closest('a').attr('aria-label') || $(el).closest('a').find('span').first().text() || '').trim();
+async function prydwenTeams(url) {
+  const $ = cheerio.load(await getText(url));
+  const box = $('.custom-tier-list-ww-teams').first().length ? $('.custom-tier-list-ww-teams').first() : $('body');
+  const teams = [];
+  box.find('.custom-tier').each((_, t) => {
+    const tier = $(t).find('.tier-rating').first().text().trim().replace(/\s+/g, ' ');
+    $(t).find('.single-team').each((__, tm) => {
+      const name = $(tm).find('p').first().text().replace(/\s+/g, ' ').trim();
+      const tags = $(tm).find('p span').first().text().trim();
+      const slots = [];
+      $(tm).find('.team-setup').first().children('div').each((___, s) => {
+        const names = [];
+        $(s).find('a').each((____, a) => { const n = ($(a).attr('aria-label') || $(a).find('img').attr('alt') || $(a).find('span').first().text() || '').trim(); if (n && !names.includes(n)) names.push(n); });
+        if (names.length) slots.push(names);
+      });
+      if (name && slots.length) teams.push({ tier: tier.match(/T[\d.]+/)?.[0] || tier, name: name.replace(tags, '').trim(), tags, slots });
+    });
+  });
+  if (teams.length < 3) throw new Error('poucos times lidos em ' + url);
+  return teams;
+}
+async function prydwenChars(url, listSel) {
+  const $ = cheerio.load(await getText(url));
+  const box = $(listSel).first();
+  const chars = {};
+  box.find('.custom-tier').each((_, t) => {
+    const tier = $(t).find('.tier-rating').first().text().trim().match(/T[\d.]+/)?.[0];
+    if (!tier) return;
+    $(t).find('.custom-tier-burst').each((__, col) => {
+      const role = ($(col).attr('class') || '').replace('custom-tier-burst', '').trim();
+      $(col).find('a').each((___, a) => {
+        const n = ($(a).attr('aria-label') || $(a).find('img').first().attr('alt') || '').trim();
+        if (n && !chars[n]) chars[n] = { tier, role: { dps: 'DPS', anomaly: 'Anomalia', support: 'Suporte', 'sub-dps': 'Sub-DPS', amplifier: 'Amplificador', sustain: 'Sustain' }[role] || role };
+      });
+    });
+  });
+  if (Object.keys(chars).length < 5) throw new Error('poucos personagens lidos em ' + url);
+  return chars;
+}
+async function tiers(gid, teamsUrl, charsUrl, sel, mode) {
+  const f = D('auto', `tiers-${gid}.json`);
+  const cur = await readJSON(f, { teams: [], chars: {} });
+  let ok = false;
+  if (teamsUrl) { try { cur.teams = await prydwenTeams(teamsUrl); cur.src = teamsUrl; ok = true; } catch (e) { log('times', gid, String(e).slice(0, 120)); } }
+  try { cur.chars = await prydwenChars(charsUrl, sel); if (!teamsUrl) cur.src = charsUrl; ok = true; } catch (e) { log('tier personagens', gid, String(e).slice(0, 120)); }
+  if (ok) { cur.updated = today; cur.mode = mode; await writeJSON(f, cur, true); }
+  return { ok, teams: cur.teams.length, chars: Object.keys(cur.chars).length };
+}
+
+// ---------- SP Everness: kits e custos ----------
+async function spEverness() {
+  const q = async (query, variables = {}) => {
+    const r = await fetch('https://sp.everness.info/api/graphql', { method: 'POST', headers: { ...UA, 'content-type': 'application/json' }, body: JSON.stringify({ query, variables }) });
+    const j = await r.json(); if (j.errors) throw new Error(JSON.stringify(j.errors).slice(0, 200)); return j.data;
+  };
+  const clean = (s) => String(s || '').replace(/<img[^>]*>/g, '').replace(/<[^>]+>/g, '').replace(/\\n/g, '\n').replace(/\n+/g, '\n').trim();
+  const list = (await q('{characters(locale:"en",limit:200,offset:0){id name}}')).characters;
+  const BI = 'id amount';
+  const sk = { melee: 'bas', skill: 'ski', ultimate: 'ult', qte: 'tac' };
+  const db = await readJSON(D('auto', 'sp-db.json'), {});
+  const kits = await readJSON(D('auto', 'kits-sp.json'), {});
+  const auto = await readJSON(D('auto', 'sp.json'), { chars: [] });
+  db.chars ||= {};
+  for (const c of list) {
+    const d = (await q(`query($id:ID!){character(id:$id,locale:"en"){id name rarity elementName tagName teamHeadIconUrl breakthrough{level items{${BI}}} abilities{type typeName name briefIntro intro materials{level items{${BI}}} nodes{name materials{${BI}}}} persona{name desc} bio{description}}}`, { id: c.id })).character;
+    if (!d) continue;
+    const n = /TextMask/.test(d.name) ? 'The Detective' : d.name;
+    const pair = (l) => (l || []).map((x) => [x.id, x.amount]);
+    const e = { bt: (d.breakthrough || []).map((b) => [parseInt(b.level, 10), pair(b.items)]), sk: {}, nodes: [] };
+    for (const a of d.abilities || []) { if (sk[a.type]) e.sk[sk[a.type]] = (a.materials || []).filter((m) => m.level).map((m) => [parseInt(m.level, 10), pair(m.items)]); for (const nd of a.nodes || []) e.nodes.push(pair(nd.materials)); }
+    db.chars[n] = e;
+    kits[n] = { role: d.tagName, bio: clean(d.bio?.description).slice(0, 400), sk: (d.abilities || []).map((a) => [a.typeName || a.type, clean(a.name), clean(a.briefIntro).slice(0, 300), clean(a.intro || a.briefIntro).slice(0, 520)]), ps: (d.persona || []).map((p) => [clean(p.name), clean(p.desc).slice(0, 260)]) };
+    if (!auto.chars.some((x) => x.n === n)) {
+      const id = String(d.id), imgF = path.join(ROOT, 'img', 'sp', `${id}.webp`);
+      if (d.teamHeadIconUrl && !(await exists(imgF))) await iconPlain(d.teamHeadIconUrl, imgF, 200).catch(() => {});
+      auto.chars.push({ id, n, r: String(d.rarity), e: d.elementName, s: d.tagName, o: 0, img: await exists(imgF), new: true });
+      log('SP: personagem novo', n);
+    }
+  }
+  await writeJSON(D('auto', 'sp-db.json'), db);
+  await writeJSON(D('auto', 'kits-sp.json'), kits);
+  auto.updated = today;
+  await writeJSON(D('auto', 'sp.json'), auto, true);
+  return { chars: list.length };
+}
+
+const jobs = [
+  ['nanoka-zzz', () => nanoka('zzz', 'zzz')],
+  ['nanoka-wuwa', () => nanoka('wuwa', 'ww')],
+  ['prydwen-zzz', () => tiers('zzz', null, 'https://www.prydwen.gg/zenless/tier-list', '.custom-tier-list-zzz', 'Shiyu Defense e Deadly Assault')],
+  ['prydwen-wuwa', () => tiers('wuwa', 'https://www.prydwen.gg/wuthering-waves/team-tier-list', 'https://www.prydwen.gg/wuthering-waves/tier-list', '.custom-tier-list-ww', 'Tower of Adversity')],
+  ['prydwen-sp', () => tiers('sp', 'https://www.prydwen.gg/silver-palace/team-tier-list', 'https://www.prydwen.gg/silver-palace/tier-list', '.custom-tier-list-sp', 'Experimento Mental')],
+  ['everness-sp', spEverness],
+];
+let anyOk = false;
+for (const [k, fn] of jobs) {
+  try { const r = await fn(); mark(k, true, r); anyOk = true; log(k, 'ok', JSON.stringify(r)); }
+  catch (e) { mark(k, false, { error: String(e).slice(0, 200) }); log(k, 'FALHOU', String(e).slice(0, 200)); }
+}
+if (anyOk) meta.updated = today;
+await writeJSON(D('meta.json'), meta, true);

@@ -1,0 +1,187 @@
+{
+ "game": "sp",
+ "updated": "2026-12-17",
+ "version": "",
+ "chars": [
+  {
+   "id": "01",
+   "n": "Cinderella",
+   "r": "5",
+   "e": "Ignis",
+   "s": "Skill Striker",
+   "o": 0,
+   "img": true
+  },
+  {
+   "id": "02",
+   "n": "Red Rose",
+   "r": "5",
+   "e": "Ignis",
+   "s": "Skill Support",
+   "o": 0,
+   "img": true
+  },
+  {
+   "id": "03",
+   "n": "The Detective",
+   "r": "5",
+   "e": "Gravitas",
+   "s": "Skill Striker",
+   "o": 0,
+   "img": true
+  },
+  {
+   "id": "04",
+   "n": "Rex",
+   "r": "5",
+   "e": "Fulmen",
+   "s": "Resonance Striker",
+   "o": 0,
+   "img": true
+  },
+  {
+   "id": "05",
+   "n": "Gratia",
+   "r": "5",
+   "e": "Glacies",
+   "s": "Sustain Healer",
+   "o": 0,
+   "img": true
+  },
+  {
+   "id": "06",
+   "n": "Tinsley",
+   "r": "5",
+   "e": "Alba",
+   "s": "Resonance Breaker",
+   "o": 0,
+   "img": true
+  },
+  {
+   "id": "07",
+   "n": "Cynthia II",
+   "r": "5",
+   "e": "Alba",
+   "s": "Universal Support",
+   "o": 0,
+   "img": true
+  },
+  {
+   "id": "08",
+   "n": "Morgane",
+   "r": "5",
+   "e": "Ferrugo",
+   "s": "Resonance Support",
+   "o": 0,
+   "img": true
+  },
+  {
+   "id": "09",
+   "n": "Alf",
+   "r": "4",
+   "e": "Ignis",
+   "s": "Resonance Striker",
+   "o": 0,
+   "img": true
+  },
+  {
+   "id": "10",
+   "n": "Cordelia",
+   "r": "4",
+   "e": "Ignis",
+   "s": "Skill Breaker",
+   "o": 0,
+   "img": true
+  },
+  {
+   "id": "11",
+   "n": "Susan",
+   "r": "4",
+   "e": "Gravitas",
+   "s": "Universal Support",
+   "o": 0,
+   "img": true
+  },
+  {
+   "id": "12",
+   "n": "Feys",
+   "r": "4",
+   "e": "Gravitas",
+   "s": "Sustain Healer",
+   "o": 0,
+   "img": true
+  },
+  {
+   "id": "13",
+   "n": "Lorin",
+   "r": "4",
+   "e": "Fulmen",
+   "s": "Resonance Breaker",
+   "o": 0,
+   "img": true
+  },
+  {
+   "id": "14",
+   "n": "Grimm",
+   "r": "4",
+   "e": "Fulmen",
+   "s": "Universal Support",
+   "o": 0,
+   "img": true
+  },
+  {
+   "id": "15",
+   "n": "Bentham",
+   "r": "4",
+   "e": "Glacies",
+   "s": "Resonance Striker",
+   "o": 0,
+   "img": true
+  },
+  {
+   "id": "16",
+   "n": "Argos",
+   "r": "4",
+   "e": "Glacies",
+   "s": "Universal Support",
+   "o": 0,
+   "img": true
+  },
+  {
+   "id": "17",
+   "n": "Captain Kaboom",
+   "r": "4",
+   "e": "Radiatio",
+   "s": "Skill Breaker",
+   "o": 0,
+   "img": true
+  },
+  {
+   "id": "18",
+   "n": "Skink",
+   "r": "4",
+   "e": "Radiatio",
+   "s": "Universal Support",
+   "o": 0,
+   "img": true
+  },
+  {
+   "id": "19",
+   "n": "Firtho",
+   "r": "4",
+   "e": "Radiatio",
+   "s": "Sustain Healer",
+   "o": 0,
+   "img": true
+  },
+  {
+   "id": "20",
+   "n": "Gucia",
+   "r": "4",
+   "e": "Alba",
+   "s": "Resonance Support",
+   "o": 0,
+   "img": true
+  }
+ ]
+}

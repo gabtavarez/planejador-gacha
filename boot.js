@@ -1,0 +1,48 @@
+// Carrega os dados (JSON) e depois inicia o app.
+(async () => {
+  const GAMES = ['zzz', 'wuwa', 'sp'];
+  const ACC = { zzz: '#e0cf5c', wuwa: '#6fbdb1', sp: '#b3a5e8' };
+  const bust = sessionStorage.getItem('pg-bust') || '';
+  const get = (p) => fetch(p + (bust ? `?v=${bust}` : ''), bust ? { cache: 'reload' } : {}).then((r) => {
+    if (!r.ok) throw new Error(p + ' ' + r.status);
+    return r.json();
+  });
+  const el = document.getElementById('app');
+  try {
+    const [meta, ...rest] = await Promise.all([
+      get('/data/meta.json'),
+      ...GAMES.flatMap((g) => [get(`/data/curated/${g}.json`), get(`/data/auto/${g}.json`), get(`/data/auto/tiers-${g}.json`)]),
+    ]);
+    const games = [], icons = {}, els = {}, tiers = {};
+    GAMES.forEach((gid, i) => {
+      const cur = rest[i * 3], auto = rest[i * 3 + 1], tl = rest[i * 3 + 2];
+      const g = { ...cur, acc: ACC[gid], mono: cur.short, chars: auto.chars, version: auto.version, autoUpdated: auto.updated };
+      games.push(g);
+      icons[gid] = Object.fromEntries(auto.chars.filter((c) => c.img).map((c) => [c.id, `/img/${gid}/${c.id}.webp`]));
+      els[gid] = cur.elimg || {};
+      tiers[gid] = tl;
+    });
+    window.GDATA = { games, meta };
+    window.GICONS = icons;
+    window.GEL = els;
+    window.GTIER = tiers;
+    window.GDB = {};
+    window.loadSPDB = async () => {
+      if (window.GDB.sp) return window.GDB.sp;
+      const d = await get('/data/auto/sp-db.json');
+      d.icons = Object.fromEntries(d.icons.map((id) => [id, `/img/mat/sp/${id}.webp`]));
+      return (window.GDB.sp = d);
+    };
+    window.loadKits = async (gid) => {
+      window.GKIT = window.GKIT || {};
+      if (!window.GKIT[gid]) window.GKIT[gid] = await get(`/data/auto/kits-${gid}.json`).catch(() => ({}));
+      return window.GKIT[gid];
+    };
+    await window.loadSPDB();
+    const s = document.createElement('script');
+    s.src = '/app.js' + (bust ? `?v=${bust}` : '');
+    document.body.appendChild(s);
+  } catch (e) {
+    el.innerHTML = `<div class="page"><h1>Não consegui carregar os dados</h1><p class="lead">${String(e.message || e)}</p><p><button onclick="location.reload()">Tentar de novo</button></p></div>`;
+  }
+})();

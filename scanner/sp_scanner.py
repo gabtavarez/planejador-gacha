@@ -1,0 +1,420 @@
+"""SP Scanner - lê inventário e personagens do Silver Palace e gera JSON pro Planejador gacha.
+
+Uso: rode iniciar.bat, abra o jogo em tela cheia (ou janela sem borda) no monitor principal.
+  F8  = escanear inventário (abra o Inventário em qualquer aba antes)
+  F9  = escanear personagens (abra a tela do 1º personagem, aba Identidade)
+  F10 = sair
+No fim de cada escaneamento o JSON vai pra área de transferência: cole (Ctrl+V) no Planejador.
+"""
+import base64, ctypes, io, json, os, re, sys, time, asyncio
+import numpy as np
+from PIL import Image, ImageFilter
+import mss
+from scipy import ndimage
+
+HERE = os.path.dirname(sys.executable) if getattr(sys, 'frozen', False) else os.path.dirname(os.path.abspath(__file__))
+RES = getattr(sys, '_MEIPASS', HERE)
+DATA = json.load(open(os.path.join(RES, 'sp_scanner_data.json'), encoding='utf-8'))
+DIG = {k: np.array(v, dtype=float).reshape(16, 10) for k, v in DATA['digits'].items()}
+ICONS = {k: Image.open(io.BytesIO(base64.b64decode(v.split(',')[1]))).convert('RGBA') for k, v in DATA['icons'].items()}
+RAR = DATA['rar']; NAME = DATA['name']; CHARS = DATA['chars']
+OUT_FILE = os.path.join(HERE, 'sp_scan.json')
+
+# ---------------- Windows: input, hotkeys, clipboard ----------------
+user32 = ctypes.windll.user32
+try:
+    ctypes.windll.shcore.SetProcessDpiAwareness(2)
+except Exception:
+    user32.SetProcessDPIAware()
+
+PUL = ctypes.POINTER(ctypes.c_ulong)
+class KI(ctypes.Structure):
+    _fields_ = [("wVk", ctypes.c_ushort), ("wScan", ctypes.c_ushort), ("dwFlags", ctypes.c_ulong), ("time", ctypes.c_ulong), ("dwExtraInfo", PUL)]
+class MI(ctypes.Structure):
+    _fields_ = [("dx", ctypes.c_long), ("dy", ctypes.c_long), ("mouseData", ctypes.c_ulong), ("dwFlags", ctypes.c_ulong), ("time", ctypes.c_ulong), ("dwExtraInfo", PUL)]
+class _U(ctypes.Union):
+    _fields_ = [("ki", KI), ("mi", MI)]
+class INPUT(ctypes.Structure):
+    _fields_ = [("type", ctypes.c_ulong), ("u", _U)]
+
+SC = {'Q': 0x10, 'E': 0x12, 'ESC': 0x01}
+VK = {'Q': 0x51, 'E': 0x45, 'ESC': 0x1B}
+KEY_METHOD = 'sc'
+def key(name, hold=0.12, method=None):
+    method = method or KEY_METHOD
+    sc, vk = SC[name], VK[name]
+    if method == 'kbe':
+        user32.keybd_event(vk, sc, 0, 0); time.sleep(hold); user32.keybd_event(vk, sc, 2, 0); time.sleep(0.05); return
+    for up in (0, 1):
+        if method == 'sc': i = INPUT(type=1, u=_U(ki=KI(0, sc, 0x0008 | (0x0002 if up else 0), 0, None)))
+        else: i = INPUT(type=1, u=_U(ki=KI(vk, sc, 0x0002 if up else 0, 0, None)))
+        user32.SendInput(1, ctypes.byref(i), ctypes.sizeof(i))
+        time.sleep(hold if not up else 0.05)
+
+def mouse_move(x, y):
+    user32.SetCursorPos(int(x), int(y)); time.sleep(0.05)
+
+def click(x, y):
+    mouse_move(x, y); time.sleep(0.08)
+    for f in (0x0002, 0x0004):
+        i = INPUT(type=0, u=_U(mi=MI(0, 0, 0, f, 0, None)))
+        user32.SendInput(1, ctypes.byref(i), ctypes.sizeof(i)); time.sleep(0.08)
+
+def wheel(x, y, clicks):
+    mouse_move(x, y)
+    for _ in range(abs(clicks)):
+        i = INPUT(type=0, u=_U(mi=MI(0, 0, ctypes.c_ulong(-120 if clicks < 0 else 120).value, 0x0800, 0, None)))
+        user32.SendInput(1, ctypes.byref(i), ctypes.sizeof(i)); time.sleep(0.03)
+
+def pressed(vk):
+    return user32.GetAsyncKeyState(vk) & 0x8000
+
+def stop_requested():
+    return pressed(0x79)  # F10
+
+def to_clipboard(text):
+    import subprocess
+    p = subprocess.Popen(['clip'], stdin=subprocess.PIPE, shell=True)
+    p.communicate(text.encode('utf-16-le'))
+
+# ---------------- captura ----------------
+SCT = mss.mss()
+def grab():
+    m = SCT.monitors[1]
+    s = SCT.grab(m)
+    return np.asarray(Image.frombytes('RGB', s.size, s.rgb)).astype(int), m
+
+# ---------------- inventário: células, dígitos, ícones ----------------
+def find_numbers(a):
+    H, W, _ = a.shape
+    lum = a.mean(2); mn = a.min(2)
+    wht = mn > 140; wht[:, int(W * .70):] = 0; wht[:int(H * .08)] = 0
+    lab, _ = ndimage.label(wht)
+    blobs = []
+    for sl in ndimage.find_objects(lab):
+        if sl is None: continue
+        y0, y1, x0, x1 = sl[0].start, sl[0].stop, sl[1].start, sl[1].stop
+        h, w = y1 - y0, x1 - x0
+        if not (W * .007 < h < W * .016 and w < h): continue
+        Y0, X0 = max(0, y0 - 4), max(0, x0 - 4)
+        reg = lum[Y0:y1 + 4, X0:x1 + 4]; msk = ~wht[Y0:y1 + 4, X0:x1 + 4]
+        if msk.any() and reg[msk].mean() > 75: continue
+        blobs.append([x0, y0, x1, y1])
+    blobs.sort(key=lambda b: (round(b[3] / 6), b[0]))
+    nums = []
+    for b in blobs:
+        if nums and abs(nums[-1]['y1'] - b[3]) <= 3 and b[0] - nums[-1]['x1'] < (b[3] - b[1]) * .6:
+            g = nums[-1]; g['x1'] = b[2]; g['y0'] = min(g['y0'], b[1])
+        else:
+            nums.append({'x0': b[0], 'x1': b[2], 'y0': b[1], 'y1': b[3]})
+    return nums, lum, mn
+
+def find_cells(a):
+    H, W, _ = a.shape
+    nums, lum, mn = find_numbers(a)
+    cand = []
+    for n in nums:
+        cx = (n['x0'] + n['x1']) / 2
+        sl = (slice(n['y0'], n['y1'] + 1), slice(max(0, int(cx - W * .025)), int(cx + W * .025)))
+        m = mn[sl] < 100
+        if m.any() and 22 <= lum[sl][m].mean() <= 44:
+            cand.append(dict(n, cx=cx))
+    rows = {}
+    for c in cand:
+        k = next((k for k in rows if abs(k - c['y1']) <= 2), c['y1'])
+        rows.setdefault(k, []).append(c)
+    diffs = []
+    for r in rows.values():
+        xs = sorted(c['cx'] for c in r)
+        diffs += [b - a_ for a_, b in zip(xs, xs[1:]) if W * .05 < b - a_ < W * .12]
+    if not diffs: return [], 0
+    p = float(np.median(diffs))
+    anchor = max(rows, key=lambda k: len(rows[k]))
+    if len(rows[anchor]) < 2: return [], p
+    x0 = min(c['cx'] for c in rows[anchor]); rp = p * 1.153
+    al = lambda v, q: abs(v / q - round(v / q)) < .08
+    good = {k: r for k, r in rows.items() if all(al(c['cx'] - x0, p) for c in r) and al(k - anchor, rp)}
+    return [c for k in sorted(good) for c in sorted(good[k], key=lambda c: c['cx'])], p
+
+def read_qty(a, c, p):
+    mn = a.min(2)
+    x0, x1 = int(c['cx'] - p * .32), int(c['cx'] + p * .32)
+    reg = mn[c['y0'] - 1:c['y1'] + 2, x0:x1].astype(float)
+    cols = (reg > 110).any(0); s = ''; i = 0
+    while i < len(cols):
+        if not cols[i]: i += 1; continue
+        j = i
+        while j < len(cols) and cols[j]: j += 1
+        g = reg[:, i:j]; rr = np.where((g > 110).any(1))[0]; g = g[rr.min():rr.max() + 1]
+        v = np.asarray(Image.fromarray(np.clip(g, 0, 255).astype('uint8')).resize((10, 16), Image.BILINEAR)).astype(float)
+        v = (v - v.min()) / (v.max() - v.min() + 1e-6)
+        s += min(DIG, key=lambda d: ((DIG[d] - v) ** 2).sum()); i = j
+    return int(s) if s else 0
+
+def rarity(a, c, p):
+    import colorsys
+    cx = int(c['cx']); y = int(c['y1'] - p * .22)
+    reg = a[y - 3:y + 3, int(cx - p * .42):int(cx - p * .30)].reshape(-1, 3).mean(0)
+    h, s, v = colorsys.rgb_to_hsv(*(reg / 255)); h *= 360
+    if s < .15: return 1
+    return 5 if (h < 60 or h >= 330) else 2 if h < 180 else 3 if h < 240 else 4
+
+N = 40
+_icon_cache = {}
+def icon_arr(k, sz):
+    if (k, sz) not in _icon_cache:
+        _icon_cache[(k, sz)] = np.asarray(ICONS[k].resize((sz, sz), Image.BILINEAR)).astype(float)
+    return _icon_cache[(k, sz)]
+
+def match(crop, cands):
+    cr = crop.resize((N, N), Image.BILINEAR).convert('RGB')
+    bg = np.asarray(cr.filter(ImageFilter.GaussianBlur(8))).astype(float)
+    C = np.asarray(cr).astype(float); Cc = C - C.mean((0, 1))
+    res = []
+    for k in cands:
+        best = -9
+        for s in (0.8, 0.9, 1.0, 1.1):
+            sz = int(round(N * s)); ic = icon_arr(k, sz)
+            for dx in (-2, 0, 2):
+                for dy in (-2, 0, 2):
+                    ox = (N - sz) // 2 + dx; oy = (N - sz) // 2 + dy
+                    comp = bg.copy()
+                    x0, y0, x1, y1 = max(0, ox), max(0, oy), min(N, ox + sz), min(N, oy + sz)
+                    A = ic[y0 - oy:y1 - oy, x0 - ox:x1 - ox]; al = A[:, :, 3:] / 255
+                    comp[y0:y1, x0:x1] = A[:, :, :3] * al + comp[y0:y1, x0:x1] * (1 - al)
+                    a_ = comp - comp.mean((0, 1))
+                    sc = (a_ * Cc).sum() / np.sqrt((a_ * a_).sum() * (Cc * Cc).sum() + 1e-6)
+                    best = max(best, sc)
+        res.append((best, k))
+    res.sort(reverse=True)
+    return res
+
+def scan_inventory_image(a):
+    cells, p = find_cells(a)
+    im = Image.fromarray(a.astype('uint8')); found = {}
+    for c in cells:
+        r = rarity(a, c, p); cands = [k for k in ICONS if RAR.get(k) == r]
+        if not cands: continue
+        box = (int(c['cx'] - p * .44), int(c['y1'] - p * 1.04), int(c['cx'] + p * .44), int(c['y1'] - p * .15))
+        m = match(im.crop(box), cands)
+        s1, k1 = m[0]; s2 = m[1][0] if len(m) > 1 else 0
+        if (s1 >= .8 and s1 - s2 >= .03) or (s1 >= .76 and s1 - s2 >= .12):
+            found[k1] = max(found.get(k1, 0), read_qty(a, c, p))
+    return found, len(cells)
+
+# ---------------- OCR do Windows (personagens e Ounce) ----------------
+def _ocr_mods():
+    try:
+        from winrt.windows.media.ocr import OcrEngine
+        from winrt.windows.graphics.imaging import SoftwareBitmap, BitmapPixelFormat, BitmapAlphaMode
+        from winrt.windows.storage.streams import DataWriter
+        return OcrEngine, SoftwareBitmap, BitmapPixelFormat, BitmapAlphaMode, DataWriter
+    except Exception:
+        try:
+            from winsdk.windows.media.ocr import OcrEngine
+            from winsdk.windows.graphics.imaging import SoftwareBitmap, BitmapPixelFormat, BitmapAlphaMode
+            from winsdk.windows.storage.streams import DataWriter
+            return OcrEngine, SoftwareBitmap, BitmapPixelFormat, BitmapAlphaMode, DataWriter
+        except Exception:
+            return None
+OCR = _ocr_mods()
+_engine = None
+def ocr(img, scale=2):
+    """img: PIL RGB. Retorna lista de (texto, x, y, w, h) por palavra."""
+    global _engine
+    if not OCR: return []
+    OcrEngine, SoftwareBitmap, BitmapPixelFormat, BitmapAlphaMode, DataWriter = OCR
+    if _engine is None:
+        _engine = OcrEngine.try_create_from_user_profile_languages()
+    if scale != 1: img = img.resize((img.width * scale, img.height * scale), Image.LANCZOS)
+    bgra = np.asarray(img.convert('RGBA'))[:, :, [2, 1, 0, 3]].tobytes()
+    dw = DataWriter()
+    try: dw.write_bytes(bgra)
+    except TypeError: dw.write_bytes(list(bgra))
+    bmp = SoftwareBitmap.create_copy_from_buffer(dw.detach_buffer(), BitmapPixelFormat.BGRA8, img.width, img.height, BitmapAlphaMode.PREMULTIPLIED)
+    async def run(): return await _engine.recognize_async(bmp)
+    res = asyncio.run(run()); out = []
+    for line in res.lines:
+        for w in line.words:
+            r = w.bounding_rect
+            out.append((w.text, r.x / scale, r.y / scale, r.width / scale, r.height / scale))
+    return out
+
+def ocr_text(img, scale=2):
+    return ' '.join(w[0] for w in ocr(img, scale))
+
+def crop(a, fx0, fy0, fx1, fy1):
+    H, W, _ = a.shape
+    return Image.fromarray(a[int(fy0 * H):int(fy1 * H), int(fx0 * W):int(fx1 * W)].astype('uint8'))
+
+def read_ounce(a):
+    t = ocr_text(crop(a, .70, 0, .82, .09))
+    n = re.findall(r'\d[\d.,]{2,}', t)
+    return int(re.sub(r'\D', '', n[0])) if n else None
+
+def char_name(a):
+    t = ocr_text(crop(a, .03, 0, .25, .09))
+    if re.search(r'Detetiv|Detectiv|Detective', t, re.I): return 'The Detective', t
+    for c in CHARS:
+        if c.lower() in t.lower(): return c, t
+    return None, t
+
+def read_fraction(img):
+    t = ocr_text(img, 3).replace(' ', '')
+    m = re.search(r'(\d{1,2})/(?:Nv\.?)?(\d{1,2})', t, re.I)
+    return (int(m.group(1)), int(m.group(2))) if m else None
+
+def read_skills(a):
+    H, W, _ = a.shape
+    words = ocr(crop(a, .05, .35, .95, 1), 2)
+    fr = []
+    for t, x, y, w, h in words:
+        m = re.search(r'(\d{1,2})/(\d{1,2})', t.replace(' ', ''))
+        if m: fr.append((int(m.group(1)), int(m.group(2)), x, y))
+    # junta "2" "/10" separados
+    if len(fr) < 4:
+        txt = [(t, x, y) for t, x, y, w, h in words]
+        for i, (t, x, y) in enumerate(txt[:-1]):
+            if re.fullmatch(r'\d{1,2}', t) and re.fullmatch(r'/\d{1,2}', txt[i + 1][0]):
+                fr.append((int(t), int(txt[i + 1][0][1:]), x, y))
+    sk = [f for f in fr if f[1] >= 5]  # passiva é x/1
+    if len(sk) < 4: return None
+    cx = W * .45
+    left = sorted([f for f in sk if f[2] < cx * .8], key=lambda f: f[3])
+    right = sorted([f for f in sk if f[2] > cx * 1.15], key=lambda f: f[3])
+    mid = [f for f in sk if f not in left and f not in right]
+    out = {}
+    if len(left) >= 2: out['bas'], out['ski'] = left[0][0], left[-1][0]
+    if mid: out['ult'] = max(mid, key=lambda f: f[3])[0]
+    if right: out['tac'] = right[-1][0]
+    return out
+
+SIDE = {'ident': .187, 'motive': .308, 'methods': .547}
+def side_click(m, which):
+    click(m['left'] + m['width'] * .038, m['top'] + m['height'] * SIDE[which]); time.sleep(1.2)
+
+# ---------------- rotinas ----------------
+def emit(payload):
+    payload = {'app': 'sp-scanner', 'v': 1, 'when': time.strftime('%Y-%m-%d %H:%M'), **payload}
+    old = {}
+    if os.path.exists(OUT_FILE):
+        try: old = json.load(open(OUT_FILE, encoding='utf-8'))
+        except Exception: old = {}
+    old.update(payload)
+    txt = json.dumps(old, ensure_ascii=False)
+    open(OUT_FILE, 'w', encoding='utf-8').write(txt)
+    to_clipboard(txt)
+    print('\nPronto! JSON copiado. Cole (Ctrl+V) no Planejador, aba Planejador do Silver Palace.')
+    print('Também salvo em', OUT_FILE)
+
+TAB_X = [.306, .354, .402, .449, .497, .545, .593, .637]  # ícones das abas do inventário (fração da largura)
+TAB_Y = .052
+
+def header(a):
+    H, W, _ = a.shape
+    return a[:int(H * .09), :int(W * .25)].astype(float)
+
+def changed(a, b):
+    return np.abs(header(a) - header(b)).mean() > 6
+
+def find_input_method(m):
+    """Descobre como o jogo aceita a troca de aba. Retorna 'sc' | 'vk' | 'kbe' | 'click' | None."""
+    global KEY_METHOD
+    for meth in ('sc', 'vk', 'kbe'):
+        a0, _ = grab(); key('E', method=meth); time.sleep(1.0); a1, _ = grab()
+        if changed(a0, a1):
+            key('Q', method=meth); time.sleep(0.8)
+            KEY_METHOD = meth; print(f'  tecla E funciona (modo {meth})'); return meth
+    a0, _ = grab()
+    click(m['left'] + m['width'] * TAB_X[3], m['top'] + m['height'] * TAB_Y); time.sleep(1.0)
+    a1, _ = grab()
+    if changed(a0, a1): print('  troca de aba por clique funciona'); return 'click'
+    return None
+
+def scan_tab(inv, label):
+    last = None
+    for page in range(8):
+        a, m = grab()
+        found, ncell = scan_inventory_image(a)
+        for k, v in found.items(): inv[k] = max(inv.get(k, 0), v)
+        print(f'  {label}, tela {page + 1}: {ncell} itens, {len(found)} materiais')
+        sig = (ncell, tuple(sorted(found.items())))
+        if ncell == 0 or sig == last or ncell < 40: break  # menos de ~5 fileiras cheias: não precisa rolar
+        last = sig
+        wheel(m['left'] + m['width'] * .35, m['top'] + m['height'] * .55, -6); time.sleep(0.7)
+
+def run_inventory():
+    print('Escaneando inventário... (F10 cancela)')
+    time.sleep(1.0)
+    inv = {}; ounce = None
+    a, m = grab()
+    os.makedirs(os.path.join(HERE, 'debug'), exist_ok=True)
+    Image.fromarray(a.astype('uint8')).save(os.path.join(HERE, 'debug', 'inventario.png'))
+    if OCR: ounce = read_ounce(a)
+    meth = find_input_method(m)
+    if meth is None:
+        print('  O jogo ignorou tecla e clique simulados. Vou ler só a aba aberta.')
+        scan_tab(inv, 'aba atual')
+    elif meth == 'click':
+        for i, fx in enumerate(TAB_X):
+            if stop_requested(): print('Cancelado.'); return
+            click(m['left'] + m['width'] * fx, m['top'] + m['height'] * TAB_Y); time.sleep(1.0)
+            scan_tab(inv, f'aba {i + 1}')
+    else:
+        for _ in range(10):  # volta pra primeira aba
+            a0, _m = grab(); key('Q'); time.sleep(0.8); a1, _m = grab()
+            if not changed(a0, a1): break
+        a_prev = None
+        for i in range(10):
+            if stop_requested(): print('Cancelado.'); return
+            a, _ = grab()
+            if a_prev is not None and not changed(a_prev, a): break  # chegou na última aba
+            scan_tab(inv, f'aba {i + 1}'); a_prev = a
+            key('E'); time.sleep(1.0)
+    if ounce: inv['1'] = ounce
+    print(f'Total: {len(inv)} materiais.' + ('' if ounce else ' (Ounce não lido; digite no app.)'))
+    emit({'inv': inv})
+
+def run_characters():
+    if not OCR:
+        print('OCR do Windows não disponível. Rode iniciar.bat de novo pra instalar o pacote winrt.'); return
+    print('Escaneando personagens... (F10 cancela)')
+    time.sleep(1.0)
+    chars = {}; first = None
+    for i in range(30):
+        if stop_requested(): print('Cancelado.'); break
+        a, m = grab()
+        name, raw = char_name(a)
+        if name is None:
+            print('  não reconheci o nome em:', raw.strip()[:40] or '(vazio)')
+        if name and name == first: break
+        if first is None: first = name or '?'
+        lv = read_fraction(crop(a, .08, .20, .22, .33))
+        side_click(m, 'methods'); a2, _ = grab(); sk = read_skills(a2)
+        side_click(m, 'motive'); a3, _ = grab(); wp = read_fraction(crop(a3, .74, .20, .92, .29))
+        side_click(m, 'ident')
+        if name:
+            e = {'lv': lv[0] if lv else None, 'wp': wp[0] if wp else None, 's': sk or {}}
+            chars[name] = e
+            print(f'  {name}: nível {e["lv"]}, Motive {e["wp"]}, skills {e["s"]}')
+        key('E'); time.sleep(1.4)
+    emit({'chars': chars})
+
+def main():
+    print(__doc__)
+    print('OCR do Windows:', 'ok' if OCR else 'indisponível (só inventário)')
+    print('Aguardando F8 (inventário), F9 (personagens) ou F10 (sair)...')
+    while True:
+        if pressed(0x77): run_inventory(); print('\nAguardando F8 / F9 / F10...')
+        elif pressed(0x78): run_characters(); print('\nAguardando F8 / F9 / F10...')
+        elif pressed(0x79): break
+        time.sleep(0.05)
+
+if __name__ == '__main__':
+    if not getattr(sys, 'frozen', False) and not ctypes.windll.shell32.IsUserAnAdmin():
+        ctypes.windll.shell32.ShellExecuteW(None, 'runas', sys.executable, f'"{os.path.abspath(__file__)}"', HERE, 1)
+        sys.exit()
+    try:
+        main()
+    except Exception as e:
+        import traceback; traceback.print_exc(); input('Erro. Enter pra fechar.')

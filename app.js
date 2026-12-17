@@ -1,0 +1,494 @@
+{
+const G=window.GDATA, ICON=window.GICONS;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='gacha-planner-v1';
+let st;try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+if(!st)st={game:'all',tab:'conta',own:{}};if(st.game!=='all'&&!window.GDATA.games.some(g=>g.id===st.game))st.game='all';if(!st.tab)st.tab='conta';
+for(const g of G.games)if(!st.own[g.id])st.own[g.id]=g.def.slice();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const gameById=id=>G.games.find(g=>g.id===id);
+const owned=(g,id)=>st.own[g.id].includes(id);
+const byName=(g,n)=>g.chars.find(c=>c.n.toLowerCase()===n.toLowerCase());
+const hasName=(g,n)=>{if(g.always.includes(n))return true;const c=byName(g,n);return c?owned(g,c.id):false};
+const elIco=(g,e,cls='eli')=>{const u=window.GEL&&GEL[g.id]&&GEL[g.id][e];return u?`<img class="${cls}" src="${u}" alt="">`:''};
+const pic=(g,c,col)=>{const im=c&&ICON[g.id]&&ICON[g.id][c.id];return `<span class="pic" style="background:color-mix(in oklab,${col||'#777'} 34%,var(--card2))">${im?`<img src="${im}" alt="" loading="lazy" decoding="async">`:esc((c?c.n:'?')[0])}${c?`<span class="elb">${elIco(g,c.e,'')}</span>`:''}</span>`};
+const elCol=(g,c)=>(g.el[c.e]||['', '#555'])[1];
+
+const ACC={zzz:'#e0cf5c',wuwa:'#6fbdb1',sp:'#b3a5e8'};const accOf=g=>ACC[g.id]||g.acc;
+function setAcc(){const g=gameById(st.game);document.documentElement.style.setProperty('--acc',g?accOf(g):'#b3a5e8')}
+const lead3=g=>{const t=g.teams.find(t=>t.now)||g.teams[0];return t.m.map(n=>byName(g,n)).filter(Boolean).slice(0,3)};
+const emb=g=>`<span class="emb" style="--c:${g.acc}" aria-hidden="true">${esc(g.mono)}</span>`;
+const imgOf=(g,c)=>c&&ICON[g.id]&&ICON[g.id][c.id]?`<img src="${ICON[g.id][c.id]}" alt="">`:'';
+const TABS=g=>[['conta','Minha conta'],['plano','Planejador'],['builds','Builds'],...(window.GDB&&GDB[g.id]?[['itens','Itens']]:[]),['ascensao','Guia de ascensão'],['pulls','Pulls'],['times','Times']];
+function rail(g){
+  return `<aside class="rail"><div class="brand">Planejador<small>Contas gacha</small></div>
+  <nav class="rgroup" aria-label="Jogos"><span>Jogos</span>
+  <button class="gbtn" data-g="all" aria-current="${!g}" style="--c:var(--line2)">Visão geral<em></em></button>
+  ${G.games.map(x=>`<button class="gbtn" data-g="${x.id}" aria-current="${!!g&&x.id===g.id}" style="--c:${accOf(x)}">${esc(x.name)}<em>${st.own[x.id].length}</em></button>`).join('')}</nav>
+  ${g?`<nav class="nav rgroup" role="tablist" aria-label="Seções"><span>${esc(g.short)}</span>${TABS(g).map(([k,v])=>`<button role="tab" data-t="${k}" aria-selected="${st.tab===k}">${v}</button>`).join('')}</nav>`:''}
+  <div class="rfoot"><p>Dados de ${fmtDate(G.meta.updated)}. Atualizam sozinhos todo dia.</p><p>Fontes: Prydwen, nanoka.cc, SP Everness.</p><p><button class="lnk" data-export>Exportar</button> · <button class="lnk" data-import>Importar</button></p></div></aside>`;
+}
+function pageHead(g){
+  const t=g.teams.find(t=>t.now)||g.teams[0],miss=teamStatus(g,t),np=nextPull(g);
+  return `<header class="ph"><div><h1>${esc(g.name)}</h1><p class="facts">
+  <span><b>${st.own[g.id].length}</b> de ${g.chars.length} personagens</span>
+  <span>Próximo pull: <b>${np?esc(np.c):'nenhum'}</b></span>
+  <span class="${miss.length?'bad':'ok'}">Time principal: <b>${miss.length?'falta '+miss.length:'completo'}</b></span></p></div>
+  <div class="phr"><div class="strip" aria-hidden="true">${lead3(g).map(c=>`<span>${imgOf(g,c)}</span>`).join('')}</div><button class="refresh" data-refresh title="Buscar os dados mais recentes">Atualizar</button></div></header>`;
+}
+function shell(g,inner){
+  const tab=TABS(g).find(x=>x[0]===st.tab)||TABS(g)[0];
+  return `<div class="app">${rail(g)}<main class="page">${pageHead(g)}<h2 class="tt">${esc(tab[1])}</h2>${inner}</main></div>`;
+}
+function teamStatus(g,t){const miss=t.m.filter(n=>!hasName(g,n));return miss}
+function teamCard(g,t){
+  const miss=teamStatus(g,t);
+  return `<article class="team ${miss.length?'':'full'}"><header class="th"><h3>${esc(t.name)}</h3>${miss.length?`<span class="pill miss">Falta ${miss.length}</span>`:'<span class="pill ok">Completo</span>'}</header>
+  <div class="mem">${t.m.map(n=>{const c=byName(g,n);const has=hasName(g,n);return `<div class="mini ${has?'':'no'}" style="--ec:${c?elCol(g,c):'#666'}">${pic(g,c,c?elCol(g,c):'#666')}<span class="mn">${esc(n)}</span>${c&&c.s?`<span class="mr">${esc(c.s)}</span>`:''}</div>`}).join('')}</div>
+  <p class="tn">${esc(t.note)}</p>
+  ${t.src&&t.src.length?`<div class="srcs">${t.src.map(s=>`<span>${esc(s)}</span>`).join('')}</div>`:''}</article>`;
+}
+function nextPull(g){return g.pulls.find(p=>p.dec!=='Pular'&&!(byName(g,p.c)&&owned(g,byName(g,p.c).id)))}
+
+function viewAll(){
+  return `<div class="app">${rail(null)}<main class="page">
+  <header class="ph" style="grid-template-columns:1fr"><div><h1>Suas contas</h1><p class="facts"><span>Escolha um jogo pra marcar o elenco, planejar upgrades e decidir os próximos pulls.</span></p></div></header>
+  <div class="accts">${G.games.map(g=>{const np=nextPull(g);const t=g.teams.find(t=>t.now)||g.teams[0];const miss=teamStatus(g,t);
+  return `<button class="acct" data-g="${g.id}" style="--c:${accOf(g)}">
+  <div><h2>${esc(g.name)}</h2><div class="sub">${st.own[g.id].length} de ${g.chars.length} personagens na conta</div></div>
+  <div class="strip">${lead3(g).map(c=>`<span>${imgOf(g,c)}</span>`).join('')}</div>
+  <dl><dt>Próximo pull</dt><dd>${np?esc(np.c)+' <span class="mut">'+esc(np.win)+'</span>':'Nenhum pendente'}</dd><dt>Time principal</dt><dd>${miss.length?'Falta '+miss.map(esc).join(', '):'Completo'}</dd></dl>
+  <span class="open">Abrir</span></button>`}).join('')}</div>
+  <p class="note">As marcações ficam salvas só neste navegador.</p></main></div>`;
+}
+
+let q='',filt='all',fel='all',frar='all',sortBy='def';
+function viewConta(g){
+  const SORT={def:null,new:(a,b)=>b.o-a.o,old:(a,b)=>a.o-b.o,az:(a,b)=>a.n.localeCompare(b.n),za:(a,b)=>b.n.localeCompare(a.n)};
+  const list=g.chars.filter(c=>{const t=(c.n+' '+c.e+' '+(c.s||'')).toLowerCase();if(q&&!t.includes(q))return false;if(fel!=='all'&&c.e!==fel)return false;if(frar!=='all'&&c.r!==frar)return false;if(filt==='own')return owned(g,c.id);if(filt==='miss')return !owned(g,c.id);return true});
+  if(SORT[sortBy])list.sort(SORT[sortBy]);
+  const groups=[...new Set(g.chars.map(c=>c.r))];
+  return `<p class="lead">Toque nos personagens que você tem. Pulls e times se ajustam na hora. ${g.always.length?esc(g.always.join(', '))+' já conta como seu.':''}</p>
+  <div class="tools"><input id="q" type="search" placeholder="Buscar nome, elemento ou função" value="${esc(q)}" aria-label="Buscar">
+  <div class="seg" role="group" aria-label="Mostrar">${['all:Todos','own:Tenho','miss:Não tenho'].map(x=>{const[k,v]=x.split(':');return `<button data-f="${k}" aria-pressed="${filt===k}">${v}</button>`}).join('')}</div>
+  <select id="frar" aria-label="Raridade"><option value="all">Todas as raridades</option>${groups.map(r=>`<option value="${esc(r)}" ${frar===r?'selected':''}>${esc(g.rlabel[r]||r)}</option>`).join('')}</select>
+  <select id="sort" aria-label="Ordenar"><option value="def" ${sortBy==='def'?'selected':''}>Ordem padrão</option><option value="new" ${sortBy==='new'?'selected':''}>Mais recentes</option><option value="old" ${sortBy==='old'?'selected':''}>Mais antigos</option><option value="az" ${sortBy==='az'?'selected':''}>A → Z</option><option value="za" ${sortBy==='za'?'selected':''}>Z → A</option></select>
+  <button id="copy">Copiar lista</button><span id="msg" class="mut" role="status"></span></div>
+  <div class="elrow" role="group" aria-label="Filtrar por elemento"><button data-fel="all" aria-pressed="${fel==='all'}">Todos</button>${Object.keys(g.el).map(k=>`<button data-fel="${esc(k)}" aria-pressed="${fel===k}" style="--ec:${g.el[k][1]}">${elIco(g,k)}${esc(g.el[k][0])}</button>`).join('')}</div>
+
+  ${groups.map(r=>{const cs=list.filter(c=>c.r===r);return cs.length?`<h3 class="grp">${esc(g.rlabel[r]||r)} <span class="mut">${cs.filter(c=>owned(g,c.id)).length} de ${cs.length}</span></h3><div class="roster">${cs.map(c=>`<button class="ag" data-id="${c.id}" aria-pressed="${owned(g,c.id)}" style="--ec:${elCol(g,c)}"><span class="info" data-info="${c.id}" role="button" tabindex="0" aria-label="Ficha de ${esc(c.n)}" title="Ver ficha">i</span><span class="rk">${esc(g.rshort[r]||r)}</span>${pic(g,c,elCol(g,c))}<span class="nm">${esc(c.n)}${c.new?' <span class="pill free">em breve</span>':''}</span><span class="mut elt">${elIco(g,c.e)}${esc((g.el[c.e]||[c.e])[0])}${c.s?' · '+esc(c.s):''}</span></button>`).join('')}</div>`:''}).join('')}`;
+}
+
+function viewAsc(g){
+  const a=g.asc;
+  return `<p class="lead">${esc(a.lead)}</p>
+  <h2 class="sec">Prioridade entre personagens</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Personagem</th><th>Papel</th><th>Time</th><th>Status</th></tr></thead><tbody>
+  ${a.prio.map((p,i)=>{const has=hasName(g,p[0]);return `<tr><td data-l="#">${i+1}</td><td data-l="Personagem"><strong>${esc(p[0])}</strong></td><td data-l="Papel">${esc(p[1])}</td><td data-l="Time">${esc(p[2])}</td><td data-l="Status">${has?'<span class="pill ok">tem</span>':'<span class="pill miss">não tem</span>'}</td></tr>`}).join('')}
+  </tbody></table></div>
+  <h2 class="sec">Ordem de upgrade</h2><ol class="steps">${a.order.map(s=>`<li><strong>${esc(s[0])}</strong> <span class="mut">${esc(s[1])}</span></li>`).join('')}</ol>
+  <h2 class="sec">Metas de nível</h2>
+  <div class="scroll"><table class="stack"><thead><tr>${a.tHead.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${a.targets.map(r=>`<tr>${r.map((c,i)=>`<td data-l="${esc(a.tHead[i])}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  ${a.gloss?`<h2 class="sec">Glossário (Genshin)</h2><div class="scroll"><table class="stack"><thead><tr><th>${esc(g.short)}</th><th>Genshin</th></tr></thead><tbody>${a.gloss.map(r=>`<tr><td data-l="${esc(g.short)}">${esc(r[0])}</td><td data-l="Genshin">${esc(r[1])}</td></tr>`).join('')}</tbody></table></div>`:''}
+  <p class="note">${esc(a.foot||'')}</p>`;
+}
+
+function viewPulls(g){
+  return `<p class="lead">${esc(g.pullLead)}</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Ordem</th><th>Personagem</th><th>Janela</th><th>Decisão</th><th>Por quê</th></tr></thead><tbody>
+  ${g.pulls.map((p,i)=>{const c=byName(g,p.c);const has=c&&owned(g,c.id);const cls=p.dec==='Pular'?'miss':p.dec.startsWith('Grátis')?'free':'ok';
+  return `<tr style="${has?'opacity:.5':''}"><td data-l="Ordem">${i+1}</td><td data-l="Personagem"><strong>${esc(p.c)}</strong>${has?' <span class="pill ok">já tem</span>':''}</td><td data-l="Janela">${esc(p.win)}</td><td data-l="Decisão"><span class="pill ${cls}">${esc(p.dec)}</span></td><td data-l="Por quê">${esc(p.why)}</td></tr>`}).join('')}
+  </tbody></table></div>`;
+}
+
+/* ---------- Times: motor de recomendação ---------- */
+const ALIAS={wuwa:{'the shorekeeper':'Shorekeeper','yangyang xuanling':'Yangyang: Xuanling'},sp:{'detective':'The Detective','ashley':'Cinderella'},
+ zzz:{'jane doe':'Jane','billy - starlight':'Starlight - Billy','billy: starlight':'Starlight - Billy','anby: soldier 0':'Soldier 0 - Anby','billy (kid)':'Billy','anby (demara)':'Anby','nicole demara':'Nicole','ukinami yuzuha':'Yuzuha','remielle dan':'Remielle','burnice white':'Burnice','hoshimi miyabi':'Miyabi','asaba harumasa':'Harumasa','tsukishiro yanagi':'Yanagi','caesar king':'Caesar','pan yinhu':'Pan Yinhu'}};
+function canon(g,n){const k=String(n).toLowerCase().trim();if(/^rover/.test(k))return 'Rover';const a=(ALIAS[g.id]||{})[k];if(a)return a;const c=byName(g,n);return c?c.n:String(n)}
+const TORD=t=>{const m=/(\d+(?:\.\d+)?)/.exec(t||'');return m?parseFloat(m[1]):9};
+function ctier(g,n){const ch=(GTIER[g.id]||{}).chars||{};for(const k in ch)if(canon(g,k)===n)return ch[k];return null}
+function teamPool(g){
+  const tl=(GTIER[g.id]||{}).teams||[];
+  const out=tl.map(t=>({name:t.name,tier:t.tier,tags:t.tags||'',slots:t.slots.map(s=>s.map(n=>canon(g,n))),src:'Prydwen'}));
+  for(const p of g.pool||[]){const slots=p.slots.map(s=>s.map(n=>canon(g,n)));const ct=ctier(g,slots[0][0]);out.push({name:p.name,tier:p.tier||(ct?ct.tier:'—'),tags:'',slots,src:p.src||'Guia',derived:!p.tier})}
+  return out.sort((a,b)=>TORD(a.tier)-TORD(b.tier));
+}
+function resolve(g,t,used=new Set()){
+  const loc=new Set(used);
+  const mem=t.slots.map(s=>{let pick=s.find(n=>hasName(g,n)&&!loc.has(n));const own=!!pick;if(!pick)pick=s.find(n=>!loc.has(n))||s[0];loc.add(pick);return{n:pick,own,alts:s.filter(x=>x!==pick)}});
+  return{t,mem,miss:mem.filter(m=>!m.own)};
+}
+const MODE={zzz:['Deadly Assault',3],wuwa:['Torre da Adversidade',2],sp:['Experimento Mental',2]};
+function bestCombo(g){
+  const n=MODE[g.id][1],pool=teamPool(g),used=new Set(),pick=[];
+  for(const t of pool){if(pick.length>=n)break;const r=resolve(g,t,used);if(r.miss.length)continue;if(pick.some(p=>p.t.slots[0].includes(r.mem[0].n)))continue;pick.push(r);r.mem.forEach(m=>used.add(m.n))}
+  return pick;
+}
+function onBanner(g,n){const p=g.pulls.find(p=>p.c===n&&p.dec!=='Pular');return p}
+function teamRow(g,r,opts={}){
+  const t=r.t;
+  return `<article class="trow ${r.miss.length?'':'full'}">
+  <div class="trh"><span class="tier t${String(TORD(t.tier)).replace('.','_')}">${esc(t.tier)}</span><h3>${esc(t.name)}</h3>${t.tags?`<span class="pill">${esc(t.tags)}</span>`:''}
+  ${r.miss.length?`<span class="pill miss">Falta ${r.miss.map(m=>esc(m.n)).join(', ')}</span>`:'<span class="pill ok">Pronto</span>'}</div>
+  <div class="mem">${r.mem.map(m=>{const c=byName(g,m.n);return `<div class="mini ${m.own?'':'no'}" style="--ec:${c?elCol(g,c):'#666'}" ${c?`data-info="${c.id}" role="button" tabindex="0" aria-label="Ficha de ${esc(m.n)}"`:''}>${pic(g,c,c?elCol(g,c):'#666')}<span class="mn">${esc(m.n)}</span>${m.alts.length?`<span class="mr">ou ${m.alts.slice(0,3).map(esc).join(', ')}</span>`:''}${!m.own&&onBanner(g,m.n)?`<span class="mr ban">no banner: ${esc(onBanner(g,m.n).win)}</span>`:''}</div>`}).join('')}</div>
+  <div class="srcs"><span>${esc(t.src)}${t.derived?' · tier do DPS':''}</span></div></article>`;
+}
+let timesTab='agora';
+function viewTimes(g){
+  const pool=teamPool(g),res=pool.map(t=>resolve(g,t)),tl=GTIER[g.id]||{};
+  const ready=res.filter(r=>!r.miss.length),near=res.filter(r=>r.miss.length===1),far=res.filter(r=>r.miss.length===2);
+  const combo=bestCombo(g),[mode,n]=MODE[g.id];
+  const seg=`<div class="seg tabs2" role="tablist">${[['agora','Agora'],['futuro','Futuro'],['tier','Tier list']].map(([k,v])=>`<button role="tab" data-tt="${k}" aria-pressed="${timesTab===k}">${v}</button>`).join('')}</div>`;
+  let body='';
+  if(timesTab==='agora'){
+    body=`<h2 class="sec">Melhor combinação pra ${esc(mode)}</h2><p class="mut">${n} times sem repetir personagem, montados com quem você tem.</p>
+    ${combo.length?`<div class="tlist">${combo.map(r=>teamRow(g,r)).join('')}</div>`:'<p>Nenhum time completo ainda. Veja a aba Futuro.</p>'}
+    <h2 class="sec">Todos os times que você já monta</h2>${ready.length?`<div class="tlist">${ready.map(r=>teamRow(g,r)).join('')}</div>`:'<p class="mut">Nenhum.</p>'}`;
+  }else if(timesTab==='futuro'){
+    body=`<h2 class="sec">Falta 1 personagem</h2><p class="mut">Ordenados pelo tier do time. Quem está no banner aparece marcado.</p>${near.length?`<div class="tlist">${near.map(r=>teamRow(g,r)).join('')}</div>`:'<p class="mut">Nenhum.</p>'}
+    <h2 class="sec">Falta 2 personagens</h2>${far.length?`<div class="tlist">${far.slice(0,8).map(r=>teamRow(g,r)).join('')}</div>`:'<p class="mut">Nenhum.</p>'}`;
+  }else{
+    const tiers=[...new Set(res.map(r=>r.t.tier))];
+    body=`${tl.teams&&tl.teams.length?'':`<p class="lead">O Prydwen não tem tier list de times pro ${esc(g.short)}. Os times abaixo usam o tier do DPS na tier list de personagens.</p>`}
+    ${tiers.map(t=>`<h2 class="sec">${esc(t)}</h2><div class="tlist">${res.filter(r=>r.t.tier===t).map(r=>teamRow(g,r)).join('')}</div>`).join('')}
+    ${Object.keys(tl.chars||{}).length?`<h2 class="sec">Tier list de personagens</h2>${charTierTable(g)}`:''}`;
+  }
+  return `<p class="lead">Recomendações calculadas com o seu elenco e a tier list mais recente${tl.updated?` (${esc(tl.mode||'')}, atualizada em ${fmtDate(tl.updated)})`:''}.</p>${seg}${body}
+  ${tl.src?`<p class="note">Fonte: <a href="${esc(tl.src)}" target="_blank" rel="noopener">${esc(tl.src.replace('https://',''))}</a></p>`:''}`;
+}
+function charTierTable(g){
+  const ch=GTIER[g.id].chars,by={};for(const k in ch){(by[ch[k].tier]=by[ch[k].tier]||[]).push([canon(g,k),ch[k].role])}
+  return `<div class="ctl">${Object.keys(by).sort((a,b)=>TORD(a)-TORD(b)).map(t=>`<div class="ctr"><span class="tier t${String(TORD(t)).replace('.','_')}">${esc(t)}</span><div class="ctc">${by[t].map(([n,role])=>{const c=byName(g,n);return `<span class="cti ${c&&owned(g,c.id)?'':'no'}" ${c?`data-info="${c.id}" role="button" tabindex="0"`:''} title="${esc(n)} · ${esc(role)}">${pic(g,c,c?elCol(g,c):'#666')}<em>${esc(n)}</em></span>`}).join('')}</div></div>`).join('')}</div>`;
+}
+const fmtDate=s=>{const d=new Date(/^\d{4}-\d\d-\d\d$/.test(s)?s+'T12:00':s);return isNaN(d)?String(s):d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'})};
+
+/* ---------- Ficha do personagem ---------- */
+const SKL={zzz:{bas:'Ataque básico',dod:'Esquiva',ast:'Assistência',spe:'Ataque especial',cha:'Cadeia e Ultimate'}};
+let fichaTab='kit';
+async function openFicha(gid,id){
+  const g=gameById(gid),c=g.chars.find(x=>x.id===id);if(!c)return;
+  const kits=await loadKits(gid);const k=g.id==='sp'?kits[c.n]:kits[c.id];
+  const ct=ctier(g,c.n),b=g.b[c.n],teams=teamPool(g).filter(t=>t.slots.some(s=>s.includes(c.n)));
+  const tabs=[['kit','Kit'],['build','Build'],['times','Times'],['cons',g.id==='zzz'?'Mindscapes':g.id==='wuwa'?'Sequências':'Psyche']];
+  const det=(n,d)=>`<details class="sk"><summary>${esc(n)}</summary><p>${esc(d||'')}</p></details>`;
+  let kit='<p class="mut">Kit ainda não disponível pra esse personagem.</p>',cons='<p class="mut">Sem dados.</p>';
+  if(k&&g.id==='zzz'){kit=`${k.core&&k.core.length?`<h4>Core Passive</h4>${k.core.map(([n,d])=>det(n,d)).join('')}`:''}${Object.entries(SKL.zzz).map(([key,lab])=>(k.sk[key]||[]).length?`<h4>${lab}</h4>${k.sk[key].map(([n,d])=>det(n,d)).join('')}`:'').join('')}`;cons=(k.tal||[]).map(([n,d],i)=>det(`M${i+1} · ${n}`,d)).join('')}
+  if(k&&g.id==='wuwa'){kit=(k.sk||[]).map(([n,d])=>det(n,d)).join('');cons=(k.ch||[]).map(([n,d],i)=>det(`S${i+1} · ${n}`,d)).join('')}
+  if(k&&g.id==='sp'){kit=(k.sk||[]).map(s=>det(`${s[0]} · ${s[1]}`,s[3]||s[2])).join('');cons=(k.ps||[]).map(([n,d],i)=>det(`P${i+1} · ${n}`,d)).join('')}
+  const pane={kit:kit+`<p class="note">Textos do jogo em inglês (nanoka.cc / SP Everness).</p>`,build:b?`<div class="bbody">${buildBody(g,c.n,b,false)}</div><a class="srclink" href="${b.src}" target="_blank" rel="noopener">Ver no Prydwen</a>`:'<p class="mut">Sem build publicada ainda.</p>',
+    times:teams.length?`<div class="tlist">${teams.map(t=>teamRow(g,resolve(g,t))).join('')}</div>`:'<p class="mut">Não aparece nos times da tier list.</p>',cons};
+  const has=owned(g,c.id);
+  modal(`<div class="fh" style="--ec:${elCol(g,c)}">${pic(g,c,elCol(g,c))}<div><h2>${esc(c.n)}</h2>
+  <p class="facts"><span>${esc(g.rlabel[c.r]||c.r)}</span><span class="elt">${elIco(g,c.e)}${esc((g.el[c.e]||[c.e])[0])}</span>${c.s?`<span>${esc(c.s)}</span>`:''}${k&&k.f?`<span>${esc(k.f)}</span>`:''}${ct?`<span>Tier <b>${esc(ct.tier)}</b> · ${esc(ct.role)}</span>`:''}${k&&k.tags&&k.tags.length?`<span>${k.tags.map(esc).join(', ')}</span>`:''}</p>
+  ${k&&k.bio?`<p class="bio">${esc(k.bio)}</p>`:''}
+  <button class="own ${has?'on':''}" data-fown="${gid}:${c.id}">${has?'Na sua conta':'Marcar como meu'}</button></div></div>
+  <div class="seg tabs2" role="tablist">${tabs.map(([kk,v])=>`<button data-ftab="${kk}" aria-pressed="${fichaTab===kk}">${v}</button>`).join('')}</div>
+  <div class="fbody">${pane[fichaTab]}</div>`,{gid,id});
+}
+let modalCtx=null;
+function modal(html,ctx){
+  modalCtx=ctx||null;let m=document.getElementById('modal');
+  if(!m){m=document.createElement('div');m.id='modal';m.innerHTML='<div class="mbg" data-close></div><div class="mbox" role="dialog" aria-modal="true"><button class="mx" data-close aria-label="Fechar">×</button><div class="mc"></div></div>';document.body.appendChild(m)}
+  m.querySelector('.mc').innerHTML=html;m.hidden=false;document.body.style.overflow='hidden';m.querySelector('.mx').focus();
+}
+function closeModal(){const m=document.getElementById('modal');if(m){m.hidden=true;document.body.style.overflow=''}modalCtx=null}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-info]')){e.preventDefault();e.target.click()}});
+
+/* ---------- Atualizar, exportar, importar ---------- */
+function refreshData(){sessionStorage.setItem('pg-bust',String(Date.now()));location.reload()}
+function exportState(){const txt=JSON.stringify({app:'planejador-gacha',v:1,state:st});modal(`<h2>Exportar marcações</h2><p class="mut">Copie o texto abaixo e cole em "Importar" no outro navegador ou aparelho.</p><textarea class="ta" readonly>${esc(txt)}</textarea><div class="sact"><button class="pri" data-copyta>Copiar</button></div>`)}
+function importState(){modal(`<h2>Importar marcações</h2><p class="mut">Cole aqui o texto exportado (do app antigo ou de outro aparelho). Substitui as marcações atuais.</p><textarea class="ta" id="impta" placeholder='{"app":"planejador-gacha",...}'></textarea><div class="sact"><button class="pri" data-doimport>Importar</button></div><p id="impmsg" class="smsg"></p>`)}
+function doImport(){const v=document.getElementById('impta').value;let j;try{j=JSON.parse(v)}catch(e){document.getElementById('impmsg').textContent='Texto inválido: copie de novo o conteúdo inteiro.';return}
+  const s=j.state||j;if(!s.own){document.getElementById('impmsg').textContent='Esse texto não tem marcações do planejador.';return}
+  st={...st,...s};for(const g of G.games)if(!st.own[g.id])st.own[g.id]=g.def.slice();save();closeModal();render()}
+
+
+/* ---------- Builds ---------- */
+const skName=(g,k)=>{const s=g.bl.skills.find(x=>x[0]===k);return s?s[1]:k};
+function buildBody(g,n,b,compact){
+  const L=g.bl;
+  const row=(l,v)=>v?`<div class="br"><span class="bl">${esc(l)}</span><span>${v}</span></div>`:'';
+  return `${row(L.w,b.w.map((w,i)=>`${i?'':'<b>'}${esc(w)}${i?'':'</b>'}`).join(' · '))}
+  ${row(L.set,b.set.map(esc).join('<br>'))}
+  ${compact?'':row(L.x||'',b.x?esc(b.x):'')}
+  ${row(L.main,esc(b.main))}
+  ${compact?'':row('Substats',esc(b.sub))}
+  ${row('Skills (prioridade)',b.sk.map(k=>esc(skName(g,k))).join(' › '))}
+  ${!compact&&b.note?row('Nota',esc(b.note)):''}`;
+}
+function viewBuilds(g){
+  const names=Object.keys(g.b);
+  names.sort((a,b)=>(hasName(g,b)?1:0)-(hasName(g,a)?1:0));
+  return `<p class="lead">Builds recomendadas pelo Prydwen. Os seus aparecem primeiro.</p>
+  <div class="builds">${names.map(n=>{const c=byName(g,n),b=g.b[n],has=hasName(g,n);return `<article class="bcard ${has?'':'no'}" style="--ec:${c?elCol(g,c):'#666'}">
+    <header>${pic(g,c,c?elCol(g,c):'#666')}<div><h3>${esc(n)}</h3><div class="mut elt">${c?elIco(g,c.e)+esc((g.el[c.e]||[c.e])[0]):''}${c&&c.s?' · '+esc(c.s):''}</div>${has?'<span class="pill on">Na conta</span>':'<span class="pill">Não tem</span>'}</div></header>
+    <div class="bbody">${buildBody(g,n,b,false)}</div>
+    <a class="srclink" href="${b.src}" target="_blank" rel="noopener">Ver no Prydwen ↗</a></article>`}).join('')}</div>
+  ${g.bmiss.length?`<p class="note">Sem build publicada ainda: ${g.bmiss.map(esc).join(', ')}.</p>`:''}`;
+}
+
+
+/* ---------- Banco de dados / materiais ---------- */
+const DB=g=>window.GDB&&GDB[g.id];
+const nf=n=>n.toLocaleString('pt-BR');
+function addC(m,list,k=1){for(const[id,a]of list)m[id]=(m[id]||0)+a*k}
+function costFor(g,c,e){
+  const d=DB(g);if(!d||!c)return null;const cd=d.chars[c.n];if(!cd)return {miss:true,m:{}};
+  const m={};
+  for(const[L,it]of cd.bt)if(e.c.lv<=L&&L<e.t.lv)addC(m,it);
+  for(const k in cd.sk){const a=e.c.s[k]||1,b=e.t.s[k]||1;for(const[L,it]of cd.sk[k])if(a<L&&L<=b)addC(m,it)}
+  let wmiss=false;const b=g.b[c.n];const mn=b&&b.w[0]&&d.mots[b.w[0]];
+  if(mn){for(const[L,it]of mn.bt)if(e.c.wp<=L&&L<e.t.wp)addC(m,it)}else if(e.c.wp<e.t.wp)wmiss=true;
+  return {m,wmiss};
+}
+function matList(g,m,inv,editable){
+  const d=DB(g);const ids=Object.keys(m).sort((a,b)=>(a==='1'?-1:b==='1'?1:(d.mat[b]?.[1]||0)-(d.mat[a]?.[1]||0)));
+  if(!ids.length)return '<p class="mut small">Nada a gastar pra essa meta.</p>';
+  return `<div class="mats">${ids.map(id=>{const info=d.mat[id]||[id,1,''];const have=inv?(inv[id]||0):0;const falta=Math.max(0,m[id]-have);return `<div class="mat r${info[1]}" title="${esc(info[0])}">
+    <span class="mi">${d.icons[id]?`<img src="${d.icons[id]}" alt="">`:''}</span>
+    <span class="mn">${esc(info[0])}</span><b>${nf(m[id])}</b>
+    ${editable?`<label class="inv"><span>tenho</span><input type="number" min="0" inputmode="numeric" data-inv="${id}" value="${have}" aria-label="Quantidade de ${esc(info[0])} que tenho"></label><em class="${falta?'':'ok'}">${falta?'falta '+nf(falta):'✓'}</em>`:''}</div>`}).join('')}</div>`;
+}
+let iq='',ity='all',ilim=120;
+function viewItens(g){
+  const d=DB(g);const types=[...new Set(d.items.map(i=>i[2]))].sort();
+  let L=d.items.filter(i=>(ity==='all'||i[2]===ity)&&(!iq||(i[1]+' '+i[4]).toLowerCase().includes(iq)));
+  const tot=L.length;L=L.slice(0,ilim);
+  return `<p class="lead">Banco de itens completo do jogo (${nf(d.items.length)} itens). Fonte: SP Everness Database.</p>
+  <div class="tools"><input id="iq" type="search" placeholder="Buscar item ou efeito" value="${esc(iq)}" aria-label="Buscar item">
+  <select id="ity" aria-label="Tipo">${['all',...types].map(t=>`<option value="${esc(t)}" ${ity===t?'selected':''}>${t==='all'?'Todos os tipos':esc(t)}</option>`).join('')}</select>
+  <span class="mut">${nf(tot)} resultados</span></div>
+  <div class="ilist">${L.map(i=>`<article class="irow r${i[3]}"><span class="mi">${d.icons[i[0]]?`<img src="${d.icons[i[0]]}" alt="">`:''}</span><div><div class="it"><b>${esc(i[1])}</b><span class="pill">${esc(i[2])}</span>${i[3]?`<span class="stars">${'★'.repeat(i[3])}</span>`:''}</div>${i[4]?`<p>${esc(i[4])}</p>`:''}${i[5]?`<p class="mut small">Onde obter: ${esc(i[5])}</p>`:''}</div></article>`).join('')}</div>
+  ${tot>ilim?`<button class="more" data-more>Mostrar mais (${nf(tot-ilim)} restantes)</button>`:''}`;
+}
+
+const DIGT={"0":[0.0,0.0,0.1,0.44,0.71,0.71,0.46,0.11,0.01,0.0,0.0,0.13,0.67,0.96,0.86,0.86,0.96,0.69,0.14,0.0,0.06,0.51,0.95,0.62,0.24,0.24,0.6,0.95,0.54,0.06,0.2,0.83,0.77,0.13,0.01,0.01,0.12,0.75,0.86,0.21,0.36,0.99,0.45,0.04,0.02,0.02,0.04,0.42,0.99,0.39,0.55,0.93,0.29,0.03,0.03,0.03,0.03,0.28,0.91,0.59,0.68,0.84,0.23,0.04,0.04,0.04,0.04,0.22,0.82,0.71,0.74,0.8,0.2,0.05,0.05,0.05,0.05,0.19,0.78,0.77,0.76,0.79,0.21,0.07,0.07,0.07,0.07,0.2,0.76,0.8,0.72,0.82,0.24,0.07,0.07,0.07,0.07,0.22,0.8,0.75,0.64,0.89,0.29,0.09,0.09,0.09,0.09,0.28,0.87,0.67,0.49,0.98,0.4,0.11,0.11,0.11,0.11,0.38,0.97,0.52,0.33,0.95,0.63,0.15,0.12,0.12,0.14,0.6,0.96,0.35,0.2,0.72,0.92,0.38,0.11,0.1,0.37,0.91,0.75,0.22,0.13,0.38,0.89,0.88,0.67,0.66,0.87,0.91,0.4,0.13,0.13,0.14,0.41,0.89,1.0,1.0,0.91,0.44,0.14,0.13],"1":[0.0,0.0,0.02,0.06,0.22,0.39,0.55,0.55,0.43,0.28,0.02,0.11,0.28,0.57,0.84,0.98,0.98,1.0,0.78,0.5,0.38,0.62,0.85,0.95,0.79,0.75,0.83,0.96,0.78,0.5,0.96,0.89,0.75,0.51,0.25,0.31,0.68,0.92,0.78,0.51,0.64,0.45,0.23,0.05,0.02,0.24,0.68,0.92,0.78,0.51,0.14,0.08,0.03,0.03,0.03,0.25,0.69,0.92,0.78,0.52,0.04,0.04,0.04,0.04,0.04,0.26,0.69,0.92,0.78,0.52,0.05,0.05,0.05,0.05,0.05,0.26,0.69,0.92,0.79,0.52,0.07,0.07,0.07,0.07,0.06,0.27,0.69,0.92,0.79,0.53,0.08,0.07,0.07,0.07,0.06,0.28,0.7,0.92,0.79,0.53,0.09,0.09,0.09,0.09,0.08,0.29,0.7,0.92,0.79,0.54,0.11,0.1,0.1,0.1,0.09,0.3,0.7,0.92,0.8,0.54,0.11,0.11,0.11,0.11,0.1,0.3,0.7,0.93,0.8,0.55,0.12,0.12,0.12,0.12,0.1,0.3,0.71,0.93,0.8,0.55,0.13,0.12,0.12,0.12,0.11,0.31,0.71,0.93,0.8,0.55,0.13,0.13,0.13,0.13,0.11,0.31,0.71,0.93,0.8,0.55],"2":[0.0,0.02,0.15,0.43,0.66,0.7,0.52,0.22,0.04,0.0,0.02,0.25,0.77,0.93,0.84,0.83,0.91,0.87,0.4,0.04,0.12,0.69,0.91,0.55,0.23,0.2,0.43,0.82,0.86,0.23,0.28,0.95,0.62,0.1,0.01,0.01,0.04,0.45,0.94,0.48,0.33,0.77,0.37,0.02,0.02,0.02,0.02,0.3,0.86,0.63,0.13,0.23,0.12,0.03,0.03,0.03,0.03,0.35,0.89,0.58,0.04,0.04,0.04,0.04,0.04,0.04,0.09,0.57,0.96,0.36,0.05,0.05,0.05,0.05,0.05,0.06,0.37,0.89,0.7,0.16,0.07,0.07,0.07,0.07,0.08,0.3,0.86,0.82,0.29,0.07,0.08,0.08,0.08,0.07,0.25,0.81,0.86,0.38,0.08,0.07,0.09,0.09,0.09,0.22,0.73,0.89,0.46,0.11,0.09,0.09,0.11,0.1,0.22,0.66,0.91,0.52,0.13,0.1,0.1,0.1,0.11,0.2,0.61,0.91,0.59,0.17,0.11,0.11,0.11,0.11,0.17,0.58,0.91,0.65,0.2,0.09,0.1,0.1,0.1,0.1,0.43,0.94,0.99,0.84,0.74,0.73,0.73,0.73,0.73,0.64,0.54,1.0,1.0,1.0,0.99,0.99,0.99,0.99,0.99,0.87],"3":[0.0,0.02,0.13,0.39,0.65,0.71,0.58,0.3,0.07,0.0,0.02,0.24,0.75,0.94,0.86,0.83,0.9,0.93,0.54,0.09,0.11,0.7,0.92,0.58,0.26,0.19,0.37,0.76,0.95,0.36,0.26,0.96,0.65,0.11,0.01,0.01,0.02,0.37,0.9,0.67,0.18,0.5,0.26,0.02,0.02,0.02,0.02,0.25,0.82,0.78,0.04,0.05,0.04,0.03,0.03,0.03,0.03,0.34,0.89,0.66,0.04,0.04,0.04,0.03,0.03,0.05,0.27,0.73,0.92,0.34,0.05,0.05,0.05,0.2,0.71,0.85,0.91,0.83,0.41,0.09,0.07,0.07,0.06,0.22,0.76,0.88,0.91,0.87,0.56,0.18,0.08,0.08,0.07,0.06,0.06,0.1,0.28,0.65,0.96,0.68,0.09,0.09,0.09,0.09,0.09,0.09,0.09,0.19,0.74,0.99,0.26,0.32,0.18,0.1,0.1,0.1,0.1,0.1,0.61,0.99,0.53,0.81,0.41,0.11,0.11,0.11,0.11,0.14,0.66,1.0,0.4,0.98,0.75,0.28,0.11,0.1,0.14,0.43,0.88,0.89,0.19,0.66,0.97,0.84,0.65,0.61,0.73,0.9,0.94,0.45,0.13,0.21,0.55,0.9,0.98,0.98,0.98,0.8,0.39,0.15],"4":[0.0,0.0,0.0,0.0,0.0,0.08,0.6,0.59,0.18,0.0,0.0,0.0,0.0,0.0,0.03,0.44,0.94,0.9,0.33,0.0,0.0,0.0,0.0,0.01,0.2,0.78,0.96,0.9,0.33,0.0,0.01,0.01,0.01,0.06,0.54,0.88,0.72,0.89,0.34,0.01,0.02,0.02,0.02,0.24,0.87,0.61,0.48,0.88,0.34,0.02,0.03,0.03,0.05,0.61,0.83,0.26,0.42,0.89,0.35,0.03,0.04,0.04,0.3,0.85,0.52,0.07,0.42,0.89,0.35,0.04,0.05,0.12,0.68,0.79,0.15,0.04,0.42,0.89,0.36,0.04,0.08,0.44,0.9,0.41,0.06,0.06,0.43,0.89,0.36,0.06,0.24,0.79,0.73,0.13,0.07,0.07,0.43,0.89,0.37,0.06,0.55,0.96,0.55,0.29,0.28,0.28,0.61,0.93,0.53,0.28,0.82,0.97,0.86,0.82,0.82,0.82,0.96,1.0,0.91,0.82,0.55,0.65,0.65,0.65,0.65,0.65,0.83,1.0,0.81,0.65,0.18,0.2,0.2,0.2,0.2,0.19,0.54,0.93,0.48,0.19,0.12,0.12,0.12,0.12,0.12,0.11,0.47,0.89,0.39,0.11,0.13,0.13,0.13,0.13,0.13,0.12,0.47,0.89,0.39,0.12],"5":[0.04,0.36,0.55,0.55,0.55,0.55,0.55,0.55,0.53,0.1,0.11,0.72,0.97,0.89,0.88,0.88,0.88,0.88,0.85,0.17,0.14,0.8,0.79,0.4,0.3,0.3,0.3,0.3,0.29,0.06,0.17,0.88,0.66,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.2,0.95,0.59,0.06,0.0,0.0,0.0,0.0,0.0,0.0,0.25,1.0,0.54,0.09,0.24,0.29,0.16,0.03,0.02,0.02,0.34,1.0,0.72,0.67,0.85,0.87,0.8,0.54,0.14,0.02,0.43,0.99,0.94,0.76,0.58,0.63,0.88,0.95,0.62,0.12,0.26,0.55,0.37,0.11,0.07,0.07,0.24,0.75,0.98,0.38,0.06,0.06,0.06,0.06,0.06,0.06,0.06,0.39,0.91,0.68,0.07,0.07,0.08,0.08,0.08,0.08,0.07,0.27,0.82,0.82,0.22,0.27,0.15,0.09,0.09,0.09,0.09,0.28,0.82,0.81,0.5,0.75,0.36,0.09,0.1,0.1,0.1,0.41,0.91,0.66,0.41,0.97,0.71,0.24,0.1,0.1,0.27,0.74,0.95,0.39,0.19,0.69,0.96,0.82,0.64,0.65,0.83,0.96,0.63,0.18,0.11,0.21,0.58,0.92,0.98,0.98,0.91,0.54,0.19,0.11],"6":[0.0,0.0,0.05,0.26,0.57,0.71,0.62,0.36,0.1,0.01,0.0,0.08,0.48,0.9,0.9,0.83,0.88,0.95,0.66,0.15,0.03,0.37,0.89,0.77,0.38,0.21,0.32,0.69,0.96,0.56,0.13,0.71,0.83,0.28,0.03,0.01,0.01,0.22,0.78,0.88,0.25,0.92,0.56,0.07,0.02,0.02,0.02,0.05,0.3,0.43,0.44,0.91,0.4,0.03,0.14,0.25,0.18,0.06,0.03,0.03,0.59,0.85,0.38,0.45,0.77,0.85,0.82,0.66,0.25,0.05,0.68,0.88,0.75,0.9,0.75,0.63,0.79,0.95,0.84,0.26,0.73,1.0,0.91,0.48,0.12,0.08,0.13,0.51,0.93,0.74,0.72,1.0,0.63,0.14,0.07,0.07,0.07,0.15,0.72,0.98,0.65,0.95,0.46,0.08,0.09,0.09,0.09,0.08,0.59,0.98,0.52,0.95,0.46,0.09,0.1,0.1,0.1,0.1,0.6,0.98,0.34,0.95,0.62,0.16,0.11,0.11,0.11,0.2,0.73,0.97,0.2,0.74,0.89,0.45,0.14,0.1,0.17,0.55,0.93,0.74,0.13,0.38,0.87,0.9,0.71,0.62,0.75,0.93,0.87,0.34,0.13,0.14,0.37,0.79,0.97,0.97,0.96,0.75,0.33,0.13],"7":[0.54,0.55,0.55,0.55,0.55,0.55,0.55,0.55,0.55,0.55,0.86,0.87,0.87,0.87,0.87,0.87,0.87,0.87,0.97,1.0,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.43,0.89,0.95,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.46,0.93,0.65,0.0,0.0,0.0,0.0,0.0,0.0,0.17,0.76,0.92,0.25,0.02,0.02,0.02,0.02,0.02,0.03,0.49,0.93,0.61,0.08,0.03,0.03,0.03,0.03,0.02,0.21,0.75,0.9,0.26,0.04,0.04,0.04,0.04,0.04,0.05,0.5,0.95,0.56,0.1,0.04,0.05,0.05,0.05,0.05,0.27,0.79,0.85,0.26,0.05,0.05,0.07,0.07,0.06,0.11,0.54,0.95,0.52,0.12,0.06,0.06,0.08,0.08,0.08,0.3,0.81,0.81,0.28,0.07,0.08,0.08,0.1,0.09,0.15,0.55,0.94,0.54,0.14,0.09,0.09,0.09,0.1,0.1,0.3,0.85,0.8,0.3,0.1,0.1,0.1,0.1,0.1,0.15,0.56,0.94,0.55,0.14,0.11,0.11,0.11,0.11,0.11,0.28,0.89,0.8,0.3,0.11,0.11,0.11,0.11,0.11,0.15,0.6,0.95,0.56,0.12,0.11,0.11,0.11,0.11,0.11],"8":[0.0,0.02,0.13,0.41,0.65,0.71,0.55,0.26,0.06,0.0,0.01,0.23,0.74,0.94,0.85,0.82,0.9,0.91,0.49,0.07,0.09,0.63,0.93,0.59,0.25,0.18,0.38,0.78,0.92,0.31,0.19,0.91,0.72,0.16,0.01,0.01,0.03,0.4,0.91,0.59,0.22,0.97,0.59,0.08,0.02,0.02,0.02,0.28,0.84,0.67,0.18,0.87,0.69,0.15,0.03,0.03,0.03,0.38,0.91,0.55,0.1,0.56,0.91,0.52,0.12,0.05,0.27,0.75,0.87,0.26,0.05,0.16,0.57,0.88,0.88,0.85,0.91,0.79,0.36,0.08,0.08,0.32,0.78,0.92,0.87,0.83,0.9,0.91,0.59,0.16,0.26,0.85,0.85,0.43,0.11,0.07,0.23,0.65,0.95,0.59,0.53,0.95,0.5,0.11,0.09,0.09,0.09,0.22,0.77,0.95,0.7,0.86,0.35,0.1,0.1,0.1,0.1,0.1,0.65,1.0,0.68,0.9,0.4,0.1,0.11,0.11,0.11,0.14,0.69,1.0,0.45,0.97,0.69,0.24,0.11,0.1,0.14,0.43,0.88,0.87,0.22,0.71,0.95,0.81,0.64,0.59,0.71,0.89,0.94,0.45,0.13,0.23,0.58,0.91,0.97,0.97,0.96,0.8,0.4,0.15],"9":[0.0,0.02,0.15,0.43,0.66,0.7,0.52,0.22,0.04,0.0,0.02,0.28,0.78,0.95,0.85,0.83,0.91,0.87,0.4,0.04,0.16,0.75,0.91,0.6,0.27,0.22,0.45,0.82,0.87,0.26,0.4,0.96,0.61,0.11,0.01,0.01,0.04,0.39,0.89,0.62,0.62,0.89,0.36,0.02,0.02,0.02,0.02,0.13,0.73,0.91,0.7,0.84,0.3,0.03,0.03,0.03,0.03,0.07,0.68,1.0,0.64,0.9,0.37,0.04,0.04,0.04,0.04,0.17,0.75,1.0,0.39,0.98,0.63,0.14,0.05,0.05,0.08,0.47,0.93,1.0,0.17,0.73,0.96,0.68,0.31,0.26,0.58,0.87,0.91,0.98,0.08,0.26,0.71,0.91,0.96,0.96,0.87,0.55,0.64,0.96,0.09,0.08,0.18,0.43,0.58,0.57,0.35,0.13,0.63,0.97,0.19,0.24,0.15,0.09,0.09,0.09,0.09,0.19,0.74,0.86,0.41,0.74,0.4,0.11,0.11,0.11,0.11,0.4,0.89,0.61,0.35,0.94,0.76,0.28,0.11,0.11,0.3,0.75,0.89,0.33,0.18,0.63,0.96,0.82,0.65,0.66,0.84,0.93,0.55,0.16,0.13,0.21,0.57,0.92,0.97,0.97,0.88,0.5,0.17,0.12]};
+/* ---------- Scanner de inventário (prints) ---------- */
+const SCAN={busy:false,res:[],msg:''};window.SCAN_=SCAN;
+async function loadImg(src){return new Promise((ok,err)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=err;i.src=src})}
+const iconCache={};
+async function iconPx(id,sz){const k=id+'@'+sz;if(iconCache[k])return iconCache[k];const d=GDB.sp;const im=await loadImg(d.icons[id]);const c=document.createElement('canvas');c.width=c.height=sz;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,sz,sz);return iconCache[k]=x.getImageData(0,0,sz,sz).data}
+function boxBlur(src,N,r){let a=Float32Array.from(src);const b=new Float32Array(a.length);for(let pass=0;pass<3;pass++){for(let y=0;y<N;y++)for(let x=0;x<N;x++)for(let ch=0;ch<3;ch++){let s=0,n=0;for(let k=-r;k<=r;k++){const xx=x+k;if(xx<0||xx>=N)continue;s+=a[(y*N+xx)*3+ch];n++}b[(y*N+x)*3+ch]=s/n}for(let y=0;y<N;y++)for(let x=0;x<N;x++)for(let ch=0;ch<3;ch++){let s=0,n=0;for(let k=-r;k<=r;k++){const yy=y+k;if(yy<0||yy>=N)continue;s+=b[(yy*N+x)*3+ch];n++}a[(y*N+x)*3+ch]=s/n}}return a}
+function sampleCrop(cv,x0,y0,w,h,N){const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(cv,x0,y0,w,h,0,0,N,N);const d=x.getImageData(0,0,N,N).data;const o=new Float32Array(N*N*3);for(let i=0;i<N*N;i++){o[i*3]=d[i*4];o[i*3+1]=d[i*4+1];o[i*3+2]=d[i*4+2]}return o}
+async function matchIcon(C,cands){
+  const N=40,bg=boxBlur(C,N,7),res=[];let cm=[0,0,0];for(let i=0;i<N*N;i++)for(let ch=0;ch<3;ch++)cm[ch]+=C[i*3+ch]/(N*N);
+  for(const id of cands){let best=-9;
+    for(const s of[.8,.9,1,1.1]){const sz=Math.round(N*s),ic=await iconPx(id,sz);
+      for(const dx of[-2,0,2])for(const dy of[-2,0,2]){const ox=((N-sz)>>1)+dx,oy=((N-sz)>>1)+dy;const comp=Float32Array.from(bg);
+        for(let y=Math.max(0,oy);y<Math.min(N,oy+sz);y++)for(let x=Math.max(0,ox);x<Math.min(N,ox+sz);x++){const p=((y-oy)*sz+(x-ox))*4,al=ic[p+3]/255;if(!al)continue;const q=(y*N+x)*3;for(let ch=0;ch<3;ch++)comp[q+ch]=ic[p+ch]*al+comp[q+ch]*(1-al)}
+        const m=[0,0,0];for(let i=0;i<N*N;i++)for(let ch=0;ch<3;ch++)m[ch]+=comp[i*3+ch]/(N*N);
+        let ab=0,aa=0,bb=0;for(let i=0;i<N*N;i++)for(let ch=0;ch<3;ch++){const a=comp[i*3+ch]-m[ch],b=C[i*3+ch]-cm[ch];ab+=a*b;aa+=a*a;bb+=b*b}
+        const sc=ab/Math.sqrt(aa*bb+1e-6);if(sc>best)best=sc}}
+    res.push([best,id])}
+  return res.sort((a,b)=>b[0]-a[0]);
+}
+function readDigits(px,W,c,p){
+  const x0=Math.round(c.cx-p*.32),x1=Math.round(c.cx+p*.32),y0=c.y0-1,y1=c.y1+2,w=x1-x0,h=y1-y0;
+  const reg=new Float32Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=((y0+y)*W+x0+x)*4;reg[y*w+x]=Math.min(px[i],px[i+1],px[i+2])}
+  const col=x=>{for(let y=0;y<h;y++)if(reg[y*w+x]>110)return true;return false};
+  let s='',x=0;
+  while(x<w){if(!col(x)){x++;continue}let e=x;while(e<w&&col(e))e++;
+    let r0=h,r1=-1;for(let y=0;y<h;y++)for(let xx=x;xx<e;xx++)if(reg[y*w+xx]>110){r0=Math.min(r0,y);r1=Math.max(r1,y)}
+    const gw=e-x,gh=r1-r0+1,v=new Float32Array(160);
+    for(let yy=0;yy<16;yy++)for(let xx=0;xx<10;xx++){const sx=Math.min(gw-1,Math.max(0,(xx+.5)*gw/10-.5)),sy=Math.min(gh-1,Math.max(0,(yy+.5)*gh/16-.5));const X0=Math.floor(sx),Y0=Math.floor(sy),X1=Math.min(gw-1,X0+1),Y1=Math.min(gh-1,Y0+1),fx=sx-X0,fy=sy-Y0;const g=(X,Y)=>reg[(r0+Y)*w+x+X];v[yy*10+xx]=(g(X0,Y0)*(1-fx)+g(X1,Y0)*fx)*(1-fy)+(g(X0,Y1)*(1-fx)+g(X1,Y1)*fx)*fy}
+    let mn=1e9,mx=-1e9;for(const t of v){mn=Math.min(mn,t);mx=Math.max(mx,t)}for(let i=0;i<160;i++)v[i]=(v[i]-mn)/(mx-mn+1e-6);
+    let bd='?',be=1e9;for(const d in DIGT){let e2=0;const t=DIGT[d];for(let i=0;i<160;i++)e2+=(t[i]-v[i])**2;if(e2<be){be=e2;bd=d}}
+    s+=bd;x=e}
+  return parseInt(s,10);
+}
+function findCells(px,W,H){
+  const mn=new Uint8Array(W*H),lum=new Float32Array(W*H);for(let i=0;i<W*H;i++){const r=px[i*4],g=px[i*4+1],b=px[i*4+2];mn[i]=Math.min(r,g,b);lum[i]=(r+g+b)/3}
+  const wh=new Uint8Array(W*H),xl=Math.floor(W*.7),yl=Math.floor(H*.08);
+  for(let y=yl;y<H;y++)for(let x=0;x<xl;x++)if(mn[y*W+x]>140)wh[y*W+x]=1;
+  const lab=new Int32Array(W*H),blobs=[],st=[];let n=0;
+  for(let i=0;i<W*H;i++){if(!wh[i]||lab[i])continue;n++;let x0=1e9,y0=1e9,x1=-1,y1=-1;st.push(i);lab[i]=n;
+    while(st.length){const j=st.pop(),x=j%W,y=(j-x)/W;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+      for(const k of[j-1,j+1,j-W,j+W]){if(k<0||k>=W*H)continue;if((k===j-1&&x===0)||(k===j+1&&x===W-1))continue;if(wh[k]&&!lab[k]){lab[k]=n;st.push(k)}}}
+    const h=y1-y0+1,w=x1-x0+1;if(!(h>W*.007&&h<W*.016&&w<h))continue;
+    let s=0,c=0;for(let y=Math.max(0,y0-4);y<Math.min(H,y1+5);y++)for(let x=Math.max(0,x0-4);x<Math.min(W,x1+5);x++){const k=y*W+x;if(!wh[k]){s+=lum[k];c++}}
+    if(c&&s/c>75)continue;blobs.push({x0,y0,x1:x1+1,y1:y1+1})}
+  blobs.sort((a,b)=>Math.round(a.y1/6)-Math.round(b.y1/6)||a.x0-b.x0);
+  const nums=[];for(const b of blobs){const g=nums[nums.length-1];if(g&&Math.abs(g.y1-b.y1)<=3&&b.x0-g.x1<(b.y1-b.y0)*.6){g.x1=b.x1;g.y0=Math.min(g.y0,b.y0)}else nums.push({...b})}
+  const cand=[];for(const nb of nums){const cx=(nb.x0+nb.x1)/2;let s=0,c=0;for(let y=nb.y0;y<=nb.y1;y++)for(let x=Math.max(0,Math.round(cx-W*.025));x<Math.min(W,Math.round(cx+W*.025));x++){const k=y*W+x;if(mn[k]<100){s+=lum[k];c++}}if(c&&s/c>=22&&s/c<=44)cand.push({...nb,cx,y0:nb.y0,y1:nb.y1-1})}
+  const rows=[];for(const c of cand){let r=rows.find(r=>Math.abs(r.y-c.y1)<=2);if(!r){r={y:c.y1,c:[]};rows.push(r)}r.c.push(c)}
+  const diffs=[];for(const r of rows){const xs=r.c.map(c=>c.cx).sort((a,b)=>a-b);for(let i=1;i<xs.length;i++){const d=xs[i]-xs[i-1];if(d>W*.05&&d<W*.12)diffs.push(d)}}
+  if(!diffs.length)return{cells:[],p:0};diffs.sort((a,b)=>a-b);const p=diffs[diffs.length>>1];
+  const anchor=rows.reduce((a,b)=>b.c.length>a.c.length?b:a);if(anchor.c.length<2)return{cells:[],p};
+  const x0=Math.min(...anchor.c.map(c=>c.cx)),rp=p*1.153,al=(v,q)=>Math.abs(v/q-Math.round(v/q))<.08;
+  const good=rows.filter(r=>r.c.every(c=>al(c.cx-x0,p))&&al(r.y-anchor.y,rp)).sort((a,b)=>a.y-b.y);
+  return{cells:good.flatMap(r=>r.c.sort((a,b)=>a.cx-b.cx)),p};
+}
+function rarityAt(px,W,c,p){let r=0,g=0,b=0,n=0;const y=Math.round(c.y1-p*.22);for(let yy=y-3;yy<y+3;yy++)for(let x=Math.round(c.cx-p*.42);x<Math.round(c.cx-p*.30);x++){const i=(yy*W+x)*4;r+=px[i];g+=px[i+1];b+=px[i+2];n++}r/=n*255;g/=n*255;b/=n*255;
+  const mx=Math.max(r,g,b),mi=Math.min(r,g,b),s=mx?(mx-mi)/mx:0;if(s<.15)return 1;let h=mx===r?((g-b)/(mx-mi))%6:mx===g?(b-r)/(mx-mi)+2:(r-g)/(mx-mi)+4;h=(h*60+360)%360;return h<60||h>=330?5:h<180?2:h<240?3:4}
+async function scanImage(src){
+  const im=await loadImg(src);const cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;const x=cv.getContext('2d');x.drawImage(im,0,0);
+  const W=cv.width,H=cv.height,px=x.getImageData(0,0,W,H).data;const{cells,p}=findCells(px,W,H);const d=GDB.sp,out=[];
+  for(const c of cells){const qty=readDigits(px,W,c,p),r=rarityAt(px,W,c,p);const cands=Object.keys(d.icons).filter(id=>(d.mat[id]||[])[1]===r);
+    const bx=Math.round(c.cx-p*.44),by=Math.round(c.y1-p*1.04),bw=Math.round(p*.88),bh=Math.round(p*.89);
+    const th=document.createElement('canvas');th.width=th.height=56;th.getContext('2d').drawImage(cv,bx,by,bw,bh,0,0,56,56);
+    let id=null,score=0,r2=0;if(cands.length){const m=await matchIcon(sampleCrop(cv,bx,by,bw,bh,40),cands);const[s1,i1]=m[0],s2=m[1]?m[1][0]:0;score=s1;r2=s2;if((s1>=.77&&s1-s2>=.03)||(s1>=.72&&s1-s2>=.15))id=i1}
+    out.push({id,qty:isNaN(qty)?0:qty,r,thumb:th.toDataURL(),score,r2,on:!!id})}
+  return out;
+}
+async function scanFiles(files){
+  if(!files.length)return;SCAN.busy=true;SCAN.msg='Lendo '+files.length+' print(s)…';render();
+  try{for(const f of files){const url=URL.createObjectURL(f);const r=await scanImage(url);URL.revokeObjectURL(url);SCAN.res.push(...r)}
+    const ok=SCAN.res.filter(r=>r.id).length;SCAN.msg=`${SCAN.res.length} itens lidos, ${ok} reconhecidos como materiais do planejador.`}
+  catch(e){SCAN.msg='Não consegui ler esse print. Use print da tela inteira do inventário.'}
+  SCAN.busy=false;render();
+}
+function viewScan(g){
+  const d=GDB.sp;const opts=r=>Object.keys(d.icons).filter(id=>(d.mat[id]||[])[1]===r).sort((a,b)=>d.mat[a][0].localeCompare(d.mat[b][0]));
+  return `<section class="scan"><div class="scanh"><div><h2 class="sec" style="margin-top:0">Importar do jogo</h2>
+  <p class="mut">Com o app <b>SP Scanner</b> no PC: F8 no inventário e F9 nos personagens. Depois é só apertar Ctrl+V aqui. Sem o app, cole prints do inventário que eu leio do mesmo jeito.</p></div>
+  <label class="drop" id="sdrop"><input type="file" id="sfile" accept="image/*" multiple hidden>${SCAN.busy?'Lendo…':'Ctrl+V pra colar o resultado do scanner ou um print'}</label></div>
+  ${SCAN.msg?`<p class="smsg">${esc(SCAN.msg)}</p>`:''}
+  ${SCAN.res.length?`${(()=>{const row=(r,i)=>`<div class="sr ${r.on?'':'off'}"><input type="checkbox" data-son="${i}" ${r.on?'checked':''} aria-label="Usar este item"><img src="${r.thumb}" alt="">
+    <select data-sid="${i}" aria-label="Item"><option value="">Não é material do plano</option>${opts(r.r).map(id=>`<option value="${id}" ${r.id===id?'selected':''}>${esc(d.mat[id][0])}</option>`).join('')}</select>
+    <input type="number" min="0" data-sq="${i}" value="${r.qty}" aria-label="Quantidade"></div>`;const L=SCAN.res.map((r,i)=>[r,i]),ok=L.filter(([r])=>r.id),no=L.filter(([r])=>!r.id);return `<div class="sres">${ok.map(([r,i])=>row(r,i)).join('')}</div>${no.length?`<details class="sun"><summary>${no.length} itens não reconhecidos (livros de EXP, objetos de valor etc.). Abra pra corrigir se algum for material.</summary><div class="sres">${no.map(([r,i])=>row(r,i)).join('')}</div></details>`:''}`})()}
+  <div class="sact"><button data-sapply class="pri">Aplicar no inventário (${SCAN.res.filter(r=>r.on&&r.id).length})</button><button data-sclear>Limpar</button></div>`:''}
+  </section>`;
+}
+
+/* ---------- Planejador ---------- */
+const PRE={zzz:{jog:[50,7,3],rec:[60,9,6]},wuwa:{jog:[80,6,0],rec:[90,6,0]},sp:{jog:[60,6,0],rec:[70,7,0]}};
+const PRE_TOP={zzz:[12,12],wuwa:[10,10,8],sp:[10,10]};
+const PRESETS=[['jog','Jogável'],['rec','Recomendado'],['max','Máximo']];
+function skillOrder(g,c){const b=c&&g.b[c.n];return b?b.sk:g.bl.skills.map(s=>s[0])}
+function makePreset(g,c,kind){
+  const L=g.bl,o={lv:L.lvmax,wp:L.wmax,s:{},core:L.core?6:0};
+  if(kind==='max'){L.skills.forEach(([k])=>o.s[k]=L.smax);return o}
+  const p=PRE[g.id][kind];o.lv=p[0];o.wp=p[0];o.core=L.core?p[2]:0;
+  const ord=skillOrder(g,c);L.skills.forEach(([k])=>o.s[k]=p[1]);
+  if(kind==='rec')(PRE_TOP[g.id]||[]).forEach((v,i)=>{if(ord[i])o.s[ord[i]]=v});
+  return o;
+}
+function blank(g){const o={lv:1,wp:1,s:{},core:0};g.bl.skills.forEach(([k])=>o.s[k]=1);return o}
+let selPlan=null;
+function planOf(g){
+  st.plan=st.plan||{};
+  if(!st.plan[g.id]){st.plan[g.id]={};g.asc.prio.forEach(([n])=>{const c=byName(g,n);if(c&&owned(g,c.id))st.plan[g.id][c.id]={c:blank(g),t:makePreset(g,c,'rec')}});save()}
+  return st.plan[g.id];
+}
+function dims(g,e){
+  const L=g.bl,d=[['Nível',e.c.lv,e.t.lv],[L.wl,e.c.wp,e.t.wp]];
+  const sc=L.skills.reduce((a,[k])=>a+Math.min(e.c.s[k]||1,e.t.s[k]||1),0),stt=L.skills.reduce((a,[k])=>a+(e.t.s[k]||1),0);
+  d.push(['Skills',sc,stt]);if(L.core)d.push([L.core[0],Math.min(e.c.core,e.t.core),e.t.core]);
+  return d;
+}
+function pct(g,e){const d=dims(g,e).filter(x=>x[2]>0);return Math.round(100*d.reduce((a,[,c,t])=>a+Math.min(c,t)/t,0)/d.length)}
+function planIds(g,plan){const order=g.asc.prio.map(p=>p[0]);return Object.keys(plan).sort((a,b)=>{const na=(g.chars.find(c=>c.id===a)||{}).n,nb=(g.chars.find(c=>c.id===b)||{}).n;const ia=order.indexOf(na),ib=order.indexOf(nb);return (ia<0?99:ia)-(ib<0?99:ib)})}
+function tasks(g,plan){
+  const L=g.bl,out=[];const ids=planIds(g,plan);
+  for(const id of ids){const c=g.chars.find(x=>x.id===id),e=plan[id];if(!c)continue;
+    if(e.c.lv<e.t.lv)out.push([c,`Nível ${e.c.lv} → ${e.t.lv}`]);
+    if(e.c.wp<e.t.wp)out.push([c,`${L.wl} ${e.c.wp} → ${e.t.wp}`]);
+    for(const k of skillOrder(g,c)){const a=e.c.s[k]||1,b=e.t.s[k]||1;if(a<b)out.push([c,`${skName(g,k)} ${a} → ${b}`])}
+    if(L.core&&e.c.core<e.t.core)out.push([c,`${L.core[0]} ${L.core[1][e.c.core]} → ${L.core[1][e.t.core]}`]);
+  }
+  return out;
+}
+const numIn=(id,v,max,lab)=>`<input type="number" inputmode="numeric" id="${id}" min="1" max="${max}" value="${v}" aria-label="${esc(lab)}">`;
+function editor(g,c,e){
+  const L=g.bl,b=g.b[c.n];
+  const r=(lab,kc,kt,vc,vt,max)=>`<div class="er"><span>${esc(lab)}</span>${numIn(kc,vc,max,lab+' atual')}<i>→</i>${numIn(kt,vt,max,lab+' meta')}</div>`;
+  const coreSel=(id,v,lab)=>`<select id="${id}" aria-label="${lab}">${L.core[1].map((x,i)=>`<option value="${i}" ${v===i?'selected':''}>${x}</option>`).join('')}</select>`;
+  return `<div class="eh">${pic(g,c,elCol(g,c))}<div><h3>${esc(c.n)}</h3><div class="mut">${pct(g,e)}% da meta</div></div></div>
+  <div class="lbl">Meta rápida</div>
+  <div class="pres">${PRESETS.map(([k,v])=>`<button data-pre="${k}">${v}</button>`).join('')}</div>
+  <div class="ehead"><span></span><span>Atual</span><i></i><span>Meta</span></div>
+  ${r('Nível','p-c-lv','p-t-lv',e.c.lv,e.t.lv,L.lvmax)}
+  ${r(L.wl,'p-c-wp','p-t-wp',e.c.wp,e.t.wp,L.wmax)}
+  ${skillOrder(g,c).map(k=>r(skName(g,k),'p-c-s-'+k,'p-t-s-'+k,e.c.s[k]||1,e.t.s[k]||1,L.smax)).join('')}
+  ${L.core?`<div class="er"><span>${L.core[0]}</span>${coreSel('p-c-core',e.c.core,'Core atual')}<i>→</i>${coreSel('p-t-core',e.t.core,'Core meta')}</div>`:''}
+  <p class="mut small">Skills listadas na ordem de prioridade da build.</p>
+  ${(()=>{const r=costFor(g,c,e);if(!r)return '';if(r.miss)return '<p class="mut small">Sem dados de custo pra esse personagem ainda.</p>';return `<div class="lbl" style="margin-top:12px">Custo até a meta</div>${matList(g,r.m,null,false)}${r.wmiss?`<p class="mut small">Custo da arma não incluído (Motive não encontrado no banco).</p>`:''}`})()}
+  ${b?`<details class="ebuild" open><summary>Build</summary>${buildBody(g,c.n,b,true)}</details>`:'<p class="mut small">Sem build publicada ainda.</p>'}
+  <div class="eact"><button data-preall="rec">Recomendado em todos</button><button data-rm="${c.id}" class="ghost">Tirar do plano</button></div>`;
+}
+function viewPlano(g){
+  const plan=planOf(g),ids=planIds(g,plan);
+  if(!selPlan||!plan[selPlan])selPlan=ids[0]||null;
+  const cand=g.chars.filter(c=>owned(g,c.id)&&!plan[c.id]);
+  const sel=selPlan&&g.chars.find(c=>c.id===selPlan);
+  const tk=tasks(g,plan);
+  return `<div class="plan">
+  <aside class="side">${sel?editor(g,sel,plan[selPlan]):'<p class="mut">Adicione um personagem pra definir metas.</p>'}</aside>
+  <div class="pmain">
+    <div class="tools"><select id="padd" aria-label="Adicionar personagem"><option value="">+ Adicionar personagem da conta</option>${cand.map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('')}</select>
+    <span class="mut">Defina o nível atual e a meta de cada um na barra lateral.</span></div>
+    <div class="pcards">${ids.map(id=>{const c=g.chars.find(x=>x.id===id);if(!c)return '';const e=plan[id],p=pct(g,e);return `<button class="pcard" data-sel="${id}" aria-pressed="${id===selPlan}" style="--ec:${elCol(g,c)}">
+      ${pic(g,c,elCol(g,c))}<div class="pi"><div class="pt"><b>${esc(c.n)}</b><span class="pp">${p}%</span></div>
+      ${dims(g,e).map(([l,a,t])=>`<div class="bar2"><span>${esc(l)}</span><div class="trk"><i style="width:${t?Math.min(100,100*Math.min(a,t)/t):100}%"></i></div><em>${l===g.bl.core?.[0]?g.bl.core[1][a]+'/'+g.bl.core[1][t]:a+'/'+t}</em></div>`).join('')}</div></button>`}).join('')}</div>
+    ${g.id==='sp'&&DB(g)?viewScan(g):''}
+    ${DB(g)?(()=>{const tot={};let miss=[];for(const id of ids){const c=g.chars.find(x=>x.id===id);const r=costFor(g,c,plan[id]);if(r&&r.miss)miss.push(c.n);else if(r)addC(tot,Object.entries(r.m))}st.inv=st.inv||{};st.inv[g.id]=st.inv[g.id]||{};return `<h2 class="sec">Materiais pra todas as metas</h2><p class="mut">Digite quanto você tem de cada um pra ver o que falta farmar.</p>${matList(g,tot,st.inv[g.id],true)}${miss.length?`<p class="note">Sem dados de custo: ${miss.map(esc).join(', ')}.</p>`:''}`})():''}
+    <h2 class="sec">Próximos upgrades</h2>
+    ${tk.length?`<ol class="tasks">${tk.slice(0,15).map(([c,txt])=>`<li>${pic(g,c,elCol(g,c))}<b>${esc(c.n)}</b><span>${esc(txt)}</span></li>`).join('')}</ol>${tk.length>15?`<p class="mut">+${tk.length-15} upgrades depois desses.</p>`:''}`:'<p>Tudo nas metas. 🎉</p>'}
+    <p class="note">A ordem segue a prioridade do guia de ascensão.${DB(g)?' Os custos incluem quebras de nível (Potential Break), skills e Motive. O EXP pra subir de nível não entra, porque o banco não traz esse dado.':' Este jogo ainda não tem banco de materiais, então o app mostra só o que falta subir.'}</p>
+  </div></div>`;
+}
+function bindItens(g){
+  if(!g||st.tab!=='itens')return;
+  const i=document.getElementById('iq');if(i)i.addEventListener('input',e=>{iq=e.target.value.trim().toLowerCase();ilim=120;const p=e.target.selectionStart;render();const n=document.getElementById('iq');n.focus();n.setSelectionRange(p,p)});
+  const s=document.getElementById('ity');if(s)s.addEventListener('change',e=>{ity=e.target.value;ilim=120;render()});
+}
+function bindPlano(g){
+  bindItens(g);
+  if(!g||st.tab!=='plano')return;
+  const sf=document.getElementById('sfile');if(sf)sf.addEventListener('change',ev=>scanFiles([...ev.target.files]));
+  const sd=document.getElementById('sdrop');if(sd){sd.addEventListener('dragover',ev=>{ev.preventDefault();sd.classList.add('hov')});sd.addEventListener('dragleave',()=>sd.classList.remove('hov'));sd.addEventListener('drop',ev=>{ev.preventDefault();scanFiles([...ev.dataTransfer.files].filter(f=>f.type.startsWith('image/')))})}
+  document.querySelectorAll('[data-son],[data-sid],[data-sq]').forEach(el=>el.addEventListener('change',ev=>{const t=ev.target;if(t.dataset.son!=null)SCAN.res[t.dataset.son].on=t.checked;if(t.dataset.sid!=null){const r=SCAN.res[t.dataset.sid];r.id=t.value||null;r.on=!!r.id}if(t.dataset.sq!=null)SCAN.res[t.dataset.sq].qty=Math.max(0,parseInt(t.value,10)||0);render()}));
+  document.querySelectorAll('[data-inv]').forEach(inp=>inp.addEventListener('change',ev=>{st.inv[g.id][ev.target.dataset.inv]=Math.max(0,parseInt(ev.target.value,10)||0);save();const id=ev.target.dataset.inv;render();const n=document.querySelector(`[data-inv="${id}"]`);if(n)n.focus()}));const plan=planOf(g);const e=selPlan&&plan[selPlan];
+  const add=document.getElementById('padd');if(add)add.addEventListener('change',ev=>{const id=ev.target.value;if(!id)return;const c=g.chars.find(x=>x.id===id);plan[id]={c:blank(g),t:makePreset(g,c,'rec')};selPlan=id;save();render()});
+  if(!e)return;
+  document.querySelectorAll('.side input,.side select').forEach(inp=>inp.addEventListener('change',ev=>{
+    const id=ev.target.id,v=Math.max(0,parseInt(ev.target.value,10)||0);const[,side,k,sk]=id.split('-');const o=side==='c'?e.c:e.t;
+    if(k==='s')o.s[sk]=Math.max(1,v);else if(k==='core')o.core=v;else o[k]=Math.max(1,v);
+    save();render();const n=document.getElementById(id);if(n)n.focus();
+  }));
+}
+
+function render(){
+  setAcc();const app=document.getElementById('app');const g=gameById(st.game);
+  if(!g){app.innerHTML=viewAll();return}
+  app.innerHTML=shell(g,({conta:viewConta,plano:viewPlano,builds:viewBuilds,itens:viewItens,ascensao:viewAsc,pulls:viewPulls,times:viewTimes}[st.tab]||viewConta)(g));
+  bindPlano(g);
+  for(const[id,fn] of [['fel',v=>fel=v],['frar',v=>frar=v],['sort',v=>sortBy=v]]){const el=document.getElementById(id);if(el)el.addEventListener('change',e=>{fn(e.target.value);render()})}
+  const qi=document.getElementById('q');if(qi){qi.addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();const pos=e.target.selectionStart;render();const n=document.getElementById('q');n.focus();n.setSelectionRange(pos,pos)})}
+}
+
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-close]')){closeModal();return}
+  const inf=e.target.closest('[data-info]');if(inf){e.preventDefault();e.stopPropagation();fichaTab='kit';openFicha(modalCtx?modalCtx.gid:st.game,inf.dataset.info);return}
+  const ft=e.target.closest('[data-ftab]');if(ft&&modalCtx){fichaTab=ft.dataset.ftab;openFicha(modalCtx.gid,modalCtx.id);return}
+  const fo=e.target.closest('[data-fown]');if(fo){const[gid,id]=fo.dataset.fown.split(':');const a=st.own[gid];const i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);save();openFicha(gid,id);render();return}
+  const tt=e.target.closest('[data-tt]');if(tt){timesTab=tt.dataset.tt;render();return}
+  if(e.target.closest('[data-refresh]')){refreshData();return}
+  if(e.target.closest('[data-export]')){exportState();return}
+  if(e.target.closest('[data-import]')){importState();return}
+  if(e.target.closest('[data-doimport]')){doImport();return}
+  if(e.target.closest('[data-copyta]')){const ta=document.querySelector('.mc .ta');ta.select();navigator.clipboard?.writeText(ta.value).catch(()=>document.execCommand('copy'));e.target.textContent='Copiado';return}
+  const gb=e.target.closest('[data-g]');if(gb){st.game=gb.dataset.g;if(st.game!=='all'&&!st.tab)st.tab='conta';q='';filt='all';fel='all';frar='all';sortBy='def';save();render();window.scrollTo(0,0);return}
+  const tb=e.target.closest('[data-t]');if(tb){st.tab=tb.dataset.t;save();render();return}
+  const fb=e.target.closest('[data-f]');if(fb){filt=fb.dataset.f;render();return}
+  if(e.target.closest('[data-sapply]')){const g=gameById(st.game);st.inv=st.inv||{};st.inv[g.id]=st.inv[g.id]||{};const best={};for(const r of SCAN.res)if(r.on&&r.id)best[r.id]=Math.max(best[r.id]||0,r.qty);Object.assign(st.inv[g.id],best);save();SCAN.res=[];SCAN.msg=Object.keys(best).length+' materiais atualizados no inventário.';render();return}
+  if(e.target.closest('[data-sclear]')){SCAN.res=[];SCAN.msg='';render();return}
+  if(e.target.closest('[data-more]')){ilim+=200;render();return}
+  const sp=e.target.closest('[data-sel]');if(sp){selPlan=sp.dataset.sel;render();document.querySelector('.side')?.scrollIntoView({block:'nearest'});return}
+  const pr=e.target.closest('[data-pre]');if(pr){const g=gameById(st.game),c=g.chars.find(x=>x.id===selPlan);planOf(g)[selPlan].t=makePreset(g,c,pr.dataset.pre);save();render();return}
+  const pa=e.target.closest('[data-preall]');if(pa){const g=gameById(st.game),plan=planOf(g);for(const id in plan){const c=g.chars.find(x=>x.id===id);plan[id].t=makePreset(g,c,pa.dataset.preall)}save();render();return}
+  const rm=e.target.closest('[data-rm]');if(rm){const g=gameById(st.game);delete planOf(g)[rm.dataset.rm];selPlan=null;save();render();return}
+  const fe=e.target.closest('[data-fel]');if(fe){fel=fe.dataset.fel;render();return}
+  const ag=e.target.closest('.ag');if(ag){const g=gameById(st.game);const id=ag.dataset.id;const a=st.own[g.id];const i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);save();ag.setAttribute('aria-pressed',i<0);const m=document.querySelector('main .mut:not(.nm)');render();return}
+  if(e.target.id==='copy'){const g=gameById(st.game);const txt=`Meus personagens ${g.short} (${st.own[g.id].length}): `+g.chars.filter(c=>owned(g,c.id)).map(c=>c.n).join(', ');const m=document.getElementById('msg');navigator.clipboard.writeText(txt).then(()=>m.textContent='Lista copiada.').catch(()=>m.textContent=txt)}
+});
+function importScan(txt){let j;try{j=JSON.parse(txt)}catch(e){return false}if(!j||j.app!=='sp-scanner')return false;
+  const g=GDATA.games.find(x=>x.id==='sp');st.inv=st.inv||{};st.inv.sp=st.inv.sp||{};const plan=planOf(g);let ni=0,nc=0;
+  if(j.inv){for(const k in j.inv){st.inv.sp[k]=j.inv[k];ni++}}
+  if(j.chars){for(const n in j.chars){const c=byName(g,n);if(!c)continue;const v=j.chars[n];if(!owned(g,c.id))st.own.sp.push(c.id);
+    if(!plan[c.id])plan[c.id]={c:blank(g),t:makePreset(g,c,'rec')};const e=plan[c.id].c;if(v.lv)e.lv=v.lv;if(v.wp)e.wp=v.wp;for(const k in v.s||{})if(v.s[k])e.s[k]=v.s[k];nc++}}
+  save();st.game='sp';st.tab='plano';SCAN.msg=`Scanner importado: ${ni} materiais${nc?` e ${nc} personagens`:''}.`;render();return true}
+document.addEventListener('paste',ev=>{const tx=ev.clipboardData?.getData('text');if(tx&&tx.includes('sp-scanner')&&importScan(tx)){ev.preventDefault();return}
+  const g=gameById(st.game);if(!g||st.tab!=='plano'||!DB(g)||g.id!=='sp')return;const fs=[...(ev.clipboardData?.items||[])].filter(x=>x.type.startsWith('image/')).map(x=>x.getAsFile()).filter(Boolean);if(fs.length){ev.preventDefault();scanFiles(fs)}});
+render();
+}

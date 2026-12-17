@@ -1,0 +1,651 @@
+{
+ "id": "zzz",
+ "name": "Zenless Zone Zero",
+ "short": "ZZZ",
+ "def": [
+  "1661",
+  "1621",
+  "1611",
+  "1601",
+  "1581",
+  "1561",
+  "1551",
+  "1451",
+  "1431",
+  "1391",
+  "1371",
+  "1341",
+  "1261",
+  "1211",
+  "1141",
+  "1091",
+  "1041",
+  "1441",
+  "1421",
+  "1351",
+  "1281",
+  "1271",
+  "1151",
+  "1131",
+  "1121",
+  "1111",
+  "1081",
+  "1061",
+  "1031",
+  "1011"
+ ],
+ "el": {
+  "Fire": [
+   "Fogo",
+   "#e4572e"
+  ],
+  "Ice": [
+   "Gelo",
+   "#3fa7d6"
+  ],
+  "Electric": [
+   "Elétrico",
+   "#7b5cff"
+  ],
+  "Ether": [
+   "Éter",
+   "#d63fa7"
+  ],
+  "Physical": [
+   "Físico",
+   "#c9a227"
+  ],
+  "Wind": [
+   "Vento",
+   "#2bb673"
+  ],
+  "Lumiflux": [
+   "Lumiflux",
+   "#e0b84a"
+  ]
+ },
+ "always": [],
+ "rlabel": {
+  "S": "S-Rank",
+  "A": "A-Rank"
+ },
+ "rshort": {
+  "S": "S",
+  "A": "A"
+ },
+ "asc": {
+  "lead": "Sunbringer é a DPS principal. Robin e Roxy completam o time dela; Yixuan e Miyabi lideram os outros dois.",
+  "prio": [
+   [
+    "Sunbringer",
+    "DPS (Armorer, escala com DEF)",
+    "Time 1"
+   ],
+   [
+    "Robin",
+    "Defesa: escudo, +DEF e +25% de dano",
+    "Time 1"
+   ],
+   [
+    "Roxy",
+    "Stun: +20% de Laceration DMG",
+    "Time 1"
+   ],
+   [
+    "Yixuan",
+    "DPS de Ruptura",
+    "Time 2"
+   ],
+   [
+    "Lucia",
+    "Suporte de Ruptura",
+    "Time 2"
+   ],
+   [
+    "Ju Fufu",
+    "Stun",
+    "Time 2"
+   ],
+   [
+    "Miyabi",
+    "DPS de Anomalia de Gelo",
+    "Time 3"
+   ],
+   [
+    "Lycaon",
+    "Stun de Gelo",
+    "Time 3"
+   ],
+   [
+    "Soukaku",
+    "Suporte de Gelo",
+    "Time 3"
+   ]
+  ],
+  "order": [
+   [
+    "Nível + ascensão",
+    "Time 1 primeiro, Sunbringer na frente"
+   ],
+   [
+    "W-Engine (arma) no nível do personagem",
+    "Sunbringer e Robin"
+   ],
+   [
+    "Skills (talentos)",
+    "Core Skill e EX/Ultimate da Sunbringer até o máximo"
+   ],
+   [
+    "Drive Discs (artefatos)",
+    "Sunbringer; Robin focada em DEF"
+   ],
+   [
+    "Times 2 e 3",
+    "Depois que o Time 1 estiver pronto"
+   ]
+  ],
+  "tHead": [
+   "Personagem",
+   "Nível",
+   "Skills",
+   "Core Skill"
+  ],
+  "targets": [
+   [
+    "Sunbringer",
+    "60",
+    "12 nas de dano",
+    "F"
+   ],
+   [
+    "Robin / Roxy",
+    "60",
+    "10 nas principais",
+    "F"
+   ],
+   [
+    "Yixuan / Miyabi",
+    "60",
+    "10-12",
+    "F"
+   ],
+   [
+    "Suportes e stuns",
+    "50-60",
+    "8-10",
+    "D+"
+   ]
+  ],
+  "foot": "Times conferidos no Icy Veins (dez/2026). Metas são recomendação."
+ },
+ "pullLead": "Você gosta de personagens novos: a Kafka é colab e pode não voltar. Robin é grátis por login.",
+ "pulls": [
+  {
+   "c": "Robin",
+   "win": "Login até 12/01",
+   "dec": "Grátis",
+   "why": "Ativa o passivo da Sunbringer"
+  },
+  {
+   "c": "Kafka",
+   "win": "01/01 a 21/01",
+   "dec": "Puxar",
+   "why": "Colab com HSR; Anomalia Elétrica com Jane e Velina"
+  },
+  {
+   "c": "Cecilia",
+   "win": "3.5, fase 1 (jan)",
+   "dec": "Puxar",
+   "why": "Suporte de Vento; abre time pra Pyrois ou Ye Shunguang"
+  },
+  {
+   "c": "Hugie",
+   "win": "3.5, fase 2 (fev)",
+   "dec": "Opcional",
+   "why": "DPS de Gelo Ruptura; disputaria a Lucia"
+  }
+ ],
+ "teamLead": "Três times prontos com o elenco atual; os futuros aparecem quando você marcar quem puxou.",
+ "teams": [
+  {
+   "name": "Sunbringer Armorer",
+   "m": [
+    "Sunbringer",
+    "Roxy",
+    "Robin"
+   ],
+   "now": true,
+   "note": "Roxy dá +20% de Laceration; Robin dá escudo, DEF e dano.",
+   "src": [
+    "Icy Veins",
+    "Prydwen (popular no Shiyu e Deadly Assault)",
+    "GenshinBuilds (premium)"
+   ]
+  },
+  {
+   "name": "Sunbringer com Rina",
+   "m": [
+    "Sunbringer",
+    "Rina",
+    "Robin"
+   ],
+   "now": true,
+   "note": "Alternativa que libera a Roxy.",
+   "src": [
+    "Prydwen (times #2 e #3)"
+   ]
+  },
+  {
+   "name": "Yixuan Ruptura",
+   "m": [
+    "Yixuan",
+    "Ju Fufu",
+    "Lucia"
+   ],
+   "now": true,
+   "note": "Lucia é a melhor suporte de Ruptura.",
+   "src": [
+    "Icy Veins"
+   ]
+  },
+  {
+   "name": "Miyabi Gelo",
+   "m": [
+    "Miyabi",
+    "Lycaon",
+    "Soukaku"
+   ],
+   "now": true,
+   "note": "Versão de baixo custo; o ideal pede Yuzuha ou Astra.",
+   "src": [
+    "Icy Veins"
+   ]
+  },
+  {
+   "name": "Ruptura alternativo",
+   "m": [
+    "Yixuan",
+    "Pan Yinhu",
+    "Pulchra"
+   ],
+   "now": false,
+   "note": "Se Ju Fufu ou Lucia estiverem ocupadas.",
+   "src": [
+    "Icy Veins"
+   ]
+  },
+  {
+   "name": "Kafka Anomalia",
+   "m": [
+    "Kafka",
+    "Jane",
+    "Velina"
+   ],
+   "now": false,
+   "note": "Com a Kafka em janeiro.",
+   "src": [
+    "Kit no nanoka"
+   ]
+  },
+  {
+   "name": "Cecilia + Ataque",
+   "m": [
+    "Pyrois",
+    "Cecilia",
+    "Pulchra"
+   ],
+   "now": false,
+   "note": "Cecilia pede Attack ou Stun no time.",
+   "src": [
+    "Kit no nanoka"
+   ]
+  }
+ ],
+ "b": {
+  "Sunbringer": {
+   "w": [
+    "Dragonfire Mirage (assinatura)",
+    "Crimson Thirst"
+   ],
+   "set": [
+    "4pc Monument of the Star + 2pc Woodpecker Electro",
+    "Alt: 4pc Thorned Rose + 2pc Inferno Metal"
+   ],
+   "main": "CRIT Rate / Fogo% / DEF%",
+   "sub": "CRIT Rate > DEF% > CRIT DMG > PEN",
+   "sk": [
+    "cha",
+    "spe",
+    "bas",
+    "ast",
+    "dod"
+   ],
+   "note": "Meta nível 60: 2300–2600 de DEF.",
+   "src": "https://www.prydwen.gg/zenless/characters/sunbringer"
+  },
+  "Robin": {
+   "w": [
+    "Iridescent Starsong (assinatura)",
+    "Tusks of Fury"
+   ],
+   "set": [
+    "4pc Bunny in Wonderland + 2pc Yunkui Tales"
+   ],
+   "main": "HP% / HP% / Impact (ou HP%)",
+   "sub": "HP% (até 26k de HP) > HP > CRIT",
+   "sk": [
+    "spe",
+    "ast",
+    "cha",
+    "bas",
+    "dod"
+   ],
+   "src": "https://www.prydwen.gg/zenless/characters/robin"
+  },
+  "Roxy": {
+   "w": [
+    "Crimson Moon Casket (assinatura)",
+    "Steam Oven"
+   ],
+   "set": [
+    "4pc King of the Summit + 2pc Swing Jazz",
+    "Times Armorer: 4pc Bloodwing Nocturne + 2pc Moonlight Lullaby"
+   ],
+   "main": "CRIT Rate / PEN Ratio / Energy Regen",
+   "sub": "CRIT Rate > CRIT DMG > ATK% > PEN",
+   "sk": [
+    "spe",
+    "cha",
+    "ast",
+    "bas",
+    "dod"
+   ],
+   "src": "https://www.prydwen.gg/zenless/characters/roxy"
+  },
+  "Yixuan": {
+   "w": [
+    "Qingming Birdcage (assinatura)",
+    "Cauldron of Clarity",
+    "Radiowave Journey"
+   ],
+   "set": [
+    "4pc Yunkui Tales + 2pc Woodpecker Electro"
+   ],
+   "main": "CRIT / Éter% / HP%",
+   "sub": "CRIT Rate = CRIT DMG > HP% > ATK%",
+   "sk": [
+    "cha",
+    "spe",
+    "bas",
+    "ast",
+    "dod"
+   ],
+   "src": "https://www.prydwen.gg/zenless/characters/yixuan"
+  },
+  "Lucia": {
+   "w": [
+    "Dreamlit Hearth (assinatura)",
+    "Weeping Cradle",
+    "Kaboom the Cannon"
+   ],
+   "set": [
+    "4pc Moonlight Lullaby + 2pc Yunkui Tales"
+   ],
+   "main": "HP% / HP% / HP%",
+   "sub": "HP% > HP > CRIT",
+   "sk": [
+    "spe",
+    "cha",
+    "bas",
+    "ast",
+    "dod"
+   ],
+   "src": "https://www.prydwen.gg/zenless/characters/lucia"
+  },
+  "Ju Fufu": {
+   "w": [
+    "Roaring Fur-nace (assinatura)",
+    "Chief Sidekick"
+   ],
+   "set": [
+    "4pc King of the Summit + 2pc Shockstar Disco"
+   ],
+   "main": "CRIT Rate ou ATK% / ATK% / Impact ou ER",
+   "sub": "CRIT Rate (até 50%) > ATK > CRIT DMG",
+   "sk": [
+    "cha",
+    "spe",
+    "ast",
+    "bas",
+    "dod"
+   ],
+   "src": "https://www.prydwen.gg/zenless/characters/ju-fufu"
+  },
+  "Miyabi": {
+   "w": [
+    "Hailstorm Shrine (assinatura)",
+    "Fusion Compiler",
+    "Electro-Lip Gloss"
+   ],
+   "set": [
+    "4pc Branch & Blade Song + 2pc Polar Metal",
+    "Alt: 4pc Polar Metal + 2pc Woodpecker"
+   ],
+   "main": "CRIT Rate / Gelo% ou ATK% / ATK%",
+   "sub": "CRIT Rate (até 80%) > CRIT DMG > ATK% > AP",
+   "sk": [
+    "bas",
+    "cha",
+    "spe",
+    "ast",
+    "dod"
+   ],
+   "src": "https://www.prydwen.gg/zenless/characters/miyabi"
+  },
+  "Lycaon": {
+   "w": [
+    "Blazing Laurel",
+    "Precious Fossilized Core",
+    "Steam Oven"
+   ],
+   "set": [
+    "4pc King of the Summit + 2pc Shockstar Disco"
+   ],
+   "main": "CRIT Rate / Gelo% / Impact",
+   "sub": "CRIT Rate = CRIT DMG > ATK%",
+   "sk": [
+    "spe",
+    "ast",
+    "cha",
+    "bas",
+    "dod"
+   ],
+   "src": "https://www.prydwen.gg/zenless/characters/lycaon"
+  },
+  "Soukaku": {
+   "w": [
+    "Bashful Demon",
+    "Weeping Cradle",
+    "Kaboom the Cannon"
+   ],
+   "set": [
+    "4pc Freedom Blues + 2pc Phaethon's Melody"
+   ],
+   "main": "ATK% / ATK% / ER ou ATK%",
+   "sub": "ATK% > CRIT > PEN",
+   "sk": [
+    "spe",
+    "cha",
+    "bas",
+    "ast",
+    "dod"
+   ],
+   "src": "https://www.prydwen.gg/zenless/characters/soukaku"
+  }
+ },
+ "bl": {
+  "w": "W-Engine (arma)",
+  "set": "Drive Discs (artefatos)",
+  "main": "Main stats (discos 4/5/6)",
+  "x": null,
+  "skills": [
+   [
+    "bas",
+    "Ataque Básico"
+   ],
+   [
+    "dod",
+    "Esquiva"
+   ],
+   [
+    "ast",
+    "Assistência"
+   ],
+   [
+    "spe",
+    "Ataque Especial"
+   ],
+   [
+    "cha",
+    "Cadeia/Ultimate"
+   ]
+  ],
+  "smax": 12,
+  "core": [
+   "Core Skill",
+   [
+    "—",
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F"
+   ]
+  ],
+  "lvmax": 60,
+  "wmax": 60,
+  "wl": "W-Engine"
+ },
+ "bmiss": [
+  "Kafka",
+  "Cecilia"
+ ],
+ "elimg": {
+  "Physical": "/img/el/zzz/Physical.webp",
+  "Fire": "/img/el/zzz/Fire.webp",
+  "Ice": "/img/el/zzz/Ice.webp",
+  "Electric": "/img/el/zzz/Electric.webp",
+  "Wind": "/img/el/zzz/Wind.webp",
+  "Ether": "/img/el/zzz/Ether.webp",
+  "Lumiflux": "/img/el/zzz/Lumiflux.webp"
+ },
+ "pool": [
+  {
+   "name": "Sunbringer Armorer",
+   "slots": [
+    [
+     "Sunbringer"
+    ],
+    [
+     "Roxy",
+     "Rina",
+     "Trigger"
+    ],
+    [
+     "Robin"
+    ]
+   ],
+   "src": "Icy Veins / Prydwen"
+  },
+  {
+   "name": "Ye Shunguang Ataque",
+   "slots": [
+    [
+     "Ye Shunguang"
+    ],
+    [
+     "Dialyn",
+     "Ju Fufu",
+     "Trigger",
+     "Seed"
+    ],
+    [
+     "Sunna",
+     "Zhao",
+     "Astra Yao"
+    ]
+   ],
+   "src": "Icy Veins"
+  },
+  {
+   "name": "Kafka Anomalia",
+   "slots": [
+    [
+     "Kafka"
+    ],
+    [
+     "Vivian",
+     "Nangong Yu",
+     "Burnice"
+    ],
+    [
+     "Remielle",
+     "Yuzuha"
+    ]
+   ],
+   "src": "Icy Veins"
+  },
+  {
+   "name": "Yixuan Ruptura",
+   "slots": [
+    [
+     "Yixuan"
+    ],
+    [
+     "Ju Fufu",
+     "Pan Yinhu"
+    ],
+    [
+     "Lucia",
+     "Pulchra"
+    ]
+   ],
+   "src": "Icy Veins"
+  },
+  {
+   "name": "Miyabi Gelo",
+   "slots": [
+    [
+     "Miyabi"
+    ],
+    [
+     "Lycaon",
+     "Soukaku"
+    ],
+    [
+     "Yuzuha",
+     "Astra Yao",
+     "Soukaku"
+    ]
+   ],
+   "src": "Icy Veins"
+  },
+  {
+   "name": "Pyrois com Cecilia",
+   "slots": [
+    [
+     "Pyrois"
+    ],
+    [
+     "Cecilia"
+    ],
+    [
+     "Pulchra",
+     "Ju Fufu"
+    ]
+   ],
+   "src": "Kit no nanoka"
+  }
+ ]
+}

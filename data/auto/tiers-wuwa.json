@@ -1,0 +1,632 @@
+{
+ "updated": "2026-11-13",
+ "src": "https://prydwen.gg/wuthering-waves/team-tier-list",
+ "mode": "Tower of Adversity",
+ "teams": [
+  {
+   "tier": "T0",
+   "name": "Hiyuki Hypercarry",
+   "tags": "",
+   "slots": [
+    [
+     "Hiyuki"
+    ],
+    [
+     "Lucilla",
+     "Lynae"
+    ],
+    [
+     "Suisui",
+     "Chisa",
+     "Mornye"
+    ]
+   ]
+  },
+  {
+   "tier": "T0",
+   "name": "Hsin Unison",
+   "tags": "",
+   "slots": [
+    [
+     "Hsin"
+    ],
+    [
+     "Suoming"
+    ],
+    [
+     "Lily",
+     "The Shorekeeper",
+     "Verina"
+    ]
+   ]
+  },
+  {
+   "tier": "T0",
+   "name": "Jingran Hypercarry",
+   "tags": "",
+   "slots": [
+    [
+     "Jingran"
+    ],
+    [
+     "Iuno",
+     "Mortefi"
+    ],
+    [
+     "The Shorekeeper",
+     "Lupa"
+    ]
+   ]
+  },
+  {
+   "tier": "T0",
+   "name": "Qingxiao Hypercarry",
+   "tags": "",
+   "slots": [
+    [
+     "Qingxiao"
+    ],
+    [
+     "Denia",
+     "Lynae"
+    ],
+    [
+     "Mornye"
+    ]
+   ]
+  },
+  {
+   "tier": "T0",
+   "name": "Xuanling Hypercarry",
+   "tags": "",
+   "slots": [
+    [
+     "Yangyang Xuanling"
+    ],
+    [
+     "Chisa",
+     "Rebecca",
+     "Phrolova",
+     "Lynae"
+    ],
+    [
+     "Suisui",
+     "Chisa"
+    ]
+   ]
+  },
+  {
+   "tier": "T0.5",
+   "name": "Aemeath Fusion Burst",
+   "tags": "Expert +1",
+   "slots": [
+    [
+     "Aemeath"
+    ],
+    [
+     "Denia"
+    ],
+    [
+     "Chisa",
+     "Suisui",
+     "Lupa"
+    ]
+   ]
+  },
+  {
+   "tier": "T0.5",
+   "name": "Aemeath Rupture",
+   "tags": "",
+   "slots": [
+    [
+     "Aemeath"
+    ],
+    [
+     "Lynae"
+    ],
+    [
+     "Mornye",
+     "The Shorekeeper",
+     "Verina"
+    ]
+   ]
+  },
+  {
+   "tier": "T0.5",
+   "name": "Hsin Flare",
+   "tags": "",
+   "slots": [
+    [
+     "Hsin"
+    ],
+    [
+     "Rover (Electro)"
+    ],
+    [
+     "Suisui",
+     "Chisa",
+     "Buling"
+    ]
+   ]
+  },
+  {
+   "tier": "T0.5",
+   "name": "Luuk Hypercarry",
+   "tags": "",
+   "slots": [
+    [
+     "Luuk Herssen"
+    ],
+    [
+     "Denia",
+     "Lynae",
+     "Sanhua"
+    ],
+    [
+     "Mornye",
+     "The Shorekeeper",
+     "Verina"
+    ]
+   ]
+  },
+  {
+   "tier": "T0.5",
+   "name": "Sigrika Hypercarry",
+   "tags": "",
+   "slots": [
+    [
+     "Sigrika"
+    ],
+    [
+     "Qiuyuan",
+     "Lucilla"
+    ],
+    [
+     "Ciaccona",
+     "The Shorekeeper",
+     "Lily"
+    ]
+   ]
+  },
+  {
+   "tier": "T0.5",
+   "name": "Suoming Hypercarry",
+   "tags": "",
+   "slots": [
+    [
+     "Suoming"
+    ],
+    [
+     "Lynae",
+     "Sanhua"
+    ],
+    [
+     "Mornye",
+     "The Shorekeeper",
+     "Verina"
+    ]
+   ]
+  },
+  {
+   "tier": "T1",
+   "name": "Aemeath Mono Fusion",
+   "tags": "",
+   "slots": [
+    [
+     "Aemeath"
+    ],
+    [
+     "Lupa"
+    ],
+    [
+     "Mornye",
+     "Brant",
+     "Changli"
+    ]
+   ]
+  },
+  {
+   "tier": "T1",
+   "name": "Augusta Hypercarry",
+   "tags": "",
+   "slots": [
+    [
+     "Augusta"
+    ],
+    [
+     "Iuno",
+     "Lynae",
+     "Mortefi"
+    ],
+    [
+     "The Shorekeeper",
+     "Verina"
+    ]
+   ]
+  },
+  {
+   "tier": "T1",
+   "name": "Cartethyia Hypercarry",
+   "tags": "Expert +1",
+   "slots": [
+    [
+     "Cartethyia"
+    ],
+    [
+     "Ciaccona"
+    ],
+    [
+     "Chisa",
+     "Rover (Aero)"
+    ]
+   ]
+  },
+  {
+   "tier": "T1",
+   "name": "Galbrena Hypercarry",
+   "tags": "",
+   "slots": [
+    [
+     "Galbrena"
+    ],
+    [
+     "Lupa",
+     "Lynae",
+     "Lucilla",
+     "Qiuyuan"
+    ],
+    [
+     "Mornye",
+     "Denia",
+     "The Shorekeeper",
+     "Lily"
+    ]
+   ]
+  },
+  {
+   "tier": "T1",
+   "name": "Iuno Hypercarry",
+   "tags": "",
+   "slots": [
+    [
+     "Iuno"
+    ],
+    [
+     "Lynae"
+    ],
+    [
+     "Mornye",
+     "Ciaccona",
+     "The Shorekeeper"
+    ]
+   ]
+  },
+  {
+   "tier": "T1",
+   "name": "Lucy Hypercarry",
+   "tags": "Expert +1",
+   "slots": [
+    [
+     "Lucy"
+    ],
+    [
+     "Rebecca"
+    ],
+    [
+     "Mornye",
+     "The Shorekeeper",
+     "Verina"
+    ]
+   ]
+  },
+  {
+   "tier": "T1",
+   "name": "Phrolova Echo",
+   "tags": "",
+   "slots": [
+    [
+     "Phrolova"
+    ],
+    [
+     "Lucilla",
+     "Cantarella",
+     "Sigrika",
+     "Lynae"
+    ],
+    [
+     "Qiuyuan",
+     "Roccia",
+     "The Shorekeeper"
+    ]
+   ]
+  },
+  {
+   "tier": "T1.5",
+   "name": "Carlotta Hypercarry",
+   "tags": "",
+   "slots": [
+    [
+     "Carlotta"
+    ],
+    [
+     "Lynae",
+     "Zhezhi"
+    ],
+    [
+     "Mornye",
+     "The Shorekeeper",
+     "Verina"
+    ]
+   ]
+  },
+  {
+   "tier": "T1.5",
+   "name": "Jinhsi Unison",
+   "tags": "Expert +1",
+   "slots": [
+    [
+     "Jinhsi"
+    ],
+    [
+     "Hsin"
+    ],
+    [
+     "The Shorekeeper",
+     "Lily",
+     "Verina"
+    ]
+   ]
+  },
+  {
+   "tier": "T1.5",
+   "name": "Tri-DPS Fusion",
+   "tags": "Expert +1",
+   "slots": [
+    [
+     "Galbrena",
+     "Changli"
+    ],
+    [
+     "Brant"
+    ],
+    [
+     "Lupa"
+    ]
+   ]
+  },
+  {
+   "tier": "T2",
+   "name": "Brant Hypercarry",
+   "tags": "Expert +1",
+   "slots": [
+    [
+     "Brant"
+    ],
+    [
+     "Lupa"
+    ],
+    [
+     "Denia",
+     "Mornye"
+    ]
+   ]
+  },
+  {
+   "tier": "T2",
+   "name": "Jiyan Mono Aero",
+   "tags": "",
+   "slots": [
+    [
+     "Jiyan"
+    ],
+    [
+     "Iuno"
+    ],
+    [
+     "Ciaccona"
+    ]
+   ]
+  },
+  {
+   "tier": "T2",
+   "name": "Phoebe Hypercarry",
+   "tags": "",
+   "slots": [
+    [
+     "Phoebe"
+    ],
+    [
+     "Lynae",
+     "Chisa",
+     "Mortefi"
+    ],
+    [
+     "Rover (Spectro)"
+    ]
+   ]
+  },
+  {
+   "tier": "T2",
+   "name": "Zani Hypercarry",
+   "tags": "Expert +2",
+   "slots": [
+    [
+     "Zani"
+    ],
+    [
+     "Phoebe"
+    ],
+    [
+     "Rover (Spectro)",
+     "The Shorekeeper"
+    ]
+   ]
+  },
+  {
+   "tier": "T3",
+   "name": "Camellya Hypercarry",
+   "tags": "",
+   "slots": [
+    [
+     "Camellya"
+    ],
+    [
+     "Lynae",
+     "Roccia",
+     "Sanhua"
+    ],
+    [
+     "Mornye",
+     "The Shorekeeper",
+     "Verina"
+    ]
+   ]
+  },
+  {
+   "tier": "T3",
+   "name": "Encore Hypercarry",
+   "tags": "Expert +1",
+   "slots": [
+    [
+     "Encore"
+    ],
+    [
+     "Lupa"
+    ],
+    [
+     "Mornye",
+     "The Shorekeeper",
+     "Brant"
+    ]
+   ]
+  },
+  {
+   "tier": "T3",
+   "name": "Jinhsi Hypercarry",
+   "tags": "Expert +1",
+   "slots": [
+    [
+     "Jinhsi"
+    ],
+    [
+     "Zhezhi",
+     "Yinlin"
+    ],
+    [
+     "The Shorekeeper",
+     "Verina"
+    ]
+   ]
+  },
+  {
+   "tier": "T3",
+   "name": "Jiyan Dual DPS",
+   "tags": "Expert +1",
+   "slots": [
+    [
+     "Jiyan"
+    ],
+    [
+     "Ciaccona"
+    ],
+    [
+     "The Shorekeeper",
+     "Verina"
+    ]
+   ]
+  },
+  {
+   "tier": "T3",
+   "name": "Lingyang Hypercarry",
+   "tags": "",
+   "slots": [
+    [
+     "Lingyang"
+    ],
+    [
+     "Lynae",
+     "Zhezhi"
+    ],
+    [
+     "Mornye",
+     "The Shorekeeper",
+     "Verina"
+    ]
+   ]
+  },
+  {
+   "tier": "T3",
+   "name": "Xiangli Yao Hypercarry",
+   "tags": "",
+   "slots": [
+    [
+     "Xiangli Yao"
+    ],
+    [
+     "Lynae",
+     "Yinlin"
+    ],
+    [
+     "Mornye",
+     "The Shorekeeper",
+     "Verina"
+    ]
+   ]
+  },
+  {
+   "tier": "T4",
+   "name": "Calcharo Dual DPS",
+   "tags": "Expert +1",
+   "slots": [
+    [
+     "Calcharo"
+    ],
+    [
+     "Xiangli Yao"
+    ],
+    [
+     "The Shorekeeper",
+     "Verina"
+    ]
+   ]
+  },
+  {
+   "tier": "T4",
+   "name": "Chixia Mono Fusion",
+   "tags": "",
+   "slots": [
+    [
+     "Chixia"
+    ],
+    [
+     "Brant",
+     "Mornye"
+    ],
+    [
+     "Lupa"
+    ]
+   ]
+  },
+  {
+   "tier": "T4",
+   "name": "Havoc Rover Hypercarry",
+   "tags": "",
+   "slots": [
+    [
+     "Rover (Havoc)"
+    ],
+    [
+     "Lynae",
+     "Roccia",
+     "Danjin"
+    ],
+    [
+     "Mornye",
+     "The Shorekeeper",
+     "Verina"
+    ]
+   ]
+  }
+ ],
+ "chars": {}
+}

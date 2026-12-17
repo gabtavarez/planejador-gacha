@@ -1,0 +1,530 @@
+{
+ "id": "sp",
+ "name": "Silver Palace",
+ "short": "Silver Palace",
+ "def": [
+  "03",
+  "05",
+  "06",
+  "09",
+  "10",
+  "13",
+  "14",
+  "15",
+  "20"
+ ],
+ "el": {
+  "Ignis": [
+   "Ignis",
+   "#e4572e"
+  ],
+  "Gravitas": [
+   "Gravitas",
+   "#6a4cc9"
+  ],
+  "Fulmen": [
+   "Fulmen",
+   "#c9a227"
+  ],
+  "Glacies": [
+   "Glacies",
+   "#3fa7d6"
+  ],
+  "Radiatio": [
+   "Radiatio",
+   "#4caf50"
+  ],
+  "Alba": [
+   "Alba",
+   "#9aa5b1"
+  ],
+  "Ferrugo": [
+   "Ferrugo",
+   "#a0522d"
+  ]
+ },
+ "always": [],
+ "rlabel": {
+  "5": "5 estrelas",
+  "4": "4 estrelas"
+ },
+ "rshort": {
+  "5": "5★",
+  "4": "4★"
+ },
+ "asc": {
+  "lead": "Detective é o DPS (T0.5), Tinsley o stun (T0) e Gratia o escudo (T0). Cynthia II é grátis e fecha o time.",
+  "prio": [
+   [
+    "The Detective",
+    "DPS (Skill Striker)",
+    "Time 1"
+   ],
+   [
+    "Gratia",
+    "Escudo e buff de time",
+    "Time 1"
+   ],
+   [
+    "Tinsley",
+    "Stun",
+    "Time 1"
+   ],
+   [
+    "Cynthia II",
+    "Amplifier (grátis no login)",
+    "Time 1"
+   ],
+   [
+    "Alf",
+    "DPS Ignis",
+    "Time 2"
+   ],
+   [
+    "Cordelia",
+    "Stun Ignis",
+    "Time 2"
+   ],
+   [
+    "Gucia",
+    "Amplifier Alba",
+    "Reserva"
+   ],
+   [
+    "Lorin",
+    "Stun Fulmen",
+    "Só com Rex"
+   ],
+   [
+    "Bentham",
+    "DPS Glacies",
+    "Banco"
+   ]
+  ],
+  "order": [
+   [
+    "Case Review (boss semanal)",
+    "Primeira coisa todo dia"
+   ],
+   [
+    "Nível + Potential Break (ascensão)",
+    "Breaks no 20/30/40/50/60/70; máx. 80"
+   ],
+   [
+    "Motive (arma) no nível do personagem",
+    "Detective primeiro"
+   ],
+   [
+    "Methods (talentos)",
+    "Skill e Ultimate do Detective; passiva e nós em todos"
+   ],
+   [
+    "Implements (artefatos)",
+    "Só os de missão; set > substat"
+   ],
+   [
+    "Epiphany e Catalysts",
+    "Equipe o que couber, sem reroll"
+   ],
+   [
+    "Não gastar",
+    "Psyche (constelação), Trust (amizade), presentes"
+   ]
+  ],
+  "tHead": [
+   "Personagem",
+   "Agora",
+   "Final",
+   "Methods (talentos)",
+   "Motive"
+  ],
+  "targets": [
+   [
+    "The Detective",
+    "60",
+    "80",
+    "Skill e Ult 10",
+    "80"
+   ],
+   [
+    "Tinsley",
+    "50",
+    "80",
+    "Skill e Tactical 9",
+    "70"
+   ],
+   [
+    "Gratia",
+    "50",
+    "70",
+    "Ult e Skill 8",
+    "60"
+   ],
+   [
+    "Cynthia II",
+    "50",
+    "70",
+    "Ult 8",
+    "60"
+   ],
+   [
+    "Alf / Cordelia",
+    "40",
+    "70",
+    "Skill 8",
+    "60"
+   ]
+  ],
+  "gloss": [
+   [
+    "Vitality / Stabiliser",
+    "Resina / Resina Frágil"
+   ],
+   [
+    "Reactor Crystals",
+    "Primogemas"
+   ],
+   [
+    "Ounce",
+    "Mora"
+   ],
+   [
+    "Potential Break",
+    "Ascensão"
+   ],
+   [
+    "Motive",
+    "Arma"
+   ],
+   [
+    "Methods",
+    "Talentos"
+   ],
+   [
+    "Implements",
+    "Artefatos"
+   ],
+   [
+    "Psyche (P0)",
+    "Constelação (C0)"
+   ],
+   [
+    "Experimento Mental",
+    "Abismo Espiral"
+   ]
+  ],
+  "foot": "Tier list do Prydwen (11/12) e silverpalacemeta.com. Metas são recomendação."
+ },
+ "pullLead": "Red Rose antes da Cinderella: o buff de CRIT DMG dela vai direto no Detective. Susan e Cynthia II são grátis.",
+ "pulls": [
+  {
+   "c": "Cynthia II",
+   "win": "Login de lançamento",
+   "dec": "Grátis",
+   "why": "Amplifier T0.5; resgatar com a Motive"
+  },
+  {
+   "c": "Susan",
+   "win": "Experimento Mental, Hypothesis 5",
+   "dec": "Grátis",
+   "why": "Buffa dano de Gravitas (Detective)"
+  },
+  {
+   "c": "Red Rose",
+   "win": "Próximo banner da 1.0 (até 24/01)",
+   "dec": "Puxar",
+   "why": "+CRIT DMG pra Skill Striker"
+  },
+  {
+   "c": "Cinderella",
+   "win": "Banner atual (até 24/01)",
+   "dec": "Com o que sobrar",
+   "why": "Carry do Time 2; guarde primeiro a Red Rose"
+  },
+  {
+   "c": "Bunsen",
+   "win": "1.1 (25/01 a 18/02)",
+   "dec": "Opcional",
+   "why": "Gravitas Skill Breaker; combina com o Detective"
+  }
+ ],
+ "teamLead": "O Experimento Mental pede dois times a partir da sala 5.",
+ "teams": [
+  {
+   "name": "Time 1",
+   "m": [
+    "The Detective",
+    "Tinsley",
+    "Cynthia II",
+    "Gratia"
+   ],
+   "now": true,
+   "note": "Detective + Cynthia II é a dupla grátis recomendada.",
+   "src": [
+    "Prydwen (tier list)",
+    "MEmu / Hako",
+    "silverpalacemeta"
+   ]
+  },
+  {
+   "name": "Time 1 (até a Cynthia)",
+   "m": [
+    "The Detective",
+    "Tinsley",
+    "Gucia",
+    "Gratia"
+   ],
+   "now": true,
+   "note": "Rotação: Gratia → Gucia → Tinsley → Detective.",
+   "src": [
+    "silverpalacemeta (kits)"
+   ]
+  },
+  {
+   "name": "Time 2",
+   "m": [
+    "Alf",
+    "Cordelia",
+    "Lorin",
+    "Bentham"
+   ],
+   "now": true,
+   "note": "Só pras salas 5+ do Experimento Mental.",
+   "src": [
+    "Adaptação minha"
+   ]
+  },
+  {
+   "name": "Time 1 futuro",
+   "m": [
+    "The Detective",
+    "Tinsley",
+    "Red Rose",
+    "Gratia"
+   ],
+   "now": false,
+   "note": "Red Rose dá 50% de CRIT DMG pro time por 40 s.",
+   "src": [
+    "BeatCop (tier list)",
+    "silverpalacemeta"
+   ]
+  },
+  {
+   "name": "Time 2 futuro",
+   "m": [
+    "Cinderella",
+    "Cordelia",
+    "Cynthia II",
+    "Alf"
+   ],
+   "now": false,
+   "note": "Núcleo Ignis.",
+   "src": [
+    "silverpalacemeta"
+   ]
+  },
+  {
+   "name": "Gravitas",
+   "m": [
+    "The Detective",
+    "Susan",
+    "Red Rose",
+    "Gratia"
+   ],
+   "now": false,
+   "note": "Com a Susan grátis.",
+   "src": [
+    "silverpalacemeta (núcleo Gravitas)"
+   ]
+  }
+ ],
+ "b": {
+  "The Detective": {
+   "w": [
+    "The Doppelganger Mystery"
+   ],
+   "set": [
+    "Queen's Divine Right (~50% CRIT Rate)"
+   ],
+   "x": "Epiphany: The Last Leaf · Catalysts: Golden Topaz + Titanite",
+   "main": "CRIT Rate > CRIT DMG > ATK%",
+   "sub": "All Skill Levels > Skill DMG%",
+   "sk": [
+    "ski",
+    "ult",
+    "bas",
+    "tac"
+   ],
+   "src": "https://www.prydwen.gg/silver-palace/characters/detective"
+  },
+  "Gratia": {
+   "w": [
+    "The Chivalry Mystery"
+   ],
+   "set": [
+    "City Grime Alliance"
+   ],
+   "x": "Epiphany: The Barber of Meadow · Catalyst: Lotus Agate",
+   "main": "Ultimate Charge Efficiency > Break DMG",
+   "sub": "Resto livre pra dano",
+   "sk": [
+    "ult",
+    "ski",
+    "tac",
+    "bas"
+   ],
+   "src": "https://www.prydwen.gg/silver-palace/characters/gratia"
+  },
+  "Tinsley": {
+   "w": [
+    "The Unrecognised Gear Mystery"
+   ],
+   "set": [
+    "Centuries of Wisdom",
+    "Elitism",
+    "Cogs of the City"
+   ],
+   "x": "Epiphany: Song of the Paladin · Catalyst: Lotus Agate",
+   "main": "Break DMG = Resonance CRIT > ATK%",
+   "sub": "Ultimate Charge Efficiency depois",
+   "sk": [
+    "ski",
+    "ult",
+    "bas",
+    "tac"
+   ],
+   "src": "https://www.prydwen.gg/silver-palace/characters/tinsley"
+  },
+  "Cynthia II": {
+   "w": [
+    "The Daydream Mystery"
+   ],
+   "set": [
+    "Born With a Silver Spoon"
+   ],
+   "x": "Epiphany: The Metamorphosis · Catalysts: Wolframite + Green Vitriol",
+   "main": "Ultimate Charge Efficiency > Break DMG",
+   "sub": "Resto livre pra dano",
+   "sk": [
+    "ski",
+    "bas",
+    "ult",
+    "tac"
+   ],
+   "src": "https://www.prydwen.gg/silver-palace/characters/cynthia-ii"
+  },
+  "Gucia": {
+   "w": [
+    "The Snow White Mystery"
+   ],
+   "set": [
+    "Born With a Silver Spoon"
+   ],
+   "x": "Epiphany: The Metamorphosis · Catalysts: Asphaltnium + Fluorescent Uranium",
+   "main": "Ultimate Charge Efficiency > Break DMG",
+   "sub": "—",
+   "sk": [
+    "ski",
+    "ult",
+    "bas",
+    "tac"
+   ],
+   "src": "https://www.prydwen.gg/silver-palace/characters/gucia"
+  },
+  "Alf": {
+   "w": [
+    "The Ordinance Mystery"
+   ],
+   "set": [
+    "Illusion of Life"
+   ],
+   "x": "Epiphany: Till Death Do Us Part · Catalyst: Concentrated Nitric Acid",
+   "main": "Resonance CRIT > Resonance CRIT DMG > ATK%",
+   "sub": "UCE se a rotação pedir",
+   "sk": [
+    "ult",
+    "bas",
+    "tac",
+    "ski"
+   ],
+   "src": "https://www.prydwen.gg/silver-palace/characters/alf"
+  },
+  "Cordelia": {
+   "w": [
+    "The Adolescence Mystery"
+   ],
+   "set": [
+    "Cogs of the City"
+   ],
+   "x": "Epiphany: Flattery and Honesty · Catalyst: Lotus Agate",
+   "main": "Break DMG% > CRIT DMG > CRIT Rate > ATK%",
+   "sub": "—",
+   "sk": [
+    "bas",
+    "ult",
+    "tac",
+    "ski"
+   ],
+   "src": "https://www.prydwen.gg/silver-palace/characters/cordelia"
+  },
+  "Cinderella": {
+   "w": [
+    "The Burning Stone Mystery"
+   ],
+   "set": [
+    "Embers and Flame"
+   ],
+   "x": "Epiphany: Cinderella · Catalysts: Blaze Salts + Galmei",
+   "main": "CRIT Rate = CRIT DMG > ATK%",
+   "sub": "All Skill Levels > Skill DMG%",
+   "sk": [
+    "bas",
+    "ski",
+    "ult",
+    "tac"
+   ],
+   "src": "https://www.prydwen.gg/silver-palace/characters/ashley"
+  }
+ },
+ "bl": {
+  "w": "Motive (arma)",
+  "set": "Implements (artefatos)",
+  "main": "Stats",
+  "x": "Epiphany e Catalysts",
+  "skills": [
+   [
+    "bas",
+    "Ataque Básico"
+   ],
+   [
+    "ski",
+    "Skill"
+   ],
+   [
+    "ult",
+    "Ultimate"
+   ],
+   [
+    "tac",
+    "Tactical Assault"
+   ]
+  ],
+  "smax": 10,
+  "core": null,
+  "lvmax": 80,
+  "wmax": 80,
+  "wl": "Motive"
+ },
+ "bmiss": [
+  "Red Rose"
+ ],
+ "elimg": {
+  "Ignis": "/img/el/sp/Ignis.svg",
+  "Gravitas": "/img/el/sp/Gravitas.svg",
+  "Fulmen": "/img/el/sp/Fulmen.svg",
+  "Glacies": "/img/el/sp/Glacies.svg",
+  "Radiatio": "/img/el/sp/Radiatio.svg",
+  "Alba": "/img/el/sp/Alba.svg",
+  "Ferrugo": "/img/el/sp/Ferrugo.svg"
+ }
+}

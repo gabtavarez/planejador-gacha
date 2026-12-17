@@ -1,0 +1,264 @@
+{
+ "updated": "2026-12-02",
+ "src": "https://prydwen.gg/zenless/tier-list",
+ "mode": "Shiyu Defense e Deadly Assault",
+ "teams": [],
+ "chars": {
+  "Claret": {
+   "tier": "T0",
+   "role": "DPS"
+  },
+  "Severian": {
+   "tier": "T0",
+   "role": "DPS"
+  },
+  "Sigrid": {
+   "tier": "T0",
+   "role": "DPS"
+  },
+  "Sunbringer": {
+   "tier": "T0",
+   "role": "DPS"
+  },
+  "Ye Shunguang": {
+   "tier": "T0",
+   "role": "DPS"
+  },
+  "Phoenix": {
+   "tier": "T0",
+   "role": "Anomalia"
+  },
+  "Remielle": {
+   "tier": "T0",
+   "role": "Anomalia"
+  },
+  "Velina": {
+   "tier": "T0",
+   "role": "Anomalia"
+  },
+  "Dialyn": {
+   "tier": "T0",
+   "role": "Suporte"
+  },
+  "Ju Fufu": {
+   "tier": "T0",
+   "role": "Suporte"
+  },
+  "Nangong Yu": {
+   "tier": "T0",
+   "role": "Suporte"
+  },
+  "Norma": {
+   "tier": "T0",
+   "role": "Suporte"
+  },
+  "Robin": {
+   "tier": "T0",
+   "role": "Suporte"
+  },
+  "Roxy": {
+   "tier": "T0",
+   "role": "Suporte"
+  },
+  "Sunna": {
+   "tier": "T0",
+   "role": "Suporte"
+  },
+  "Yuzuha": {
+   "tier": "T0",
+   "role": "Suporte"
+  },
+  "Banyue": {
+   "tier": "T0.5",
+   "role": "DPS"
+  },
+  "Billy - Starlight": {
+   "tier": "T0.5",
+   "role": "DPS"
+  },
+  "Cissia": {
+   "tier": "T0.5",
+   "role": "DPS"
+  },
+  "Pyrois": {
+   "tier": "T0.5",
+   "role": "DPS"
+  },
+  "Seed": {
+   "tier": "T0.5",
+   "role": "DPS"
+  },
+  "Yidhari": {
+   "tier": "T0.5",
+   "role": "DPS"
+  },
+  "Yixuan": {
+   "tier": "T0.5",
+   "role": "DPS"
+  },
+  "Alice": {
+   "tier": "T0.5",
+   "role": "Anomalia"
+  },
+  "Aria": {
+   "tier": "T0.5",
+   "role": "Anomalia"
+  },
+  "Burnice": {
+   "tier": "T0.5",
+   "role": "Anomalia"
+  },
+  "Miyabi": {
+   "tier": "T0.5",
+   "role": "Anomalia"
+  },
+  "Promeia": {
+   "tier": "T0.5",
+   "role": "Anomalia"
+  },
+  "Vivian": {
+   "tier": "T0.5",
+   "role": "Anomalia"
+  },
+  "Astra Yao": {
+   "tier": "T0.5",
+   "role": "Suporte"
+  },
+  "Lucia": {
+   "tier": "T0.5",
+   "role": "Suporte"
+  },
+  "Nicole": {
+   "tier": "T0.5",
+   "role": "Suporte"
+  },
+  "Rina": {
+   "tier": "T0.5",
+   "role": "Suporte"
+  },
+  "Zhao": {
+   "tier": "T0.5",
+   "role": "Suporte"
+  },
+  "Anby: Soldier 0": {
+   "tier": "T1",
+   "role": "DPS"
+  },
+  "Evelyn": {
+   "tier": "T1",
+   "role": "DPS"
+  },
+  "Harumasa": {
+   "tier": "T1",
+   "role": "DPS"
+  },
+  "Nekomata": {
+   "tier": "T1",
+   "role": "DPS"
+  },
+  "Orphie & Magus": {
+   "tier": "T1",
+   "role": "DPS"
+  },
+  "Soldier 11": {
+   "tier": "T1",
+   "role": "DPS"
+  },
+  "Grace": {
+   "tier": "T1",
+   "role": "Anomalia"
+  },
+  "Jane Doe": {
+   "tier": "T1",
+   "role": "Anomalia"
+  },
+  "Piper": {
+   "tier": "T1",
+   "role": "Anomalia"
+  },
+  "Yanagi": {
+   "tier": "T1",
+   "role": "Anomalia"
+  },
+  "Lighter": {
+   "tier": "T1",
+   "role": "Suporte"
+  },
+  "Lycaon": {
+   "tier": "T1",
+   "role": "Suporte"
+  },
+  "Trigger": {
+   "tier": "T1",
+   "role": "Suporte"
+  },
+  "Ellen": {
+   "tier": "T1.5",
+   "role": "DPS"
+  },
+  "Hugo": {
+   "tier": "T1.5",
+   "role": "DPS"
+  },
+  "Manato": {
+   "tier": "T1.5",
+   "role": "DPS"
+  },
+  "Zhu Yuan": {
+   "tier": "T1.5",
+   "role": "DPS"
+  },
+  "Koleda": {
+   "tier": "T1.5",
+   "role": "Suporte"
+  },
+  "Pan Yinhu": {
+   "tier": "T1.5",
+   "role": "Suporte"
+  },
+  "Qingyi": {
+   "tier": "T1.5",
+   "role": "Suporte"
+  },
+  "Soukaku": {
+   "tier": "T1.5",
+   "role": "Suporte"
+  },
+  "Billy (Kid)": {
+   "tier": "T2",
+   "role": "DPS"
+  },
+  "Corin": {
+   "tier": "T2",
+   "role": "DPS"
+  },
+  "Caesar": {
+   "tier": "T2",
+   "role": "Suporte"
+  },
+  "Lucy": {
+   "tier": "T2",
+   "role": "Suporte"
+  },
+  "Pulchra": {
+   "tier": "T2",
+   "role": "Suporte"
+  },
+  "Anton": {
+   "tier": "T3",
+   "role": "DPS"
+  },
+  "Ben": {
+   "tier": "T3",
+   "role": "DPS"
+  },
+  "Anby (Demara)": {
+   "tier": "T3",
+   "role": "Suporte"
+  },
+  "Seth": {
+   "tier": "T3",
+   "role": "Suporte"
+  }
+ }
+}
