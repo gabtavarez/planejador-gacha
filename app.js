@@ -113,24 +113,27 @@ function teamPool(g){
   for(const p of g.pool||[]){const slots=p.slots.map(s=>s.map(n=>canon(g,n)));const ct=ctier(g,slots[0][0]);out.push({name:p.name,tier:p.tier||(ct?ct.tier:'—'),tags:'',slots,src:p.src||'Guia',derived:!p.tier})}
   return out.sort((a,b)=>TORD(a.tier)-TORD(b.tier));
 }
-function resolve(g,t,used=new Set()){
+function resolve(g,t,used=new Set(),subs=false){
   const loc=new Set(used);
-  const mem=t.slots.map(s=>{let pick=s.find(n=>hasName(g,n)&&!loc.has(n));const own=!!pick;if(!pick)pick=s.find(n=>!loc.has(n))||s[0];loc.add(pick);return{n:pick,own,alts:s.filter(x=>x!==pick)}});
-  return{t,mem,miss:mem.filter(m=>!m.own)};
+  const mem=t.slots.map(s=>{let pick=s.find(n=>hasName(g,n)&&!loc.has(n));const own=!!pick;if(!pick)pick=s.find(n=>!loc.has(n))||s[0];loc.add(pick);return{n:pick,own,alts:s.filter(x=>x!==pick),need:s}});
+  let ns=0;if(subs)for(const [i,m] of mem.entries()){if(m.own||i===0||ns>=2)continue;const roles=new Set(m.need.map(n=>(byName(g,n)||{}).s).filter(Boolean));
+    const cand=g.chars.filter(c=>owned(g,c.id)&&roles.has(c.s)&&!loc.has(c.n)).sort((a,b)=>TORD((ctier(g,a.n)||{}).tier)-TORD((ctier(g,b.n)||{}).tier)||String(b.r).localeCompare(String(a.r)));
+    if(cand[0]){m.sub=cand[0].n;m.subFor=m.n;loc.add(cand[0].n);ns++}}
+  return{t,mem,miss:mem.filter(m=>!m.own&&!m.sub),subs:mem.filter(m=>m.sub)};
 }
 const MODE={zzz:['Deadly Assault',3],wuwa:['Torre da Adversidade',2],sp:['Experimento Mental',2]};
 function bestCombo(g){
   const n=MODE[g.id][1],pool=teamPool(g),used=new Set(),pick=[];
-  for(const t of pool){if(pick.length>=n)break;const r=resolve(g,t,used);if(r.miss.length)continue;if(pick.some(p=>p.t.slots[0].includes(r.mem[0].n)))continue;pick.push(r);r.mem.forEach(m=>used.add(m.n))}
-  return pick;
+  for(const pass of [false,true])for(const t of pool){if(pick.length>=n)break;if(pick.some(p=>p.t===t))continue;const r=resolve(g,t,used,pass);if(r.miss.length)continue;if(pick.some(p=>p.t.slots[0].includes(r.mem[0].n)))continue;pick.push(r);r.mem.forEach(m=>used.add(m.sub||m.n))}
+  return pick.sort((a,b)=>TORD(a.t.tier)-TORD(b.t.tier));
 }
 function onBanner(g,n){const p=g.pulls.find(p=>p.c===n&&p.dec!=='Pular');return p}
 function teamRow(g,r,opts={}){
   const t=r.t;
   return `<article class="trow ${r.miss.length?'':'full'}">
   <div class="trh"><span class="tier t${String(TORD(t.tier)).replace('.','_')}">${esc(t.tier)}</span><h3>${esc(t.name)}</h3>${t.tags?`<span class="pill">${esc(t.tags)}</span>`:''}
-  ${r.miss.length?`<span class="pill miss">Falta ${r.miss.map(m=>esc(m.n)).join(', ')}</span>`:'<span class="pill ok">Pronto</span>'}</div>
-  <div class="mem">${r.mem.map(m=>{const c=byName(g,m.n);return `<div class="mini ${m.own?'':'no'}" style="--ec:${c?elCol(g,c):'#666'}" ${c?`data-info="${c.id}" role="button" tabindex="0" aria-label="Ficha de ${esc(m.n)}"`:''}>${pic(g,c,c?elCol(g,c):'#666')}<span class="mn">${esc(m.n)}</span>${m.alts.length?`<span class="mr">ou ${m.alts.slice(0,3).map(esc).join(', ')}</span>`:''}${!m.own&&onBanner(g,m.n)?`<span class="mr ban">no banner: ${esc(onBanner(g,m.n).win)}</span>`:''}</div>`}).join('')}</div>
+  ${r.miss.length?`<span class="pill miss">Falta ${r.miss.map(m=>esc(m.n)).join(', ')}</span>`:r.subs&&r.subs.length?'<span class="pill free">Com substituto</span>':'<span class="pill ok">Pronto</span>'}</div>
+  <div class="mem">${r.mem.map(m0=>{const m=m0.sub?{...m0,n:m0.sub,own:true,alts:[],subFor:m0.n}:m0;const c=byName(g,m.n);return `<div class="mini ${m.own?'':'no'}" style="--ec:${c?elCol(g,c):'#666'}" ${c?`data-info="${c.id}" role="button" tabindex="0" aria-label="Ficha de ${esc(m.n)}"`:''}>${pic(g,c,c?elCol(g,c):'#666')}<span class="mn">${esc(m.n)}</span>${m.subFor?`<span class="mr ban">no lugar de ${esc(m.subFor)}</span>`:''}${m.alts.length?`<span class="mr">ou ${m.alts.slice(0,3).map(esc).join(', ')}</span>`:''}${!m.own&&onBanner(g,m.n)?`<span class="mr ban">no banner: ${esc(onBanner(g,m.n).win)}</span>`:''}</div>`}).join('')}</div>
   <div class="srcs"><span>${esc(t.src)}${t.derived?' · tier do DPS':''}</span></div></article>`;
 }
 let timesTab='agora';
@@ -141,7 +144,7 @@ function viewTimes(g){
   const seg=`<div class="seg tabs2" role="tablist">${[['agora','Agora'],['futuro','Futuro'],['tier','Tier list']].map(([k,v])=>`<button role="tab" data-tt="${k}" aria-pressed="${timesTab===k}">${v}</button>`).join('')}</div>`;
   let body='';
   if(timesTab==='agora'){
-    body=`<h2 class="sec">Melhor combinação pra ${esc(mode)}</h2><p class="mut">${n} times sem repetir personagem, montados com quem você tem.</p>
+    body=`<h2 class="sec">Melhor combinação pra ${esc(mode)}</h2><p class="mut">${n} times sem repetir personagem, montados com quem você tem. Quando falta alguém, entra o melhor personagem seu da mesma função.</p>
     ${combo.length?`<div class="tlist">${combo.map(r=>teamRow(g,r)).join('')}</div>`:'<p>Nenhum time completo ainda. Veja a aba Futuro.</p>'}
     <h2 class="sec">Todos os times que você já monta</h2>${ready.length?`<div class="tlist">${ready.map(r=>teamRow(g,r)).join('')}</div>`:'<p class="mut">Nenhum.</p>'}`;
   }else if(timesTab==='futuro'){
