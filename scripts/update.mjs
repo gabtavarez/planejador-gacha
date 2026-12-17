@@ -135,7 +135,7 @@ async function prydwenTeams(url) {
 async function prydwenChars(url, listSel) {
   const $ = cheerio.load(await getText(url));
   const box = $(listSel).first();
-  const chars = {};
+  const chars = {}, list = [];
   box.find('.custom-tier').each((_, t) => {
     const tier = $(t).find('.tier-rating').first().text().trim().match(/T[\d.]+/)?.[0];
     if (!tier) return;
@@ -143,19 +143,21 @@ async function prydwenChars(url, listSel) {
       const role = ($(col).attr('class') || '').replace('custom-tier-burst', '').trim();
       $(col).find('a').each((___, a) => {
         const n = ($(a).attr('aria-label') || $(a).find('img').first().attr('alt') || '').trim();
-        if (n && !chars[n]) chars[n] = { tier, role: { dps: 'DPS', anomaly: 'Anomalia', support: 'Suporte', 'sub-dps': 'Sub-DPS', amplifier: 'Amplificador', sustain: 'Sustain' }[role] || role };
+        const nn = n === 'Detective' ? 'The Detective' : n;
+        if (n) list.push({ n: nn, tier, role });
+        if (n && !chars[nn]) chars[nn] = { tier, role: { dps: 'DPS', anomaly: 'Anomalia', support: 'Suporte', 'sub-dps': 'Sub-DPS', amplifier: 'Amplificador', sustain: 'Sustain', stunner: 'Stunner' }[role] || role };
       });
     });
   });
   if (Object.keys(chars).length < 5) throw new Error('poucos personagens lidos em ' + url);
-  return chars;
+  return { chars, list };
 }
 async function tiers(gid, teamsUrl, charsUrl, sel, mode) {
   const f = D('auto', `tiers-${gid}.json`);
   const cur = await readJSON(f, { teams: [], chars: {} });
   let ok = false;
   if (teamsUrl) { try { cur.teams = await prydwenTeams(teamsUrl); cur.src = teamsUrl; ok = true; } catch (e) { log('times', gid, String(e).slice(0, 120)); } }
-  try { cur.chars = await prydwenChars(charsUrl, sel); if (!teamsUrl) cur.src = charsUrl; ok = true; } catch (e) { log('tier personagens', gid, String(e).slice(0, 120)); }
+  try { const r = await prydwenChars(charsUrl, sel); cur.chars = r.chars; cur.list = r.list; cur.charsSrc = charsUrl; cur.charsUpdated = today; if (!teamsUrl) cur.src = charsUrl; ok = true; } catch (e) { log('tier personagens', gid, String(e).slice(0, 120)); }
   if (ok) { cur.updated = today; cur.mode = mode; await writeJSON(f, cur, true); }
   return { ok, teams: cur.teams.length, chars: Object.keys(cur.chars).length };
 }

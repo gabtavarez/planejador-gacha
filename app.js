@@ -19,7 +19,7 @@ function setAcc(){const g=gameById(st.game);document.documentElement.style.setPr
 const lead3=g=>{const t=g.teams.find(t=>t.now)||g.teams[0];return t.m.map(n=>byName(g,n)).filter(Boolean).slice(0,3)};
 const emb=g=>`<span class="emb" style="--c:${g.acc}" aria-hidden="true">${esc(g.mono)}</span>`;
 const imgOf=(g,c)=>c&&ICON[g.id]&&ICON[g.id][c.id]?`<img src="${ICON[g.id][c.id]}" alt="">`:'';
-const TABS=g=>[['conta','Minha conta'],['plano','Planejador'],['builds','Builds'],...(window.GDB&&GDB[g.id]?[['itens','Itens']]:[]),['ascensao','Guia de ascensão'],['pulls','Pulls'],['times','Times']];
+const TABS=g=>[['conta','Minha conta'],['plano','Planejador'],['builds','Builds'],...(window.GDB&&GDB[g.id]?[['itens','Itens']]:[]),['ascensao','Guia de ascensão'],['pulls','Pulls'],['times','Times'],...(g.id==='sp'?[['tier','Tier list']]:[])];
 function rail(g){
   return `<aside class="rail"><div class="brand">Planejador<small>Contas gacha</small></div>
   <nav class="rgroup" aria-label="Jogos"><span>Jogos</span>
@@ -62,10 +62,10 @@ function viewAll(){
   <p class="note">As marcações ficam salvas só neste navegador.</p></main></div>`;
 }
 
-let q='',filt='all',fel='all',frar='all',sortBy='def';
+let q='',filt='all',fel='all',frar='all',sortBy='def',frole='all';
 function viewConta(g){
   const SORT={def:null,new:(a,b)=>b.o-a.o,old:(a,b)=>a.o-b.o,az:(a,b)=>a.n.localeCompare(b.n),za:(a,b)=>b.n.localeCompare(a.n)};
-  const list=g.chars.filter(c=>{const t=(c.n+' '+c.e+' '+(c.s||'')).toLowerCase();if(q&&!t.includes(q))return false;if(fel!=='all'&&c.e!==fel)return false;if(frar!=='all'&&c.r!==frar)return false;if(filt==='own')return owned(g,c.id);if(filt==='miss')return !owned(g,c.id);return true});
+  const list=g.chars.filter(c=>{const t=(c.n+' '+c.e+' '+(c.s||'')).toLowerCase();if(q&&!t.includes(q))return false;if(fel!=='all'&&c.e!==fel)return false;if(frar!=='all'&&c.r!==frar)return false;if(frole!=='all'&&c.s!==frole)return false;if(filt==='own')return owned(g,c.id);if(filt==='miss')return !owned(g,c.id);return true});
   if(SORT[sortBy])list.sort(SORT[sortBy]);
   const groups=[...new Set(g.chars.map(c=>c.r))];
   return `<p class="lead">Toque nos personagens que você tem. Pulls e times se ajustam na hora. ${g.always.length?esc(g.always.join(', '))+' já conta como seu.':''}</p>
@@ -75,6 +75,7 @@ function viewConta(g){
   <select id="sort" aria-label="Ordenar"><option value="def" ${sortBy==='def'?'selected':''}>Ordem padrão</option><option value="new" ${sortBy==='new'?'selected':''}>Mais recentes</option><option value="old" ${sortBy==='old'?'selected':''}>Mais antigos</option><option value="az" ${sortBy==='az'?'selected':''}>A → Z</option><option value="za" ${sortBy==='za'?'selected':''}>Z → A</option></select>
   <button id="copy">Copiar lista</button><span id="msg" class="mut" role="status"></span></div>
   <div class="elrow" role="group" aria-label="Filtrar por elemento"><button data-fel="all" aria-pressed="${fel==='all'}">Todos</button>${Object.keys(g.el).map(k=>`<button data-fel="${esc(k)}" aria-pressed="${fel===k}" style="--ec:${g.el[k][1]}">${elIco(g,k)}${esc(g.el[k][0])}</button>`).join('')}</div>
+  ${(()=>{const rs=[...new Set(g.chars.map(c=>c.s).filter(Boolean))].sort();return rs.length>1?`<div class="elrow rolerow" role="group" aria-label="Filtrar por função"><span class="rl">Função</span><button data-frole="all" aria-pressed="${frole==='all'}">Todas</button>${rs.map(r=>`<button data-frole="${esc(r)}" aria-pressed="${frole===r}">${esc(r)} <em>${g.chars.filter(c=>c.s===r).length}</em></button>`).join('')}</div>`:''})()}
 
   ${groups.map(r=>{const cs=list.filter(c=>c.r===r);return cs.length?`<h3 class="grp">${esc(g.rlabel[r]||r)} <span class="mut">${cs.filter(c=>owned(g,c.id)).length} de ${cs.length}</span></h3><div class="roster">${cs.map(c=>`${g.id==='sp'?`<div class="ag sp" data-info="${c.id}" role="button" tabindex="0" aria-pressed="${owned(g,c.id)}" aria-label="Abrir ${esc(c.n)}" style="--ec:${elCol(g,c)}"><span class="otog" data-otog="${c.id}" role="button" tabindex="0" aria-label="${owned(g,c.id)?'Tirar da conta':'Marcar como meu'}" title="${owned(g,c.id)?'Na sua conta':'Marcar como meu'}">${owned(g,c.id)?'✓':'+'}</span>`:`<button class="ag" data-id="${c.id}" aria-pressed="${owned(g,c.id)}" style="--ec:${elCol(g,c)}"><span class="info" data-info="${c.id}" role="button" tabindex="0" aria-label="Ficha de ${esc(c.n)}" title="Ver ficha">i</span>`}<span class="rk">${esc(g.rshort[r]||r)}</span>${pic(g,c,elCol(g,c))}<span class="nm">${esc(c.n)}${c.new?' <span class="pill free">em breve</span>':''}</span><span class="mut elt">${elIco(g,c.e)}${esc((g.el[c.e]||[c.e])[0])}${c.s?' · '+esc(c.s):''}</span>${g.id==='sp'?'</div>':'</button>'}`).join('')}</div>`:''}).join('')}`;
 }
@@ -456,7 +457,7 @@ function bindPlano(g){
 function render(){
   setAcc();const app=document.getElementById('app');const g=gameById(st.game);
   if(!g){app.innerHTML=viewAll();return}
-  app.innerHTML=shell(g,({conta:viewConta,plano:viewPlano,builds:viewBuilds,itens:viewItens,ascensao:viewAsc,pulls:viewPulls,times:viewTimes}[st.tab]||viewConta)(g));
+  app.innerHTML=shell(g,({conta:viewConta,plano:viewPlano,builds:viewBuilds,itens:viewItens,ascensao:viewAsc,pulls:viewPulls,times:viewTimes,tier:g=>window.spTierView?window.spTierView(g):''}[st.tab]||viewConta)(g));
   bindPlano(g);
   for(const[id,fn] of [['fel',v=>fel=v],['frar',v=>frar=v],['sort',v=>sortBy=v]]){const el=document.getElementById(id);if(el)el.addEventListener('change',e=>{fn(e.target.value);render()})}
   const qi=document.getElementById('q');if(qi){qi.addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();const pos=e.target.selectionStart;render();const n=document.getElementById('q');n.focus();n.setSelectionRange(pos,pos)})}
@@ -474,7 +475,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-import]')){importState();return}
   if(e.target.closest('[data-doimport]')){doImport();return}
   if(e.target.closest('[data-copyta]')){const ta=document.querySelector('.mc .ta');ta.select();navigator.clipboard?.writeText(ta.value).catch(()=>document.execCommand('copy'));e.target.textContent='Copiado';return}
-  const gb=e.target.closest('[data-g]');if(gb){st.game=gb.dataset.g;if(st.game!=='all'&&!st.tab)st.tab='conta';q='';filt='all';fel='all';frar='all';sortBy='def';save();render();window.scrollTo(0,0);return}
+  const gb=e.target.closest('[data-g]');if(gb){st.game=gb.dataset.g;if(st.game!=='all'&&!st.tab)st.tab='conta';q='';filt='all';fel='all';frar='all';sortBy='def';frole='all';save();render();window.scrollTo(0,0);return}
   const tb=e.target.closest('[data-t]');if(tb){st.tab=tb.dataset.t;save();render();return}
   const fb=e.target.closest('[data-f]');if(fb){filt=fb.dataset.f;render();return}
   if(e.target.closest('[data-sapply]')){const g=gameById(st.game);st.inv=st.inv||{};st.inv[g.id]=st.inv[g.id]||{};const best={};for(const r of SCAN.res)if(r.on&&r.id)best[r.id]=Math.max(best[r.id]||0,r.qty);Object.assign(st.inv[g.id],best);save();SCAN.res=[];SCAN.msg=Object.keys(best).length+' materiais atualizados no inventário.';render();return}
@@ -485,6 +486,7 @@ document.addEventListener('click',e=>{
   const pa=e.target.closest('[data-preall]');if(pa){const g=gameById(st.game),plan=planOf(g);for(const id in plan){const c=g.chars.find(x=>x.id===id);plan[id].t=makePreset(g,c,pa.dataset.preall)}save();render();return}
   const rm=e.target.closest('[data-rm]');if(rm){const g=gameById(st.game);delete planOf(g)[rm.dataset.rm];selPlan=null;save();render();return}
   const fe=e.target.closest('[data-fel]');if(fe){fel=fe.dataset.fel;render();return}
+  const fr=e.target.closest('[data-frole]');if(fr){frole=fr.dataset.frole;render();return}
   const ag=e.target.closest('.ag');if(ag){const g=gameById(st.game);const id=ag.dataset.id;const a=st.own[g.id];const i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);save();ag.setAttribute('aria-pressed',i<0);const m=document.querySelector('main .mut:not(.nm)');render();return}
   if(e.target.id==='copy'){const g=gameById(st.game);const txt=`Meus personagens ${g.short} (${st.own[g.id].length}): `+g.chars.filter(c=>owned(g,c.id)).map(c=>c.n).join(', ');const m=document.getElementById('msg');navigator.clipboard.writeText(txt).then(()=>m.textContent='Lista copiada.').catch(()=>m.textContent=txt)}
 });

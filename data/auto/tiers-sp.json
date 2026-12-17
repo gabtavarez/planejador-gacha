@@ -138,5 +138,186 @@
    ]
   }
  ],
- "chars": {}
+ "chars": {
+  "Cinderella": {
+   "tier": "T0",
+   "role": "DPS"
+  },
+  "Tinsley": {
+   "tier": "T0",
+   "role": "Stunner"
+  },
+  "Gratia": {
+   "tier": "T0",
+   "role": "Sustain"
+  },
+  "The Detective": {
+   "tier": "T0.5",
+   "role": "DPS"
+  },
+  "Rex": {
+   "tier": "T0.5",
+   "role": "DPS"
+  },
+  "Captain Kaboom": {
+   "tier": "T0.5",
+   "role": "Stunner"
+  },
+  "Cynthia II": {
+   "tier": "T0.5",
+   "role": "Amplificador"
+  },
+  "Firtho": {
+   "tier": "T0.5",
+   "role": "Sustain"
+  },
+  "Grimm": {
+   "tier": "T1",
+   "role": "Amplificador"
+  },
+  "Susan": {
+   "tier": "T1",
+   "role": "Amplificador"
+  },
+  "Alf": {
+   "tier": "T1.5",
+   "role": "DPS"
+  },
+  "Cordelia": {
+   "tier": "T1.5",
+   "role": "Stunner"
+  },
+  "Lorin": {
+   "tier": "T1.5",
+   "role": "Stunner"
+  },
+  "Gucia": {
+   "tier": "T1.5",
+   "role": "Amplificador"
+  },
+  "Morgane": {
+   "tier": "T1.5",
+   "role": "Amplificador"
+  },
+  "Feys": {
+   "tier": "T1.5",
+   "role": "Sustain"
+  },
+  "Bentham": {
+   "tier": "T2",
+   "role": "DPS"
+  },
+  "Argos": {
+   "tier": "T2",
+   "role": "Amplificador"
+  },
+  "Skink": {
+   "tier": "T3",
+   "role": "Amplificador"
+  }
+ },
+ "list": [
+  {
+   "n": "Cinderella",
+   "tier": "T0",
+   "role": "dps"
+  },
+  {
+   "n": "Tinsley",
+   "tier": "T0",
+   "role": "stunner"
+  },
+  {
+   "n": "Gratia",
+   "tier": "T0",
+   "role": "sustain"
+  },
+  {
+   "n": "The Detective",
+   "tier": "T0.5",
+   "role": "dps"
+  },
+  {
+   "n": "Rex",
+   "tier": "T0.5",
+   "role": "dps"
+  },
+  {
+   "n": "Captain Kaboom",
+   "tier": "T0.5",
+   "role": "stunner"
+  },
+  {
+   "n": "Cynthia II",
+   "tier": "T0.5",
+   "role": "amplifier"
+  },
+  {
+   "n": "Firtho",
+   "tier": "T0.5",
+   "role": "sustain"
+  },
+  {
+   "n": "Tinsley",
+   "tier": "T1",
+   "role": "dps"
+  },
+  {
+   "n": "Grimm",
+   "tier": "T1",
+   "role": "amplifier"
+  },
+  {
+   "n": "Susan",
+   "tier": "T1",
+   "role": "amplifier"
+  },
+  {
+   "n": "Alf",
+   "tier": "T1.5",
+   "role": "dps"
+  },
+  {
+   "n": "Cordelia",
+   "tier": "T1.5",
+   "role": "stunner"
+  },
+  {
+   "n": "Lorin",
+   "tier": "T1.5",
+   "role": "stunner"
+  },
+  {
+   "n": "Gucia",
+   "tier": "T1.5",
+   "role": "amplifier"
+  },
+  {
+   "n": "Morgane",
+   "tier": "T1.5",
+   "role": "amplifier"
+  },
+  {
+   "n": "Feys",
+   "tier": "T1.5",
+   "role": "sustain"
+  },
+  {
+   "n": "Bentham",
+   "tier": "T2",
+   "role": "dps"
+  },
+  {
+   "n": "Argos",
+   "tier": "T2",
+   "role": "amplifier"
+  },
+  {
+   "n": "Skink",
+   "tier": "T3",
+   "role": "amplifier"
+  }
+ ],
+ "charsUpdated": "2026-12-17",
+ "charsSrc": "https://www.prydwen.gg/silver-palace/tier-list"
 }
