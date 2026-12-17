@@ -76,7 +76,7 @@ function viewConta(g){
   <button id="copy">Copiar lista</button><span id="msg" class="mut" role="status"></span></div>
   <div class="elrow" role="group" aria-label="Filtrar por elemento"><button data-fel="all" aria-pressed="${fel==='all'}">Todos</button>${Object.keys(g.el).map(k=>`<button data-fel="${esc(k)}" aria-pressed="${fel===k}" style="--ec:${g.el[k][1]}">${elIco(g,k)}${esc(g.el[k][0])}</button>`).join('')}</div>
 
-  ${groups.map(r=>{const cs=list.filter(c=>c.r===r);return cs.length?`<h3 class="grp">${esc(g.rlabel[r]||r)} <span class="mut">${cs.filter(c=>owned(g,c.id)).length} de ${cs.length}</span></h3><div class="roster">${cs.map(c=>`<button class="ag" data-id="${c.id}" aria-pressed="${owned(g,c.id)}" style="--ec:${elCol(g,c)}"><span class="info" data-info="${c.id}" role="button" tabindex="0" aria-label="Ficha de ${esc(c.n)}" title="Ver ficha">i</span><span class="rk">${esc(g.rshort[r]||r)}</span>${pic(g,c,elCol(g,c))}<span class="nm">${esc(c.n)}${c.new?' <span class="pill free">em breve</span>':''}</span><span class="mut elt">${elIco(g,c.e)}${esc((g.el[c.e]||[c.e])[0])}${c.s?' · '+esc(c.s):''}</span></button>`).join('')}</div>`:''}).join('')}`;
+  ${groups.map(r=>{const cs=list.filter(c=>c.r===r);return cs.length?`<h3 class="grp">${esc(g.rlabel[r]||r)} <span class="mut">${cs.filter(c=>owned(g,c.id)).length} de ${cs.length}</span></h3><div class="roster">${cs.map(c=>`${g.id==='sp'?`<div class="ag sp" data-info="${c.id}" role="button" tabindex="0" aria-pressed="${owned(g,c.id)}" aria-label="Abrir ${esc(c.n)}" style="--ec:${elCol(g,c)}"><span class="otog" data-otog="${c.id}" role="button" tabindex="0" aria-label="${owned(g,c.id)?'Tirar da conta':'Marcar como meu'}" title="${owned(g,c.id)?'Na sua conta':'Marcar como meu'}">${owned(g,c.id)?'✓':'+'}</span>`:`<button class="ag" data-id="${c.id}" aria-pressed="${owned(g,c.id)}" style="--ec:${elCol(g,c)}"><span class="info" data-info="${c.id}" role="button" tabindex="0" aria-label="Ficha de ${esc(c.n)}" title="Ver ficha">i</span>`}<span class="rk">${esc(g.rshort[r]||r)}</span>${pic(g,c,elCol(g,c))}<span class="nm">${esc(c.n)}${c.new?' <span class="pill free">em breve</span>':''}</span><span class="mut elt">${elIco(g,c.e)}${esc((g.el[c.e]||[c.e])[0])}${c.s?' · '+esc(c.s):''}</span>${g.id==='sp'?'</div>':'</button>'}`).join('')}</div>`:''}).join('')}`;
 }
 
 function viewAsc(g){
@@ -170,6 +170,7 @@ const SKL={zzz:{bas:'Ataque básico',dod:'Esquiva',ast:'Assistência',spe:'Ataqu
 let fichaTab='kit';
 async function openFicha(gid,id){
   const g=gameById(gid),c=g.chars.find(x=>x.id===id);if(!c)return;
+  if(gid==='sp'&&window.openSPPage){closeModal();return openSPPage(g,c)}
   const kits=await loadKits(gid);const k=g.id==='sp'?kits[c.n]:kits[c.id];
   const ct=ctier(g,c.n),b=g.b[c.n],teams=teamPool(g).filter(t=>t.slots.some(s=>s.includes(c.n)));
   const tabs=[['kit','Kit'],['build','Build'],['times','Times'],['cons',g.id==='zzz'?'Mindscapes':g.id==='wuwa'?'Sequências':'Psyche']];
@@ -195,7 +196,7 @@ function modal(html,ctx){
   m.querySelector('.mc').innerHTML=html;m.hidden=false;document.body.style.overflow='hidden';m.querySelector('.mx').focus();
 }
 function closeModal(){const m=document.getElementById('modal');if(m){m.hidden=true;document.body.style.overflow=''}modalCtx=null}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-info]')){e.preventDefault();e.target.click()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-info],[data-otog]')){e.preventDefault();e.target.click()}});
 
 /* ---------- Atualizar, exportar, importar ---------- */
 function refreshData(){sessionStorage.setItem('pg-bust',String(Date.now()));location.reload()}
@@ -462,6 +463,7 @@ function render(){
 
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-close]')){closeModal();return}
+  const ot=e.target.closest('[data-otog]');if(ot){e.stopPropagation();const a=st.own.sp;const i=a.indexOf(ot.dataset.otog);i<0?a.push(ot.dataset.otog):a.splice(i,1);save();render();return}
   const inf=e.target.closest('[data-info]');if(inf){e.preventDefault();e.stopPropagation();fichaTab='kit';openFicha(modalCtx?modalCtx.gid:st.game,inf.dataset.info);return}
   const ft=e.target.closest('[data-ftab]');if(ft&&modalCtx){fichaTab=ft.dataset.ftab;openFicha(modalCtx.gid,modalCtx.id);return}
   const fo=e.target.closest('[data-fown]');if(fo){const[gid,id]=fo.dataset.fown.split(':');const a=st.own[gid];const i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);save();openFicha(gid,id);render();return}
@@ -494,4 +496,5 @@ function importScan(txt){let j;try{j=JSON.parse(txt)}catch(e){return false}if(!j
 document.addEventListener('paste',ev=>{const tx=ev.clipboardData?.getData('text');if(tx&&tx.includes('sp-scanner')&&importScan(tx)){ev.preventDefault();return}
   const g=gameById(st.game);if(!g||st.tab!=='plano'||!DB(g)||g.id!=='sp')return;const fs=[...(ev.clipboardData?.items||[])].filter(x=>x.type.startsWith('image/')).map(x=>x.getAsFile()).filter(Boolean);if(fs.length){ev.preventDefault();scanFiles(fs)}});
 render();
+window.PG={esc,elCol,elIco,ICON,TORD,ctier,teamPool,teamRow,resolve,owned,save,render,gameById,skName,loadKits:window.loadKits,closeModal,st:()=>st};
 }

@@ -41,6 +41,8 @@
     await window.loadSPDB();
     const s = document.createElement('script');
     s.src = '/app.js' + (bust ? `?v=${bust}` : '');
+    window.PGBUST = bust ? `?v=${bust}` : '';
+    s.onload = () => { const p = document.createElement('script'); p.src = '/sp-page.js' + window.PGBUST; document.body.appendChild(p); };
     document.body.appendChild(s);
   } catch (e) {
     el.innerHTML = `<div class="page"><h1>Não consegui carregar os dados</h1><p class="lead">${String(e.message || e)}</p><p><button onclick="location.reload()">Tentar de novo</button></p></div>`;

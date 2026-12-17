@@ -197,6 +197,51 @@ async function spEverness() {
   return { chars: list.length };
 }
 
+// ---------- SP Everness: imagens e dados da página de build ----------
+async function spBuild() {
+  const q = async (query) => {
+    const r = await fetch('https://sp.everness.info/api/graphql', { method: 'POST', headers: { ...UA, 'content-type': 'application/json' }, body: JSON.stringify({ query }) });
+    const j = await r.json(); if (j.errors) throw new Error(JSON.stringify(j.errors).slice(0, 200)); return j.data;
+  };
+  const out = { updated: today, chars: {}, mots: {}, suits: {}, eps: {}, cats: {}, stats: {} };
+  const imgs = {};
+  const want = (key, url, h) => { if (url && !imgs[key]) imgs[key] = [url, h]; return key; };
+  const nm = (n) => (/TextMask/.test(n) ? 'The Detective' : n);
+  const list = (await q('{characters(locale:"en",limit:200){id name}}')).characters;
+  for (const c of list) {
+    const r = (await q(`{character(id:"${c.id}",locale:"en"){name title portraitUrl stats{id name iconUrl} abilities{type typeName name briefIntro iconUrl nodes{type name iconUrl}} persona{name iconUrl}}}`)).character;
+    if (!r) continue;
+    const seen = new Set(), ab = [];
+    for (const a of r.abilities || []) {
+      if (seen.has(a.type) && a.type === 'passive') continue; seen.add(a.type);
+      const nodes = [...new Map((a.nodes || []).map((x) => [x.name, x])).values()].map((x) => { out.stats[x.name] ||= want('stat/' + x.type, x.iconUrl, 64); return { n: x.name, i: want('stat/' + x.type, x.iconUrl, 64) }; });
+      ab.push({ t: a.type, tn: a.typeName, n: a.name, b: a.briefIntro, i: want(`sk/${c.id}_${a.type}`, a.iconUrl, 128), nodes });
+    }
+    for (const st of r.stats || []) out.stats[st.name] = want('stat/' + st.id, st.iconUrl, 64);
+    out.chars[nm(r.name)] = { id: c.id, title: r.title, portrait: want('portrait/' + c.id, r.portraitUrl, 760), ab, ps: (r.persona || []).map((p) => p.name), psi: want('ps', r.persona?.[0]?.iconUrl, 64) };
+  }
+  for (const m of (await q('{motives(locale:"en",limit:300){id name rarity iconUrl effect{name desc params{refine values}}}}')).motives)
+    out.mots[m.name] = { r: m.rarity, i: want('mot/' + m.id, m.iconUrl, 160), en: m.effect?.name, d: m.effect?.desc, p: m.effect?.params?.[0]?.values };
+  for (const e of (await q('{equipments(locale:"en",limit:1000){id name rarity slotName iconUrl desc suit{name desc}}}')).equipments) {
+    const id = e.id.split('_')[0];
+    if (e.suit && e.rarity === 5) { out.suits[e.suit.name] ||= { d: e.suit.desc, i: {} }; out.suits[e.suit.name].i[e.slotName] = want('eq/' + id, e.iconUrl, 128); }
+    if (e.slotName === 'Epiphanies') { const cur = out.eps[e.name]; if (!cur || e.rarity > cur.r) out.eps[e.name] = { r: e.rarity, d: e.desc, i: want('ep/' + id, e.iconUrl, 128) }; }
+  }
+  for (const x of (await q('{items(locale:"en",limit:5000){id name iconUrl desc}}')).items.filter((x) => /^215/.test(x.id)))
+    (out.cats[x.name] ||= []).push({ d: x.desc, i: want('cat/' + x.iconUrl.split('/').pop().replace('.webp', ''), x.iconUrl, 96) });
+  let got = 0;
+  await pool(Object.entries(imgs), 8, async ([k, [u, h]]) => {
+    const f = path.join(ROOT, 'img', 'spb', k + '.webp'); if (await exists(f)) return;
+    await fs.mkdir(path.dirname(f), { recursive: true });
+    const r = await fetch(u, { headers: UA }); if (!r.ok) throw new Error(u + ' ' + r.status);
+    await sharp(Buffer.from(await r.arrayBuffer())).resize({ height: h, withoutEnlargement: true }).webp({ quality: h > 300 ? 82 : 90 }).toFile(f); got++;
+  });
+  const prev = await readJSON(D('auto', 'sp-build.json'), {});
+  const { updated: _a, ...a } = prev; const { updated: _b, ...b } = out;
+  if (JSON.stringify(a) !== JSON.stringify(b)) await writeJSON(D('auto', 'sp-build.json'), out);
+  return { chars: Object.keys(out.chars).length, novasImagens: got };
+}
+
 const jobs = [
   ['nanoka-zzz', () => nanoka('zzz', 'zzz')],
   ['nanoka-wuwa', () => nanoka('wuwa', 'ww')],
@@ -204,6 +249,7 @@ const jobs = [
   ['prydwen-wuwa', () => tiers('wuwa', 'https://www.prydwen.gg/wuthering-waves/team-tier-list', 'https://www.prydwen.gg/wuthering-waves/tier-list', '.custom-tier-list-ww', 'Tower of Adversity')],
   ['prydwen-sp', () => tiers('sp', 'https://www.prydwen.gg/silver-palace/team-tier-list', 'https://www.prydwen.gg/silver-palace/tier-list', '.custom-tier-list-sp', 'Experimento Mental')],
   ['everness-sp', spEverness],
+  ['everness-sp-build', spBuild],
 ];
 let anyOk = false;
 for (const [k, fn] of jobs) {
