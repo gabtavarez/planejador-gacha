@@ -179,7 +179,7 @@ async function spEverness() {
   for (const c of list) {
     const d = (await q(`query($id:ID!){character(id:$id,locale:"en"){id name rarity elementName tagName teamHeadIconUrl breakthrough{level items{${BI}}} abilities{type typeName name briefIntro intro materials{level items{${BI}}} nodes{name materials{${BI}}}} persona{name desc} bio{description}}}`, { id: c.id })).character;
     if (!d) continue;
-    const n = /TextMask/.test(d.name) ? 'The Detective' : d.name;
+    const n = /TextMask/.test(d.name) ? 'Cinderella' : d.name === 'Munin' ? 'The Detective' : d.name;
     const pair = (l) => (l || []).map((x) => [x.id, x.amount]);
     const e = { bt: (d.breakthrough || []).map((b) => [parseInt(b.level, 10), pair(b.items)]), sk: {}, nodes: [] };
     for (const a of d.abilities || []) { if (sk[a.type]) e.sk[sk[a.type]] = (a.materials || []).filter((m) => m.level).map((m) => [parseInt(m.level, 10), pair(m.items)]); for (const nd of a.nodes || []) e.nodes.push(pair(nd.materials)); }
@@ -208,7 +208,7 @@ async function spBuild() {
   const out = { updated: today, chars: {}, mots: {}, suits: {}, eps: {}, cats: {}, stats: {} };
   const imgs = {}, epFull = {};
   const want = (key, url, h) => { if (url && !imgs[key]) imgs[key] = [url, h]; return key; };
-  const nm = (n) => (/TextMask/.test(n) ? 'The Detective' : n);
+  const nm = (n) => (/TextMask/.test(n) ? 'Cinderella' : n === 'Munin' ? 'The Detective' : n);
   const list = (await q('{characters(locale:"en",limit:200){id name}}')).characters;
   for (const c of list) {
     const r = (await q(`{character(id:"${c.id}",locale:"en"){name title portraitUrl stats{id name iconUrl} abilities{type typeName name briefIntro iconUrl nodes{type name iconUrl}} persona{name iconUrl}}}`)).character;
