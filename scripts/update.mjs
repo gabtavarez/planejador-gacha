@@ -206,7 +206,7 @@ async function spBuild() {
     const j = await r.json(); if (j.errors) throw new Error(JSON.stringify(j.errors).slice(0, 200)); return j.data;
   };
   const out = { updated: today, chars: {}, mots: {}, suits: {}, eps: {}, cats: {}, stats: {} };
-  const imgs = {};
+  const imgs = {}, epFull = {};
   const want = (key, url, h) => { if (url && !imgs[key]) imgs[key] = [url, h]; return key; };
   const nm = (n) => (/TextMask/.test(n) ? 'The Detective' : n);
   const list = (await q('{characters(locale:"en",limit:200){id name}}')).characters;
@@ -227,8 +227,9 @@ async function spBuild() {
   for (const e of (await q('{equipments(locale:"en",limit:1000){id name rarity slotName iconUrl desc suit{name desc}}}')).equipments) {
     const id = e.id.split('_')[0];
     if (e.suit && e.rarity === 5) { out.suits[e.suit.name] ||= { d: e.suit.desc, i: {} }; out.suits[e.suit.name].i[e.slotName] = want('eq/' + id, e.iconUrl, 128); }
-    if (e.slotName === 'Epiphanies') { const cur = out.eps[e.name]; if (!cur || e.rarity > cur.r) out.eps[e.name] = { r: e.rarity, d: e.desc, i: want('ep/' + id, e.iconUrl, 128) }; }
+    if (e.slotName === 'Epiphanies') { const cur = out.eps[e.name]; if (!cur || e.rarity > cur.r) out.eps[e.name] = { r: e.rarity, d: e.desc, i: want('ep/' + id, e.iconUrl, 128) }; if (/^725/.test(e.id)) epFull[e.name] = e.desc; }
   }
+  for (const [n, d] of Object.entries(epFull)) if (out.eps[n]) out.eps[n].d = d;
   for (const x of (await q('{items(locale:"en",limit:5000){id name iconUrl desc}}')).items.filter((x) => /^215/.test(x.id)))
     (out.cats[x.name] ||= []).push({ d: x.desc, i: want('cat/' + x.iconUrl.split('/').pop().replace('.webp', ''), x.iconUrl, 96) });
   let got = 0;
@@ -244,6 +245,39 @@ async function spBuild() {
   return { chars: Object.keys(out.chars).length, novasImagens: got };
 }
 
+// ---------- SilverPalaceBuild: segunda fonte de builds ----------
+async function spbBuilds() {
+  const base = 'https://www.silverpalacebuild.com';
+  const idx = cheerio.load(await getText(base + '/characters'));
+  const slugs = [...new Set(idx('a[href^="/characters/"]').map((_, a) => (idx(a).attr('href') || '').split('/')[2]).get().filter(Boolean))];
+  const NAME = { detective: 'The Detective', 'chief-inspector-lorin': 'Lorin', 'cynthia-ii': 'Cynthia II', 'captain-kaboom': 'Captain Kaboom', 'red-rose': 'Red Rose' };
+  const LB = /(Signature|Best in slot|Alternative|Budget|Free|Our pick|[A-Z][a-z]+ teams)$/;
+  const out = { updated: today, src: base, chars: {} };
+  await pool(slugs, 4, async (slug) => {
+    const $ = cheerio.load(await getText(`${base}/characters/${slug}/build`));
+    const toks = [];
+    const walk = (el) => { for (const n of el.children || []) { if (n.type === 'text') { const t = n.data.replace(/\s+/g, ' ').trim(); if (t) toks.push({ k: 't', t }); } else if (n.type === 'tag') { if (n.name === 'script' || n.name === 'style') continue; if (n.name === 'h2' || n.name === 'h3') toks.push({ k: n.name, t: $(n).text().replace(/\s+/g, ' ').trim() }); else walk(n); } } };
+    walk($('body')[0]);
+    const secs = []; let cur = null;
+    for (const t of toks) { if (t.k === 'h2') { cur = { t: t.t.toLowerCase(), toks: [] }; secs.push(cur); } else if (cur) cur.toks.push(t); }
+    const S = (re) => secs.find((x) => re.test(x.t));
+    const ranked = (sec) => { if (!sec) return []; const r = []; let buf = []; for (const t of sec.toks) { if (t.k === 'h3') { const lab = buf.filter((x) => !/^\d+$/.test(x) && !/★/.test(x)).join(' '); r.push({ n: t.t, l: (lab.match(LB) || [''])[0] }); buf = []; } else buf.push(t.t); } return r; };
+    const txt = (sec) => (sec ? sec.toks.filter((x) => x.k === 't').map((x) => x.t) : []);
+    const r = { slug, mot: ranked(S(/^best motive/)), set: ranked(S(/^best implement/)), ep: ranked(S(/^best epiph/)) };
+    const st = txt(S(/ stats$/)); const a = st.findIndex((x) => /ADDENDUM/i.test(x));
+    let main = st.slice(0, a < 0 ? st.length : a).filter((x) => !/^\d+$/.test(x) && !/^(BEST FIRST|THEN|AFTER|NEXT|FIRST)$/i.test(x));
+    const cut = main.findIndex((x) => /^Base stats/i.test(x)); if (cut >= 0) main = main.slice(0, cut);
+    r.main = main; r.add = []; st.slice(a < 0 ? st.length : a).forEach((x, i, arr) => { if (/^LINE \d/i.test(x)) r.add.push(arr[i + 1]); });
+    const sk = txt(S(/skill priority/)); const si = sk.findIndex((x) => /UPGRADE IN THIS ORDER/i.test(x)); r.sk = []; for (let j = si + 1; si >= 0 && j < sk.length && !/^\d+$/.test(sk[j]); j++) r.sk.push(sk[j]);
+    const ps = txt(S(/psyche/)); const pi = ps.findIndex((x) => /BEST VALUE/i.test(x)); if (pi > 1) r.psy = [ps[pi - 2], ps[pi - 1]];
+    if (r.mot.length && r.set.length) out.chars[NAME[slug] || slug[0].toUpperCase() + slug.slice(1)] = r;
+  });
+  if (Object.keys(out.chars).length < 5) throw new Error('poucas builds lidas');
+  const prev = await readJSON(D('auto', 'spb.json'), {});
+  if (JSON.stringify(prev.chars) !== JSON.stringify(out.chars)) await writeJSON(D('auto', 'spb.json'), out);
+  return { chars: Object.keys(out.chars).length };
+}
+
 const jobs = [
   ['nanoka-zzz', () => nanoka('zzz', 'zzz')],
   ['nanoka-wuwa', () => nanoka('wuwa', 'ww')],
@@ -252,6 +286,7 @@ const jobs = [
   ['prydwen-sp', () => tiers('sp', 'https://www.prydwen.gg/silver-palace/team-tier-list', 'https://www.prydwen.gg/silver-palace/tier-list', '.custom-tier-list-sp', 'Experimento Mental')],
   ['everness-sp', spEverness],
   ['everness-sp-build', spBuild],
+  ['silverpalacebuild', spbBuilds],
 ];
 let anyOk = false;
 for (const [k, fn] of jobs) {

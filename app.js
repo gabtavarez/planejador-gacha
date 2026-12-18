@@ -26,7 +26,7 @@ function rail(g){
   <button class="gbtn" data-g="all" aria-current="${!g}" style="--c:var(--line2)">Visão geral<em></em></button>
   ${G.games.map(x=>`<button class="gbtn" data-g="${x.id}" aria-current="${!!g&&x.id===g.id}" style="--c:${accOf(x)}">${esc(x.name)}<em>${st.own[x.id].length}</em></button>`).join('')}</nav>
   ${g?`<nav class="nav rgroup" role="tablist" aria-label="Seções"><span>${esc(g.short)}</span>${TABS(g).map(([k,v])=>`<button role="tab" data-t="${k}" aria-selected="${st.tab===k}">${v}</button>`).join('')}</nav>`:''}
-  <div class="rfoot"><p>Dados de ${fmtDate(G.meta.updated)}. Atualizam sozinhos todo dia.</p><p>Fontes: Prydwen, nanoka.cc, SP Everness.</p><p><button class="lnk" data-export>Exportar</button> · <button class="lnk" data-import>Importar</button></p></div></aside>`;
+  <div class="rfoot"><p>Dados de ${fmtDate(G.meta.updated)}. Atualizam sozinhos todo dia.</p><p>Fontes: Prydwen, SilverPalaceBuild, nanoka.cc, SP Everness.</p><p><button class="lnk" data-export>Exportar</button> · <button class="lnk" data-import>Importar</button></p></div></aside>`;
 }
 function pageHead(g){
   const t=g.teams.find(t=>t.now)||g.teams[0],miss=teamStatus(g,t),np=nextPull(g);

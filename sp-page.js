@@ -32,32 +32,57 @@ function hero(g,c,k,E,ct){
   </div></header>`;
 }
 
-function prio(g,b,E){
-  if(!b||!b.sk)return '';
-  const ab=E?E.ab:[];
-  return `<div class="spprio"><span class="lab">Upar skills nessa ordem</span><ol>${b.sk.map(key=>{const a=ab.find(x=>x.t===BKEY[key]);return `<li>${a?`<img src="${IMG(a.i)}" alt="">`:'<span class="noimg"></span>'}<span>${esc(skName(g,key))}</span></li>`}).join('')}</ol></div>`;
+/* ---------- Fontes de build: Prydwen e SilverPalaceBuild ---------- */
+const SPB={data:null,p:null};
+async function loadSPB(){if(SPB.data)return SPB.data;if(!SPB.p)SPB.p=fetch('/data/auto/spb.json'+(window.PGBUST||'')).then(r=>r.ok?r.json():null).catch(()=>null);SPB.data=await SPB.p;return SPB.data}
+const SRC={prydwen:'Prydwen',spb:'SP Build'};
+let bsrc=(()=>{try{return localStorage.getItem('pg-spsrc')||'prydwen'}catch(e){return 'prydwen'}})();
+const setSrc=v=>{bsrc=v;try{localStorage.setItem('pg-spsrc',v)}catch(e){}};
+const LBL={'Signature':'Assinatura','Best in slot':'Melhor','Alternative':'Alternativa','Budget':'Econômica','Free':'Grátis','Our pick':'Recomendada'};
+const lbl=l=>!l?'':LBL[l]||l.replace(/^(\w+) teams$/,'Times de $1');
+const SKT={'Basic Attack':'melee','Skill':'skill','Ultimate':'ultimate','Tactical Assault':'qte','Passive':'passive'};
+function nb(g,n,src){
+  if(src==='spb'){const r=SPB.data&&SPB.data.chars[n];if(!r)return null;
+    return {src:'spb',mot:r.mot,set:r.set,ep:r.ep,cat:[],main:r.main,sub:r.add,sk:r.sk.map(x=>({t:SKT[x],n:TYPE[SKT[x]]||x})),psy:r.psy,link:`https://www.silverpalacebuild.com/characters/${r.slug}/build`}}
+  const b=g.b[n];if(!b)return null;const x=parseX(b.x);
+  return {src:'prydwen',mot:b.w.map((w,i)=>({n:w,l:i?'Alternative':''})),set:b.set.map((s,i)=>({n:s.replace(/\s*\(.*\)\s*$/,'').trim(),note:(s.match(/\((.*)\)/)||[])[1],l:i?'Alternative':''})),
+    ep:x.ep.map(e=>({n:e,l:''})),cat:x.cat,main:chain(b.main).filter(t=>t!=='>'&&t!=='='),mainRaw:chain(b.main),sub:b.sub&&b.sub!=='—'?chain(b.sub).filter(t=>t!=='>'&&t!=='='):[],subRaw:b.sub&&b.sub!=='—'?chain(b.sub):[],
+    sk:b.sk.map(k=>({t:BKEY[k],n:skName(g,k)})),link:b.src}
 }
+function pickB(g,n){const a=nb(g,n,bsrc);if(a)return a;const o=nb(g,n,bsrc==='spb'?'prydwen':'spb');if(o)o.fallback=true;return o}
+const chainH=(D,raw,list)=>(raw||list.flatMap((t,i)=>i?['>',t]:[t])).map(t=>t==='>'?'<span class="gt">›</span>':t==='='?'<span class="gt">=</span>':`<span class="stat">${D?statIco(D,t):''}${esc(t)}</span>`).join('');
+const srcSeg=()=>`<div class="seg srcseg" role="group" aria-label="Fonte da build">${Object.entries(SRC).map(([k,v])=>`<button data-bsrc="${k}" aria-pressed="${bsrc===k}">${v}</button>`).join('')}</div>`;
 
-function buildSec(g,c,b,D){
-  if(!b)return `<section id="sp-build"><h2>Build</h2><p class="mut">O Prydwen ainda não publicou build pra ${esc(c.n)}.</p></section>`;
-  const mot=b.w.map((w,i)=>{const m=D&&D.mots[w];return `<article class="spi ${i?'alt':''}">
-    ${m?`<img class="ico r${m.r}" src="${IMG(m.i)}" alt="">`:'<span class="ico"></span>'}
-    <div><span class="lab">${i?'Alternativa':'Motive'}</span><h3>${esc(w)}</h3>${m&&m.d&&!i?`<p>${fill(m.d,m.p)}</p>`:''}</div></article>`}).join('');
-  const sets=b.set.map((s,i)=>{const nm=s.replace(/\s*\(.*\)\s*$/,'').trim();const note=(s.match(/\((.*)\)/)||[])[1];const S=D&&D.suits[nm];
-    return `<article class="spi set ${i?'alt':''}"><div class="slots">${S?['Head','Neck','Secondary Weapon','Accessory'].map(sl=>S.i[sl]?`<img src="${IMG(S.i[sl])}" alt="" title="${esc(sl)}">`:'').join(''):''}</div>
-    <div><span class="lab">${i?'Ou':'Implements · 4 peças'}</span><h3>${esc(nm)}</h3>${note?`<span class="tag">${esc(note)}</span>`:''}${S&&!i?`<p>${esc(clean(S.d))}</p>`:''}</div></article>`}).join('');
-  const x=parseX(b.x);
-  const ep=x.ep.map(n=>{const e=D&&D.eps[n];return `<article class="spi">${e?`<img class="ico r${e.r}" src="${IMG(e.i)}" alt="">`:'<span class="ico"></span>'}<div><span class="lab">Epiphany</span><h3>${esc(n)}</h3>${e?`<p>${fill(e.d)}</p>`:''}</div></article>`}).join('');
-  const cat=x.cat.length?`<article class="spi cats"><div class="catl">${x.cat.map(n=>{const cs=D&&D.cats[n];return `<figure>${cs?`<img src="${IMG(cs[0].i)}" alt="">`:'<span class="noimg"></span>'}<figcaption>${esc(n)}</figcaption></figure>`}).join('')}</div><div><span class="lab">Catalysts</span>${x.cat.map(n=>{const cs=D&&D.cats[n];return cs?`<p><b>${esc(n)}</b> ${fill(cs[0].d)}</p>`:''}).join('')}</div></article>`:'';
-  const ch=s=>chain(s).map(t=>t==='>'?'<span class="gt">›</span>':t==='='?'<span class="gt">=</span>':`<span class="stat">${D?statIco(D,t):''}${esc(t)}</span>`).join('');
-  return `<section id="sp-build"><h2>Build</h2>
+function prio(B,E){
+  if(!B||!B.sk.length)return '';const ab=E?E.ab:[];
+  return `<div class="spprio"><span class="lab">Upar skills nessa ordem</span><ol>${B.sk.map(s=>{const a=ab.find(x=>x.t===s.t);return `<li>${a?`<img src="${IMG(a.i)}" alt="">`:'<span class="noimg"></span>'}<span>${esc(s.n)}</span></li>`}).join('')}</ol></div>`;
+}
+function rankList(items,get,first){
+  return items.map((it,i)=>{const o=get(it.n);const lab=lbl(it.l);
+    if(i===0)return first(it,o,lab);
+    return `<div class="rk2">${o&&o.img?o.img:'<span class="noimg"></span>'}<span class="rkn">${i+1}</span><b>${esc(it.n)}</b>${lab?`<span class="tag">${esc(lab)}</span>`:''}</div>`}).join('');
+}
+function buildSec(g,c,D){
+  const B=pickB(g,c.n);
+  const head=`<div class="bsh"><h2>Build</h2>${srcSeg()}</div>`;
+  if(!B)return `<section id="sp-build">${head}<p class="mut">Nenhuma das fontes publicou build pra ${esc(c.n)} ainda.</p></section>`;
+  const motO=n=>{const m=D&&D.mots[n];return m&&{m,img:`<img class="r${m.r}" src="${IMG(m.i)}" alt="">`}};
+  const setO=n=>{const S=D&&D.suits[n];return S&&{S,img:`<span class="set4">${['Head','Neck','Secondary Weapon','Accessory'].map(sl=>S.i[sl]?`<img src="${IMG(S.i[sl])}" alt="">`:'').join('')}</span>`}};
+  const epO=n=>{const e=D&&D.eps[n];return e&&{e,img:`<img class="r${e.r}" src="${IMG(e.i)}" alt="">`}};
+  const mot=rankList(B.mot,motO,(it,o,lab)=>`<article class="spi">${o?`<img class="ico r${o.m.r}" src="${IMG(o.m.i)}" alt="">`:'<span class="ico"></span>'}<div><span class="lab">Motive${lab?' · '+esc(lab):''}</span><h3>${esc(it.n)}</h3>${o&&o.m.d?`<p>${fill(o.m.d,o.m.p)}</p>`:''}</div></article>`);
+  const sets=rankList(B.set,setO,(it,o,lab)=>`<article class="spi set">${o?`<div class="slots">${o.img.replace(/^<span class="set4">|<\/span>$/g,'')}</div>`:'<span class="ico"></span>'}<div><span class="lab">Implements · 4 peças${lab?' · '+esc(lab):''}</span><h3>${esc(it.n)}</h3>${it.note?`<span class="tag">${esc(it.note)}</span>`:''}${o?`<p>${esc(clean(o.S.d))}</p>`:''}</div></article>`);
+  const eps=B.ep.length?rankList(B.ep,epO,(it,o,lab)=>`<article class="spi">${o?`<img class="ico r${o.e.r}" src="${IMG(o.e.i)}" alt="">`:'<span class="ico"></span>'}<div><span class="lab">Epiphany${lab?' · '+esc(lab):''}</span><h3>${esc(it.n)}</h3>${o?`<p>${fill(o.e.d)}</p>`:''}</div></article>`):'';
+  const cat=B.cat.length?`<article class="spi cats"><div class="catl">${B.cat.map(n=>{const cs=D&&D.cats[n];return `<figure>${cs?`<img src="${IMG(cs[0].i)}" alt="">`:'<span class="noimg"></span>'}<figcaption>${esc(n)}</figcaption></figure>`}).join('')}</div><div><span class="lab">Catalysts</span>${B.cat.map(n=>{const cs=D&&D.cats[n];return cs?`<p><b>${esc(n)}</b> ${fill(cs[0].d)}</p>`:''}).join('')}</div></article>`:'';
+  return `<section id="sp-build">${head}
+  ${B.fallback?`<p class="fb">${esc(SRC[bsrc])} não tem build pra ${esc(c.n)}. Mostrando a do ${esc(SRC[B.src])}.</p>`:''}
   <div class="spgrid">
-    <div class="col">${mot}${ep}</div>
-    <div class="col">${sets}${cat}</div>
+    <div class="col">${mot}${eps}</div>
+    <div class="col">${sets}${cat}
+      ${B.psy?`<article class="spi psyb"><span class="pbig">${esc(B.psy[0])}</span><div><span class="lab">Psyche com melhor custo-benefício</span><h3>${esc(B.psy[1])}</h3></div></article>`:''}</div>
   </div>
-  <div class="spstats"><div><span class="lab">Atributo principal</span><div class="chain">${ch(b.main)}</div></div>
-  ${b.sub&&b.sub!=='—'?`<div><span class="lab">Substats</span><div class="chain">${ch(b.sub)}</div></div>`:''}</div>
-  <a class="srclink" href="${b.src}" target="_blank" rel="noopener">Build completa no Prydwen</a></section>`;
+  <div class="spstats"><div><span class="lab">Atributo principal</span><div class="chain">${chainH(D,B.mainRaw,B.main)}</div></div>
+  ${B.sub.length?`<div><span class="lab">${B.src==='spb'?'Addendums (substats)':'Substats'}</span><div class="chain">${chainH(D,B.subRaw,B.sub)}</div></div>`:''}</div>
+  <a class="srclink" href="${esc(B.link)}" target="_blank" rel="noopener">Build completa no ${esc(SRC[B.src])}</a></section>`;
 }
 
 function kitSec(k,E){
@@ -71,42 +96,44 @@ function kitSec(k,E){
     ${a.nodes&&a.nodes.length?`<div class="nodes">${a.nodes.map(n=>`<span class="stat"><img src="${IMG(n.i)}" alt="">${esc(n.n)}</span>`).join('')}</div>`:''}</div></details>`}).join('')}</div></section>`;
 }
 
-function psySec(k,E){
-  const ps=k&&k.ps||[];if(!ps.length)return '';
-  return `<section id="sp-psy"><h2>Psyche</h2><ol class="sppsy">${ps.map(([n,d],i)=>`<li><details><summary>${E&&E.psi?`<img src="${IMG(E.psi)}" alt="">`:''}<span class="pn">P${i+1}</span><b>${esc(n)}</b></summary><p>${esc(clean(d))}</p></details></li>`).join('')}</ol></section>`;
+function psySec(k,E,B){
+  const ps=k&&k.ps||[];if(!ps.length)return '';const best=B&&B.psy?B.psy[1]:null;
+  return `<section id="sp-psy"><h2>Psyche</h2><ol class="sppsy">${ps.map(([n,d],i)=>`<li><details><summary>${E&&E.psi?`<img src="${IMG(E.psi)}" alt="">`:''}<span class="pn">P${i+1}</span><b>${esc(n)}</b>${best&&best.toLowerCase()===n.toLowerCase()?'<span class="tag best">Melhor custo-benefício</span>':''}</summary><p>${esc(clean(d))}</p></details></li>`).join('')}</ol></section>`;
 }
 
 /* ---------- Aba Builds (Silver Palace) ---------- */
 let bfilt='mine';
 window.spBuildsView=function(g){
-  const D=SB.data;if(!D){loadSB().then(()=>render());return '<p class="mut">Carregando builds…</p>'}
+  const D=SB.data;if(!D||!SPB.data){Promise.all([loadSB(),loadSPB()]).then(()=>render());return '<p class="mut">Carregando builds…</p>'}
   const own=n=>{const c=g.chars.find(x=>x.n===n);return c&&owned(g,c.id)};
-  let names=Object.keys(g.b);
-  names.sort((a,b)=>(own(b)?1:0)-(own(a)?1:0)||(TORD((ctier(g,a)||{}).tier)-TORD((ctier(g,b)||{}).tier)));
+  const all=g.chars.map(c=>c.n).filter(n=>pickB(g,n));
+  let names=all.slice().sort((a,b)=>(own(b)?1:0)-(own(a)?1:0)||(TORD((ctier(g,a)||{}).tier)-TORD((ctier(g,b)||{}).tier)));
   const nMine=names.filter(own).length;
   if(bfilt==='mine'&&nMine)names=names.filter(own);
   const ic=(k,cls='')=>k?`<img class="${cls}" src="${IMG(k)}" alt="" loading="lazy">`:'<span class="noimg '+cls+'"></span>';
+  const none=g.chars.filter(c=>!all.includes(c.n));
   return `<div class="bhead"><p class="lead">Toque num personagem pra ver a build completa.</p>
-  <div class="seg" role="group"><button data-bf="mine" aria-pressed="${bfilt==='mine'}">Os meus (${nMine})</button><button data-bf="all" aria-pressed="${bfilt==='all'}">Todos (${Object.keys(g.b).length})</button></div></div>
-  <div class="bgrid">${names.map(n=>{const c=g.chars.find(x=>x.n===n);if(!c)return '';const b=g.b[n],E=D.chars[n],ct=ctier(g,n);
-    const m=D.mots[b.w[0]];const setN=b.set[0].replace(/\s*\(.*\)\s*$/,'').trim();const S=D.suits[setN];const x=parseX(b.x);const ep=D.eps[x.ep[0]];
-    const ab=E?E.ab:[];
+  <div class="bctl">${srcSeg()}<div class="seg" role="group"><button data-bf="mine" aria-pressed="${bfilt==='mine'}">Os meus (${nMine})</button><button data-bf="all" aria-pressed="${bfilt==='all'}">Todos (${all.length})</button></div></div></div>
+  <div class="bgrid">${names.map(n=>{const c=g.chars.find(x=>x.n===n);const B=pickB(g,n),E=D.chars[n],ct=ctier(g,n);
+    const m=D.mots[B.mot[0].n];const S=D.suits[B.set[0].n];const ep=B.ep[0]&&D.eps[B.ep[0].n];const ab=E?E.ab:[];
     return `<article class="bc" data-info="${c.id}" role="button" tabindex="0" style="--ec:${elCol(g,c)}" aria-label="Build de ${esc(n)}">
     <header>${ICON.sp&&ICON.sp[c.id]?`<img class="bust" src="${ICON.sp[c.id]}" alt="">`:''}<div><h3>${esc(n)}</h3><span class="bmeta">${elIco(g,c.e,'')}${esc(c.s||'')}</span></div>
       ${ct?`<span class="tier t${String(TORD(ct.tier)).replace('.','_')}">${esc(ct.tier)}</span>`:''}${own(n)?'':'<span class="pill">Não tem</span>'}</header>
-    <div class="brow"><div class="bitem big">${ic(m&&m.i,'mot r'+(m?m.r:''))}<div><span class="lab">Motive</span><b>${esc(b.w[0])}</b>${b.w[1]?`<span class="sm">ou ${esc(b.w.slice(1).join(', '))}</span>`:''}</div></div></div>
-    <div class="brow"><div class="bitem">${S?`<span class="set4">${['Head','Neck','Secondary Weapon','Accessory'].map(sl=>ic(S.i[sl])).join('')}</span>`:'<span class="noimg set4"></span>'}<div><span class="lab">Implements</span><b>${esc(setN)}</b>${b.set[1]?`<span class="sm">ou ${esc(b.set.slice(1).map(s=>s.replace(/\s*\(.*\)/,'')).join(', '))}</span>`:''}</div></div></div>
+    ${B.fallback?`<span class="fbt">Build do ${esc(SRC[B.src])}</span>`:''}
+    <div class="brow"><div class="bitem big">${ic(m&&m.i,'mot r'+(m?m.r:''))}<div><span class="lab">Motive${B.mot[0].l?' · '+esc(lbl(B.mot[0].l)):''}</span><b>${esc(B.mot[0].n)}</b>${B.mot[1]?`<span class="sm">ou ${esc(B.mot.slice(1,3).map(x=>x.n).join(', '))}</span>`:''}</div></div></div>
+    <div class="brow"><div class="bitem">${S?`<span class="set4">${['Head','Neck','Secondary Weapon','Accessory'].map(sl=>ic(S.i[sl])).join('')}</span>`:'<span class="noimg set4"></span>'}<div><span class="lab">Implements</span><b>${esc(B.set[0].n)}</b>${B.set[1]?`<span class="sm">ou ${esc(B.set.slice(1).map(x=>x.n).join(', '))}</span>`:''}</div></div></div>
     <div class="brow two">
-      ${x.ep[0]?`<div class="bitem">${ic(ep&&ep.i,'sq')}<div><span class="lab">Epiphany</span><b>${esc(x.ep[0])}</b></div></div>`:''}
-      ${x.cat.length?`<div class="bitem">${x.cat.map(cn=>ic(D.cats[cn]&&D.cats[cn][0].i,'gem')).join('')}<div><span class="lab">Catalysts</span><b>${x.cat.map(esc).join(' + ')}</b></div></div>`:''}
+      ${B.ep[0]?`<div class="bitem">${ic(ep&&ep.i,'sq')}<div><span class="lab">Epiphany</span><b>${esc(B.ep[0].n)}</b></div></div>`:''}
+      ${B.cat.length?`<div class="bitem">${B.cat.map(cn=>ic(D.cats[cn]&&D.cats[cn][0].i,'gem')).join('')}<div><span class="lab">Catalysts</span><b>${B.cat.map(esc).join(' + ')}</b></div></div>`:B.psy?`<div class="bitem"><span class="pbig sm">${esc(B.psy[0])}</span><div><span class="lab">Melhor Psyche</span><b>${esc(B.psy[1])}</b></div></div>`:''}
     </div>
-    <div class="bfoot"><div><span class="lab">Atributo principal</span><div class="chain">${chain(b.main).map(t=>t==='>'?'<span class="gt">›</span>':t==='='?'<span class="gt">=</span>':`<span class="stat">${statIco(D,t)}${esc(t)}</span>`).join('')}</div></div>
-      <div><span class="lab">Skills</span><div class="sko">${b.sk.map((k,i)=>{const a=ab.find(y=>y.t===BKEY[k]);return `${i?'<span class="gt">›</span>':''}<span class="skc" title="${esc(skName(g,k))}">${ic(a&&a.i)}</span>`}).join('')}</div></div></div>
+    <div class="bfoot"><div><span class="lab">Atributo principal</span><div class="chain">${chainH(D,B.mainRaw,B.main.slice(0,4))}</div></div>
+      <div><span class="lab">Skills</span><div class="sko">${B.sk.filter(s=>s.t!=='passive').map((s,i)=>{const a=ab.find(y=>y.t===s.t);return `${i?'<span class="gt">›</span>':''}<span class="skc" title="${esc(s.n)}">${ic(a&&a.i)}</span>`}).join('')}</div></div></div>
     </article>`}).join('')}</div>
-  ${g.bmiss.length?`<p class="note">Sem build publicada ainda: ${g.bmiss.map(esc).join(', ')}.</p>`:''}`;
+  ${none.length?`<p class="note">Sem build publicada ainda: ${none.map(c=>esc(c.n)).join(', ')}.</p>`:''}`;
 };
-document.addEventListener('click',e=>{const f=e.target.closest('[data-bf]');if(f){bfilt=f.dataset.bf;render()}});
-loadSB();
+document.addEventListener('click',e=>{const f=e.target.closest('[data-bf]');if(f){bfilt=f.dataset.bf;render();return}
+  const sbt=e.target.closest('[data-bsrc]');if(sbt){setSrc(sbt.dataset.bsrc);render();const el=document.getElementById('spp');if(el&&!el.hidden&&el._cur){const y=el.scrollTop;openSPPage(el._cur[0],el._cur[1]).then(()=>{el.scrollTop=y})}}});
+loadSB();loadSPB();
 
 /* ---------- Tier list (Silver Palace) ---------- */
 let trole='all',tmine=false;
@@ -135,8 +162,8 @@ const fmtDateSP=d=>{const x=new Date(String(d).length<=10?d+'T12:00':d);return i
 document.addEventListener('click',e=>{const r=e.target.closest('[data-trole]');if(r){trole=r.dataset.trole;render();return}const m=e.target.closest('[data-tmine]');if(m){tmine=m.dataset.tmine==='1';render()}});
 
 window.openSPPage=async function(g,c){
-  const [kits,D]=await Promise.all([loadKits('sp'),loadSB()]);
-  const k=kits[c.n];const E=D&&D.chars[c.n];const b=g.b[c.n];const ct=ctier(g,c.n);
+  const [kits,D]=await Promise.all([loadKits('sp'),loadSB(),loadSPB()]);
+  const k=kits[c.n];const E=D&&D.chars[c.n];const B=pickB(g,c.n);const ct=ctier(g,c.n);
   const teams=teamPool(g).filter(t=>t.slots.some(s=>s.includes(c.n)));
   const has=owned(g,c.id);
   let el=document.getElementById('spp');
@@ -144,10 +171,10 @@ window.openSPPage=async function(g,c){
   el.innerHTML=`<div class="spp-bar"><button class="back" data-spclose>‹ Voltar</button>
     <nav><a href="#sp-build">Build</a><a href="#sp-kit">Habilidades</a>${k&&k.ps&&k.ps.length?'<a href="#sp-psy">Psyche</a>':''}${teams.length?'<a href="#sp-times">Times</a>':''}</nav>
     <button class="own ${has?'on':''}" data-spown="${c.id}">${has?'Na sua conta':'Marcar como meu'}</button></div>
-  <div class="spp-in">${hero(g,c,k,E,ct)}${prio(g,b,E)}${buildSec(g,c,b,D)}${kitSec(k,E)}${psySec(k,E)}
+  <div class="spp-in">${hero(g,c,k,E,ct)}${prio(B,E)}${buildSec(g,c,D)}${kitSec(k,E)}${psySec(k,E,B)}
   ${teams.length?`<section id="sp-times"><h2>Times</h2><div class="tlist">${teams.map(t=>teamRow(g,resolve(g,t))).join('')}</div></section>`:''}
   <p class="note">Textos do jogo em inglês · dados do SP Everness e Prydwen.</p></div>`;
-  el.hidden=false;el.scrollTop=0;document.body.style.overflow='hidden';el.querySelector('.back').focus();
+  el._cur=[g,c];el.hidden=false;el.scrollTop=0;document.body.style.overflow='hidden';el.querySelector('.back').focus();
 };
 window.closeSPPage=function(){const el=document.getElementById('spp');if(el&&!el.hidden){el.hidden=true;document.body.style.overflow='';return true}return false};
 document.addEventListener('click',e=>{

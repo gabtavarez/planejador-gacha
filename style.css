@@ -459,3 +459,23 @@ span.set4.noimg{width:55px;height:55px}
   .tlm.all .tlc{min-height:0}
   .tlr{grid-template-columns:44px 1fr}
 }
+
+/* ---------- Fonte da build e listas ranqueadas ---------- */
+.bsh{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+#spp .bsh h2{margin:0}
+.bctl{display:flex;flex-wrap:wrap;gap:10px}
+.fb{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:var(--card2);font-size:13px;color:var(--mut)}
+.fbt{align-self:flex-start;font-size:11.5px;color:var(--mut);margin-top:-6px}
+.rk2{display:grid;grid-template-columns:36px 18px 1fr auto;align-items:center;gap:10px;padding:6px 10px 6px 12px;margin-top:-6px;border-radius:10px;font-size:13.5px}
+.rk2:hover{background:var(--card)}
+.rk2>img,.rk2>.noimg,.rk2 .set4{width:36px;height:36px;border-radius:8px;object-fit:contain;background:#262b38}
+.rk2 .set4{display:grid;grid-template-columns:repeat(2,17px);gap:2px;background:none}.rk2 .set4 img{width:17px;height:17px;border-radius:3px}
+.rk2>img.r5{background:linear-gradient(160deg,#5a4626,#262b38)}.rk2>img.r4{background:linear-gradient(160deg,#41365e,#262b38)}
+.rkn{font:600 14px var(--disp);color:var(--mut);text-align:center}
+.rk2 b{font-weight:500}
+.rk2 .tag,.sppsy .tag{font-size:11.5px;padding:2px 8px;border-radius:6px;background:var(--card2);color:var(--mut);white-space:nowrap}
+.tag.best{margin-left:auto;background:color-mix(in oklab,var(--acc) 22%,var(--card2));color:var(--ink)}
+.pbig{display:grid;place-items:center;width:58px;height:58px;flex:none;border-radius:12px;background:#262b38;font:600 22px var(--disp);color:var(--acc-ink)}
+.pbig.sm{width:44px;height:44px;font-size:17px}
+.spi.psyb{align-items:center}
+@media(max-width:520px){.rk2{grid-template-columns:32px 16px 1fr}.rk2 .tag{grid-column:3}}
