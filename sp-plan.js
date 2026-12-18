@@ -1,0 +1,236 @@
+/* Silver Palace: "Meu plano". Estado editável da conta e dos personagens + recomendações de upgrade. */
+(function(){
+const P=window.PG;
+const {esc,elCol,ICON,save,render,gameById}=P;
+
+/* ---------- regras do jogo (apurado no jogo e em guias) ---------- */
+const REP_CAP=[20,30,40,50,60,70,80];      // teto de Reputação por Nível de Crise (1..7)
+const PARTNER_CAP=[30,40,50,60,70,80,80];  // teto de nível de personagem e Motive por NC
+const TEST_NAME=['','Glutton','Rex','Heavy-Clam Class','','','']; // teste de Avanço Mental que abre o NC seguinte
+const CT3_XP=150, CT3_VIT=30, STAB_VIT=60, DAILY_XP=1500, DAY_VIT=240;
+const repCost=L=>3250+200*(L-35);          // EXP pra sair do nível L de Reputação (aproximação: +200 por nível)
+const BREAK_NOTE={30:'18.000 Ounce, 2 Concentrados Retificados do elemento, 5 materiais de coleta e 3 do tier seguinte'};
+
+/* papel de cada personagem no plano: peso de prioridade, tipo e passiva */
+const ROLE={
+  'Cinderella':{w:6,k:'dps',pas:'Fúria Térmica',pw:10,sk:['bas','ski','ult','tac']},
+  'The Detective':{w:6,k:'dps',pas:'Occam\'s Razor',pw:9,sk:['ult','bas','ski','tac']},
+  'Tinsley':{w:5,k:'sup',pas:'Collected Findings',pw:6},
+  'Captain Kaboom':{w:4,k:'sup',pas:'Repair Toolbox',pw:5},
+  'Cynthia II':{w:4,k:'sup',pas:'Toast\'s Lament',pw:2},
+  'Susan':{w:3.5,k:'sup',pas:'Map Marker',pw:5},
+  'Firtho':{w:3,k:'sup',pas:'Pain Management',pw:7},
+  'Feys':{w:2,k:'sup',pas:'Tempo Ocioso',pw:8},
+  'Red Rose':{w:5,k:'sup',pas:'',pw:0}
+};
+const SKN={bas:'Ataque Básico',ski:'Skill',ult:'Ultimate',tac:'Tactical Assault'};
+const ELM={'The Detective':'Gravitas','Susan':'Gravitas','Feys':'Gravitas','Captain Kaboom':'Radiatio','Firtho':'Radiatio','Cinderella':'Ignis','Cordelia':'Ignis','Alf':'Ignis','Tinsley':'Alba','Cynthia II':'Alba'};
+
+/* ---------- estado ---------- */
+const SEED_CH={
+  'Cinderella':{lv:50,cap:50,s:{bas:4,ski:1,ult:1,tac:1},pas:false},
+  'The Detective':{lv:50,cap:50,s:{bas:2,ski:5,ult:1,tac:1},pas:true,lock:{ski:true}},
+  'Tinsley':{lv:50,cap:50},'Cynthia II':{lv:50,cap:50},'Firtho':{lv:40,cap:40},
+  'Captain Kaboom':{lv:30,cap:30},'Susan':{lv:30,cap:30},'Feys':{lv:20,cap:20},
+  'Cordelia':{lv:40,cap:40},'Alf':{lv:40,cap:50},'Argos':{lv:20,cap:20},
+  'Gucia':{lv:1,cap:20},'Skink':{lv:1,cap:20},'Bentham':{lv:1,cap:20},'Grimm':{lv:1,cap:20},'Lorin':{lv:1,cap:20}
+};
+function S(){
+  const st=P.st();
+  if(!st.sp){
+    st.sp={acc:{cl:3,rep:36,xp:1745,vit:0,stab:11,oz:1100000},ch:JSON.parse(JSON.stringify(SEED_CH)),team1:['Cinderella','Tinsley','Cynthia II','Firtho'],team2:['The Detective','Captain Kaboom','Susan','Feys'],done:{}};
+    save();
+  }
+  st.sp.done=st.sp.done||{};
+  if(!st.sp.seeded){const g=gameById('sp');for(const n in SEED_CH){const c=g&&g.chars.find(x=>x.n===n);if(c&&!st.own.sp.includes(c.id))st.own.sp.push(c.id)}st.sp.seeded=1;save()}
+  return st.sp;
+}
+const rosterOf=g=>g.chars.filter(c=>P.owned(g,c.id));
+const chOf=(sp,n)=>sp.ch[n]||(sp.ch[n]={lv:1,cap:20});
+
+/* ---------- motor de recomendações ---------- */
+const fmt=n=>Math.round(n).toLocaleString('pt-BR');
+function repLeft(acc){
+  const cap=REP_CAP[acc.cl-1];let need=0;
+  if(acc.rep>=cap)return 0;
+  need=repCost(acc.rep)-acc.xp;
+  for(let L=acc.rep+1;L<cap;L++)need+=repCost(L);
+  return Math.max(0,need);
+}
+function plan(g){
+  const sp=S(),a=sp.acc,cl=Math.min(7,Math.max(1,a.cl|0)),pcap=PARTNER_CAP[cl-1],rcap=REP_CAP[cl-1];
+  const out=[];const own=new Set(rosterOf(g).map(c=>c.n));
+  const team=[...sp.team1,...sp.team2].filter(n=>own.has(n));
+  const push=(pr,tag,title,why,id)=>out.push({pr,tag,title,why,id});
+
+  // 1) gargalo: Reputação -> Nível de Crise
+  const left=repLeft(a);
+  if(cl<7){
+    if(left>0){
+      const have=Math.floor((a.vit||0)/CT3_VIT)*CT3_XP+(a.stab||0)*(STAB_VIT/CT3_VIT)*CT3_XP;
+      const rest=Math.max(0,left-have),days=Math.ceil(rest/(DAILY_XP+(DAY_VIT/CT3_VIT)*CT3_XP));
+      const vit=Math.ceil(left/CT3_XP)*CT3_VIT;
+      push(100,'Agora',`Gaste Vitalidade em Combat Training III até a Reputação ${rcap}`,
+        `Faltam ${fmt(left)} EXP pra Reputação ${rcap} (${a.rep}, ${fmt(a.xp)}/${fmt(repCost(a.rep))}). Cada treino de ${CT3_VIT} Vitalidade dá ${CT3_XP} EXP, ou seja ${fmt(left/CT3_XP)} treinos e cerca de ${fmt(vit)} Vitalidade. Com a Vitalidade natural e as missões diárias, uns ${Math.max(1,days)} dias.`,'rep');
+    }else{
+      push(110,'Agora',`Faça o teste de Avanço Mental da Reputação ${rcap}`,
+        `Reputação no teto. O teste (${TEST_NAME[cl]||'próximo'}) abre o Nível de Crise ${cl+1}: libera nível ${PARTNER_CAP[cl]} nos personagens, Hilbert Glória IV e Skills travadas.`,'test');
+    }
+  }
+  // 2) Estabilizadores
+  if((a.stab||0)>0&&left>0)push(95,'Agora',`Use os ${a.stab} Estabilizadores em Combat Training III`,
+    `Cada um repõe ${STAB_VIT} Vitalidade (=${fmt(STAB_VIT/CT3_VIT*CT3_XP)} EXP) e expira no reset mensal virando só 1.000 Ounce. Escolha o roxo, nunca o Cristal de Reator dourado (é moeda de pull). Juntos rendem cerca de ${fmt(a.stab*STAB_VIT/CT3_VIT*CT3_XP)} EXP.`,'stab');
+
+  // 3) passivas (baratas, buff fixo no time)
+  const pas=Object.entries(ROLE).filter(([n,r])=>r.pas&&own.has(n)&&!(sp.ch[n]||{}).pas&&team.includes(n)).sort((x,y)=>y[1].pw-x[1].pw);
+  const late=[];
+  for(const [i,[n,r]] of pas.entries()){
+    if(i>=4){late.push(n+' ('+r.pas+')');continue}
+    const why={
+      'Fúria Térmica':'Dá ATK em Quenched; é a primeira coisa da Cinderella antes de Métodos.',
+      'Tempo Ocioso':'Custa 3.750 Ounce + 3 materiais: +8% ATK do time por 50s e +30% de eficiência de carga da Ultimate.',
+      'Pain Management':'Buff de eficiência de carga da Ultimate pro time.',
+      'Map Marker':'Passiva fixa do time, barata. A Ultimate dela não escala com Método, então a passiva é o ganho real.',
+      'Repair Toolbox':'Passiva fixa de suporte, barata.',
+      'Collected Findings':'Buff fixo do Tinsley, barato.',
+      "Toast's Lament":'É defensiva, deixe por último.'
+    }[r.pas]||'Passiva barata e fixa.';
+    push(60+r.pw,'Passiva',`Libere a passiva de ${n}: ${r.pas}`,why,'pas-'+n);
+  }
+  if(late.length)push(41,'Passiva',`Depois, libere as passivas de ${late.join(', ')}`,'Todas baratas e com buff fixo. Se alguma já está liberada no jogo, marque na lista de personagens e ela sai daqui.','pas-late');
+
+  // 4) níveis e quebras de potencial
+  const cands=team.map(n=>({n,c:chOf(sp,n),w:(ROLE[n]||{w:1}).w}));
+  for(const {n,c,w} of cands){
+    const lvcap=Math.min(c.cap,pcap);
+    if(c.lv<c.cap)push(50+w,'Nível',`Suba ${n} de ${c.lv} para ${c.cap}`,'Nível abaixo do teto atual: use livros de EXP (saem do Combat Training III).','lv-'+n);
+    else if(c.cap<pcap){
+      const el=ELM[n];
+      push(40+w*3,'Quebra',`Avanço de Potencial de ${n}: ${c.cap} → ${c.cap+10}`,
+        `${BREAK_NOTE[c.cap]?'Custo: '+BREAK_NOTE[c.cap]+'. ':'Custa Ounce, 2 Concentrados Retificados'+(el?' de '+el:'')+' e materiais. '}${el?'Farme '+el+' em Exploração de Potencial.':''}`,'br-'+n);
+    }else if(c.cap>=pcap&&cl<7&&w>=3&&c.lv>=c.cap)push(5,'Travado',`${n} está no teto do Nível de Crise ${cl} (${c.cap})`,'Só avança depois do teste da Reputação '+rcap+'. Guarde Ounce pra quebra seguinte.','cap-'+n);
+  }
+
+  // 5) Métodos: só DPS (suportes só escalam o próprio dano de skill)
+  for(const n of team){
+    const r=ROLE[n];if(!r||r.k!=='dps')continue;const c=chOf(sp,n);c.s=c.s||{};c.lock=c.lock||{};
+    const nxt=r.sk.find(k=>!c.lock[k]&&(c.s[k]||1)<10);
+    if(nxt)push(48,'Método',`${n}: ${SKN[nxt]} ${c.s[nxt]||1} → ${(c.s[nxt]||1)+1}`,
+      `Ordem de ${n}: ${r.sk.map(k=>SKN[k]+(c.lock[k]?' (travada)':'')).join(' > ')}.`+(Object.keys(c.lock).some(k=>c.lock[k])?' A skill travada espera o Avanço de Potencial Nv. 4 (Nível de Crise 4).':''),'sk-'+n);
+  }
+  out.sort((x,y)=>y.pr-x.pr);
+  return out;
+}
+
+/* ---------- visão ---------- */
+const pic=(c,col)=>{const u=ICON.sp&&ICON.sp[c.id];return `<span class="pic" style="background:${col}22">${u?`<img src="${u}" alt="">`:''}</span>`};
+const num=(path,v,min,max,lab,w)=>`<input type="number" inputmode="numeric" data-spf="${esc(path)}" min="${min}" max="${max}" value="${v==null?'':v}" aria-label="${esc(lab)}" ${w?`style="width:${w}px"`:''}>`;
+const chk=(path,v,lab)=>`<input type="checkbox" data-spf="${esc(path)}" ${v?'checked':''} aria-label="${esc(lab)}">`;
+
+function charRow(g,c,sp){
+  const n=c.n,d=chOf(sp,n),r=ROLE[n]||{},dps=r.k==='dps';
+  const p=n.replace(/"/g,'');
+  return `<div class="spm-row"><div class="spm-who">${pic(c,elCol(g,c))}<div><b>${esc(n)}</b><span class="mut">${esc(c.s||'')}</span></div></div>
+  <label>Nível ${num(`ch.${p}.lv`,d.lv,1,80,n+' nível',58)}<span>/</span>${num(`ch.${p}.cap`,d.cap,20,80,n+' teto',58)}</label>
+  ${dps?['bas','ski','ult','tac'].map(k=>`<label>${SKN[k].split(' ')[0]} ${num(`ch.${p}.s.${k}`,(d.s||{})[k]||1,1,10,n+' '+SKN[k],50)}<span class="spm-lk">${chk(`ch.${p}.lock.${k}`,(d.lock||{})[k],'Travada: '+SKN[k])}<i>trav.</i></span></label>`).join(''):`<span class="mut spm-nm">Sem Métodos: só passiva</span>`}
+  ${r.pas?`<label class="spm-pas">${chk(`ch.${p}.pas`,d.pas,'Passiva '+r.pas+' liberada')} ${esc(r.pas)}</label>`:''}</div>`;
+}
+
+window.spPlanView=function(g){
+  const sp=S(),a=sp.acc,cl=Math.min(7,Math.max(1,a.cl|0)),rcap=REP_CAP[cl-1];
+  const own=new Set(rosterOf(g).map(c=>c.n));
+  const byN=n=>g.chars.find(c=>c.n===n);
+  const pl=plan(g),left=repLeft(a);
+  const pctRep=Math.min(100,Math.round(100*(a.rep>=rcap?1:(a.rep-1+a.xp/repCost(a.rep))/(rcap-1))));
+  const red=own.has('Red Rose');
+  const t1=sp.team1.slice(),t2=sp.team2.slice();
+  const tcard=(nm,list,hint)=>`<div class="spm-team"><h3>${nm}</h3><div class="spm-tm">${list.map(n=>{const c=byN(n);return c?`<span class="spm-m ${own.has(n)?'':'off'}">${pic(c,elCol(g,c))}<em>${esc(n)}</em><small>${chOf(sp,n).lv}</small></span>`:''}).join('')}</div><p class="mut small">${hint}</p></div>`;
+  const rest=rosterOf(g).filter(c=>!sp.team1.includes(c.n)&&!sp.team2.includes(c.n)&&c.n!=='Red Rose');
+  const doneKey=(k,l)=>`<label class="spm-chk">${chk('done.'+k,sp.done[k],l)} ${esc(l)}</label>`;
+  return `<div class="spm">
+  <section class="spm-acc"><h2 class="sec">Sua conta</h2>
+    <div class="spm-grid">
+      <label>Nível de Crise ${num('acc.cl',a.cl,1,7,'Nível de Crise',56)}</label>
+      <label>Reputação ${num('acc.rep',a.rep,1,80,'Reputação',56)}</label>
+      <label>EXP no nível ${num('acc.xp',a.xp,0,99999,'EXP atual do nível de Reputação',84)}<span class="mut">/ ${fmt(repCost(a.rep))}</span></label>
+      <label>Vitalidade ${num('acc.vit',a.vit,0,240,'Vitalidade',60)}<span class="mut">/ 240</span></label>
+      <label>Estabilizadores ${num('acc.stab',a.stab,0,999,'Estabilizadores',60)}</label>
+      <label>Ounce ${num('acc.oz',a.oz,0,99999999,'Ounce',130)}</label>
+    </div>
+    <div class="spm-bar" role="img" aria-label="Progresso até a Reputação ${rcap}"><i style="width:${pctRep}%"></i></div>
+    <p class="mut">${cl>=7?'Nível de Crise máximo.':left>0?`Faltam ${fmt(left)} EXP pra Reputação ${rcap}; depois vem o teste que abre o Nível de Crise ${cl+1}.`:`Reputação ${rcap} atingida: faça o teste e suba o Nível de Crise aqui.`}</p>
+  </section>
+
+  <section><h2 class="sec">O que fazer, em ordem</h2>
+    ${pl.length?`<ol class="spm-todo">${pl.slice(0,12).map(x=>`<li class="${x.tag==='Travado'?'lock':''}"><span class="spm-tag t-${esc(x.tag)}">${esc(x.tag)}</span><div><b>${esc(x.title)}</b><p>${esc(x.why)}</p></div></li>`).join('')}</ol>${pl.length>12?`<p class="mut">+${pl.length-12} itens depois desses.</p>`:''}`:'<p>Nada pendente com os dados atuais.</p>'}
+    <p class="note">A lista se recalcula quando você muda os números abaixo. O app não sabe o teto exato de cada Método: se o jogo travar uma skill, marque "trav." e ela sai do plano.</p>
+  </section>
+
+  <section><h2 class="sec">Times</h2>
+    <div class="spm-teams">${tcard('Parceiros 1',t1,red?'Red Rose entra no lugar do Firtho (buff de CRIT DMG pro time todo).':'Quando a Red Rose chegar, ela substitui o Firtho aqui.')}${tcard('Parceiros 2',t2,red?'Firtho vai pra cá no lugar do Feys.':'Até lá, fique com o Feys. O Time 2 é o elo fraco do Experimento Mental (andar 7, chefe Nv. 65): priorize Kaboom e Susan.')}</div>
+    <div class="tools"><button data-spred="${red?'off':'on'}">${red?'Tirar a Red Rose da conta':'Marcar Red Rose como obtida'}</button><span class="mut">Ao marcar, os times se reorganizam sozinhos.</span></div>
+  </section>
+
+  <section><h2 class="sec">Estado dos personagens</h2>
+    <p class="mut">Edite o que mudou no jogo. O scanner (F9) preenche isso sozinho.</p>
+    <div class="spm-list">${[...sp.team1,...sp.team2].filter(n=>own.has(n)).map(n=>byN(n)).filter(Boolean).map(c=>charRow(g,c,sp)).join('')}</div>
+    <details class="spm-more"><summary>Outros ${rest.length} personagens</summary><div class="spm-list">${rest.map(c=>charRow(g,c,sp)).join('')}</div></details>
+  </section>
+
+  <section><h2 class="sec">Pendências do evento</h2>
+    <div class="spm-checks">${doneKey('ph7a','Phase Plan 7: Hilbert Glória Dificuldade IV (trava até o Nível de Crise 4)')}${doneKey('ph7b','Phase Plan 7: 5 Adendos na mesma Epifania (dá 1 Estabilizador)')}${doneKey('hil4','Hilbert IV: primeira vitória, 40.000 Ounce')}${doneKey('city','City Roaming de hoje (80 Steps = 300 de Reputação)')}</div>
+  </section>
+
+  <section><details class="spm-rules"><summary>Regras que o plano usa</summary>
+    <table><thead><tr><th>Nível de Crise</th><th>Reputação até</th><th>Nível de parceiro e Motive até</th></tr></thead><tbody>${REP_CAP.map((r,i)=>`<tr ${i+1===cl?'class="now"':''}><td>${i+1}</td><td>${r}</td><td>${PARTNER_CAP[i]}</td></tr>`).join('')}</tbody></table>
+    <ul><li>Reputação 40 abre o Nível de Crise 4 (Small Vault "Heavy-Clam Class"), 50 o 5, 60 o 6 e 70 o 7.</li><li>Combat Training III: ${CT3_VIT} Vitalidade por ${CT3_XP} EXP de Reputação, mais livros de EXP.</li><li>Métodos só valem a pena nos DPS. Nos suportes, subir Método aumenta só o dano da própria skill; o buff de time da Ultimate não muda.</li><li>Passivas (nós 1/1) são baratas e dão buff fixo: libere antes de Métodos.</li><li>Equipamento fica pra depois.</li></ul></details></section>
+  </div>`;
+};
+
+/* ---------- edição ---------- */
+function setPath(sp,path,val){
+  const k=path.split('.');
+  if(k[0]==='acc'){sp.acc[k[1]]=val;return}
+  if(k[0]==='done'){sp.done[k[1]]=!!val;return}
+  if(k[0]==='ch'){
+    const name=k[1],d=chOf(sp,name);
+    if(k[2]==='s'){d.s=d.s||{};d.s[k[3]]=val;return}
+    if(k[2]==='lock'){d.lock=d.lock||{};d.lock[k[3]]=!!val;return}
+    if(k[2]==='pas'){d.pas=!!val;return}
+    d[k[2]]=val;
+  }
+}
+document.addEventListener('change',e=>{
+  const el=e.target.closest&&e.target.closest('[data-spf]');if(!el)return;
+  const sp=S(),path=el.dataset.spf;
+  let v=el.type==='checkbox'?el.checked:Math.max(+el.min||0,Math.min(+el.max||1e12,parseInt(el.value,10)||(+el.min||0)));
+  setPath(sp,path,v);
+  const c=path.match(/^ch\.(.+)\.(lv|cap)$/);
+  if(c){const d=chOf(sp,c[1]);if(c[2]==='cap'&&d.lv>d.cap)d.lv=d.cap;if(c[2]==='lv'&&d.lv>d.cap)d.cap=Math.min(80,Math.ceil(d.lv/10)*10)}
+  save();setTimeout(render,0);
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-spred]');if(!b)return;
+  const g=gameById('sp'),st=P.st(),sp=S(),rr=g.chars.find(c=>c.n==='Red Rose');if(!rr)return;
+  const on=b.dataset.spred==='on',arr=st.own.sp,i=arr.indexOf(rr.id);
+  if(on){if(i<0)arr.push(rr.id);sp.team1=['Cinderella','Tinsley','Cynthia II','Red Rose'];sp.team2=['The Detective','Captain Kaboom','Susan','Firtho'];}
+  else{if(i>=0)arr.splice(i,1);sp.team1=['Cinderella','Tinsley','Cynthia II','Firtho'];sp.team2=['The Detective','Captain Kaboom','Susan','Feys'];}
+  save();setTimeout(render,0);
+});
+
+/* importação do scanner */
+window.spApplyScan=function(j){
+  const sp=S();
+  if(j.acc){for(const k of ['cl','rep','xp','vit','stab','oz'])if(Number.isFinite(+j.acc[k])&&j.acc[k]!==null)sp.acc[k]=+j.acc[k]}
+  const g=gameById('sp');
+  for(const n in (j.chars||{})){
+    const v=j.chars[n],d=chOf(sp,n),c=g.chars.find(x=>x.n===n);
+    if(c&&!P.owned(g,c.id))P.st().own.sp.push(c.id);
+    if(v.lv)d.lv=v.lv;if(v.cap)d.cap=v.cap;else if(v.lv&&d.cap<v.lv)d.cap=Math.ceil(v.lv/10)*10;
+    d.s=d.s||{};for(const k of ['bas','ski','ult','tac'])if(v.s&&v.s[k])d.s[k]=v.s[k];
+    if(v.s&&v.s.pas!=null)d.pas=!!v.s.pas;
+  }
+  save();
+};
+window.spPlanCalc={plan,repLeft,repCost,REP_CAP,PARTNER_CAP};
+})();

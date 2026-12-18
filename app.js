@@ -19,7 +19,7 @@ function setAcc(){const g=gameById(st.game);document.documentElement.style.setPr
 const lead3=g=>{const t=g.teams.find(t=>t.now)||g.teams[0];return t.m.map(n=>byName(g,n)).filter(Boolean).slice(0,3)};
 const emb=g=>`<span class="emb" style="--c:${g.acc}" aria-hidden="true">${esc(g.mono)}</span>`;
 const imgOf=(g,c)=>c&&ICON[g.id]&&ICON[g.id][c.id]?`<img src="${ICON[g.id][c.id]}" alt="">`:'';
-const TABS=g=>[['conta','Minha conta'],['plano','Planejador'],['builds','Builds'],...(window.GDB&&GDB[g.id]?[['itens','Itens']]:[]),['ascensao','Guia de ascensão'],['pulls','Pulls'],['times','Times'],...(g.id==='sp'?[['tier','Tier list']]:[])];
+const TABS=g=>[['conta','Minha conta'],...(g.id==='sp'?[['meu','Meu plano']]:[]),['plano','Planejador'],['builds','Builds'],...(window.GDB&&GDB[g.id]?[['itens','Itens']]:[]),['ascensao','Guia de ascensão'],['pulls','Pulls'],['times','Times'],...(g.id==='sp'?[['tier','Tier list']]:[])];
 function rail(g){
   return `<aside class="rail"><div class="brand">Planejador<small>Contas gacha</small></div>
   <nav class="rgroup" aria-label="Jogos"><span>Jogos</span>
@@ -457,7 +457,7 @@ function bindPlano(g){
 function render(){
   setAcc();const app=document.getElementById('app');const g=gameById(st.game);
   if(!g){app.innerHTML=viewAll();return}
-  app.innerHTML=shell(g,({conta:viewConta,plano:viewPlano,builds:viewBuilds,itens:viewItens,ascensao:viewAsc,pulls:viewPulls,times:viewTimes,tier:g=>window.spTierView?window.spTierView(g):''}[st.tab]||viewConta)(g));
+  app.innerHTML=shell(g,({conta:viewConta,plano:viewPlano,builds:viewBuilds,itens:viewItens,ascensao:viewAsc,pulls:viewPulls,times:viewTimes,tier:g=>window.spTierView?window.spTierView(g):'',meu:g=>window.spPlanView?window.spPlanView(g):''}[st.tab]||viewConta)(g));
   bindPlano(g);
   for(const[id,fn] of [['fel',v=>fel=v],['frar',v=>frar=v],['sort',v=>sortBy=v]]){const el=document.getElementById(id);if(el)el.addEventListener('change',e=>{fn(e.target.value);render()})}
   const qi=document.getElementById('q');if(qi){qi.addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();const pos=e.target.selectionStart;render();const n=document.getElementById('q');n.focus();n.setSelectionRange(pos,pos)})}
@@ -490,12 +490,12 @@ document.addEventListener('click',e=>{
   const ag=e.target.closest('.ag');if(ag){const g=gameById(st.game);const id=ag.dataset.id;const a=st.own[g.id];const i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);save();ag.setAttribute('aria-pressed',i<0);const m=document.querySelector('main .mut:not(.nm)');render();return}
   if(e.target.id==='copy'){const g=gameById(st.game);const txt=`Meus personagens ${g.short} (${st.own[g.id].length}): `+g.chars.filter(c=>owned(g,c.id)).map(c=>c.n).join(', ');const m=document.getElementById('msg');navigator.clipboard.writeText(txt).then(()=>m.textContent='Lista copiada.').catch(()=>m.textContent=txt)}
 });
-function importScan(txt){let j;try{j=JSON.parse(txt)}catch(e){return false}if(!j||j.app!=='sp-scanner')return false;
+function importScan(txt){let j;try{j=JSON.parse(txt)}catch(e){return false}if(!j||j.app!=='sp-scanner')return false;if(window.spApplyScan)window.spApplyScan(j);
   const g=GDATA.games.find(x=>x.id==='sp');st.inv=st.inv||{};st.inv.sp=st.inv.sp||{};const plan=planOf(g);let ni=0,nc=0;
   if(j.inv){for(const k in j.inv){st.inv.sp[k]=j.inv[k];ni++}}
   if(j.chars){for(const n in j.chars){const c=byName(g,n);if(!c)continue;const v=j.chars[n];if(!owned(g,c.id))st.own.sp.push(c.id);
     if(!plan[c.id])plan[c.id]={c:blank(g),t:makePreset(g,c,'rec')};const e=plan[c.id].c;if(v.lv)e.lv=v.lv;if(v.wp)e.wp=v.wp;for(const k in v.s||{})if(v.s[k])e.s[k]=v.s[k];nc++}}
-  save();st.game='sp';st.tab='plano';SCAN.msg=`Scanner importado: ${ni} materiais${nc?` e ${nc} personagens`:''}.`;render();return true}
+  save();st.game='sp';st.tab=window.spApplyScan?'meu':'plano';SCAN.msg=`Scanner importado: ${ni} materiais${nc?` e ${nc} personagens`:''}.`;render();return true}
 document.addEventListener('paste',ev=>{const tx=ev.clipboardData?.getData('text');if(tx&&tx.includes('sp-scanner')&&importScan(tx)){ev.preventDefault();return}
   const g=gameById(st.game);if(!g||st.tab!=='plano'||!DB(g)||g.id!=='sp')return;const fs=[...(ev.clipboardData?.items||[])].filter(x=>x.type.startsWith('image/')).map(x=>x.getAsFile()).filter(Boolean);if(fs.length){ev.preventDefault();scanFiles(fs)}});
 render();

@@ -1,13 +1,17 @@
 SP Scanner - Silver Palace -> Planejador gacha
 
-1. Dê dois cliques em iniciar.bat (aceite o pedido de administrador; o jogo só aceita as teclas assim).
-   Na primeira vez ele instala as dependências (precisa de Python instalado).
-2. Deixe o jogo em tela cheia ou janela sem borda, no monitor principal.
-3. Inventário: abra o Inventário (qualquer aba) e aperte F8. Ele passa pelas abas sozinho (tecla E)
+1. Abra o SP Scanner.exe (aceite o pedido de administrador; o jogo só aceita as teclas assim).
+2. Deixe o jogo em português, em tela cheia ou janela sem borda, no monitor principal.
+   O leitor de texto usa o idioma pt-BR do Windows. Se o scanner avisar que o português não está
+   disponível, instale em Configurações > Hora e idioma > Idioma e região > Português (Brasil).
+3. Conta: abra a tela de Reputação (ou o Combat Training, que mostra a Vitalidade) e aperte F7.
+   Ele lê Reputação, EXP, Nível de Crise, Vitalidade e Ounce do que estiver visível.
+4. Inventário: abra o Inventário (qualquer aba) e aperte F8. Ele passa pelas abas sozinho (tecla E)
    e rola a lista. Não mexa no mouse até terminar.
-4. Personagens: abra a tela do primeiro personagem (aba Identidade) e aperte F9. Ele lê nível,
-   Métodos e Motive de cada um e passa pro próximo (tecla E).
-5. No fim, o resultado vai pra área de transferência. No Planejador (Silver Palace > Planejador),
-   aperte Ctrl+V. Pronto.
+5. Personagens: abra a tela do primeiro personagem (aba Identidade) e aperte F9. Ele lê nível,
+   teto, Métodos, passiva e Motive de cada um e passa pro próximo (tecla E).
+6. O resultado vai pra área de transferência a cada leitura. No Planejador (Silver Palace > Meu plano),
+   aperte Ctrl+V. Os números do app se atualizam sozinhos.
 
 F10 cancela/fecha. O resultado também fica salvo em sp_scan.json.
+Se alguma leitura vier errada, corrija na aba Meu plano: os campos são editáveis.

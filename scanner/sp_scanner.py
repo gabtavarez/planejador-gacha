@@ -1,6 +1,7 @@
 """SP Scanner - lê inventário e personagens do Silver Palace e gera JSON pro Planejador gacha.
 
 Uso: rode iniciar.bat, abra o jogo em tela cheia (ou janela sem borda) no monitor principal.
+  F7  = ler conta (Reputação, Nível de Crise, Vitalidade, Ounce) na tela aberta
   F8  = escanear inventário (abra o Inventário em qualquer aba antes)
   F9  = escanear personagens (abra a tela do 1º personagem, aba Identidade)
   F10 = sair
@@ -10,6 +11,7 @@ import base64, ctypes, io, json, os, re, sys, time, asyncio
 import numpy as np
 from PIL import Image, ImageFilter
 import mss
+from sp_parse import match_name, parse_methods, parse_account, unrotate
 from scipy import ndimage
 
 HERE = os.path.dirname(sys.executable) if getattr(sys, 'frozen', False) else os.path.dirname(os.path.abspath(__file__))
@@ -225,7 +227,19 @@ def ocr(img, scale=2):
     if not OCR: return []
     OcrEngine, SoftwareBitmap, BitmapPixelFormat, BitmapAlphaMode, DataWriter = OCR
     if _engine is None:
-        _engine = OcrEngine.try_create_from_user_profile_languages()
+        _engine = None
+        try:  # o jogo está em português: força OCR pt-BR (precisa do pacote de idioma do Windows)
+            from winrt.windows.globalization import Language
+            _engine = OcrEngine.try_create_from_language(Language('pt-BR'))
+        except Exception:
+            try:
+                from winsdk.windows.globalization import Language
+                _engine = OcrEngine.try_create_from_language(Language('pt-BR'))
+            except Exception:
+                _engine = None
+        if _engine is None:
+            _engine = OcrEngine.try_create_from_user_profile_languages()
+            print('Aviso: OCR em português indisponível; usando o idioma do Windows. Instale o idioma pt-BR em Configurações > Hora e idioma.')
     if scale != 1: img = img.resize((img.width * scale, img.height * scale), Image.LANCZOS)
     bgra = np.asarray(img.convert('RGBA'))[:, :, [2, 1, 0, 3]].tobytes()
     dw = DataWriter()
@@ -254,10 +268,7 @@ def read_ounce(a):
 
 def char_name(a):
     t = ocr_text(crop(a, .03, 0, .25, .09))
-    if re.search(r'Detetiv|Detectiv|Detective', t, re.I): return 'The Detective', t
-    for c in CHARS:
-        if c.lower() in t.lower(): return c, t
-    return None, t
+    return match_name(t, CHARS), t
 
 def read_fraction(img):
     t = ocr_text(img, 3).replace(' ', '')
@@ -265,46 +276,48 @@ def read_fraction(img):
     return (int(m.group(1)), int(m.group(2))) if m else None
 
 def read_skills(a):
-    H, W, _ = a.shape
-    words = ocr(crop(a, .05, .35, .95, 1), 2)
-    fr = []
-    for t, x, y, w, h in words:
-        m = re.search(r'(\d{1,2})/(\d{1,2})', t.replace(' ', ''))
-        if m: fr.append((int(m.group(1)), int(m.group(2)), x, y))
-    # junta "2" "/10" separados
-    if len(fr) < 4:
-        txt = [(t, x, y) for t, x, y, w, h in words]
-        for i, (t, x, y) in enumerate(txt[:-1]):
-            if re.fullmatch(r'\d{1,2}', t) and re.fullmatch(r'/\d{1,2}', txt[i + 1][0]):
-                fr.append((int(t), int(txt[i + 1][0][1:]), x, y))
-    sk = [f for f in fr if f[1] >= 5]  # passiva é x/1
-    if len(sk) < 4: return None
-    cx = W * .45
-    left = sorted([f for f in sk if f[2] < cx * .8], key=lambda f: f[3])
-    right = sorted([f for f in sk if f[2] > cx * 1.15], key=lambda f: f[3])
-    mid = [f for f in sk if f not in left and f not in right]
-    out = {}
-    if len(left) >= 2: out['bas'], out['ski'] = left[0][0], left[-1][0]
-    if mid: out['ult'] = max(mid, key=lambda f: f[3])[0]
-    if right: out['tac'] = right[-1][0]
-    return out
+    img = crop(a, .05, .35, .95, 1)
+    words = []
+    for ang in (0, -5, 5, -10, 10):  # os números dos Métodos ficam inclinados na tela
+        im = img if ang == 0 else img.rotate(ang, expand=True, resample=Image.BICUBIC)
+        for t, x, y, w, h in ocr(im, 2):
+            if ang:
+                cx, cy = unrotate(x + w / 2, y + h / 2, ang, img.size, im.size); x, y = cx - w / 2, cy - h / 2
+            words.append((t, x, y, w, h))
+    return parse_methods(words, img.size[0])
 
 SIDE = {'ident': .187, 'motive': .308, 'methods': .547}
 def side_click(m, which):
     click(m['left'] + m['width'] * .038, m['top'] + m['height'] * SIDE[which]); time.sleep(1.2)
 
 # ---------------- rotinas ----------------
+def run_account():
+    if not OCR:
+        print('OCR do Windows não disponível.'); return
+    a, m = grab()
+    words = ocr(Image.fromarray(a.astype('uint8')), 1)
+    acc = parse_account(' '.join(w[0] for w in words))
+    oz = read_ounce(a)
+    if oz: acc['oz'] = oz
+    if not acc:
+        print('Não achei Reputação, Nível de Crise ou Vitalidade nesta tela. Abra a tela de perfil/Reputação ou o Combat Training e tente de novo.'); return
+    print('  Conta:', acc)
+    emit({'acc': acc})
+
+
 def emit(payload):
     payload = {'app': 'sp-scanner', 'v': 1, 'when': time.strftime('%Y-%m-%d %H:%M'), **payload}
     old = {}
     if os.path.exists(OUT_FILE):
         try: old = json.load(open(OUT_FILE, encoding='utf-8'))
         except Exception: old = {}
-    old.update(payload)
+    for k, v in payload.items():
+        if isinstance(v, dict) and isinstance(old.get(k), dict): old[k].update(v)
+        else: old[k] = v
     txt = json.dumps(old, ensure_ascii=False)
     open(OUT_FILE, 'w', encoding='utf-8').write(txt)
     to_clipboard(txt)
-    print('\nPronto! JSON copiado. Cole (Ctrl+V) no Planejador, aba Planejador do Silver Palace.')
+    print('\nPronto! JSON copiado. Cole (Ctrl+V) no Planejador (Silver Palace > Meu plano).')
     print('Também salvo em', OUT_FILE)
 
 TAB_X = [.306, .354, .402, .449, .497, .545, .593, .637]  # ícones das abas do inventário (fração da largura)
@@ -394,7 +407,7 @@ def run_characters():
         side_click(m, 'motive'); a3, _ = grab(); wp = read_fraction(crop(a3, .74, .20, .92, .29))
         side_click(m, 'ident')
         if name:
-            e = {'lv': lv[0] if lv else None, 'wp': wp[0] if wp else None, 's': sk or {}}
+            e = {'lv': lv[0] if lv else None, 'cap': lv[1] if lv else None, 'wp': wp[0] if wp else None, 's': sk or {}}
             chars[name] = e
             print(f'  {name}: nível {e["lv"]}, Motive {e["wp"]}, skills {e["s"]}')
         key('E'); time.sleep(1.4)
@@ -403,10 +416,11 @@ def run_characters():
 def main():
     print(__doc__)
     print('OCR do Windows:', 'ok' if OCR else 'indisponível (só inventário)')
-    print('Aguardando F8 (inventário), F9 (personagens) ou F10 (sair)...')
+    print('Aguardando F7 (conta), F8 (inventário), F9 (personagens) ou F10 (sair)...')
     while True:
-        if pressed(0x77): run_inventory(); print('\nAguardando F8 / F9 / F10...')
-        elif pressed(0x78): run_characters(); print('\nAguardando F8 / F9 / F10...')
+        if pressed(0x76): run_account(); print('\nAguardando F7 / F8 / F9 / F10...')
+        elif pressed(0x77): run_inventory(); print('\nAguardando F7 / F8 / F9 / F10...')
+        elif pressed(0x78): run_characters(); print('\nAguardando F7 / F8 / F9 / F10...')
         elif pressed(0x79): break
         time.sleep(0.05)
 
