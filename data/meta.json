@@ -1,5 +1,62 @@
 {
- "updated": "2026-12-17T21:00:00Z",
+ "updated": "2026-12-18T15:50:13.055Z",
  "note": "Dados iniciais",
- "sources": {}
+ "sources": {
+  "nanoka-zzz": {
+   "ok": true,
+   "at": "2026-12-18T15:50:13.055Z",
+   "live": "3.4",
+   "latest": "3.5.2+21242081",
+   "chars": 67,
+   "novos": [
+    "Hugie",
+    "Cecilia"
+   ]
+  },
+  "nanoka-wuwa": {
+   "ok": true,
+   "at": "2026-12-18T15:50:13.055Z",
+   "live": "3.8",
+   "latest": "4.0.3",
+   "chars": 59,
+   "novos": [
+    "Lucielle",
+    "Anna"
+   ]
+  },
+  "prydwen-zzz": {
+   "ok": true,
+   "at": "2026-12-18T15:50:13.055Z",
+   "teams": 0,
+   "chars": 64
+  },
+  "prydwen-wuwa": {
+   "ok": true,
+   "at": "2026-12-18T15:50:13.055Z",
+   "teams": 34,
+   "chars": 61
+  },
+  "prydwen-sp": {
+   "ok": true,
+   "at": "2026-12-18T15:50:13.055Z",
+   "teams": 6,
+   "chars": 19
+  },
+  "everness-sp": {
+   "ok": true,
+   "at": "2026-12-18T15:50:13.055Z",
+   "chars": 21
+  },
+  "everness-sp-build": {
+   "ok": true,
+   "at": "2026-12-18T15:50:13.055Z",
+   "chars": 21,
+   "novasImagens": 0
+  },
+  "silverpalacebuild": {
+   "ok": true,
+   "at": "2026-12-18T15:50:13.055Z",
+   "chars": 20
+  }
+ }
 }

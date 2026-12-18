@@ -1,7 +1,8 @@
 {
  "game": "zzz",
- "updated": "2026-12-17",
- "version": "",
+ "updated": "2026-12-18T15:50:13.055Z",
+ "version": "3.4",
+ "latest": "3.5.2+21242081",
  "chars": [
   {
    "id": "1691",
@@ -10,7 +11,8 @@
    "e": "Ice",
    "s": "Ruptura",
    "o": 1691,
-   "img": true
+   "img": true,
+   "new": true
   },
   {
    "id": "1671",
@@ -19,7 +21,8 @@
    "e": "Wind",
    "s": "Suporte",
    "o": 1671,
-   "img": true
+   "img": true,
+   "new": true
   },
   {
    "id": "1661",

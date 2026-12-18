@@ -1,6 +1,6 @@
 {
- "updated": "2026-11-13",
- "src": "https://prydwen.gg/wuthering-waves/team-tier-list",
+ "updated": "2026-12-18T15:50:13.055Z",
+ "src": "https://www.prydwen.gg/wuthering-waves/team-tier-list",
  "mode": "Tower of Adversity",
  "teams": [
   {
@@ -98,7 +98,7 @@
   {
    "tier": "T0.5",
    "name": "Aemeath Fusion Burst",
-   "tags": "Expert +1",
+   "tags": "[Expert +1]",
    "slots": [
     [
      "Aemeath"
@@ -247,7 +247,7 @@
   {
    "tier": "T1",
    "name": "Cartethyia Hypercarry",
-   "tags": "Expert +1",
+   "tags": "[Expert +1]",
    "slots": [
     [
      "Cartethyia"
@@ -304,7 +304,7 @@
   {
    "tier": "T1",
    "name": "Lucy Hypercarry",
-   "tags": "Expert +1",
+   "tags": "[Expert +1]",
    "slots": [
     [
      "Lucy"
@@ -362,7 +362,7 @@
   {
    "tier": "T1.5",
    "name": "Jinhsi Unison",
-   "tags": "Expert +1",
+   "tags": "[Expert +1]",
    "slots": [
     [
      "Jinhsi"
@@ -380,7 +380,7 @@
   {
    "tier": "T1.5",
    "name": "Tri-DPS Fusion",
-   "tags": "Expert +1",
+   "tags": "[Expert +1]",
    "slots": [
     [
      "Galbrena",
@@ -397,7 +397,7 @@
   {
    "tier": "T2",
    "name": "Brant Hypercarry",
-   "tags": "Expert +1",
+   "tags": "[Expert +1]",
    "slots": [
     [
      "Brant"
@@ -448,7 +448,7 @@
   {
    "tier": "T2",
    "name": "Zani Hypercarry",
-   "tags": "Expert +2",
+   "tags": "[Expert +2]",
    "slots": [
     [
      "Zani"
@@ -485,7 +485,7 @@
   {
    "tier": "T3",
    "name": "Encore Hypercarry",
-   "tags": "Expert +1",
+   "tags": "[Expert +1]",
    "slots": [
     [
      "Encore"
@@ -503,7 +503,7 @@
   {
    "tier": "T3",
    "name": "Jinhsi Hypercarry",
-   "tags": "Expert +1",
+   "tags": "[Expert +1]",
    "slots": [
     [
      "Jinhsi"
@@ -521,7 +521,7 @@
   {
    "tier": "T3",
    "name": "Jiyan Dual DPS",
-   "tags": "Expert +1",
+   "tags": "[Expert +1]",
    "slots": [
     [
      "Jiyan"
@@ -576,7 +576,7 @@
   {
    "tier": "T4",
    "name": "Calcharo Dual DPS",
-   "tags": "Expert +1",
+   "tags": "[Expert +1]",
    "slots": [
     [
      "Calcharo"
@@ -628,5 +628,584 @@
    ]
   }
  ],
- "chars": {}
+ "chars": {
+  "Hiyuki": {
+   "tier": "T0",
+   "role": "DPS"
+  },
+  "Hsin": {
+   "tier": "T0",
+   "role": "DPS"
+  },
+  "Jingran": {
+   "tier": "T0",
+   "role": "DPS"
+  },
+  "Qingxiao": {
+   "tier": "T0",
+   "role": "DPS"
+  },
+  "Yangyang Xuanling": {
+   "tier": "T0",
+   "role": "DPS"
+  },
+  "Denia": {
+   "tier": "T0",
+   "role": "debuffer"
+  },
+  "Iuno": {
+   "tier": "T0",
+   "role": "debuffer"
+  },
+  "Lucilla": {
+   "tier": "T0",
+   "role": "debuffer"
+  },
+  "Suoming": {
+   "tier": "T0",
+   "role": "debuffer"
+  },
+  "Chisa": {
+   "tier": "T0",
+   "role": "Suporte"
+  },
+  "Lily": {
+   "tier": "T0",
+   "role": "Suporte"
+  },
+  "Mornye": {
+   "tier": "T0",
+   "role": "Suporte"
+  },
+  "Suisui": {
+   "tier": "T0",
+   "role": "Suporte"
+  },
+  "The Shorekeeper": {
+   "tier": "T0",
+   "role": "Suporte"
+  },
+  "Aemeath": {
+   "tier": "T0.5",
+   "role": "DPS"
+  },
+  "Luuk Herssen": {
+   "tier": "T0.5",
+   "role": "DPS"
+  },
+  "Sigrika": {
+   "tier": "T0.5",
+   "role": "DPS"
+  },
+  "Lynae": {
+   "tier": "T0.5",
+   "role": "debuffer"
+  },
+  "Qiuyuan": {
+   "tier": "T0.5",
+   "role": "debuffer"
+  },
+  "Rebecca": {
+   "tier": "T0.5",
+   "role": "debuffer"
+  },
+  "Verina": {
+   "tier": "T0.5",
+   "role": "Suporte"
+  },
+  "Augusta": {
+   "tier": "T1",
+   "role": "DPS"
+  },
+  "Cartethyia": {
+   "tier": "T1",
+   "role": "DPS"
+  },
+  "Galbrena": {
+   "tier": "T1",
+   "role": "DPS"
+  },
+  "Lucy": {
+   "tier": "T1",
+   "role": "DPS"
+  },
+  "Phrolova": {
+   "tier": "T1",
+   "role": "DPS"
+  },
+  "Ciaccona": {
+   "tier": "T1",
+   "role": "debuffer"
+  },
+  "Lupa": {
+   "tier": "T1",
+   "role": "debuffer"
+  },
+  "Mortefi": {
+   "tier": "T1",
+   "role": "debuffer"
+  },
+  "Rover (Electro)": {
+   "tier": "T1",
+   "role": "debuffer"
+  },
+  "Sanhua": {
+   "tier": "T1",
+   "role": "debuffer"
+  },
+  "Buling": {
+   "tier": "T1",
+   "role": "Suporte"
+  },
+  "Carlotta": {
+   "tier": "T1.5",
+   "role": "DPS"
+  },
+  "Jinhsi": {
+   "tier": "T1.5",
+   "role": "DPS"
+  },
+  "Brant": {
+   "tier": "T1.5",
+   "role": "debuffer"
+  },
+  "Rover (Aero)": {
+   "tier": "T1.5",
+   "role": "Suporte"
+  },
+  "Jiyan": {
+   "tier": "T2",
+   "role": "DPS"
+  },
+  "Phoebe": {
+   "tier": "T2",
+   "role": "DPS"
+  },
+  "Zani": {
+   "tier": "T2",
+   "role": "DPS"
+  },
+  "Cantarella": {
+   "tier": "T2",
+   "role": "debuffer"
+  },
+  "Changli": {
+   "tier": "T2",
+   "role": "debuffer"
+  },
+  "Rover (Spectro)": {
+   "tier": "T2",
+   "role": "Suporte"
+  },
+  "Camellya": {
+   "tier": "T3",
+   "role": "DPS"
+  },
+  "Encore": {
+   "tier": "T3",
+   "role": "DPS"
+  },
+  "Lingyang": {
+   "tier": "T3",
+   "role": "DPS"
+  },
+  "Xiangli Yao": {
+   "tier": "T3",
+   "role": "DPS"
+  },
+  "Danjin": {
+   "tier": "T3",
+   "role": "debuffer"
+  },
+  "Roccia": {
+   "tier": "T3",
+   "role": "debuffer"
+  },
+  "Yinlin": {
+   "tier": "T3",
+   "role": "debuffer"
+  },
+  "Zhezhi": {
+   "tier": "T3",
+   "role": "debuffer"
+  },
+  "Baizhi": {
+   "tier": "T3",
+   "role": "Suporte"
+  },
+  "Calcharo": {
+   "tier": "T4",
+   "role": "DPS"
+  },
+  "Chixia": {
+   "tier": "T4",
+   "role": "DPS"
+  },
+  "Rover (Havoc)": {
+   "tier": "T4",
+   "role": "DPS"
+  },
+  "Aalto": {
+   "tier": "T4",
+   "role": "debuffer"
+  },
+  "Jianxin": {
+   "tier": "T4",
+   "role": "debuffer"
+  },
+  "Lumi": {
+   "tier": "T4",
+   "role": "debuffer"
+  },
+  "Taoqi": {
+   "tier": "T4",
+   "role": "debuffer"
+  },
+  "Yangyang": {
+   "tier": "T4",
+   "role": "debuffer"
+  },
+  "Youhu": {
+   "tier": "T4",
+   "role": "Suporte"
+  },
+  "Yuanwu": {
+   "tier": "T4",
+   "role": "Suporte"
+  }
+ },
+ "list": [
+  {
+   "n": "Hiyuki",
+   "tier": "T0",
+   "role": "dps"
+  },
+  {
+   "n": "Hsin",
+   "tier": "T0",
+   "role": "dps"
+  },
+  {
+   "n": "Jingran",
+   "tier": "T0",
+   "role": "dps"
+  },
+  {
+   "n": "Qingxiao",
+   "tier": "T0",
+   "role": "dps"
+  },
+  {
+   "n": "Yangyang Xuanling",
+   "tier": "T0",
+   "role": "dps"
+  },
+  {
+   "n": "Denia",
+   "tier": "T0",
+   "role": "debuffer"
+  },
+  {
+   "n": "Iuno",
+   "tier": "T0",
+   "role": "debuffer"
+  },
+  {
+   "n": "Lucilla",
+   "tier": "T0",
+   "role": "debuffer"
+  },
+  {
+   "n": "Suoming",
+   "tier": "T0",
+   "role": "debuffer"
+  },
+  {
+   "n": "Chisa",
+   "tier": "T0",
+   "role": "support"
+  },
+  {
+   "n": "Lily",
+   "tier": "T0",
+   "role": "support"
+  },
+  {
+   "n": "Mornye",
+   "tier": "T0",
+   "role": "support"
+  },
+  {
+   "n": "Suisui",
+   "tier": "T0",
+   "role": "support"
+  },
+  {
+   "n": "The Shorekeeper",
+   "tier": "T0",
+   "role": "support"
+  },
+  {
+   "n": "Aemeath",
+   "tier": "T0.5",
+   "role": "dps"
+  },
+  {
+   "n": "Luuk Herssen",
+   "tier": "T0.5",
+   "role": "dps"
+  },
+  {
+   "n": "Sigrika",
+   "tier": "T0.5",
+   "role": "dps"
+  },
+  {
+   "n": "Suoming",
+   "tier": "T0.5",
+   "role": "dps"
+  },
+  {
+   "n": "Lynae",
+   "tier": "T0.5",
+   "role": "debuffer"
+  },
+  {
+   "n": "Qiuyuan",
+   "tier": "T0.5",
+   "role": "debuffer"
+  },
+  {
+   "n": "Rebecca",
+   "tier": "T0.5",
+   "role": "debuffer"
+  },
+  {
+   "n": "Verina",
+   "tier": "T0.5",
+   "role": "support"
+  },
+  {
+   "n": "Augusta",
+   "tier": "T1",
+   "role": "dps"
+  },
+  {
+   "n": "Cartethyia",
+   "tier": "T1",
+   "role": "dps"
+  },
+  {
+   "n": "Galbrena",
+   "tier": "T1",
+   "role": "dps"
+  },
+  {
+   "n": "Iuno",
+   "tier": "T1",
+   "role": "dps"
+  },
+  {
+   "n": "Lucy",
+   "tier": "T1",
+   "role": "dps"
+  },
+  {
+   "n": "Phrolova",
+   "tier": "T1",
+   "role": "dps"
+  },
+  {
+   "n": "Ciaccona",
+   "tier": "T1",
+   "role": "debuffer"
+  },
+  {
+   "n": "Lupa",
+   "tier": "T1",
+   "role": "debuffer"
+  },
+  {
+   "n": "Mortefi",
+   "tier": "T1",
+   "role": "debuffer"
+  },
+  {
+   "n": "Rover (Electro)",
+   "tier": "T1",
+   "role": "debuffer"
+  },
+  {
+   "n": "Sanhua",
+   "tier": "T1",
+   "role": "debuffer"
+  },
+  {
+   "n": "Buling",
+   "tier": "T1",
+   "role": "support"
+  },
+  {
+   "n": "Carlotta",
+   "tier": "T1.5",
+   "role": "dps"
+  },
+  {
+   "n": "Jinhsi",
+   "tier": "T1.5",
+   "role": "dps"
+  },
+  {
+   "n": "Brant",
+   "tier": "T1.5",
+   "role": "debuffer"
+  },
+  {
+   "n": "Rover (Aero)",
+   "tier": "T1.5",
+   "role": "support"
+  },
+  {
+   "n": "Brant",
+   "tier": "T2",
+   "role": "dps"
+  },
+  {
+   "n": "Jiyan",
+   "tier": "T2",
+   "role": "dps"
+  },
+  {
+   "n": "Phoebe",
+   "tier": "T2",
+   "role": "dps"
+  },
+  {
+   "n": "Rover (Electro)",
+   "tier": "T2",
+   "role": "dps"
+  },
+  {
+   "n": "Zani",
+   "tier": "T2",
+   "role": "dps"
+  },
+  {
+   "n": "Cantarella",
+   "tier": "T2",
+   "role": "debuffer"
+  },
+  {
+   "n": "Changli",
+   "tier": "T2",
+   "role": "debuffer"
+  },
+  {
+   "n": "Phoebe",
+   "tier": "T2",
+   "role": "debuffer"
+  },
+  {
+   "n": "Rover (Spectro)",
+   "tier": "T2",
+   "role": "support"
+  },
+  {
+   "n": "Camellya",
+   "tier": "T3",
+   "role": "dps"
+  },
+  {
+   "n": "Encore",
+   "tier": "T3",
+   "role": "dps"
+  },
+  {
+   "n": "Lingyang",
+   "tier": "T3",
+   "role": "dps"
+  },
+  {
+   "n": "Xiangli Yao",
+   "tier": "T3",
+   "role": "dps"
+  },
+  {
+   "n": "Danjin",
+   "tier": "T3",
+   "role": "debuffer"
+  },
+  {
+   "n": "Roccia",
+   "tier": "T3",
+   "role": "debuffer"
+  },
+  {
+   "n": "Yinlin",
+   "tier": "T3",
+   "role": "debuffer"
+  },
+  {
+   "n": "Zhezhi",
+   "tier": "T3",
+   "role": "debuffer"
+  },
+  {
+   "n": "Baizhi",
+   "tier": "T3",
+   "role": "support"
+  },
+  {
+   "n": "Calcharo",
+   "tier": "T4",
+   "role": "dps"
+  },
+  {
+   "n": "Chixia",
+   "tier": "T4",
+   "role": "dps"
+  },
+  {
+   "n": "Rover (Havoc)",
+   "tier": "T4",
+   "role": "dps"
+  },
+  {
+   "n": "Aalto",
+   "tier": "T4",
+   "role": "debuffer"
+  },
+  {
+   "n": "Jianxin",
+   "tier": "T4",
+   "role": "debuffer"
+  },
+  {
+   "n": "Lumi",
+   "tier": "T4",
+   "role": "debuffer"
+  },
+  {
+   "n": "Taoqi",
+   "tier": "T4",
+   "role": "debuffer"
+  },
+  {
+   "n": "Yangyang",
+   "tier": "T4",
+   "role": "debuffer"
+  },
+  {
+   "n": "Youhu",
+   "tier": "T4",
+   "role": "support"
+  },
+  {
+   "n": "Yuanwu",
+   "tier": "T4",
+   "role": "support"
+  }
+ ],
+ "charsSrc": "https://www.prydwen.gg/wuthering-waves/tier-list",
+ "charsUpdated": "2026-12-18T15:50:13.055Z"
 }

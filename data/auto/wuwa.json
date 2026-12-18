@@ -1,80 +1,9 @@
 {
  "game": "wuwa",
- "updated": "2026-12-17",
- "version": "",
+ "updated": "2026-12-18T15:50:13.055Z",
+ "version": "3.8",
+ "latest": "4.0.3",
  "chars": [
-  {
-   "id": "1610",
-   "n": "Yangyang: Xuanling",
-   "r": "5",
-   "e": "Havoc",
-   "s": "Espada",
-   "o": 70,
-   "img": true
-  },
-  {
-   "id": "1608",
-   "n": "Phrolova",
-   "r": "5",
-   "e": "Havoc",
-   "s": "Retificador",
-   "o": 41,
-   "img": true
-  },
-  {
-   "id": "1607",
-   "n": "Cantarella",
-   "r": "5",
-   "e": "Havoc",
-   "s": "Retificador",
-   "o": 34,
-   "img": true
-  },
-  {
-   "id": "1606",
-   "n": "Roccia",
-   "r": "5",
-   "e": "Havoc",
-   "s": "Manoplas",
-   "o": 33,
-   "img": true
-  },
-  {
-   "id": "1603",
-   "n": "Camellya",
-   "r": "5",
-   "e": "Havoc",
-   "s": "Espada",
-   "o": 29,
-   "img": true
-  },
-  {
-   "id": "1602",
-   "n": "Danjin",
-   "r": "4",
-   "e": "Havoc",
-   "s": "Espada",
-   "o": 10,
-   "img": true
-  },
-  {
-   "id": "1601",
-   "n": "Taoqi",
-   "r": "4",
-   "e": "Havoc",
-   "s": "Espadão",
-   "o": 9,
-   "img": true
-  },
-  {
-   "id": "1508",
-   "n": "Chisa",
-   "r": "5",
-   "e": "Havoc",
-   "s": "Espadão",
-   "o": 57,
-   "img": true
-  },
   {
    "id": "1513",
    "n": "Lucielle",
@@ -82,7 +11,18 @@
    "e": "Spectro",
    "s": "Pistolas",
    "o": 79,
-   "img": true
+   "img": true,
+   "new": true
+  },
+  {
+   "id": "1213",
+   "n": "Anna",
+   "r": "5",
+   "e": "Fusion",
+   "s": "Retificador",
+   "o": 78,
+   "img": true,
+   "new": true
   },
   {
    "id": "1512",
@@ -91,168 +31,6 @@
    "e": "Spectro",
    "s": "Pistolas",
    "o": 77,
-   "img": true
-  },
-  {
-   "id": "1511",
-   "n": "Lucy",
-   "r": "5",
-   "e": "Spectro",
-   "s": "Pistolas",
-   "o": 68,
-   "img": true
-  },
-  {
-   "id": "1510",
-   "n": "Luuk Herssen",
-   "r": "5",
-   "e": "Spectro",
-   "s": "Manoplas",
-   "o": 54,
-   "img": true
-  },
-  {
-   "id": "1509",
-   "n": "Lynae",
-   "r": "5",
-   "e": "Spectro",
-   "s": "Pistolas",
-   "o": 60,
-   "img": true
-  },
-  {
-   "id": "1507",
-   "n": "Zani",
-   "r": "5",
-   "e": "Spectro",
-   "s": "Manoplas",
-   "o": 38,
-   "img": true
-  },
-  {
-   "id": "1506",
-   "n": "Phoebe",
-   "r": "5",
-   "e": "Spectro",
-   "s": "Retificador",
-   "o": 45,
-   "img": true
-  },
-  {
-   "id": "1505",
-   "n": "Shorekeeper",
-   "r": "5",
-   "e": "Spectro",
-   "s": "Retificador",
-   "o": 28,
-   "img": true
-  },
-  {
-   "id": "1503",
-   "n": "Verina",
-   "r": "5",
-   "e": "Spectro",
-   "s": "Retificador",
-   "o": 3,
-   "img": true
-  },
-  {
-   "id": "1304",
-   "n": "Jinhsi",
-   "r": "5",
-   "e": "Spectro",
-   "s": "Espadão",
-   "o": 24,
-   "img": true
-  },
-  {
-   "id": "1413",
-   "n": "Qingxiao",
-   "r": "5",
-   "e": "Aero",
-   "s": "Espada",
-   "o": 73,
-   "img": true
-  },
-  {
-   "id": "1412",
-   "n": "Sigrika",
-   "r": "5",
-   "e": "Aero",
-   "s": "Manoplas",
-   "o": 65,
-   "img": true
-  },
-  {
-   "id": "1411",
-   "n": "Qiuyuan",
-   "r": "5",
-   "e": "Aero",
-   "s": "Espada",
-   "o": 56,
-   "img": true
-  },
-  {
-   "id": "1410",
-   "n": "Iuno",
-   "r": "5",
-   "e": "Aero",
-   "s": "Manoplas",
-   "o": 48,
-   "img": true
-  },
-  {
-   "id": "1409",
-   "n": "Cartethyia",
-   "r": "5",
-   "e": "Aero",
-   "s": "Espada",
-   "o": 40,
-   "img": true
-  },
-  {
-   "id": "1407",
-   "n": "Ciaccona",
-   "r": "5",
-   "e": "Aero",
-   "s": "Pistolas",
-   "o": 37,
-   "img": true
-  },
-  {
-   "id": "1405",
-   "n": "Jianxin",
-   "r": "5",
-   "e": "Aero",
-   "s": "Manoplas",
-   "o": 23,
-   "img": true
-  },
-  {
-   "id": "1404",
-   "n": "Jiyan",
-   "r": "5",
-   "e": "Aero",
-   "s": "Espadão",
-   "o": 11,
-   "img": true
-  },
-  {
-   "id": "1403",
-   "n": "Aalto",
-   "r": "4",
-   "e": "Aero",
-   "s": "Pistolas",
-   "o": 12,
-   "img": true
-  },
-  {
-   "id": "1402",
-   "n": "Yangyang",
-   "r": "4",
-   "e": "Aero",
-   "s": "Espada",
-   "o": 1,
    "img": true
   },
   {
@@ -274,87 +52,6 @@
    "img": true
   },
   {
-   "id": "1308",
-   "n": "Rebecca",
-   "r": "5",
-   "e": "Electro",
-   "s": "Pistolas",
-   "o": 69,
-   "img": true
-  },
-  {
-   "id": "1307",
-   "n": "Buling",
-   "r": "4",
-   "e": "Electro",
-   "s": "Retificador",
-   "o": 58,
-   "img": true
-  },
-  {
-   "id": "1306",
-   "n": "Augusta",
-   "r": "5",
-   "e": "Electro",
-   "s": "Espadão",
-   "o": 51,
-   "img": true
-  },
-  {
-   "id": "1305",
-   "n": "Xiangli Yao",
-   "r": "5",
-   "e": "Electro",
-   "s": "Manoplas",
-   "o": 25,
-   "img": true
-  },
-  {
-   "id": "1303",
-   "n": "Yuanwu",
-   "r": "4",
-   "e": "Electro",
-   "s": "Manoplas",
-   "o": 15,
-   "img": true
-  },
-  {
-   "id": "1302",
-   "n": "Yinlin",
-   "r": "5",
-   "e": "Electro",
-   "s": "Retificador",
-   "o": 17,
-   "img": true
-  },
-  {
-   "id": "1301",
-   "n": "Calcharo",
-   "r": "5",
-   "e": "Electro",
-   "s": "Espadão",
-   "o": 18,
-   "img": true
-  },
-  {
-   "id": "1504",
-   "n": "Lumi",
-   "r": "4",
-   "e": "Electro",
-   "s": "Espadão",
-   "o": 30,
-   "img": true
-  },
-  {
-   "id": "1213",
-   "n": "Anna",
-   "r": "5",
-   "e": "Fusion",
-   "s": "Retificador",
-   "o": 78,
-   "img": true
-  },
-  {
    "id": "1212",
    "n": "Jingran",
    "r": "5",
@@ -364,93 +61,12 @@
    "img": true
   },
   {
-   "id": "1211",
-   "n": "Denia",
+   "id": "1413",
+   "n": "Qingxiao",
    "r": "5",
-   "e": "Fusion",
-   "s": "Retificador",
-   "o": 64,
-   "img": true
-  },
-  {
-   "id": "1210",
-   "n": "Aemeath",
-   "r": "5",
-   "e": "Fusion",
+   "e": "Aero",
    "s": "Espada",
-   "o": 53,
-   "img": true
-  },
-  {
-   "id": "1209",
-   "n": "Mornye",
-   "r": "5",
-   "e": "Fusion",
-   "s": "Espadão",
-   "o": 61,
-   "img": true
-  },
-  {
-   "id": "1208",
-   "n": "Galbrena",
-   "r": "5",
-   "e": "Fusion",
-   "s": "Pistolas",
-   "o": 55,
-   "img": true
-  },
-  {
-   "id": "1207",
-   "n": "Lupa",
-   "r": "5",
-   "e": "Fusion",
-   "s": "Espadão",
-   "o": 46,
-   "img": true
-  },
-  {
-   "id": "1206",
-   "n": "Brant",
-   "r": "5",
-   "e": "Fusion",
-   "s": "Espada",
-   "o": 44,
-   "img": true
-  },
-  {
-   "id": "1205",
-   "n": "Changli",
-   "r": "5",
-   "e": "Fusion",
-   "s": "Espada",
-   "o": 26,
-   "img": true
-  },
-  {
-   "id": "1204",
-   "n": "Mortefi",
-   "r": "4",
-   "e": "Fusion",
-   "s": "Pistolas",
-   "o": 13,
-   "img": true
-  },
-  {
-   "id": "1203",
-   "n": "Encore",
-   "r": "5",
-   "e": "Fusion",
-   "s": "Retificador",
-   "o": 8,
-   "img": true
-  },
-  {
-   "id": "1202",
-   "n": "Chixia",
-   "r": "4",
-   "e": "Fusion",
-   "s": "Pistolas",
-   "o": 2,
+   "o": 73,
    "img": true
   },
   {
@@ -463,12 +79,30 @@
    "img": true
   },
   {
-   "id": "1109",
-   "n": "Lucilla",
+   "id": "1610",
+   "n": "Yangyang: Xuanling",
    "r": "5",
-   "e": "Glacio",
-   "s": "Retificador",
-   "o": 66,
+   "e": "Havoc",
+   "s": "Espada",
+   "o": 70,
+   "img": true
+  },
+  {
+   "id": "1308",
+   "n": "Rebecca",
+   "r": "5",
+   "e": "Electro",
+   "s": "Pistolas",
+   "o": 69,
+   "img": true
+  },
+  {
+   "id": "1511",
+   "n": "Lucy",
+   "r": "5",
+   "e": "Spectro",
+   "s": "Pistolas",
+   "o": 68,
    "img": true
   },
   {
@@ -481,6 +115,195 @@
    "img": true
   },
   {
+   "id": "1109",
+   "n": "Lucilla",
+   "r": "5",
+   "e": "Glacio",
+   "s": "Retificador",
+   "o": 66,
+   "img": true
+  },
+  {
+   "id": "1412",
+   "n": "Sigrika",
+   "r": "5",
+   "e": "Aero",
+   "s": "Manoplas",
+   "o": 65,
+   "img": true
+  },
+  {
+   "id": "1211",
+   "n": "Denia",
+   "r": "5",
+   "e": "Fusion",
+   "s": "Retificador",
+   "o": 64,
+   "img": true
+  },
+  {
+   "id": "1209",
+   "n": "Mornye",
+   "r": "5",
+   "e": "Fusion",
+   "s": "Espadão",
+   "o": 61,
+   "img": true
+  },
+  {
+   "id": "1509",
+   "n": "Lynae",
+   "r": "5",
+   "e": "Spectro",
+   "s": "Pistolas",
+   "o": 60,
+   "img": true
+  },
+  {
+   "id": "1508",
+   "n": "Chisa",
+   "r": "5",
+   "e": "Havoc",
+   "s": "Espadão",
+   "o": 57,
+   "img": true
+  },
+  {
+   "id": "1411",
+   "n": "Qiuyuan",
+   "r": "5",
+   "e": "Aero",
+   "s": "Espada",
+   "o": 56,
+   "img": true
+  },
+  {
+   "id": "1208",
+   "n": "Galbrena",
+   "r": "5",
+   "e": "Fusion",
+   "s": "Pistolas",
+   "o": 55,
+   "img": true
+  },
+  {
+   "id": "1510",
+   "n": "Luuk Herssen",
+   "r": "5",
+   "e": "Spectro",
+   "s": "Manoplas",
+   "o": 54,
+   "img": true
+  },
+  {
+   "id": "1210",
+   "n": "Aemeath",
+   "r": "5",
+   "e": "Fusion",
+   "s": "Espada",
+   "o": 53,
+   "img": true
+  },
+  {
+   "id": "1306",
+   "n": "Augusta",
+   "r": "5",
+   "e": "Electro",
+   "s": "Espadão",
+   "o": 51,
+   "img": true
+  },
+  {
+   "id": "1410",
+   "n": "Iuno",
+   "r": "5",
+   "e": "Aero",
+   "s": "Manoplas",
+   "o": 48,
+   "img": true
+  },
+  {
+   "id": "1207",
+   "n": "Lupa",
+   "r": "5",
+   "e": "Fusion",
+   "s": "Espadão",
+   "o": 46,
+   "img": true
+  },
+  {
+   "id": "1506",
+   "n": "Phoebe",
+   "r": "5",
+   "e": "Spectro",
+   "s": "Retificador",
+   "o": 45,
+   "img": true
+  },
+  {
+   "id": "1206",
+   "n": "Brant",
+   "r": "5",
+   "e": "Fusion",
+   "s": "Espada",
+   "o": 44,
+   "img": true
+  },
+  {
+   "id": "1608",
+   "n": "Phrolova",
+   "r": "5",
+   "e": "Havoc",
+   "s": "Retificador",
+   "o": 41,
+   "img": true
+  },
+  {
+   "id": "1409",
+   "n": "Cartethyia",
+   "r": "5",
+   "e": "Aero",
+   "s": "Espada",
+   "o": 40,
+   "img": true
+  },
+  {
+   "id": "1507",
+   "n": "Zani",
+   "r": "5",
+   "e": "Spectro",
+   "s": "Manoplas",
+   "o": 38,
+   "img": true
+  },
+  {
+   "id": "1407",
+   "n": "Ciaccona",
+   "r": "5",
+   "e": "Aero",
+   "s": "Pistolas",
+   "o": 37,
+   "img": true
+  },
+  {
+   "id": "1607",
+   "n": "Cantarella",
+   "r": "5",
+   "e": "Havoc",
+   "s": "Retificador",
+   "o": 34,
+   "img": true
+  },
+  {
+   "id": "1606",
+   "n": "Roccia",
+   "r": "5",
+   "e": "Havoc",
+   "s": "Manoplas",
+   "o": 33,
+   "img": true
+  },
+  {
    "id": "1107",
    "n": "Carlotta",
    "r": "5",
@@ -490,12 +313,21 @@
    "img": true
   },
   {
-   "id": "1106",
-   "n": "Youhu",
-   "r": "4",
-   "e": "Glacio",
-   "s": "Manoplas",
-   "o": 31,
+   "id": "1603",
+   "n": "Camellya",
+   "r": "5",
+   "e": "Havoc",
+   "s": "Espada",
+   "o": 29,
+   "img": true
+  },
+  {
+   "id": "1505",
+   "n": "Shorekeeper",
+   "r": "5",
+   "e": "Spectro",
+   "s": "Retificador",
+   "o": 28,
    "img": true
   },
   {
@@ -508,12 +340,174 @@
    "img": true
   },
   {
+   "id": "1205",
+   "n": "Changli",
+   "r": "5",
+   "e": "Fusion",
+   "s": "Espada",
+   "o": 26,
+   "img": true
+  },
+  {
+   "id": "1305",
+   "n": "Xiangli Yao",
+   "r": "5",
+   "e": "Electro",
+   "s": "Manoplas",
+   "o": 25,
+   "img": true
+  },
+  {
+   "id": "1304",
+   "n": "Jinhsi",
+   "r": "5",
+   "e": "Spectro",
+   "s": "Espadão",
+   "o": 24,
+   "img": true
+  },
+  {
+   "id": "1405",
+   "n": "Jianxin",
+   "r": "5",
+   "e": "Aero",
+   "s": "Manoplas",
+   "o": 23,
+   "img": true
+  },
+  {
+   "id": "1301",
+   "n": "Calcharo",
+   "r": "5",
+   "e": "Electro",
+   "s": "Espadão",
+   "o": 18,
+   "img": true
+  },
+  {
+   "id": "1302",
+   "n": "Yinlin",
+   "r": "5",
+   "e": "Electro",
+   "s": "Retificador",
+   "o": 17,
+   "img": true
+  },
+  {
    "id": "1104",
    "n": "Lingyang",
    "r": "5",
    "e": "Glacio",
    "s": "Manoplas",
    "o": 14,
+   "img": true
+  },
+  {
+   "id": "1404",
+   "n": "Jiyan",
+   "r": "5",
+   "e": "Aero",
+   "s": "Espadão",
+   "o": 11,
+   "img": true
+  },
+  {
+   "id": "1203",
+   "n": "Encore",
+   "r": "5",
+   "e": "Fusion",
+   "s": "Retificador",
+   "o": 8,
+   "img": true
+  },
+  {
+   "id": "1503",
+   "n": "Verina",
+   "r": "5",
+   "e": "Spectro",
+   "s": "Retificador",
+   "o": 3,
+   "img": true
+  },
+  {
+   "id": "1307",
+   "n": "Buling",
+   "r": "4",
+   "e": "Electro",
+   "s": "Retificador",
+   "o": 58,
+   "img": true
+  },
+  {
+   "id": "1106",
+   "n": "Youhu",
+   "r": "4",
+   "e": "Glacio",
+   "s": "Manoplas",
+   "o": 31,
+   "img": true
+  },
+  {
+   "id": "1504",
+   "n": "Lumi",
+   "r": "4",
+   "e": "Electro",
+   "s": "Espadão",
+   "o": 30,
+   "img": true
+  },
+  {
+   "id": "1303",
+   "n": "Yuanwu",
+   "r": "4",
+   "e": "Electro",
+   "s": "Manoplas",
+   "o": 15,
+   "img": true
+  },
+  {
+   "id": "1204",
+   "n": "Mortefi",
+   "r": "4",
+   "e": "Fusion",
+   "s": "Pistolas",
+   "o": 13,
+   "img": true
+  },
+  {
+   "id": "1403",
+   "n": "Aalto",
+   "r": "4",
+   "e": "Aero",
+   "s": "Pistolas",
+   "o": 12,
+   "img": true
+  },
+  {
+   "id": "1602",
+   "n": "Danjin",
+   "r": "4",
+   "e": "Havoc",
+   "s": "Espada",
+   "o": 10,
+   "img": true
+  },
+  {
+   "id": "1601",
+   "n": "Taoqi",
+   "r": "4",
+   "e": "Havoc",
+   "s": "Espadão",
+   "o": 9,
+   "img": true
+  },
+  {
+   "id": "1102",
+   "n": "Sanhua",
+   "r": "4",
+   "e": "Glacio",
+   "s": "Espada",
+   "o": 7,
    "img": true
   },
   {
@@ -526,12 +520,21 @@
    "img": true
   },
   {
-   "id": "1102",
-   "n": "Sanhua",
+   "id": "1202",
+   "n": "Chixia",
    "r": "4",
-   "e": "Glacio",
+   "e": "Fusion",
+   "s": "Pistolas",
+   "o": 2,
+   "img": true
+  },
+  {
+   "id": "1402",
+   "n": "Yangyang",
+   "r": "4",
+   "e": "Aero",
    "s": "Espada",
-   "o": 7,
+   "o": 1,
    "img": true
   }
  ]

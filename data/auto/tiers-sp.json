@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-14",
- "src": "https://prydwen.gg/silver-palace/team-tier-list",
+ "updated": "2026-12-18T15:50:13.055Z",
+ "src": "https://www.prydwen.gg/silver-palace/team-tier-list",
  "mode": "Experimento Mental",
  "teams": [
   {
@@ -73,8 +73,8 @@
   },
   {
    "tier": "T1",
-   "name": "Tinsley DPS",
-   "tags": "Expert -1",
+   "name": "Tinsley DPS [Expert -1]",
+   "tags": "",
    "slots": [
     [
      "Tinsley"
@@ -318,6 +318,6 @@
    "role": "amplifier"
   }
  ],
- "charsUpdated": "2026-12-17",
+ "charsUpdated": "2026-12-18T15:50:13.055Z",
  "charsSrc": "https://www.prydwen.gg/silver-palace/tier-list"
 }
