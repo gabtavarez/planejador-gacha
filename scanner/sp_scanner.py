@@ -356,6 +356,30 @@ def scan_tab(inv, label):
         last = sig
         wheel(m['left'] + m['width'] * .35, m['top'] + m['height'] * .55, -6); time.sleep(0.7)
 
+def live_capture(inv, max_seconds=420):
+    """Modo manual: lê a tela a cada ~0,6 s enquanto o usuário rola/troca de aba com o mouse. F8 de novo = terminar, F10 = cancelar."""
+    print('  >>> Agora role o inventário com o MOUSE e passe por TODAS as abas (Q/E ou clique).')
+    print('  >>> Devagar: pare ~1 s em cada tela. Eu leio sozinho. Quando acabar, aperte F8 de novo. (F10 cancela)')
+    while pressed(0x77): time.sleep(0.05)
+    t0 = time.time(); prev = None; seen = 0; screens = 0
+    while time.time() - t0 < max_seconds:
+        if pressed(0x79):
+            while pressed(0x79): time.sleep(0.05)
+            print('Cancelado.'); return False
+        if pressed(0x77) and time.time() - t0 > 1.5: break
+        a, m = grab()
+        if prev is None or np.abs(a[::8, ::8].astype(float) - prev[::8, ::8].astype(float)).mean() > 1.5:
+            prev = a
+            found, ncell = scan_inventory_image(a)
+            if ncell:
+                screens += 1
+                for k, v in found.items(): inv[k] = max(inv.get(k, 0), v)
+                if len(inv) != seen:
+                    seen = len(inv); print(f'  {seen} materiais lidos ({screens} telas)')
+        time.sleep(0.5)
+    while pressed(0x77): time.sleep(0.05)
+    return True
+
 def run_inventory():
     print('Escaneando inventário... (F10 cancela)')
     time.sleep(1.0)
@@ -366,8 +390,8 @@ def run_inventory():
     if OCR: ounce = read_ounce(a)
     meth = find_input_method(m)
     if meth is None:
-        print('  O jogo ignorou tecla e clique simulados. Vou ler só a aba aberta.')
-        scan_tab(inv, 'aba atual')
+        print('  O jogo ignorou tecla e clique simulados. Modo manual: você rola e troca de aba, eu leio.')
+        if not live_capture(inv): return
     elif meth == 'click':
         for i, fx in enumerate(TAB_X):
             if stop_requested(): print('Cancelado.'); return
@@ -387,6 +411,23 @@ def run_inventory():
     if ounce: inv['1'] = ounce
     print(f'Total: {len(inv)} materiais.' + ('' if ounce else ' (Ounce não lido; digite no app.)'))
     emit({'inv': inv})
+
+def read_current_char(chars):
+    """Lê o que estiver visível (qualquer aba) do personagem atual e junta com o que já foi lido dele."""
+    a, m = grab()
+    name, raw = char_name(a)
+    if not name:
+        print('  não reconheci o nome em:', raw.strip()[:40] or '(vazio)'); return chars
+    e = dict(chars.get(name) or {})
+    lv = read_fraction(crop(a, .08, .20, .22, .33))
+    if lv and 20 <= (lv[1] or 0) <= 80 and lv[0] and lv[0] <= lv[1]: e['lv'], e['cap'] = lv[0], lv[1]
+    sk = read_skills(a)
+    if sk and len(sk) >= 3: e['s'] = sk
+    wp = read_fraction(crop(a, .74, .20, .92, .29))
+    if wp and wp[1] in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 30, 40, 50, 60, 70, 80): e['wp'] = wp[0]
+    chars[name] = e
+    print(f'  {name}: {e}')
+    return chars
 
 def run_characters():
     if not OCR:
@@ -410,7 +451,15 @@ def run_characters():
             e = {'lv': lv[0] if lv else None, 'cap': lv[1] if lv else None, 'wp': wp[0] if wp else None, 's': sk or {}}
             chars[name] = e
             print(f'  {name}: nível {e["lv"]}, Motive {e["wp"]}, skills {e["s"]}')
+        a_before = a
         key('E'); time.sleep(1.4)
+        a_after, _ = grab()
+        if len(chars) == 1 and not changed(a_before, a_after):
+            print('  O jogo ignorou a tecla E. Modo manual: leio só o personagem/aba na tela agora.')
+            print('  Dica: aperte F9 uma vez em cada aba (Identidade, Métodos, Motive) de cada personagem.')
+            break
+    if len(chars) <= 1:
+        chars = read_current_char(chars)
     emit({'chars': chars})
 
 def main():

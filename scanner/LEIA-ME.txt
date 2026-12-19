@@ -6,10 +6,11 @@ SP Scanner - Silver Palace -> Planejador gacha
    disponível, instale em Configurações > Hora e idioma > Idioma e região > Português (Brasil).
 3. Conta: abra a tela de Reputação (ou o Combat Training, que mostra a Vitalidade) e aperte F7.
    Ele lê Reputação, EXP, Nível de Crise, Vitalidade e Ounce do que estiver visível.
-4. Inventário: abra o Inventário (qualquer aba) e aperte F8. Ele passa pelas abas sozinho (tecla E)
-   e rola a lista. Não mexa no mouse até terminar.
+4. Inventário: abra o Inventário (qualquer aba) e aperte F8. Se o jogo aceitar tecla/clique simulados, ele passa
+   pelas abas e rola sozinho. Se ignorar (acontece), entra em MODO MANUAL: você rola o inventário e troca de
+   aba com o mouse, devagar (~1 s por tela); ele lê sozinho. Quando acabar, aperte F8 de novo.
 5. Personagens: abra a tela do primeiro personagem (aba Identidade) e aperte F9. Ele lê nível,
-   teto, Métodos, passiva e Motive de cada um e passa pro próximo (tecla E).
+   teto, Métodos, passiva e Motive de cada um e passa pro próximo (tecla E). Se o jogo ignorar a tecla, aperte F9 uma vez por personagem/aba.
 6. O resultado vai pra área de transferência a cada leitura. No Planejador (Silver Palace > Meu plano),
    aperte Ctrl+V. Os números do app se atualizam sozinhos.
 
