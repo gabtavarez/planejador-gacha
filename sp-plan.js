@@ -127,12 +127,19 @@ const pic=(c,col)=>{const u=ICON.sp&&ICON.sp[c.id];return `<span class="pic" sty
 const num=(path,v,min,max,lab,w)=>`<input type="number" inputmode="numeric" data-spf="${esc(path)}" min="${min}" max="${max}" value="${v==null?'':v}" aria-label="${esc(lab)}" ${w?`style="width:${w}px"`:''}>`;
 const chk=(path,v,lab)=>`<input type="checkbox" data-spf="${esc(path)}" ${v?'checked':''} aria-label="${esc(lab)}">`;
 
-function charRow(g,c,sp){
+function step(n,path,v,min,max,lab,act,w){
+  return `<span class="spm-st"><button type="button" class="spm-b" data-spa="${act}" data-n="${esc(n)}" data-v="-1" aria-label="${esc(lab)}: diminuir">−</button>${num(path,v,min,max,lab,w||52)}<button type="button" class="spm-b" data-spa="${act}" data-n="${esc(n)}" data-v="1" aria-label="${esc(lab)}: aumentar">+</button></span>`;
+}
+function charRow(g,c,sp,pcap){
   const n=c.n,d=chOf(sp,n),r=ROLE[n]||{},dps=r.k==='dps';
-  const p=n.replace(/"/g,'');
-  return `<div class="spm-row"><div class="spm-who">${pic(c,elCol(g,c))}<div><b>${esc(n)}</b><span class="mut">${esc(c.s||'')}</span></div></div>
-  <label>Nível ${num(`ch.${p}.lv`,d.lv,1,80,n+' nível',58)}<span>/</span>${num(`ch.${p}.cap`,d.cap,20,80,n+' teto',58)}</label>
-  ${dps?['bas','ski','ult','tac'].map(k=>`<label>${SKN[k].split(' ')[0]} ${num(`ch.${p}.s.${k}`,(d.s||{})[k]||1,1,10,n+' '+SKN[k],50)}<span class="spm-lk">${chk(`ch.${p}.lock.${k}`,(d.lock||{})[k],'Travada: '+SKN[k])}<i>trav.</i></span></label>`).join(''):`<span class="mut spm-nm">Sem Métodos: só passiva</span>`}
+  const p=n.replace(/"/g,''),full=d.lv>=d.cap,canBreak=full&&d.cap<pcap,blockedBreak=full&&d.cap>=pcap;
+  const pctLv=Math.min(100,Math.round(100*d.lv/Math.max(1,d.cap)));
+  return `<div class="spm-row ${full?'full':''}"><div class="spm-who">${pic(c,elCol(g,c))}<div><b>${esc(n)}</b><span class="mut">${esc(c.s||'')}</span></div></div>
+  <div class="spm-lvl"><div class="spm-l1">${step(n,`ch.${p}.lv`,d.lv,1,80,n+' nível','lv')}<span class="spm-cap">/ ${d.cap}</span></div>
+    <div class="spm-chips"><button type="button" class="spm-c" data-spa="lvadd" data-n="${esc(n)}" data-v="5">+5</button><button type="button" class="spm-c" data-spa="lvadd" data-n="${esc(n)}" data-v="10">+10</button><button type="button" class="spm-c" data-spa="lvmax" data-n="${esc(n)}" ${full?'disabled':''}>No teto</button>
+    ${canBreak?`<button type="button" class="spm-c brk" data-spa="brk" data-n="${esc(n)}">Quebrei: teto ${d.cap+10}</button>`:blockedBreak?`<button type="button" class="spm-c" disabled title="Só com o próximo Nível de Crise">Teto do NC ${sp.acc.cl}</button>`:''}</div>
+    <div class="spm-trk" aria-hidden="true"><i style="width:${pctLv}%"></i></div></div>
+  ${dps?`<div class="spm-sk">${['bas','ski','ult','tac'].map(k=>`<div class="spm-s1"><span>${SKN[k].split(' ')[0]}</span>${step(n,`ch.${p}.s.${k}`,(d.s||{})[k]||1,1,10,n+' '+SKN[k],'sk:'+k,44)}<label class="spm-lk">${chk(`ch.${p}.lock.${k}`,(d.lock||{})[k],'Travada: '+SKN[k])}<i>trav.</i></label></div>`).join('')}</div>`:''}
   ${r.pas?`<label class="spm-pas">${chk(`ch.${p}.pas`,d.pas,'Passiva '+r.pas+' liberada')} ${esc(r.pas)}</label>`:''}</div>`;
 }
 
@@ -172,9 +179,9 @@ window.spPlanView=function(g){
   </section>
 
   <section><h2 class="sec">Estado dos personagens</h2>
-    <p class="mut">Edite o que mudou no jogo. O scanner (F9) preenche isso sozinho.</p>
-    <div class="spm-list">${[...sp.team1,...sp.team2].filter(n=>own.has(n)).map(n=>byN(n)).filter(Boolean).map(c=>charRow(g,c,sp)).join('')}</div>
-    <details class="spm-more"><summary>Outros ${rest.length} personagens</summary><div class="spm-list">${rest.map(c=>charRow(g,c,sp)).join('')}</div></details>
+    <div class="tools"><button type="button" data-spa="allmax">Time inteiro no teto</button><span class="mut">Use depois de gastar livros de EXP. O scanner (F9) também preenche isso sozinho.</span></div>
+    <div class="spm-list">${[...sp.team1,...sp.team2].filter(n=>own.has(n)).map(n=>byN(n)).filter(Boolean).map(c=>charRow(g,c,sp,PARTNER_CAP[cl-1])).join('')}</div>
+    <details class="spm-more"><summary>Outros ${rest.length} personagens</summary><div class="spm-list">${rest.map(c=>charRow(g,c,sp,PARTNER_CAP[cl-1])).join('')}</div></details>
   </section>
 
   <section><h2 class="sec">Pendências do evento</h2>
@@ -188,6 +195,33 @@ window.spPlanView=function(g){
 };
 
 /* ---------- edição ---------- */
+function refresh(focusKey){
+  const el=document.querySelector('.spm');if(!el)return render();
+  const y=window.scrollY,open=[...document.querySelectorAll('.spm details[open]')].length;
+  const tmp=document.createElement('div');tmp.innerHTML=window.spPlanView(gameById('sp'));
+  el.replaceWith(tmp.firstElementChild);
+  if(open)document.querySelectorAll('.spm-more').forEach(d=>d.open=true);
+  window.scrollTo(0,y);
+  if(focusKey){const f=document.querySelector(focusKey);if(f)f.focus({preventScroll:true})}
+}
+const pcapNow=sp=>PARTNER_CAP[Math.min(7,Math.max(1,sp.acc.cl|0))-1];
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-spa]');if(!b||b.disabled)return;
+  const sp=S(),act=b.dataset.spa,n=b.dataset.n,v=+b.dataset.v||0;
+  if(act==='allmax'){for(const t of [...sp.team1,...sp.team2]){const d=chOf(sp,t);d.lv=d.cap}}
+  else{
+    const d=chOf(sp,n);d.s=d.s||{};
+    if(act==='lv')d.lv=Math.max(1,Math.min(d.cap,d.lv+v));
+    else if(act==='lvadd')d.lv=Math.min(d.cap,d.lv+v);
+    else if(act==='lvmax')d.lv=d.cap;
+    else if(act==='brk')d.cap=Math.min(pcapNow(sp),d.cap+10);
+    else if(act.startsWith('sk:')){const k=act.slice(3);d.s[k]=Math.max(1,Math.min(10,(d.s[k]||1)+v))}
+  }
+  save();
+  const key=b.dataset.spa+'|'+(n||'');
+  refresh(`[data-spa="${b.dataset.spa}"][data-n="${(n||'').replace(/"/g,'')}"][data-v="${b.dataset.v||''}"]`);
+  e.stopImmediatePropagation();
+},true);
 function setPath(sp,path,val){
   const k=path.split('.');
   if(k[0]==='acc'){sp.acc[k[1]]=val;return}
@@ -207,7 +241,7 @@ document.addEventListener('change',e=>{
   setPath(sp,path,v);
   const c=path.match(/^ch\.(.+)\.(lv|cap)$/);
   if(c){const d=chOf(sp,c[1]);if(c[2]==='cap'&&d.lv>d.cap)d.lv=d.cap;if(c[2]==='lv'&&d.lv>d.cap)d.cap=Math.min(80,Math.ceil(d.lv/10)*10)}
-  save();setTimeout(render,0);
+  save();setTimeout(()=>refresh(),0);
 });
 document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-spred]');if(!b)return;
