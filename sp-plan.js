@@ -61,7 +61,7 @@ function plan(g){
   const sp=S(),a=sp.acc,cl=Math.min(7,Math.max(1,a.cl|0)),pcap=PARTNER_CAP[cl-1],rcap=REP_CAP[cl-1];
   const out=[];const own=new Set(rosterOf(g).map(c=>c.n));
   const team=[...sp.team1,...sp.team2].filter(n=>own.has(n));
-  const push=(pr,tag,title,why,id)=>out.push({pr,tag,title,why,id});
+  const push=(pr,tag,title,why,id,act)=>out.push({pr,tag,title,why,id,act});
 
   // 1) gargalo: Reputação -> Nível de Crise
   const left=repLeft(a);
@@ -74,12 +74,12 @@ function plan(g){
         `Faltam ${fmt(left)} EXP pra Reputação ${rcap} (${a.rep}, ${fmt(a.xp)}/${fmt(repCost(a.rep))}). Cada treino de ${CT3_VIT} Vitalidade dá ${CT3_XP} EXP, ou seja ${fmt(left/CT3_XP)} treinos e cerca de ${fmt(vit)} Vitalidade. Com a Vitalidade natural e as missões diárias, uns ${Math.max(1,days)} dias.`,'rep');
     }else{
       push(110,'Agora',`Faça o teste de Avanço Mental da Reputação ${rcap}`,
-        `Reputação no teto. O teste (${TEST_NAME[cl]||'próximo'}) abre o Nível de Crise ${cl+1}: libera nível ${PARTNER_CAP[cl]} nos personagens, Hilbert Glória IV e Skills travadas.`,'test');
+        `Reputação no teto. O teste (${TEST_NAME[cl]||'próximo'}) abre o Nível de Crise ${cl+1}: libera nível ${PARTNER_CAP[cl]} nos personagens, Hilbert Glória IV e Skills travadas.`,'test',{t:'cl'});
     }
   }
   // 2) Estabilizadores
   if((a.stab||0)>0&&left>0)push(95,'Agora',`Use os ${a.stab} Estabilizadores em Combat Training III`,
-    `Cada um repõe ${STAB_VIT} Vitalidade (=${fmt(STAB_VIT/CT3_VIT*CT3_XP)} EXP) e expira no reset mensal virando só 1.000 Ounce. Escolha o roxo, nunca o Cristal de Reator dourado (é moeda de pull). Juntos rendem cerca de ${fmt(a.stab*STAB_VIT/CT3_VIT*CT3_XP)} EXP.`,'stab');
+    `Cada um repõe ${STAB_VIT} Vitalidade (=${fmt(STAB_VIT/CT3_VIT*CT3_XP)} EXP) e expira no reset mensal virando só 1.000 Ounce. Escolha o roxo, nunca o Cristal de Reator dourado (é moeda de pull). Juntos rendem cerca de ${fmt(a.stab*STAB_VIT/CT3_VIT*CT3_XP)} EXP.`,'stab',{t:'stab'});
 
   // 3) passivas (baratas, buff fixo no time)
   const pas=Object.entries(ROLE).filter(([n,r])=>r.pas&&own.has(n)&&!(sp.ch[n]||{}).pas&&team.includes(n)).sort((x,y)=>y[1].pw-x[1].pw);
@@ -95,19 +95,19 @@ function plan(g){
       'Collected Findings':'Buff fixo do Tinsley, barato.',
       "Toast's Lament":'É defensiva, deixe por último.'
     }[r.pas]||'Passiva barata e fixa.';
-    push(60+r.pw,'Passiva',`Libere a passiva de ${n}: ${r.pas}`,why,'pas-'+n);
+    push(60+r.pw,'Passiva',`Libere a passiva de ${n}: ${r.pas}`,why,'pas-'+n,{t:'pas',n});
   }
-  if(late.length)push(41,'Passiva',`Depois, libere as passivas de ${late.join(', ')}`,'Todas baratas e com buff fixo. Se alguma já está liberada no jogo, marque na lista de personagens e ela sai daqui.','pas-late');
+  if(late.length)push(41,'Passiva',`Depois, libere as passivas de ${late.join(', ')}`,'Todas baratas e com buff fixo. Se alguma já está liberada no jogo, marque na lista de personagens e ela sai daqui.','pas-late',{t:'paslate',names:pas.slice(4).map(x=>x[0])});
 
   // 4) níveis e quebras de potencial
   const cands=team.map(n=>({n,c:chOf(sp,n),w:(ROLE[n]||{w:1}).w}));
   for(const {n,c,w} of cands){
     const lvcap=Math.min(c.cap,pcap);
-    if(c.lv<c.cap)push(50+w,'Nível',`Suba ${n} de ${c.lv} para ${c.cap}`,'Nível abaixo do teto atual: use livros de EXP (saem do Combat Training III).','lv-'+n);
+    if(c.lv<c.cap)push(50+w,'Nível',`Suba ${n} de ${c.lv} para ${c.cap}`,'Nível abaixo do teto atual: use livros de EXP (saem do Combat Training III).','lv-'+n,{t:'lv',n});
     else if(c.cap<pcap){
       const el=ELM[n];
       push(40+w*3,'Quebra',`Avanço de Potencial de ${n}: ${c.cap} → ${c.cap+10}`,
-        `${BREAK_NOTE[c.cap]?'Custo: '+BREAK_NOTE[c.cap]+'. ':'Custa Ounce, 2 Concentrados Retificados'+(el?' de '+el:'')+' e materiais. '}${el?'Farme '+el+' em Exploração de Potencial.':''}`,'br-'+n);
+        `${BREAK_NOTE[c.cap]?'Custo: '+BREAK_NOTE[c.cap]+'. ':'Custa Ounce, 2 Concentrados Retificados'+(el?' de '+el:'')+' e materiais. '}${el?'Farme '+el+' em Exploração de Potencial.':''}`,'br-'+n,{t:'br',n});
     }else if(c.cap>=pcap&&cl<7&&w>=3&&c.lv>=c.cap)push(5,'Travado',`${n} está no teto do Nível de Crise ${cl} (${c.cap})`,'Só avança depois do teste da Reputação '+rcap+'. Guarde Ounce pra quebra seguinte.','cap-'+n);
   }
 
@@ -116,11 +116,38 @@ function plan(g){
     const r=ROLE[n];if(!r||r.k!=='dps')continue;const c=chOf(sp,n);c.s=c.s||{};c.lock=c.lock||{};
     const nxt=r.sk.find(k=>!c.lock[k]&&(c.s[k]||1)<10);
     if(nxt)push(48,'Método',`${n}: ${SKN[nxt]} ${c.s[nxt]||1} → ${(c.s[nxt]||1)+1}`,
-      `Ordem de ${n}: ${r.sk.map(k=>SKN[k]+(c.lock[k]?' (travada)':'')).join(' > ')}.`+(Object.keys(c.lock).some(k=>c.lock[k])?' A skill travada espera o Avanço de Potencial Nv. 4 (Nível de Crise 4).':''),'sk-'+n);
+      `Ordem de ${n}: ${r.sk.map(k=>SKN[k]+(c.lock[k]?' (travada)':'')).join(' > ')}.`+(Object.keys(c.lock).some(k=>c.lock[k])?' A skill travada espera o Avanço de Potencial Nv. 4 (Nível de Crise 4).':''),'sk-'+n,{t:'sk',n,k:nxt});
   }
   out.sort((x,y)=>y.pr-x.pr);
   return out;
 }
+
+/* ---------- concluir ("Feito") ---------- */
+let UNDO=null;
+function addRep(a,xp){a.xp=(a.xp||0)+xp;const cap=REP_CAP[Math.min(7,Math.max(1,a.cl|0))-1];
+  while(a.rep<cap&&a.xp>=repCost(a.rep)){a.xp-=repCost(a.rep);a.rep++}
+  if(a.rep>=cap)a.xp=Math.min(a.xp,repCost(a.rep)-1)}
+function applyAct(sp,act){
+  const pcap=pcapNow(sp);
+  if(act.t==='pas')chOf(sp,act.n).pas=true;
+  else if(act.t==='paslate')act.names.forEach(n=>chOf(sp,n).pas=true);
+  else if(act.t==='lv'){const d=chOf(sp,act.n);d.lv=d.cap}
+  else if(act.t==='br'){const d=chOf(sp,act.n);d.cap=Math.min(pcap,d.cap+10)}
+  else if(act.t==='sk'){const d=chOf(sp,act.n);d.s=d.s||{};d.s[act.k]=Math.min(10,(d.s[act.k]||1)+1)}
+  else if(act.t==='cl'){sp.acc.cl=Math.min(7,sp.acc.cl+1)}
+  else if(act.t==='stab'){addRep(sp.acc,sp.acc.stab*STAB_VIT/CT3_VIT*CT3_XP);sp.acc.stab=0}
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-spdone],[data-spundo]');if(!b)return;
+  const g=gameById('sp'),sp=S();
+  if(b.dataset.spundo!=null){if(UNDO){const st=P.st();st.sp=JSON.parse(UNDO.snap);const own=UNDO.own;st.own.sp=own;UNDO=null;save();refresh()}return}
+  const it=plan(g).find(x=>x.id===b.dataset.spdone);if(!it||!it.act)return;
+  UNDO={snap:JSON.stringify(sp),own:P.st().own.sp.slice()};
+  applyAct(sp,it.act);
+  sp.log=sp.log||[];sp.log.unshift({d:new Date().toISOString().slice(0,10),t:it.title});sp.log=sp.log.slice(0,40);
+  save();refresh();
+  e.stopImmediatePropagation();
+},true);
 
 /* ---------- visão ---------- */
 const pic=(c,col)=>{const u=ICON.sp&&ICON.sp[c.id];return `<span class="pic" style="background:${col}22">${u?`<img src="${u}" alt="">`:''}</span>`};
@@ -169,10 +196,12 @@ window.spPlanView=function(g){
   </section>
 
   <section><h2 class="sec">O que fazer, em ordem</h2>
-    ${pl.length?`<ol class="spm-todo">${pl.slice(0,12).map(x=>`<li class="${x.tag==='Travado'?'lock':''}"><span class="spm-tag t-${esc(x.tag)}">${esc(x.tag)}</span><div><b>${esc(x.title)}</b><p>${esc(x.why)}</p></div></li>`).join('')}</ol>${pl.length>12?`<p class="mut">+${pl.length-12} itens depois desses.</p>`:''}`:'<p>Nada pendente com os dados atuais.</p>'}
+    ${UNDO?`<div class="spm-undo">Registrado na sua conta. <button type="button" data-spundo>Desfazer</button></div>`:''}
+    ${pl.length?`<ol class="spm-todo">${pl.slice(0,12).map(x=>`<li class="${x.tag==='Travado'?'lock':''}"><span class="spm-tag t-${esc(x.tag)}">${esc(x.tag)}</span><div><b>${esc(x.title)}</b><p>${esc(x.why)}</p></div>${x.act?`<button type="button" class="spm-ok" data-spdone="${esc(x.id)}" aria-label="Feito: ${esc(x.title)}">✓ Feito</button>`:''}</li>`).join('')}</ol>${pl.length>12?`<p class="mut">+${pl.length-12} itens depois desses.</p>`:''}`:'<p>Nada pendente com os dados atuais.</p>'}
     <p class="note">A lista se recalcula quando você muda os números abaixo. O app não sabe o teto exato de cada Método: se o jogo travar uma skill, marque "trav." e ela sai do plano.</p>
   </section>
 
+  ${(sp.log&&sp.log.length)?`<section><details class="spm-more"><summary>Concluídos (${sp.log.length})</summary><ul class="spm-log">${sp.log.map(l=>`<li><span class="mut">${esc(l.d.split('-').reverse().slice(0,2).join('/'))}</span> ${esc(l.t)}</li>`).join('')}</ul></details></section>`:''}
   <section><h2 class="sec">Times</h2>
     <div class="spm-teams">${tcard('Parceiros 1',t1,red?'Red Rose entra no lugar do Firtho (buff de CRIT DMG pro time todo).':'Quando a Red Rose chegar, ela substitui o Firtho aqui.')}${tcard('Parceiros 2',t2,red?'Firtho vai pra cá no lugar do Feys.':'Até lá, fique com o Feys. O Time 2 é o elo fraco do Experimento Mental (andar 7, chefe Nv. 65): priorize Kaboom e Susan.')}</div>
     <div class="tools"><button data-spred="${red?'off':'on'}">${red?'Tirar a Red Rose da conta':'Marcar Red Rose como obtida'}</button><span class="mut">Ao marcar, os times se reorganizam sozinhos.</span></div>
@@ -207,7 +236,7 @@ function refresh(focusKey){
 const pcapNow=sp=>PARTNER_CAP[Math.min(7,Math.max(1,sp.acc.cl|0))-1];
 document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-spa]');if(!b||b.disabled)return;
-  const sp=S(),act=b.dataset.spa,n=b.dataset.n,v=+b.dataset.v||0;
+  UNDO=null;const sp=S(),act=b.dataset.spa,n=b.dataset.n,v=+b.dataset.v||0;
   if(act==='allmax'){for(const t of [...sp.team1,...sp.team2]){const d=chOf(sp,t);d.lv=d.cap}}
   else{
     const d=chOf(sp,n);d.s=d.s||{};
@@ -236,7 +265,7 @@ function setPath(sp,path,val){
 }
 document.addEventListener('change',e=>{
   const el=e.target.closest&&e.target.closest('[data-spf]');if(!el)return;
-  const sp=S(),path=el.dataset.spf;
+  UNDO=null;const sp=S(),path=el.dataset.spf;
   let v=el.type==='checkbox'?el.checked:Math.max(+el.min||0,Math.min(+el.max||1e12,parseInt(el.value,10)||(+el.min||0)));
   setPath(sp,path,v);
   const c=path.match(/^ch\.(.+)\.(lv|cap)$/);
