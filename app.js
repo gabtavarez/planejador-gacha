@@ -383,7 +383,7 @@ function dims(g,e){
   return d;
 }
 function pct(g,e){const d=dims(g,e).filter(x=>x[2]>0);return Math.round(100*d.reduce((a,[,c,t])=>a+Math.min(c,t)/t,0)/d.length)}
-function planIds(g,plan){const order=g.asc.prio.map(p=>p[0]);return Object.keys(plan).sort((a,b)=>{const na=(g.chars.find(c=>c.id===a)||{}).n,nb=(g.chars.find(c=>c.id===b)||{}).n;const ia=order.indexOf(na),ib=order.indexOf(nb);return (ia<0?99:ia)-(ib<0?99:ib)})}
+function planIds(g,plan){const order=g.asc.prio.map(p=>p[0]);return Object.keys(plan).sort((a,b)=>{const na=(g.chars.find(c=>c.id===a)||{}).n,nb=(g.chars.find(c=>c.id===b)||{}).n;const ia=order.indexOf(na),ib=order.indexOf(nb);const ta=(ctier(g,na)||{}).tier,tb=(ctier(g,nb)||{}).tier;return (ta?TORD(ta):99)-(tb?TORD(tb):99)||(ia<0?99:ia)-(ib<0?99:ib)})}
 function tasks(g,plan){
   const L=g.bl,out=[];const ids=planIds(g,plan);
   for(const id of ids){const c=g.chars.find(x=>x.id===id),e=plan[id];if(!c)continue;
@@ -397,12 +397,13 @@ function tasks(g,plan){
 const numIn=(id,v,max,lab)=>`<input type="number" inputmode="numeric" id="${id}" min="1" max="${max}" value="${v}" aria-label="${esc(lab)}">`;
 function editor(g,c,e){
   const L=g.bl,b=g.b[c.n];
-  const r=(lab,kc,kt,vc,vt,max)=>`<div class="er"><span>${esc(lab)}</span>${numIn(kc,vc,max,lab+' atual')}<i>→</i>${numIn(kt,vt,max,lab+' meta')}</div>`;
+  const stp=(id,v,max,lab)=>`<span class="pst"><button type="button" data-pstep="${id}" data-d="-1" aria-label="${esc(lab)}: diminuir">−</button>${numIn(id,v,max,lab)}<button type="button" data-pstep="${id}" data-d="1" aria-label="${esc(lab)}: aumentar">+</button></span>`;
+  const r=(lab,kc,kt,vc,vt,max)=>`<div class="er2"><span class="elab">${esc(lab)}</span><div class="erc">${stp(kc,vc,max,lab+' atual')}<button type="button" class="pdone" data-pdone="${kc}|${kt}" title="Cheguei na meta" aria-label="${esc(lab)}: atual igual à meta" ${vc>=vt?'disabled':''}>✓</button>${stp(kt,vt,max,lab+' meta')}</div></div>`;
   const coreSel=(id,v,lab)=>`<select id="${id}" aria-label="${lab}">${L.core[1].map((x,i)=>`<option value="${i}" ${v===i?'selected':''}>${x}</option>`).join('')}</select>`;
   return `<div class="eh">${pic(g,c,elCol(g,c))}<div><h3>${esc(c.n)}</h3><div class="mut">${pct(g,e)}% da meta</div></div></div>
   <div class="lbl">Meta rápida</div>
   <div class="pres">${PRESETS.map(([k,v])=>`<button data-pre="${k}">${v}</button>`).join('')}</div>
-  <div class="ehead"><span></span><span>Atual</span><i></i><span>Meta</span></div>
+  <div class="ehead2"><span>Atual</span><span>Meta</span></div>
   ${r('Nível','p-c-lv','p-t-lv',e.c.lv,e.t.lv,L.lvmax)}
   ${r(L.wl,'p-c-wp','p-t-wp',e.c.wp,e.t.wp,L.wmax)}
   ${skillOrder(g,c).map(k=>r(skName(g,k),'p-c-s-'+k,'p-t-s-'+k,e.c.s[k]||1,e.t.s[k]||1,L.smax)).join('')}
@@ -410,10 +411,11 @@ function editor(g,c,e){
   <p class="mut small">Skills listadas na ordem de prioridade da build.</p>
   ${(()=>{const r=costFor(g,c,e);if(!r)return '';if(r.miss)return '<p class="mut small">Sem dados de custo pra esse personagem ainda.</p>';return `<div class="lbl" style="margin-top:12px">Custo até a meta</div>${matList(g,r.m,null,false)}${r.wmiss?`<p class="mut small">Custo da arma não incluído (Motive não encontrado no banco).</p>`:''}`})()}
   ${b?`<details class="ebuild" open><summary>Build</summary>${buildBody(g,c.n,b,true)}</details>`:'<p class="mut small">Sem build publicada ainda.</p>'}
-  <div class="eact"><button data-preall="rec">Recomendado em todos</button><button data-rm="${c.id}" class="ghost">Tirar do plano</button></div>`;
+  <div class="eact"><button data-pfin="${c.id}" class="pri">Tudo no meta</button><button data-preall="rec">Recomendado em todos</button><button data-rm="${c.id}" class="ghost">Tirar do plano</button></div>`;
 }
 function viewPlano(g){
   const plan=planOf(g),ids=planIds(g,plan);
+  if(g.id==='sp'&&window.spGetChar)for(const id of ids){const c=g.chars.find(x=>x.id===id),d=c&&window.spGetChar(c.n);if(!d)continue;const e=plan[id].c;if(d.lv)e.lv=d.lv;for(const k in d.s||{})if(d.s[k])e.s[k]=d.s[k]}
   if(!selPlan||!plan[selPlan])selPlan=ids[0]||null;
   const cand=g.chars.filter(c=>owned(g,c.id)&&!plan[c.id]);
   const sel=selPlan&&g.chars.find(c=>c.id===selPlan);
@@ -445,13 +447,22 @@ function bindPlano(g){
   const sd=document.getElementById('sdrop');if(sd){sd.addEventListener('dragover',ev=>{ev.preventDefault();sd.classList.add('hov')});sd.addEventListener('dragleave',()=>sd.classList.remove('hov'));sd.addEventListener('drop',ev=>{ev.preventDefault();scanFiles([...ev.dataTransfer.files].filter(f=>f.type.startsWith('image/')))})}
   document.querySelectorAll('[data-son],[data-sid],[data-sq]').forEach(el=>el.addEventListener('change',ev=>{const t=ev.target;if(t.dataset.son!=null)SCAN.res[t.dataset.son].on=t.checked;if(t.dataset.sid!=null){const r=SCAN.res[t.dataset.sid];r.id=t.value||null;r.on=!!r.id}if(t.dataset.sq!=null)SCAN.res[t.dataset.sq].qty=Math.max(0,parseInt(t.value,10)||0);render()}));
   document.querySelectorAll('[data-inv]').forEach(inp=>inp.addEventListener('change',ev=>{st.inv[g.id][ev.target.dataset.inv]=Math.max(0,parseInt(ev.target.value,10)||0);save();const id=ev.target.dataset.inv;render();const n=document.querySelector(`[data-inv="${id}"]`);if(n)n.focus()}));const plan=planOf(g);const e=selPlan&&plan[selPlan];
-  const add=document.getElementById('padd');if(add)add.addEventListener('change',ev=>{const id=ev.target.value;if(!id)return;const c=g.chars.find(x=>x.id===id);plan[id]={c:blank(g),t:makePreset(g,c,'rec')};selPlan=id;save();render()});
+  const add=document.getElementById('padd');if(add)add.addEventListener('change',ev=>{const id=ev.target.value;if(!id)return;const c=g.chars.find(x=>x.id===id);plan[id]={c:blank(g),t:makePreset(g,c,'rec')};selPlan=id;save();render();const sd=document.querySelector('.side');if(sd)sd.scrollIntoView({block:'nearest',behavior:'smooth'})});
   if(!e)return;
-  document.querySelectorAll('.side input,.side select').forEach(inp=>inp.addEventListener('change',ev=>{
-    const id=ev.target.id,v=Math.max(0,parseInt(ev.target.value,10)||0);const[,side,k,sk]=id.split('-');const o=side==='c'?e.c:e.t;
+  const setPlan=(id,val,focusSel)=>{
+    const el=document.getElementById(id);const max=el&&+el.max||999;const v=Math.max(0,Math.min(max,val));
+    const[,side,k,sk]=id.split('-');const o=side==='c'?e.c:e.t;
     if(k==='s')o.s[sk]=Math.max(1,v);else if(k==='core')o.core=v;else o[k]=Math.max(1,v);
-    save();render();const n=document.getElementById(id);if(n)n.focus();
-  }));
+    if(side==='c'&&g.id==='sp'&&window.spSetChar){const c=g.chars.find(x=>x.id===selPlan);if(c&&(k==='lv'||k==='s'))window.spSetChar(c.n,k==='s'?sk:'lv',o[k==='s'?'s':'lv'][k==='s'?sk:undefined]??o.lv)}
+    save();render();const n=focusSel?document.querySelector(focusSel):document.getElementById(id);if(n)n.focus({preventScroll:true});
+  };
+  document.querySelectorAll('.side input,.side select').forEach(inp=>inp.addEventListener('change',ev=>setPlan(ev.target.id,parseInt(ev.target.value,10)||0)));
+  document.querySelectorAll('.side [data-pstep]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.pstep,inp=document.getElementById(id);setPlan(id,(parseInt(inp.value,10)||0)+(+b.dataset.d),`[data-pstep="${id}"][data-d="${b.dataset.d}"]`)}));
+  document.querySelectorAll('.side [data-pdone]').forEach(b=>b.addEventListener('click',()=>{const[kc,kt]=b.dataset.pdone.split('|');setPlan(kc,parseInt(document.getElementById(kt).value,10)||0)}));
+  document.querySelectorAll('.side [data-pfin]').forEach(b=>b.addEventListener('click',()=>{
+    const c=g.chars.find(x=>x.id===b.dataset.pfin);e.c.lv=e.t.lv;e.c.wp=e.t.wp;e.c.core=e.t.core;g.bl.skills.forEach(([k])=>e.c.s[k]=e.t.s[k]||1);
+    if(g.id==='sp'&&window.spSetChar&&c){window.spSetChar(c.n,'lv',e.c.lv);for(const k in e.c.s)window.spSetChar(c.n,k,e.c.s[k])}
+    save();render()}));
 }
 
 function render(){

@@ -534,3 +534,19 @@ span.set4.noimg{width:55px;height:55px}
 .spm-s1 .spm-lk{display:inline-flex}
 .spm-pas{align-self:center}
 @media(max-width:560px){.spm-lvl{min-width:0;width:100%}.spm-who{min-width:0;width:100%}}
+
+/* Planejador: edição com − / + */
+.er2{display:grid;gap:4px;padding:8px 0;border-bottom:1px solid var(--line)}
+.er2 .elab{font-size:14.5px}
+.erc{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.pst{display:inline-flex;align-items:center;gap:3px}
+.pst button,.pdone{min-width:40px;min-height:40px;border:1px solid var(--line2);border-radius:8px;background:var(--card2);color:var(--ink);font-size:19px;line-height:1;cursor:pointer}
+.pst button:hover,.pdone:hover:not(:disabled){background:color-mix(in oklab,var(--acc) 18%,var(--card2))}
+.pst input{width:52px;min-height:40px;text-align:center;padding:0 2px}
+.pdone{font-size:16px;color:var(--good);min-width:36px}.pdone:disabled{opacity:.35;cursor:default}
+.ehead2{display:flex;justify-content:space-between;padding:0 4px;color:var(--mut);font-size:12.5px;margin-top:8px}
+.eact .pri{background:var(--acc);color:var(--on-acc);border-color:transparent;font-weight:700}
+.pst button{min-width:34px;min-height:40px;padding:0}
+.pst input{width:48px!important;min-width:0;padding:0!important;box-sizing:border-box;font-size:16px}
+.pdone{min-width:32px;padding:0}
+@media(max-width:560px){.pst button{min-width:40px}.pst input{width:54px!important}.pdone{min-width:38px}}
