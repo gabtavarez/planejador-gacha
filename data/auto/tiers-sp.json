@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18T15:50:13.055Z",
+ "updated": "2026-12-19T15:02:03.605Z",
  "src": "https://www.prydwen.gg/silver-palace/team-tier-list",
  "mode": "Experimento Mental",
  "teams": [
@@ -94,7 +94,7 @@
   },
   {
    "tier": "T1.5",
-   "name": "Alf DPS",
+   "name": "Alf DPS [Watchlist (Up)]",
    "tags": "",
    "slots": [
     [
@@ -179,6 +179,10 @@
    "tier": "T1",
    "role": "Amplificador"
   },
+  "Feys": {
+   "tier": "T1",
+   "role": "Sustain"
+  },
   "Alf": {
    "tier": "T1.5",
    "role": "DPS"
@@ -198,10 +202,6 @@
   "Morgane": {
    "tier": "T1.5",
    "role": "Amplificador"
-  },
-  "Feys": {
-   "tier": "T1.5",
-   "role": "Sustain"
   },
   "Bentham": {
    "tier": "T2",
@@ -273,6 +273,11 @@
    "role": "amplifier"
   },
   {
+   "n": "Feys",
+   "tier": "T1",
+   "role": "sustain"
+  },
+  {
    "n": "Alf",
    "tier": "T1.5",
    "role": "dps"
@@ -298,11 +303,6 @@
    "role": "amplifier"
   },
   {
-   "n": "Feys",
-   "tier": "T1.5",
-   "role": "sustain"
-  },
-  {
    "n": "Bentham",
    "tier": "T2",
    "role": "dps"
@@ -318,6 +318,6 @@
    "role": "amplifier"
   }
  ],
- "charsUpdated": "2026-12-18T15:50:13.055Z",
+ "charsUpdated": "2026-12-19T15:02:03.605Z",
  "charsSrc": "https://www.prydwen.gg/silver-palace/tier-list"
 }
