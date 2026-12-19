@@ -253,7 +253,7 @@ document.addEventListener('click',e=>{
 },true);
 function setPath(sp,path,val){
   const k=path.split('.');
-  if(k[0]==='acc'){sp.acc[k[1]]=val;return}
+  if(k[0]==='acc'){sp.acc[k[1]]=val;if(k[1]==='oz'){const st=P.st();st.inv=st.inv||{};st.inv.sp=st.inv.sp||{};st.inv.sp['1']=val}return}
   if(k[0]==='done'){sp.done[k[1]]=!!val;return}
   if(k[0]==='ch'){
     const name=k[1],d=chOf(sp,name);
@@ -295,6 +295,7 @@ window.spApplyScan=function(j){
   }
   save();
 };
+window.spAcc=()=>S().acc;
 window.spGetChar=n=>{const d=S().ch[n];return d||null};
 window.spSetChar=(n,field,val)=>{const d=chOf(S(),n);if(field==='lv'){d.lv=val;if(val>d.cap)d.cap=Math.min(80,Math.ceil(val/10)*10)}else{d.s=d.s||{};d.s[field]=val}save()};
 window.spPlanCalc={plan,repLeft,repCost,REP_CAP,PARTNER_CAP};

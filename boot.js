@@ -42,7 +42,7 @@
     const s = document.createElement('script');
     s.src = '/app.js' + (bust ? `?v=${bust}` : '');
     window.PGBUST = bust ? `?v=${bust}` : '';
-    s.onload = () => { const p = document.createElement('script'); p.src = '/sp-page.js' + window.PGBUST; document.body.appendChild(p); const q = document.createElement('script'); q.src = '/sp-plan.js' + window.PGBUST; document.body.appendChild(q); };
+    s.onload = () => { const p = document.createElement('script'); p.src = '/sp-page.js' + window.PGBUST; document.body.appendChild(p); const q = document.createElement('script'); q.src = '/sp-plan.js' + window.PGBUST; document.body.appendChild(q); const r = document.createElement('script'); r.src = '/sp-inv.js' + window.PGBUST; document.body.appendChild(r); };
     document.body.appendChild(s);
   } catch (e) {
     el.innerHTML = `<div class="page"><h1>Não consegui carregar os dados</h1><p class="lead">${String(e.message || e)}</p><p><button onclick="location.reload()">Tentar de novo</button></p></div>`;
