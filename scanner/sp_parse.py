@@ -17,6 +17,8 @@ ALIAS = {
     'rosa vermelha': 'Red Rose', 'red rose': 'Red Rose',
 }
 
+FALLBACK = {'inspet': 'Lorin', 'cavaleira': 'Gratia'}
+
 def match_name(text, chars=()):
     t = norm(text)
     if not t: return None
@@ -24,6 +26,16 @@ def match_name(text, chars=()):
         if k in t: return ALIAS[k]
     for c in sorted(chars, key=len, reverse=True):
         if norm(c) in t: return c
+    # OCR errado numa letra ("Lorln"): casa por semelhança com cada palavra
+    import difflib
+    names = {norm(c): c for c in chars}
+    for k, v in ALIAS.items(): names.setdefault(k, v)
+    for tok in re.findall(r'[a-z0-9]{4,}', t):
+        m = difflib.get_close_matches(tok, list(names), n=1, cutoff=.8)
+        if m: return names[m[0]]
+    # último recurso: o rótulo da identidade que aparece ao lado do nome
+    for k, v in FALLBACK.items():
+        if k in t: return v
     return None
 
 CAPS = (20, 30, 40, 50, 60, 70, 80)

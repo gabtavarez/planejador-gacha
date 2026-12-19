@@ -319,24 +319,39 @@ def _invert(img):
     from PIL import ImageOps
     return ImageOps.invert(img.convert('L')).convert('RGB')
 
+def _binar(img, thr=None, pct=92):
+    """Texto claro -> preto sobre branco (o OCR lê muito melhor que sobre o fundo azul do jogo)."""
+    g = np.asarray(img.convert('L')).astype(float)
+    t = thr if thr else max(np.percentile(g, pct) * .8, 120)
+    return Image.fromarray(np.where(g >= t, 0, 255).astype('uint8')).convert('RGB')
+
 def read_level(a, dbg=None):
-    """Nível grande (fonte fina dourada) + teto '/NN', na aba Identidade. Tenta várias escalas/polaridades."""
-    num = crop(a, .122, .225, .182, .325); cap = crop(a, .176, .25, .21, .325); whole = crop(a, .085, .21, .22, .335)
-    tries = []
-    for sc in (0.4, 0.3, 0.5, 1):
-        for inv in (False, True):
-            im = _invert(whole) if inv else whole
-            t = ocr_text(im, sc); tries.append(t)
-            m = re.search(r'(\d{1,2})\s*/\s*(\d{2})', t)
-            if m and 20 <= int(m.group(2)) <= 80 and 1 <= int(m.group(1)) <= int(m.group(2)): return int(m.group(1)), int(m.group(2))
-    # número e teto separados
-    for sc in (0.4, 0.3, 0.5):
-        for inv in (False, True):
-            n = ocr_text(_invert(num) if inv else num, sc); c = ocr_text(_invert(cap) if inv else cap, 2); tries.append(f'[{n}|{c}]')
-            mn = re.search(r'(\d{1,2})', n.replace(' ', '')); mc = re.search(r'(\d{2})', c.replace(' ', ''))
-            if mn and mc and 20 <= int(mc.group(1)) <= 80 and 1 <= int(mn.group(1)) <= int(mc.group(1)): return int(mn.group(1)), int(mc.group(1))
-    if dbg is not None: dbg.extend(tries)
-    return None
+    """Nível grande (fonte fina dourada) na aba Identidade; o teto '/NN' é pequeno e cinza, então é opcional.
+    Retorna (nível, teto|None) ou None."""
+    whole = crop(a, .085, .21, .22, .335); num = crop(a, .122, .225, .182, .325)
+    tries = []; lv = None
+    for im in (whole, num):
+        for sc in (0.5, 0.4, 0.6, 0.7):
+            for pct in (92, 88):
+                t = ocr_text(_binar(im, pct=pct), sc); tries.append(t)
+                nums = [int(x) for x in re.findall(r'\d{1,3}', t.replace('/', ' '))]
+                nums = [n for n in nums if 1 <= n <= 80]
+                if nums: lv = nums[0]; break
+            if lv: break
+        if lv: break
+    if not lv:
+        if dbg is not None: dbg.extend(tries)
+        return None
+    cap = None
+    for box in ((.178, .283, .2, .317), (.176, .28, .205, .32)):
+        c = crop(a, *box)
+        for thr in (110, 100, 125, 90):
+            b = _binar(c, thr=thr); b = b.resize((b.width * 4, b.height * 4), Image.BICUBIC)
+            b = Image.fromarray(np.pad(np.asarray(b), ((20, 20), (20, 20), (0, 0)), constant_values=255))
+            m = re.search(r'(\d{2})', ocr_text(b, 1).replace(' ', ''))
+            if m and 20 <= int(m.group(1)) <= 80 and int(m.group(1)) >= lv: cap = int(m.group(1)); break
+        if cap: break
+    return lv, cap
 
 def read_wp(a, dbg=None):
     """Nível do Motive na aba Motive: 'Nv. 40/Nv. 40'."""
@@ -502,21 +517,36 @@ def read_current_char(chars):
     if not name:
         print('  não reconheci o nome em:', raw.strip()[:40] or '(vazio)'); return chars, None
     e = dict(chars.get(name) or {}); dbg = []; got = []
-    lv = read_level(a, dbg)
-    if lv:
-        e['lv'], e['cap'] = lv; got.append(f'nível {lv[0]}/{lv[1]}')
-    else:
+    r = re.sub(r'[^a-z]', '', raw.lower())
+    tab = 'ident' if 'identid' in r or 'dentidad' in r else 'met' if 'metod' in r or 'etodos' in r else 'mot' if 'motiv' in r or 'otivo' in r else None
+    if tab in (None, 'ident'):
+        lv = read_level(a, dbg)
+        if lv:
+            e['lv'] = lv[0]
+            if lv[1]: e['cap'] = lv[1]
+            got.append(f'nível {lv[0]}' + (f' (teto {lv[1]})' if lv[1] else ' (teto não lido)'))
+    if not got and tab in (None, 'met'):
         sk = read_skills(a)
         if sk and len(sk) >= 3:
             e['s'] = sk; got.append(f'métodos {sk}')
-        else:
-            d2 = []; wp = read_wp(a, d2)
-            if wp: e['wp'] = wp[0]; got.append(f'Motive {wp[0]}/{wp[1]}')
-            else: dbg += d2
+    if not got and tab in (None, 'mot'):
+        d2 = []; wp = read_wp(a, d2)
+        if wp: e['wp'] = wp[0]; got.append(f'Motive {wp[0]}/{wp[1]}')
+        else: dbg += d2
+    if not got: dbg.insert(0, f'aba={tab} cab="{raw.strip()[:30]}"')
     chars[name] = e
     print(f'  {name}: ' + (', '.join(got) if got else 'nada reconhecido nesta aba'))
     if not got and dbg: print('     OCR bruto:', ' || '.join(t.strip()[:30] for t in dbg[:6]))
     return chars, name
+
+def settle(max_wait=4.0):
+    """Espera a animação de troca de personagem acabar (duas capturas seguidas iguais)."""
+    prev, _m = grab(); t0 = time.time()
+    while time.time() - t0 < max_wait:
+        time.sleep(0.4); cur, _m = grab()
+        if not screen_changed(prev, cur): return cur
+        prev = cur
+    return prev
 
 def run_characters():
     if not OCR:
@@ -531,8 +561,8 @@ def run_characters():
         chars, name = read_current_char(chars)
         if name and name == first: break
         if first is None: first = name or '?'
-        key('E'); time.sleep(1.4)
-        a_after, _m = grab()
+        key('E'); time.sleep(0.8)
+        a_after = settle()
         if not screen_changed(a_before, a_after):
             print('  A tela não mudou depois do E (último personagem, ou o jogo ignorou a tecla). Parando.'); break
     emit({'chars': chars})
