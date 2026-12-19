@@ -1,6 +1,8 @@
 SP Scanner - Silver Palace -> Planejador gacha
 
-1. Abra o SP Scanner.exe (aceite o pedido de administrador; o jogo só aceita as teclas assim).
+1. Baixe SP-Scanner.exe em https://github.com/gabtavarez/planejador-gacha/releases/tag/scanner-latest (link fixo, sempre a versão mais nova).
+   Ele se atualiza sozinho: ao abrir, confere a release e troca o próprio .exe se houver versão nova.
+   Abra o SP-Scanner.exe (aceite o pedido de administrador; o jogo só aceita as teclas assim).
 2. Deixe o jogo em português, em tela cheia ou janela sem borda, no monitor principal.
    O leitor de texto usa o idioma pt-BR do Windows. Se o scanner avisar que o português não está
    disponível, instale em Configurações > Hora e idioma > Idioma e região > Português (Brasil).

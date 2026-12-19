@@ -22,6 +22,45 @@ ICONS = {k: Image.open(io.BytesIO(base64.b64decode(v.split(',')[1]))).convert('R
 RAR = DATA['rar']; NAME = DATA['name']; CHARS = DATA['chars']
 OUT_FILE = os.path.join(HERE, 'sp_scan.json')
 
+
+# ---------------- versão e auto-atualização (releases do GitHub) ----------------
+try:
+    from _build import BUILD
+except Exception:
+    BUILD = 0
+REPO = 'gabtavarez/planejador-gacha'
+
+def auto_update():
+    """Ao abrir (só no .exe): confere a release 'scanner-latest'; se for mais nova, baixa, troca o .exe e reabre."""
+    if not getattr(sys, 'frozen', False) or '--sem-update' in sys.argv: return
+    import urllib.request, subprocess
+    exe = sys.executable; old = exe[:-4] + '.old.exe'; new = exe[:-4] + '.new.exe'
+    for f in (old, new):
+        try: os.remove(f)
+        except OSError: pass
+    base = f'https://github.com/{REPO}/releases/download/scanner-latest/'
+    try:
+        v = int(urllib.request.urlopen(base + 'versao.txt', timeout=8).read().decode().strip())
+    except Exception:
+        print('  (não consegui conferir atualização; seguindo com a versão atual)'); return
+    if v <= BUILD: print(f'  Versão {BUILD}: atualizada.'); return
+    print(f'  Nova versão {v} (a sua é {BUILD}). Baixando...')
+    try:
+        urllib.request.urlretrieve(base + 'SP-Scanner.exe', new)
+        with open(new, 'rb') as fh: head = fh.read(2)
+        if os.path.getsize(new) < 5_000_000 or head != b'MZ': raise RuntimeError('arquivo baixado inválido')
+        os.rename(exe, old); os.rename(new, exe)
+    except Exception as e:
+        print('  Falha ao atualizar:', e, '- seguindo com a versão atual.')
+        try:
+            if not os.path.exists(exe) and os.path.exists(old): os.rename(old, exe)
+            if os.path.exists(new): os.remove(new)
+        except OSError: pass
+        return
+    print('  Atualizado! Reabrindo...')
+    subprocess.Popen([exe], creationflags=0x00000010)  # CREATE_NEW_CONSOLE
+    sys.exit(0)
+
 # ---------------- Windows: input, hotkeys, clipboard ----------------
 user32 = ctypes.windll.user32
 try:
@@ -500,6 +539,8 @@ def run_characters():
 
 def main():
     print(__doc__)
+    print(f'SP Scanner build {BUILD}')
+    auto_update()
     print('OCR do Windows:', 'ok' if OCR else 'indisponível (só inventário)')
     print('Aguardando F7 (conta), F8 (inventário), F9 (personagens) ou F10 (sair)...')
     while True:
