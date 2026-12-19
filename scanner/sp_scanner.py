@@ -119,7 +119,7 @@ def find_cells(a):
         cx = (n['x0'] + n['x1']) / 2
         sl = (slice(n['y0'], n['y1'] + 1), slice(max(0, int(cx - W * .025)), int(cx + W * .025)))
         m = mn[sl] < 100
-        if m.any() and 22 <= lum[sl][m].mean() <= 44:
+        if m.any() and 22 <= lum[sl][m].mean() <= 78:
             cand.append(dict(n, cx=cx))
     rows = {}
     for c in cand:
@@ -200,7 +200,7 @@ def scan_inventory_image(a):
         box = (int(c['cx'] - p * .44), int(c['y1'] - p * 1.04), int(c['cx'] + p * .44), int(c['y1'] - p * .15))
         m = match(im.crop(box), cands)
         s1, k1 = m[0]; s2 = m[1][0] if len(m) > 1 else 0
-        if (s1 >= .8 and s1 - s2 >= .03) or (s1 >= .76 and s1 - s2 >= .12):
+        if (s1 >= .84 and s1 - s2 >= .025) or (s1 >= .76 and s1 - s2 >= .12):
             found[k1] = max(found.get(k1, 0), read_qty(a, c, p))
     return found, len(cells)
 
