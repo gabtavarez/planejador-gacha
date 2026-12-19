@@ -164,7 +164,7 @@ document.addEventListener('click',e=>{const r=e.target.closest('[data-trole]');i
 window.openSPPage=async function(g,c){
   const [kits,D]=await Promise.all([loadKits('sp'),loadSB(),loadSPB()]);
   const k=kits[c.n];const E=D&&D.chars[c.n];const B=pickB(g,c.n);const ct=ctier(g,c.n);
-  const teams=teamPool(g).filter(t=>t.slots.some(s=>s.includes(c.n)));
+  const teams=teamPool(g).filter(t=>t.slots.some(s=>s.includes(c.n))).sort((a,b)=>{const f=t=>t.slots.some(s=>s[0]===c.n)?0:1;return f(a)-f(b)||TORD(a.tier)-TORD(b.tier)});
   const has=owned(g,c.id);
   let el=document.getElementById('spp');
   if(!el){el=document.createElement('div');el.id='spp';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
@@ -172,7 +172,7 @@ window.openSPPage=async function(g,c){
     <nav><a href="#sp-build">Build</a><a href="#sp-kit">Habilidades</a>${k&&k.ps&&k.ps.length?'<a href="#sp-psy">Psyche</a>':''}${teams.length?'<a href="#sp-times">Times</a>':''}</nav>
     <button class="own ${has?'on':''}" data-spown="${c.id}">${has?'Na sua conta':'Marcar como meu'}</button></div>
   <div class="spp-in">${hero(g,c,k,E,ct)}${prio(B,E)}${buildSec(g,c,D)}${kitSec(k,E)}${psySec(k,E,B)}
-  ${teams.length?`<section id="sp-times"><h2>Times</h2><div class="tlist">${teams.map(t=>teamRow(g,resolve(g,t))).join('')}</div></section>`:''}
+  ${teams.length?`<section id="sp-times"><h2>Times</h2><div class="tlist">${teams.map(t=>teamRow(g,resolve(g,t,new Set(),false,c.n))).join('')}</div></section>`:''}
   <p class="note">Textos do jogo em inglês · dados do SP Everness e Prydwen.</p></div>`;
   el._cur=[g,c];el.hidden=false;el.scrollTop=0;document.body.style.overflow='hidden';el.querySelector('.back').focus();
 };

@@ -114,9 +114,9 @@ function teamPool(g){
   for(const p of g.pool||[]){const slots=p.slots.map(s=>s.map(n=>canon(g,n)));const ct=ctier(g,slots[0][0]);out.push({name:p.name,tier:p.tier||(ct?ct.tier:'—'),tags:'',slots,src:p.src||'Guia',derived:!p.tier})}
   return out.sort((a,b)=>TORD(a.tier)-TORD(b.tier));
 }
-function resolve(g,t,used=new Set(),subs=false){
+function resolve(g,t,used=new Set(),subs=false,force=null){
   const loc=new Set(used);
-  const mem=t.slots.map(s=>{let pick=s.find(n=>hasName(g,n)&&!loc.has(n));const own=!!pick;if(!pick)pick=s.find(n=>!loc.has(n))||s[0];loc.add(pick);return{n:pick,own,alts:s.filter(x=>x!==pick),need:s}});
+  const mem=t.slots.map(s=>{let pick=force&&s.includes(force)&&!loc.has(force)?force:s.find(n=>hasName(g,n)&&!loc.has(n));const own=!!pick&&hasName(g,pick);if(!pick)pick=s.find(n=>!loc.has(n))||s[0];loc.add(pick);return{n:pick,own,alts:s.filter(x=>x!==pick),need:s}});
   let ns=0;if(subs)for(const [i,m] of mem.entries()){if(m.own||i===0||ns>=2)continue;const roles=new Set(m.need.map(n=>(byName(g,n)||{}).s).filter(Boolean));
     const cand=g.chars.filter(c=>owned(g,c.id)&&roles.has(c.s)&&!loc.has(c.n)).sort((a,b)=>TORD((ctier(g,a.n)||{}).tier)-TORD((ctier(g,b.n)||{}).tier)||String(b.r).localeCompare(String(a.r)));
     if(cand[0]){m.sub=cand[0].n;m.subFor=m.n;loc.add(cand[0].n);ns++}}
