@@ -240,7 +240,7 @@ def ocr(img, scale=2):
         if _engine is None:
             _engine = OcrEngine.try_create_from_user_profile_languages()
             print('Aviso: OCR em português indisponível; usando o idioma do Windows. Instale o idioma pt-BR em Configurações > Hora e idioma.')
-    if scale != 1: img = img.resize((img.width * scale, img.height * scale), Image.LANCZOS)
+    if scale != 1: img = img.resize((max(8, int(img.width * scale)), max(8, int(img.height * scale))), Image.LANCZOS)
     bgra = np.asarray(img.convert('RGBA'))[:, :, [2, 1, 0, 3]].tobytes()
     dw = DataWriter()
     try: dw.write_bytes(bgra)
@@ -274,6 +274,40 @@ def read_fraction(img):
     t = ocr_text(img, 3).replace(' ', '')
     m = re.search(r'(\d{1,2})/(?:Nv\.?)?(\d{1,2})', t, re.I)
     return (int(m.group(1)), int(m.group(2))) if m else None
+
+
+def _invert(img):
+    from PIL import ImageOps
+    return ImageOps.invert(img.convert('L')).convert('RGB')
+
+def read_level(a, dbg=None):
+    """Nível grande (fonte fina dourada) + teto '/NN', na aba Identidade. Tenta várias escalas/polaridades."""
+    num = crop(a, .122, .225, .182, .325); cap = crop(a, .176, .25, .21, .325); whole = crop(a, .085, .21, .22, .335)
+    tries = []
+    for sc in (0.4, 0.3, 0.5, 1):
+        for inv in (False, True):
+            im = _invert(whole) if inv else whole
+            t = ocr_text(im, sc); tries.append(t)
+            m = re.search(r'(\d{1,2})\s*/\s*(\d{2})', t)
+            if m and 20 <= int(m.group(2)) <= 80 and 1 <= int(m.group(1)) <= int(m.group(2)): return int(m.group(1)), int(m.group(2))
+    # número e teto separados
+    for sc in (0.4, 0.3, 0.5):
+        for inv in (False, True):
+            n = ocr_text(_invert(num) if inv else num, sc); c = ocr_text(_invert(cap) if inv else cap, 2); tries.append(f'[{n}|{c}]')
+            mn = re.search(r'(\d{1,2})', n.replace(' ', '')); mc = re.search(r'(\d{2})', c.replace(' ', ''))
+            if mn and mc and 20 <= int(mc.group(1)) <= 80 and 1 <= int(mn.group(1)) <= int(mc.group(1)): return int(mn.group(1)), int(mc.group(1))
+    if dbg is not None: dbg.extend(tries)
+    return None
+
+def read_wp(a, dbg=None):
+    """Nível do Motive na aba Motive: 'Nv. 40/Nv. 40'."""
+    img = crop(a, .74, .20, .92, .29); tries = []
+    for sc in (1, 2, 0.7):
+        t = ocr_text(img, sc).replace(' ', ''); tries.append(t)
+        m = re.search(r'(\d{1,2})/(?:Nv\.?)?(\d{1,2})', t, re.I)
+        if m: return int(m.group(1)), int(m.group(2))
+    if dbg is not None: dbg.extend(tries)
+    return None
 
 def read_skills(a):
     img = crop(a, .05, .35, .95, 1)
@@ -312,7 +346,14 @@ def emit(payload):
         try: old = json.load(open(OUT_FILE, encoding='utf-8'))
         except Exception: old = {}
     for k, v in payload.items():
-        if isinstance(v, dict) and isinstance(old.get(k), dict): old[k].update(v)
+        if k == 'chars' and isinstance(v, dict) and isinstance(old.get(k), dict):
+            for n, e in v.items():
+                cur = old[k].setdefault(n, {})
+                for kk, vv in e.items():
+                    if vv in (None, {}, []): continue
+                    if isinstance(vv, dict) and isinstance(cur.get(kk), dict): cur[kk].update(vv)
+                    else: cur[kk] = vv
+        elif isinstance(v, dict) and isinstance(old.get(k), dict): old[k].update(v)
         else: old[k] = v
     txt = json.dumps(old, ensure_ascii=False)
     open(OUT_FILE, 'w', encoding='utf-8').write(txt)
@@ -412,54 +453,49 @@ def run_inventory():
     print(f'Total: {len(inv)} materiais.' + ('' if ounce else ' (Ounce não lido; digite no app.)'))
     emit({'inv': inv})
 
+def screen_changed(a, b):
+    return np.abs(a[::8, ::8].astype(float) - b[::8, ::8].astype(float)).mean() > 3
+
 def read_current_char(chars):
-    """Lê o que estiver visível (qualquer aba) do personagem atual e junta com o que já foi lido dele."""
+    """Lê o que estiver visível (a aba aberta) do personagem atual e junta com o já lido dele."""
     a, m = grab()
     name, raw = char_name(a)
     if not name:
-        print('  não reconheci o nome em:', raw.strip()[:40] or '(vazio)'); return chars
-    e = dict(chars.get(name) or {})
-    lv = read_fraction(crop(a, .08, .20, .22, .33))
-    if lv and 20 <= (lv[1] or 0) <= 80 and lv[0] and lv[0] <= lv[1]: e['lv'], e['cap'] = lv[0], lv[1]
-    sk = read_skills(a)
-    if sk and len(sk) >= 3: e['s'] = sk
-    wp = read_fraction(crop(a, .74, .20, .92, .29))
-    if wp and wp[1] in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 30, 40, 50, 60, 70, 80): e['wp'] = wp[0]
+        print('  não reconheci o nome em:', raw.strip()[:40] or '(vazio)'); return chars, None
+    e = dict(chars.get(name) or {}); dbg = []; got = []
+    lv = read_level(a, dbg)
+    if lv:
+        e['lv'], e['cap'] = lv; got.append(f'nível {lv[0]}/{lv[1]}')
+    else:
+        sk = read_skills(a)
+        if sk and len(sk) >= 3:
+            e['s'] = sk; got.append(f'métodos {sk}')
+        else:
+            d2 = []; wp = read_wp(a, d2)
+            if wp: e['wp'] = wp[0]; got.append(f'Motive {wp[0]}/{wp[1]}')
+            else: dbg += d2
     chars[name] = e
-    print(f'  {name}: {e}')
-    return chars
+    print(f'  {name}: ' + (', '.join(got) if got else 'nada reconhecido nesta aba'))
+    if not got and dbg: print('     OCR bruto:', ' || '.join(t.strip()[:30] for t in dbg[:6]))
+    return chars, name
 
 def run_characters():
     if not OCR:
         print('OCR do Windows não disponível. Rode iniciar.bat de novo pra instalar o pacote winrt.'); return
     print('Escaneando personagens... (F10 cancela)')
+    print('  Lê a ABA ABERTA de todos os personagens (passa com a tecla E). Rode 3 vezes: uma na aba Identidade, uma em Métodos, uma em Motive.')
     time.sleep(1.0)
     chars = {}; first = None
     for i in range(30):
         if stop_requested(): print('Cancelado.'); break
-        a, m = grab()
-        name, raw = char_name(a)
-        if name is None:
-            print('  não reconheci o nome em:', raw.strip()[:40] or '(vazio)')
+        a_before, _m = grab()
+        chars, name = read_current_char(chars)
         if name and name == first: break
         if first is None: first = name or '?'
-        lv = read_fraction(crop(a, .08, .20, .22, .33))
-        side_click(m, 'methods'); a2, _ = grab(); sk = read_skills(a2)
-        side_click(m, 'motive'); a3, _ = grab(); wp = read_fraction(crop(a3, .74, .20, .92, .29))
-        side_click(m, 'ident')
-        if name:
-            e = {'lv': lv[0] if lv else None, 'cap': lv[1] if lv else None, 'wp': wp[0] if wp else None, 's': sk or {}}
-            chars[name] = e
-            print(f'  {name}: nível {e["lv"]}, Motive {e["wp"]}, skills {e["s"]}')
-        a_before = a
         key('E'); time.sleep(1.4)
-        a_after, _ = grab()
-        if len(chars) == 1 and not changed(a_before, a_after):
-            print('  O jogo ignorou a tecla E. Modo manual: leio só o personagem/aba na tela agora.')
-            print('  Dica: aperte F9 uma vez em cada aba (Identidade, Métodos, Motive) de cada personagem.')
-            break
-    if len(chars) <= 1:
-        chars = read_current_char(chars)
+        a_after, _m = grab()
+        if not screen_changed(a_before, a_after):
+            print('  A tela não mudou depois do E (último personagem, ou o jogo ignorou a tecla). Parando.'); break
     emit({'chars': chars})
 
 def main():

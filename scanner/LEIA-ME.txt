@@ -9,8 +9,10 @@ SP Scanner - Silver Palace -> Planejador gacha
 4. Inventário: abra o Inventário (qualquer aba) e aperte F8. Se o jogo aceitar tecla/clique simulados, ele passa
    pelas abas e rola sozinho. Se ignorar (acontece), entra em MODO MANUAL: você rola o inventário e troca de
    aba com o mouse, devagar (~1 s por tela); ele lê sozinho. Quando acabar, aperte F8 de novo.
-5. Personagens: abra a tela do primeiro personagem (aba Identidade) e aperte F9. Ele lê nível,
-   teto, Métodos, passiva e Motive de cada um e passa pro próximo (tecla E). Se o jogo ignorar a tecla, aperte F9 uma vez por personagem/aba.
+5. Personagens: o jogo ignora clique simulado, então o scanner lê a ABA ABERTA de todos os personagens
+   (passa de um pro outro com a tecla E). Rode F9 três vezes: 1) na aba Identidade (nível/teto),
+   2) na aba Métodos (níveis das habilidades), 3) na aba Motive (nível do Motive). Comece sempre no 1º personagem.
+   Os resultados das 3 rodadas se juntam. Se algum campo não for lido, ele mostra o texto bruto do OCR.
 6. O resultado vai pra área de transferência a cada leitura. No Planejador (Silver Palace > Meu plano),
    aperte Ctrl+V. Os números do app se atualizam sozinhos.
 
