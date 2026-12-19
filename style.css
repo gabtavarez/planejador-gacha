@@ -584,3 +584,13 @@ span.set4.noimg{width:55px;height:55px}
 .sinv-ck{white-space:nowrap}
 .sinv-ck input[type=checkbox]{width:20px!important;height:20px!important;min-height:0!important;flex:none;padding:0;margin:0;accent-color:var(--acc)}
 .sinv-tools #sinv-q{flex:1 1 220px;min-width:0}
+
+/* Meu plano: custos reais e lista de farm */
+.spm-cost{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.spm-mc{display:inline-flex;align-items:center;gap:6px;padding:4px 9px 4px 5px;border-radius:999px;background:var(--card2);box-shadow:0 0 0 1px var(--line);font-size:12.5px}
+.spm-mc img{width:20px;height:20px;object-fit:contain}.spm-mc em{font-style:normal;color:var(--mut)}
+.spm-mc.bad{box-shadow:0 0 0 1px color-mix(in oklab,var(--bad) 60%,var(--line))}.spm-mc.bad i{color:var(--bad)}.spm-mc.ok i{color:var(--good)}.spm-mc i{font-style:normal}
+.spm-farm{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.spm-farm li{display:flex;gap:10px;align-items:flex-start;padding:10px;background:var(--card);border-radius:10px;box-shadow:0 0 0 1px var(--line)}
+.spm-farm img{width:32px;height:32px;object-fit:contain;flex:none}
+.spm-farm b{display:block;font-size:14px}.spm-farm span{font-size:13px;color:var(--bad)}.spm-farm small{display:block;color:var(--mut);font-size:12px;margin-top:2px}

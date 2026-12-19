@@ -57,11 +57,35 @@ function repLeft(acc){
   for(let L=acc.rep+1;L<cap;L++)need+=repCost(L);
   return Math.max(0,need);
 }
+/* ---------- custos reais (banco do jogo) x inventário ---------- */
+const DBS=()=>window.GDB&&GDB.sp;
+const invS=()=>{const st=P.st();st.inv=st.inv||{};st.inv.sp=st.inv.sp||{};return st.inv.sp};
+const have=id=>id==='1'?(invS()['1']!=null?invS()['1']:(S().acc.oz||0)):(invS()[id]||0);
+function costOf(act){
+  const d=DBS(),cd=d&&d.chars[act.n];if(!cd)return null;const c=chOf(S(),act.n);
+  if(act.t==='br'){const e=(cd.bt||[]).find(x=>x[0]===c.cap);return e?e[1]:null}
+  if(act.t==='sk'){const nx=((c.s&&c.s[act.k])||1)+1;const e=((cd.sk||{})[act.k]||[]).find(x=>x[0]===nx);return e?e[1]:null}
+  return null}
+const missingOf=cost=>cost?cost.filter(([id,n])=>have(id)<n):[];
+function costHtml(cost){
+  const d=DBS();if(!cost||!d)return '';
+  return `<div class="spm-cost">${cost.map(([id,n])=>{const m=d.mat[id]||[id,1],h=have(id),ok=h>=n;
+    return `<span class="spm-mc ${ok?'ok':'bad'}" title="${esc(m[0])}: você tem ${fmt(h)}, precisa de ${fmt(n)}">${d.icons[id]?`<img src="${d.icons[id]}" alt="" width="20" height="20" loading="lazy">`:''}<b>${fmt(n)}</b><em>${esc(m[0])}</em>${ok?'<i>✓</i>':`<i>falta ${fmt(n-h)}</i>`}</span>`}).join('')}</div>`}
+function farmList(pl){
+  const d=DBS();if(!d)return '';const need={};
+  for(const x of pl)if(x.cost&&x.act&&(x.act.t==='br'||x.act.t==='sk'))for(const [id,n] of x.cost)need[id]=(need[id]||0)+n;
+  const miss=Object.entries(need).map(([id,n])=>[id,n,Math.max(0,n-have(id))]).filter(m=>m[2]>0)
+    .sort((a,b)=>(a[0]==='1'?-1:b[0]==='1'?1:(d.mat[b[0]]?.[1]||0)-(d.mat[a[0]]?.[1]||0)));
+  if(!miss.length)return '';
+  const where={};for(const i of d.items)where[i[0]]=i[5]||'';
+  return `<section><h2 class="sec">O que farmar</h2><p class="mut">Soma do que as recomendações acima pedem, menos o que você tem no Inventário.</p>
+  <ul class="spm-farm">${miss.map(([id,n,f])=>{const m=d.mat[id]||[id,1];return `<li class="r${m[1]}">${d.icons[id]?`<img src="${d.icons[id]}" alt="" width="32" height="32" loading="lazy">`:''}<div><b>${esc(m[0])}</b><span>faltam ${fmt(f)} de ${fmt(n)}</span>${where[id]?`<small>${esc(where[id])}</small>`:''}</div></li>`}).join('')}</ul></section>`}
+
 function plan(g){
   const sp=S(),a=sp.acc,cl=Math.min(7,Math.max(1,a.cl|0)),pcap=PARTNER_CAP[cl-1],rcap=REP_CAP[cl-1];
   const out=[];const own=new Set(rosterOf(g).map(c=>c.n));
   const team=[...sp.team1,...sp.team2].filter(n=>own.has(n));
-  const push=(pr,tag,title,why,id,act)=>out.push({pr,tag,title,why,id,act});
+  const push=(pr,tag,title,why,id,act,cost)=>out.push({pr,tag,title,why,id,act,cost});
 
   // 1) gargalo: Reputação -> Nível de Crise
   const left=repLeft(a);
@@ -107,7 +131,7 @@ function plan(g){
     else if(c.cap<pcap){
       const el=ELM[n];
       push(40+w*3,'Quebra',`Avanço de Potencial de ${n}: ${c.cap} → ${c.cap+10}`,
-        `${BREAK_NOTE[c.cap]?'Custo: '+BREAK_NOTE[c.cap]+'. ':'Custa Ounce, 2 Concentrados Retificados'+(el?' de '+el:'')+' e materiais. '}${el?'Farme '+el+' em Exploração de Potencial.':''}`,'br-'+n,{t:'br',n});
+        `${costOf({t:'br',n})?'Custo real do jogo abaixo, comparado com o seu Inventário. ':'Custa Ounce, Concentrados Retificados'+(el?' de '+el:'')+' e materiais. '}${el?'Farme '+el+' em Exploração de Potencial.':''}`,'br-'+n,{t:'br',n},costOf({t:'br',n}));
     }else if(c.cap>=pcap&&cl<7&&w>=3&&c.lv>=c.cap)push(5,'Travado',`${n} está no teto do Nível de Crise ${cl} (${c.cap})`,'Só avança depois do teste da Reputação '+rcap+'. Guarde Ounce pra quebra seguinte.','cap-'+n);
   }
 
@@ -116,7 +140,7 @@ function plan(g){
     const r=ROLE[n];if(!r||r.k!=='dps')continue;const c=chOf(sp,n);c.s=c.s||{};c.lock=c.lock||{};
     const nxt=r.sk.find(k=>!c.lock[k]&&(c.s[k]||1)<10);
     if(nxt)push(48,'Método',`${n}: ${SKN[nxt]} ${c.s[nxt]||1} → ${(c.s[nxt]||1)+1}`,
-      `Ordem de ${n}: ${r.sk.map(k=>SKN[k]+(c.lock[k]?' (travada)':'')).join(' > ')}.`+(Object.keys(c.lock).some(k=>c.lock[k])?' A skill travada espera o Avanço de Potencial Nv. 4 (Nível de Crise 4).':''),'sk-'+n,{t:'sk',n,k:nxt});
+      `Ordem de ${n}: ${r.sk.map(k=>SKN[k]+(c.lock[k]?' (travada)':'')).join(' > ')}.`+(Object.keys(c.lock).some(k=>c.lock[k])?' A skill travada espera o Avanço de Potencial Nv. 4 (Nível de Crise 4).':''),'sk-'+n,{t:'sk',n,k:nxt},costOf({t:'sk',n,k:nxt}));
   }
   out.sort((x,y)=>y.pr-x.pr);
   return out;
@@ -140,10 +164,12 @@ function applyAct(sp,act){
 document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-spdone],[data-spundo]');if(!b)return;
   const g=gameById('sp'),sp=S();
-  if(b.dataset.spundo!=null){if(UNDO){const st=P.st();st.sp=JSON.parse(UNDO.snap);const own=UNDO.own;st.own.sp=own;UNDO=null;save();refresh()}return}
+  if(b.dataset.spundo!=null){if(UNDO){const st=P.st();st.sp=JSON.parse(UNDO.snap);const own=UNDO.own;st.own.sp=own;if(UNDO.inv){st.inv=st.inv||{};st.inv.sp=JSON.parse(UNDO.inv)}UNDO=null;save();refresh()}return}
   const it=plan(g).find(x=>x.id===b.dataset.spdone);if(!it||!it.act)return;
-  UNDO={snap:JSON.stringify(sp),own:P.st().own.sp.slice()};
+  UNDO={snap:JSON.stringify(sp),own:P.st().own.sp.slice(),inv:JSON.stringify(invS())};
+  const spent=(it.act.t==='br'||it.act.t==='sk')?it.cost:null;
   applyAct(sp,it.act);
+  if(spent)for(const [id,n] of spent){const v=Math.max(0,have(id)-n);invS()[id]=v;if(id==='1')sp.acc.oz=v}
   sp.log=sp.log||[];sp.log.unshift({d:new Date().toISOString().slice(0,10),t:it.title});sp.log=sp.log.slice(0,40);
   save();refresh();
   e.stopImmediatePropagation();
@@ -196,11 +222,12 @@ window.spPlanView=function(g){
   </section>
 
   <section><h2 class="sec">O que fazer, em ordem</h2>
-    ${UNDO?`<div class="spm-undo">Registrado na sua conta. <button type="button" data-spundo>Desfazer</button></div>`:''}
-    ${pl.length?`<ol class="spm-todo">${pl.slice(0,12).map(x=>`<li class="${x.tag==='Travado'?'lock':''}"><span class="spm-tag t-${esc(x.tag)}">${esc(x.tag)}</span><div><b>${esc(x.title)}</b><p>${esc(x.why)}</p></div>${x.act?`<button type="button" class="spm-ok" data-spdone="${esc(x.id)}" aria-label="Feito: ${esc(x.title)}">✓ Feito</button>`:''}</li>`).join('')}</ol>${pl.length>12?`<p class="mut">+${pl.length-12} itens depois desses.</p>`:''}`:'<p>Nada pendente com os dados atuais.</p>'}
+    ${UNDO?`<div class="spm-undo">Registrado na sua conta; os materiais gastos saíram do Inventário. <button type="button" data-spundo>Desfazer</button></div>`:''}
+    ${pl.length?`<ol class="spm-todo">${pl.slice(0,12).map(x=>`<li class="${x.tag==='Travado'?'lock':''}"><span class="spm-tag t-${esc(x.tag)}">${esc(x.tag)}</span><div><b>${esc(x.title)}</b><p>${esc(x.why)}</p>${costHtml(x.cost)}</div>${x.act?`<button type="button" class="spm-ok" data-spdone="${esc(x.id)}" aria-label="Feito: ${esc(x.title)}">✓ Feito</button>`:''}</li>`).join('')}</ol>${pl.length>12?`<p class="mut">+${pl.length-12} itens depois desses.</p>`:''}`:'<p>Nada pendente com os dados atuais.</p>'}
     <p class="note">A lista se recalcula quando você muda os números abaixo. O app não sabe o teto exato de cada Método: se o jogo travar uma skill, marque "trav." e ela sai do plano.</p>
   </section>
 
+  ${farmList(pl)}
   ${(sp.log&&sp.log.length)?`<section><details class="spm-more"><summary>Concluídos (${sp.log.length})</summary><ul class="spm-log">${sp.log.map(l=>`<li><span class="mut">${esc(l.d.split('-').reverse().slice(0,2).join('/'))}</span> ${esc(l.t)}</li>`).join('')}</ul></details></section>`:''}
   <section><h2 class="sec">Times</h2>
     <div class="spm-teams">${tcard('Parceiros 1',t1,red?'Red Rose entra no lugar do Firtho (buff de CRIT DMG pro time todo).':'Quando a Red Rose chegar, ela substitui o Firtho aqui.')}${tcard('Parceiros 2',t2,red?'Firtho vai pra cá no lugar do Feys.':'Até lá, fique com o Feys. O Time 2 é o elo fraco do Experimento Mental (andar 7, chefe Nv. 65): priorize Kaboom e Susan.')}</div>

@@ -9,6 +9,8 @@
   });
   const el = document.getElementById('app');
   try {
+    const spdbP = get('/data/auto/sp-db.json');
+    spdbP.catch(() => {});
     const [meta, ...rest] = await Promise.all([
       get('/data/meta.json'),
       ...GAMES.flatMap((g) => [get(`/data/curated/${g}.json`), get(`/data/auto/${g}.json`), get(`/data/auto/tiers-${g}.json`)]),
@@ -29,7 +31,7 @@
     window.GDB = {};
     window.loadSPDB = async () => {
       if (window.GDB.sp) return window.GDB.sp;
-      const d = await get('/data/auto/sp-db.json');
+      const d = await spdbP;
       d.icons = Object.fromEntries(d.icons.map((id) => [id, `/img/mat/sp/${id}.webp`]));
       return (window.GDB.sp = d);
     };
