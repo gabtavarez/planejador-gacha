@@ -507,7 +507,7 @@ function bindPlano(g){
 }
 
 function render(){
-  setAcc();const app=document.getElementById('app');const g=gameById(st.game);
+  setAcc();const app=document.getElementById('app');const g=gameById(st.game);document.documentElement.dataset.g=g?g.id:'all';
   if(!g){app.innerHTML=viewAll();return}
   app.innerHTML=shell(g,({conta:viewConta,plano:viewPlano,builds:viewBuilds,itens:viewItens,ascensao:viewAsc,pulls:viewPulls,times:viewTimes,tier:g=>window.spTierView?window.spTierView(g):'',banco:g=>window.spBancoView?window.spBancoView(g):'',meu:g=>window.spPlanView?window.spPlanView(g):'',inv:g=>window.spInvView?window.spInvView(g):''}[st.tab]||viewConta)(g));
   bindPlano(g);
