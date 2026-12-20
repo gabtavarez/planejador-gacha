@@ -1130,3 +1130,7 @@ button.ghost,.ghost{background:transparent;border:1px solid var(--line)}
 .gc-meta{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;color:rgb(255 255 255/.78)}
 .cr-seg button{height:12px;border-radius:999px}
 .rail .gbtn[aria-current=true]{box-shadow:none!important}
+[data-spcopy]{display:inline-flex;align-items:center;gap:8px}[data-spcopy] .bi{display:grid;place-items:center}
+[data-spcopy].done{filter:brightness(1.1)}
+.cr-lk svg{display:block}.cr-lk{color:var(--mut)}.cr-lk:has(input:checked){color:var(--acc)}
+.pm-ic svg{display:block}

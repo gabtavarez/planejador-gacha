@@ -443,7 +443,7 @@ function editor(g,c,e){
   return `<div class="pm-box" role="dialog" aria-modal="true" aria-label="Metas de ${esc(c.n)}">
   <header class="pm-top" style="--ec:${elCol(g,c)}">${pic(g,c,elCol(g,c))}<div class="pm-tt"><h3>${esc(c.n)}</h3><span>${pct(g,e)}% da meta</span></div>
     <div class="pm-pre">${PRESETS.map(([k,v])=>`<button data-pre="${k}" title="Meta ${esc(v)}">${v}</button>`).join('')}</div>
-    <button class="pm-ic" data-pfin="${c.id}" title="Tudo no meta (concluído)">✓</button><button class="pm-ic" data-rm="${c.id}" title="Tirar do plano">🗑</button><button class="pm-ic" data-pclose title="Fechar (Esc)">✕</button></header>
+    <button class="pm-ic" data-pfin="${c.id}" title="Tudo no meta (concluído)">✓</button><button class="pm-ic" data-rm="${c.id}" title="Tirar do plano"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button><button class="pm-ic" data-pclose title="Fechar (Esc)">✕</button></header>
   <nav class="pm-tabs" role="tablist">${tabs.map(([k,v])=>`<button role="tab" data-ptab="${k}" aria-selected="${k===ptab}">${esc(v)}</button>`).join('')}</nav>
   <div class="pm-body">
     <section data-pp="lv" ${ptab==='lv'?'':'hidden'}>${r('Nível','p-c-lv','p-t-lv',e.c.lv,e.t.lv,L.lvmax,false)}${L.core?`<div class="pm-row"><span class="elab">${L.core[0]}</span><div class="pm-ct">${coreSel('p-c-core',e.c.core,'Core atual')}<i>»</i>${coreSel('p-t-core',e.t.core,'Core meta')}</div></div>`:''}</section>
@@ -474,7 +474,7 @@ function viewPlano(g){
     ${g.id==='sp'&&DB(g)?viewScan(g):''}
     ${DB(g)?(()=>{const tot={};let miss=[];for(const id of ids){const c=g.chars.find(x=>x.id===id);const r=costFor(g,c,plan[id]);if(r&&r.miss)miss.push(c.n);else if(r)addC(tot,Object.entries(r.m))}st.inv=st.inv||{};st.inv[g.id]=st.inv[g.id]||{};return `<h2 class="sec">Materiais pra todas as metas</h2><p class="mut">Digite quanto você tem de cada um pra ver o que falta farmar.</p>${matList(g,tot,st.inv[g.id],true)}${miss.length?`<p class="note">Sem dados de custo: ${miss.map(esc).join(', ')}.</p>`:''}`})():''}
     <h2 class="sec">Próximos upgrades</h2>
-    ${tk.length?(()=>{const li=([c,txt])=>`<li>${pic(g,c,elCol(g,c))}<b>${esc(c.n)}</b><span>${esc(txt)}</span></li>`;return `<ol class="tasks">${tk.slice(0,6).map(li).join('')}</ol>${tk.length>6?`<details class="tmore"><summary>Ver mais ${Math.min(tk.length,30)-6} upgrades</summary><ol class="tasks" start="7">${tk.slice(6,30).map(li).join('')}</ol></details>`:''}`})():'<p>Tudo nas metas. 🎉</p>'}
+    ${tk.length?(()=>{const li=([c,txt])=>`<li>${pic(g,c,elCol(g,c))}<b>${esc(c.n)}</b><span>${esc(txt)}</span></li>`;return `<ol class="tasks">${tk.slice(0,6).map(li).join('')}</ol>${tk.length>6?`<details class="tmore"><summary>Ver mais ${Math.min(tk.length,30)-6} upgrades</summary><ol class="tasks" start="7">${tk.slice(6,30).map(li).join('')}</ol></details>`:''}`})():'<p>Tudo nas metas.</p>'}
     <p class="note">A ordem segue a prioridade do guia de ascensão.${DB(g)?' Os custos incluem quebras de nível (Potential Break), skills e Motive. O EXP pra subir de nível não entra, porque o banco não traz esse dado.':' Este jogo ainda não tem banco de materiais, então o app mostra só o que falta subir.'}</p>
   </div></div>`;
 }

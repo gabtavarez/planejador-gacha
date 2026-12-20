@@ -120,7 +120,7 @@ window.spFarmView=function(g){
     const where=(src[id]||'Outras fontes').split(',')[0].trim();(groups[where]=groups[where]||[]).push([id,miss,n])}
   const ozMiss=Math.max(0,(need['1']||0)-(inv['1']!=null?inv['1']:(((window.spAcc&&spAcc())||{}).oz||0)));
   const G=Object.entries(groups).map(([w,l])=>[w,l,l.reduce((s,[id,m])=>s+m*((d.mat[id]||[0,1])[1]),0)]).sort((a,b)=>b[2]-a[2]);
-  if(!G.length&&!ozMiss)return `<section class="farm"><p class="pm-none">Nada faltando pras metas do Planejador. 🎉</p></section>`;
+  if(!G.length&&!ozMiss)return `<section class="farm"><p class="pm-none">Nada faltando pras metas do Planejador.</p></section>`;
   const vit=((window.spAcc&&spAcc())||{}).vit;
   return `<section class="farm">
   <p class="mut">O que falta pras metas do Planejador, agrupado por onde farmar. Comece pelo topo: é o grupo que mais destrava.${vit?` Vitalidade atual: <b>${nf(vit)}</b>/240.`:''}</p>

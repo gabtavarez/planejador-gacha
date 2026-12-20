@@ -103,7 +103,7 @@ function summaryText(g){
   return L.join('\n');
 }
 async function copySummary(g,btn){const t=summaryText(g);let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
-  if(ok){const o=btn.textContent;btn.textContent='✓ Copiado — cole no chat';setTimeout(()=>{btn.textContent=o},2500)}
+  if(ok){const l=btn.querySelector('.bl')||btn,o=l.textContent;l.textContent='Copiado. Cole no chat';btn.classList.add('done');setTimeout(()=>{l.textContent=o;btn.classList.remove('done')},2500)}
   else{const w=document.createElement('textarea');w.value=t;w.style.cssText='position:fixed;inset:10%;z-index:99;width:80%;height:70%';document.body.appendChild(w);w.select();w.addEventListener('blur',()=>w.remove())}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-spcopy]');if(b)copySummary(P.gameById('sp'),b)});
 
@@ -267,7 +267,7 @@ function charRow(g,c,sp,pcap){
   const marks=[...new Set([1,...Array.from({length:Math.floor(d.cap/10)},(_,i)=>(i+1)*10),d.cap])];
   const sk=k=>{const v=(d.s||{})[k]||1,lk=(d.lock||{})[k];return `<div class="cr-skr"><span class="cr-skn">${SKN[k].replace('Ataque ','').replace(' Assault','')}</span>
     <div class="cr-seg" role="group" aria-label="${esc(n+' '+SKN[k])}">${Array.from({length:10},(_,i)=>i+1).map(x=>`<button type="button" data-spset="ch.${p}.s.${k}" data-v="${x}" class="${x<=v?'on':''}" aria-label="${esc(SKN[k])} ${x}" aria-pressed="${x===v}" title="${x}"></button>`).join('')}</div>
-    <b class="cr-skv">${v}</b><label class="cr-lk" title="${lk?'Travada: não recomendar subir':'Travar esta skill'}"><input type="checkbox" data-spf="ch.${p}.lock.${k}" ${lk?'checked':''} aria-label="Travar ${esc(SKN[k])}"><span aria-hidden="true">${lk?'🔒':'🔓'}</span></label></div>`};
+    <b class="cr-skv">${v}</b><label class="cr-lk" title="${lk?'Travada: não recomendar subir':'Travar esta skill'}"><input type="checkbox" data-spf="ch.${p}.lock.${k}" ${lk?'checked':''} aria-label="Travar ${esc(SKN[k])}">${lk?'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>':'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 7.6-1.8"/></svg>'}</label></div>`};
   return `<article class="cr ${full?'full':''}" style="--ec:${elCol(g,c)}">
   <div class="cr-id"><span class="cr-art">${img?`<img src="${img}" alt="" loading="lazy">`:''}</span>
     <div class="cr-nm"><b>${esc(n)}</b><span>${P.elIco(g,c.e,'')}${esc(el)} · ${esc(c.s||'')}</span>
@@ -295,7 +295,7 @@ window.spPlanView=function(g){
   const doneKey=(k,l)=>`<label class="spm-chk">${chk('done.'+k,sp.done[k],l)} ${esc(l)}</label>`;
   return `<div class="spm">
   <section class="spm-acc"><h2 class="sec">Sua conta</h2>
-    <div class="tools"><button type="button" class="pri" data-spcopy>📋 Copiar resumo da conta</button><span class="mut">Copia nível, Motive e skills de todos os seus personagens, times e inventário, em texto pra colar no chat.</span></div>
+    <div class="tools"><button type="button" class="pri" data-spcopy><span class="bi"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3.5" width="8" height="4" rx="1.2"/><path d="M8 5.5H6.5A1.5 1.5 0 0 0 5 7v12.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V7a1.5 1.5 0 0 0-1.5-1.5H16M9 12h6M9 16h4"/></svg></span><span class="bl">Copiar resumo da conta</span></button><span class="mut">Copia nível, Motive e skills de todos os seus personagens, times e inventário, em texto pra colar no chat.</span></div>
     <div class="spm-grid">
       <label>Nível de Crise ${num('acc.cl',a.cl,1,7,'Nível de Crise',56)}</label>
       <label>Reputação ${num('acc.rep',a.rep,1,80,'Reputação',56)}</label>
