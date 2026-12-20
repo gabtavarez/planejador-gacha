@@ -1174,3 +1174,4 @@ figure.clk{cursor:pointer}
 .phase-l li p{margin:0;font-size:.88rem;line-height:1.45}
 .phase-l li p b{display:inline;color:var(--ink);margin:0}
 @media (max-width:760px){.phase-l{grid-template-columns:1fr}}
+small.en{font-family:inherit;font-weight:400;font-size:.72em;color:var(--mut);margin-left:4px}
