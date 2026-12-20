@@ -82,9 +82,13 @@ class INPUT(ctypes.Structure):
 SC = {'Q': 0x10, 'E': 0x12, 'ESC': 0x01}
 VK = {'Q': 0x51, 'E': 0x45, 'ESC': 0x1B}
 KEY_METHOD = 'sc'
+FG_HWND = None
 def key(name, hold=0.12, method=None):
     method = method or KEY_METHOD
     sc, vk = SC[name], VK[name]
+    if method == 'post' and FG_HWND:
+        lp = 1 | (sc << 16)
+        user32.PostMessageW(FG_HWND, 0x0100, vk, lp); time.sleep(hold); user32.PostMessageW(FG_HWND, 0x0101, vk, lp | 0xC0000000); time.sleep(0.05); return
     if method == 'kbe':
         user32.keybd_event(vk, sc, 0, 0); time.sleep(hold); user32.keybd_event(vk, sc, 2, 0); time.sleep(0.05); return
     for up in (0, 1):
@@ -596,15 +600,37 @@ def settle(max_wait=4.0):
         prev = cur
     return prev
 
+def header_name():
+    a, _m = grab()
+    return match_name(ocr_text(crop(a, .02, 0, .30, .10), 2), CHARS, LEARNED)
+
+ADV = [None]   # (método, tempo) que funcionou
+def try_advance(before):
+    """Tenta passar pro próximo personagem com E, de várias formas. Sucesso = o nome no cabeçalho mudou."""
+    global FG_HWND
+    combos = [ADV[0]] if ADV[0] else [('sc', .12), ('sc', .3), ('vk', .12), ('kbe', .12), ('post', .12), ('vk', .3), ('sc', .04)]
+    for meth, hold in combos:
+        try:
+            if FG_HWND: user32.SetForegroundWindow(FG_HWND)
+        except Exception: pass
+        time.sleep(0.15); key('E', hold, meth); time.sleep(0.9); settle(3.0)
+        now = header_name()
+        if now and now != before:
+            if ADV[0] is None: print(f'  (troca automática funcionou: {meth}, {hold}s)')
+            ADV[0] = (meth, hold); return True
+    return False
+
 def run_characters():
+    global FG_HWND
     if not OCR:
         print('OCR do Windows não disponível. Rode iniciar.bat de novo pra instalar o pacote winrt.'); return
-    print('Escaneando personagens... (modo manual: o jogo ignora tecla simulada)')
-    print('  >>> Abra a tela do personagem numa aba (Identidade, Métodos ou Motivo) e troque de personagem VOCÊ MESMO (tecla E ou clique).')
-    print('  >>> Pare ~1 s em cada personagem: eu leio sozinho cada tela nova. Quando acabar, aperte F9 de novo. (F10 cancela)')
-    print('  >>> Repita 3 vezes, uma por aba. Se algo não for lido, a tela é salva em sp_debug: me mande a pasta.')
+    FG_HWND = user32.GetForegroundWindow()
+    print('Escaneando personagens... Vou tentar passar de personagem sozinho (tecla E); se o jogo não deixar, você troca à mão.')
+    print('  >>> Abra a tela do 1º personagem numa aba (Identidade, Métodos ou Motivo). Repita 3 vezes, uma por aba.')
+    print('  >>> F9 de novo termina; F10 cancela. Se algo não for lido, a tela é salva em sp_debug: me mande a pasta.')
     while pressed(0x78): time.sleep(0.05)
-    chars = {}; t0 = time.time(); prev = None; last = None; stable = 0; ok = set(); fails = {}
+    chars = {}; t0 = time.time(); prev = None; stable = 0; ok = set(); fails = {}
+    auto = True; order = []; steps = 0
     while time.time() - t0 < 900:
         if pressed(0x79):
             while pressed(0x79): time.sleep(0.05)
@@ -613,12 +639,22 @@ def run_characters():
         a, _m = grab()
         stable = stable + 1 if prev is not None and not np.abs(a[::8, ::8].astype(float) - prev[::8, ::8].astype(float)).mean() > 6 else 0
         prev = a
-        if stable == 3 or (stable > 3 and stable % 6 == 0):           # tela parada ~1 s; relê de tempos em tempos se ainda não leu
+        if stable == 3 or (stable > 3 and stable % 6 == 0):           # tela parada ~1 s
             chars, name = read_current_char(chars, ok, fails)
+            done = name and (name in ok or fails.get(name, 0) >= 3)
+            if name and name not in order: order.append(name)
+            if auto and name and (done or stable >= 9):
+                if len(order) >= 3 and steps > 0 and order.count(name) and name == order[0] and steps >= len(order):
+                    print('  Voltou ao primeiro personagem: fim da lista.'); break
+                steps += 1
+                if steps > 40: break
+                if try_advance(name): prev = None; stable = 0; continue
+                auto = False
+                print('  O jogo não aceitou a tecla E simulada. Troque de personagem você mesmo (E ou clique); eu continuo lendo. F9 termina.')
         time.sleep(0.35)
     while pressed(0x78): time.sleep(0.05)
-    print(f'{len(chars)} personagens lidos.')
-    emit({'chars': chars})
+    print(f'{len([1 for v in chars.values() if v])} personagens lidos.')
+    emit({'chars': {k: v for k, v in chars.items() if v}})
 
 def main():
     print(__doc__)
