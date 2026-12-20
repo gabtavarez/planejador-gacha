@@ -42,8 +42,9 @@
     };
     await window.loadSPDB();
     const s = document.createElement('script');
-    s.src = '/app.js' + (bust ? `?v=${bust}` : '');
-    window.PGBUST = bust ? `?v=${bust}` : '';
+    const ver = (window.PGV || '') + (bust ? '-' + bust : '');
+    window.PGBUST = ver ? `?v=${ver}` : '';
+    s.src = '/app.js' + window.PGBUST;
     s.onload = () => { const p = document.createElement('script'); p.src = '/sp-page.js' + window.PGBUST; document.body.appendChild(p); const q = document.createElement('script'); q.src = '/sp-plan.js' + window.PGBUST; document.body.appendChild(q); const r = document.createElement('script'); r.src = '/sp-inv.js' + window.PGBUST; document.body.appendChild(r); };
     document.body.appendChild(s);
   } catch (e) {
