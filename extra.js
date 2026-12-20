@@ -88,7 +88,7 @@ function bancoView(g){
   if(bk==='all'){body=P.viewItens?P.viewItens(g):''}
   else if(bk==='cat'){
     const L=catalysts().filter(c=>!q||norm(c.n+' '+c.d+' '+c.who.join(' ')).includes(q));
-    body=`<p class="mut">Catalisadores vão no Reator e disparam ao usar o Tactical Assault. Os que formam par aparecem ligados. Os números do jogo aparecem como X porque a base não traz os valores.</p>
+    body=`<p class="mut">Catalisadores vão no Reator e disparam ao usar o Tactical Assault. Os que formam par aparecem ligados. Cada distrito tem um Poderoso Adversário (ícone de hexágono com lobo no mapa) que dá 1 catalisador uma vez só, junto com 30 Reactor Crystal e 16.000 Ounce. Os números do jogo aparecem como X porque a base não traz os valores.</p>
     <div class="bk-list">${L.map(c=>`<article class="bk-c">${c.img?`<img src="${esc(c.img)}" alt="" loading="lazy">`:'<span class="bk-ph"></span>'}<div><h3>${esc(c.n)}</h3><p>${esc(c.d).replace(/\n/g,'<br>')}</p>
       <div class="bk-tags">${c.pair?`<span class="tg pair">par de ${esc(c.pair)}</span>`:''}${c.pair2?`<span class="tg pair">combina com ${esc(c.pair2)}</span>`:''}${c.who.map(w=>`<span class="tg who">recomendado: ${esc(w)}</span>`).join('')}${c.src?`<span class="tg src">${esc(c.src)}</span>`:''}</div></div></article>`).join('')||'<p class="mut">Nada encontrado.</p>'}</div>`;
   }else if(!SBD){body='<p class="mut">Carregando…</p>'}
