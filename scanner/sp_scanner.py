@@ -12,6 +12,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 import mss
 from sp_parse import match_name, parse_methods, parse_account, unrotate
+import sp_chars
 from scipy import ndimage
 
 HERE = os.path.dirname(sys.executable) if getattr(sys, 'frozen', False) else os.path.dirname(os.path.abspath(__file__))
@@ -510,33 +511,71 @@ def run_inventory():
 def screen_changed(a, b):
     return np.abs(a[::8, ::8].astype(float) - b[::8, ::8].astype(float)).mean() > 3
 
+LEARNED = {}
+ALIAS_FILE = os.path.join(HERE, 'sp_aliases.json')
+try: LEARNED.update(json.load(open(ALIAS_FILE, encoding='utf-8')))
+except Exception: pass
+DEBUG_DIR = os.path.join(HERE, 'sp_debug'); _dumps = [0]
+
+def _ocr_img(im): return ocr_text(im, 1)
+
+def learn_alias(raw, name):
+    """Na aba Identidade o cabeçalho é 'Nome real | Título' (ex.: 'Alice | Detetive'). Guarda o nome real
+    pra reconhecer o personagem nas abas que só mostram o nome real (Métodos)."""
+    t = norm_t(raw)
+    if '|' not in raw: return
+    left = norm_t(raw.split('|')[0])
+    left = re.sub(r'^(identidade|motivo|metodos)\s*', '', left).strip()
+    if 3 <= len(left) <= 20 and left not in LEARNED and name:
+        LEARNED[left] = name
+        try: json.dump(LEARNED, open(ALIAS_FILE, 'w', encoding='utf-8'), ensure_ascii=False)
+        except Exception: pass
+
+def norm_t(s):
+    import unicodedata
+    s = unicodedata.normalize('NFKD', str(s or '')); s = ''.join(ch for ch in s if not unicodedata.combining(ch))
+    return re.sub(r'\s+', ' ', s.lower()).strip()
+
+def dump_debug(a, name, lines):
+    """Salva a tela e o que o OCR leu, pra eu calibrar quando algo não é lido."""
+    if _dumps[0] >= 8: return
+    _dumps[0] += 1
+    try:
+        os.makedirs(DEBUG_DIR, exist_ok=True)
+        tag = f'{int(time.time())}_{re.sub(r"[^A-Za-z0-9]", "", name or "semnome")}'
+        Image.fromarray(a.astype('uint8')).save(os.path.join(DEBUG_DIR, tag + '.png'))
+        open(os.path.join(DEBUG_DIR, tag + '.txt'), 'w', encoding='utf-8').write('\n'.join(map(str, lines)))
+        print(f'     (tela salva em sp_debug\\{tag}.png)')
+    except Exception as ex:
+        print('     não consegui salvar debug:', ex)
+
 def read_current_char(chars):
     """Lê o que estiver visível (a aba aberta) do personagem atual e junta com o já lido dele."""
     a, m = grab()
-    name, raw = char_name(a)
+    hdr = crop(a, .02, 0, .30, .10)
+    raw = ocr_text(hdr, 2); name = match_name(raw, CHARS, LEARNED)
     if not name:
-        print('  não reconheci o nome em:', raw.strip()[:40] or '(vazio)'); return chars, None
+        print('  não reconheci o nome em:', raw.strip()[:40] or '(vazio)'); dump_debug(a, None, ['cabeçalho: ' + raw]); return chars, None
+    if '|' in raw: learn_alias(raw, name)
     e = dict(chars.get(name) or {}); dbg = []; got = []
-    r = re.sub(r'[^a-z]', '', raw.lower())
-    tab = 'ident' if 'identid' in r or 'dentidad' in r else 'met' if 'metod' in r or 'etodos' in r else 'mot' if 'motiv' in r or 'otivo' in r else None
-    if tab in (None, 'ident'):
-        lv = read_level(a, dbg)
+    # descobre a aba pelo CONTEÚDO da tela (pílulas dos Métodos / dígitos grandes do nível), não só pelo cabeçalho
+    sk = sp_chars.read_methods(a, _ocr_img, dbg)
+    if sk and len(sk) >= 4:
+        e['s'] = sk; got.append('métodos ' + ' '.join(f'{k}={v}' for k, v in sk.items()))
+    else:
+        lv = sp_chars.read_level(a, _ocr_img, dbg)
         if lv:
             e['lv'] = lv[0]
             if lv[1]: e['cap'] = lv[1]
-            got.append(f'nível {lv[0]}' + (f' (teto {lv[1]})' if lv[1] else ' (teto não lido)'))
-    if not got and tab in (None, 'met'):
-        sk = read_skills(a)
-        if sk and len(sk) >= 3:
-            e['s'] = sk; got.append(f'métodos {sk}')
-    if not got and tab in (None, 'mot'):
-        d2 = []; wp = read_wp(a, d2)
-        if wp: e['wp'] = wp[0]; got.append(f'Motive {wp[0]}/{wp[1]}')
-        else: dbg += d2
-    if not got: dbg.insert(0, f'aba={tab} cab="{raw.strip()[:30]}"')
+            got.append(f'nível {lv[0]}' + (f' (teto {lv[1]})' if lv[1] else ''))
+        else:
+            wp = sp_chars.read_motive(a, _ocr_img, dbg)
+            if wp: e['wp'] = wp[0]; got.append(f'Motive {wp[0]}' + (f'/{wp[1]}' if wp[1] else ''))
     chars[name] = e
     print(f'  {name}: ' + (', '.join(got) if got else 'nada reconhecido nesta aba'))
-    if not got and dbg: print('     OCR bruto:', ' || '.join(t.strip()[:30] for t in dbg[:6]))
+    if not got:
+        print('     OCR bruto:', ' || '.join(str(t)[:40] for t in dbg[:5]))
+        dump_debug(a, name, ['cabeçalho: ' + raw] + dbg)
     return chars, name
 
 def settle(max_wait=4.0):
@@ -552,7 +591,8 @@ def run_characters():
     if not OCR:
         print('OCR do Windows não disponível. Rode iniciar.bat de novo pra instalar o pacote winrt.'); return
     print('Escaneando personagens... (F10 cancela)')
-    print('  Lê a ABA ABERTA de todos os personagens (passa com a tecla E). Rode 3 vezes: uma na aba Identidade, uma em Métodos, uma em Motive.')
+    print('  Lê a ABA ABERTA de todos os personagens (passa com a tecla E). Rode 3 vezes: uma na aba Identidade (nível), uma em Métodos e uma em Motivo.')
+    print('  Se algo não for lido, a tela é salva em sp_debug (ao lado do .exe): me mande essa pasta.')
     time.sleep(1.0)
     chars = {}; first = None
     for i in range(30):

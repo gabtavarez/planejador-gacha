@@ -19,9 +19,11 @@ ALIAS = {
 
 FALLBACK = {'inspet': 'Lorin', 'cavaleira': 'Gratia'}
 
-def match_name(text, chars=()):
+def match_name(text, chars=(), extra=None):
     t = norm(text)
     if not t: return None
+    for k in sorted(extra or {}, key=len, reverse=True):   # apelidos aprendidos nesta conta (nome real -> personagem)
+        if k and k in t: return extra[k]
     for k in sorted(ALIAS, key=len, reverse=True):
         if k in t: return ALIAS[k]
     for c in sorted(chars, key=len, reverse=True):
