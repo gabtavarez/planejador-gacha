@@ -950,3 +950,28 @@ button.tg.add{cursor:pointer;color:var(--acc-ink)}button.tg.add:hover{background
 
 .gi.gimg{background:none;box-shadow:none;padding:0}.gi.gimg img{width:26px;height:26px;border-radius:7px;display:block}
 .gbtn .rl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== página do Motive ===== */
+#motp[hidden]{display:none}
+.clk{cursor:pointer}.clk:hover{border-color:var(--acc)!important}
+.pm-box.mo{width:min(720px,100%)}
+.mo-top{display:flex;gap:14px;align-items:center;padding:14px;background:var(--card2);border-bottom:1px solid var(--line)}
+.mo-top>img{width:72px;height:72px;object-fit:contain;border-radius:12px;background:#21405e}
+.mo-top>img.r5{background:#5c4720}.mo-top>img.r4{background:#3d2c63}
+.mo-top>div{flex:1;min-width:0}.mo-top h3{font-size:21px;margin:2px 0}
+.mo-k,.mo-st{font-size:12px;color:var(--mut)}
+.mo-body{padding:6px 16px 16px;max-height:70vh;overflow:auto}
+.mo-body section{padding:10px 0;border-top:1px solid var(--line)}.mo-body section:first-child{border-top:0}
+.mo-body h4{margin:0 0 6px;font-size:14px}.mo-body p{margin:4px 0;font-size:13.5px;line-height:1.5}
+.mo-u{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}
+.mo-u li{display:grid;grid-template-columns:54px 1fr;gap:10px;align-items:start;padding:8px;border-radius:10px;background:var(--card2);border:1px solid var(--line)}
+.mo-u li.no{opacity:.7}
+.mo-u img{width:54px;height:72px;object-fit:cover;object-position:50% 0;border-radius:8px;cursor:pointer;box-shadow:inset 0 -3px 0 var(--ec)}
+.mo-u b{font-size:14px}.mo-u em{display:block;font-style:normal;font-size:11px;color:var(--mut);margin-top:4px}
+.mvs{display:flex;flex-direction:column;gap:3px;margin-top:4px}
+.mv{align-self:flex-start;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
+.mv.best{color:var(--good);border-color:color-mix(in oklab,var(--good) 50%,var(--line))}
+.mv.alt{color:#e0b14a;border-color:color-mix(in oklab,#e0b14a 50%,var(--line))}
+.mv.m3{color:var(--acc-ink);border-color:color-mix(in oklab,var(--acc) 50%,var(--line))}
+.mb{font-size:12px;color:var(--mut)}.lnk2{color:var(--acc-ink);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.mo-o{display:flex;flex-wrap:wrap;gap:6px}.mo-o .tg{cursor:pointer}

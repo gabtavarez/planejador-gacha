@@ -58,10 +58,10 @@ function prio(B,E){
   if(!B||!B.sk.length)return '';const ab=E?E.ab:[];
   return `<div class="spprio"><span class="lab">Upar skills nessa ordem</span><ol>${B.sk.map(s=>{const a=ab.find(x=>x.t===s.t);return `<li>${a?`<img src="${IMG(a.i)}" alt="">`:'<span class="noimg"></span>'}<span>${esc(s.n)}</span></li>`}).join('')}</ol></div>`;
 }
-function rankList(items,get,first){
+function rankList(items,get,first,clk){
   return items.map((it,i)=>{const o=get(it.n);const lab=lbl(it.l);
     if(i===0)return first(it,o,lab);
-    return `<div class="rk2">${o&&o.img?o.img:'<span class="noimg"></span>'}<span class="rkn">${i+1}</span><b>${esc(it.n)}</b>${lab?`<span class="tag">${esc(lab)}</span>`:''}</div>`}).join('');
+    return `<div class="rk2${clk?' clk':''}"${clk?` data-mot="${esc(it.n)}" role="button" tabindex="0"`:''}>${o&&o.img?o.img:'<span class="noimg"></span>'}<span class="rkn">${i+1}</span><b>${esc(it.n)}</b>${lab?`<span class="tag">${esc(lab)}</span>`:''}</div>`}).join('');
 }
 
 /* Motives 3★: só a mesma Identidade (senão a passiva não ativa) e só o elemento do personagem */
@@ -89,7 +89,7 @@ function mot3(D,n){
 function mot3Sec(D,n){
   const L=mot3(D,n);if(!L.length)return '';const ch=D.chars[n];
   return `<article class="spi m3"><div style="grid-column:1/-1"><span class="lab">Motives 3★ que funcionam · Identidade ${esc(IDN(ch.idn))}</span>
-  <ul class="m3l">${L.map((x,i)=>`<li${i===0?' class="best"':''}><img class="r3" src="${IMG(x.m.i)}" alt=""><div><b>${esc(x.n)}</b>${i===0?' <span class="tag">melhor 3★</span>':''}${x.cond?' <span class="tag">situacional</span>':''}<p>${fill(x.m.d,x.m.p5||x.m.p)}</p><em class="${x.cond?'c':''}">${esc(x.why)}</em></div></li>`).join('')}</ul>
+  <ul class="m3l">${L.map((x,i)=>`<li class="clk${i===0?' best':''}" data-mot="${esc(x.n)}" role="button" tabindex="0"><img class="r3" src="${IMG(x.m.i)}" alt=""><div><b>${esc(x.n)}</b>${i===0?' <span class="tag">melhor 3★</span>':''}${x.cond?' <span class="tag">situacional</span>':''}<p>${fill(x.m.d,x.m.p5||x.m.p)}</p><em class="${x.cond?'c':''}">${esc(x.why)}</em></div></li>`).join('')}</ul>
   <p class="note">Valores no Attunement 5 (3★ é fácil de duplicar). Só aparecem Motives da mesma Identidade, porque nos outros a passiva não ativa.</p></div></article>`;
 }
 function buildSec(g,c,D){
@@ -99,7 +99,7 @@ function buildSec(g,c,D){
   const motO=n=>{const m=D&&D.mots[n];return m&&{m,img:`<img class="r${m.r}" src="${IMG(m.i)}" alt="">`}};
   const setO=n=>{const S=D&&D.suits[n];return S&&{S,img:`<span class="set4">${['Head','Neck','Secondary Weapon','Accessory'].map(sl=>S.i[sl]?`<img src="${IMG(S.i[sl])}" alt="">`:'').join('')}</span>`}};
   const epO=n=>{const e=D&&D.eps[n];return e&&{e,img:`<img class="r${e.r}" src="${IMG(e.i)}" alt="">`}};
-  const mot=rankList(B.mot,motO,(it,o,lab)=>`<article class="spi">${o?`<img class="ico r${o.m.r}" src="${IMG(o.m.i)}" alt="">`:'<span class="ico"></span>'}<div><span class="lab">Motive${lab?' · '+esc(lab):''}</span><h3>${esc(it.n)}</h3>${o&&o.m.d?`<p>${fill(o.m.d,o.m.p)}</p>`:''}</div></article>`);
+  const mot=rankList(B.mot,motO,(it,o,lab)=>`<article class="spi clk" data-mot="${esc(it.n)}" role="button" tabindex="0">${o?`<img class="ico r${o.m.r}" src="${IMG(o.m.i)}" alt="">`:'<span class="ico"></span>'}<div><span class="lab">Motive${lab?' · '+esc(lab):''}</span><h3>${esc(it.n)}</h3>${o&&o.m.d?`<p>${fill(o.m.d,o.m.p)}</p>`:''}</div></article>`,true);
   const sets=rankList(B.set,setO,(it,o,lab)=>`<article class="spi set">${o?`<div class="slots">${o.img.replace(/^<span class="set4">|<\/span>$/g,'')}</div>`:'<span class="ico"></span>'}<div><span class="lab">Implements · 4 peças${lab?' · '+esc(lab):''}</span><h3>${esc(it.n)}</h3>${it.note?`<span class="tag">${esc(it.note)}</span>`:''}${o?`<p>${esc(clean(o.S.d))}</p>`:''}</div></article>`);
   const eps=B.ep.length?rankList(B.ep,epO,(it,o,lab)=>`<article class="spi">${o?`<img class="ico r${o.e.r}" src="${IMG(o.e.i)}" alt="">`:'<span class="ico"></span>'}<div><span class="lab">Epiphany${lab?' · '+esc(lab):''}</span><h3>${esc(it.n)}</h3>${o?`<p>${fill(o.e.d)}</p>`:''}</div></article>`):'';
   const cat=B.cat.length?`<article class="spi cats"><div class="catl">${B.cat.map(n=>{const cs=D&&D.cats[n];return `<figure>${cs?`<img src="${IMG(cs[0].i)}" alt="">`:'<span class="noimg"></span>'}<figcaption>${esc(n)}</figcaption></figure>`}).join('')}</div><div><span class="lab">Catalysts</span>${B.cat.map(n=>{const cs=D&&D.cats[n];return cs?`<p><b>${esc(n)}</b> ${fill(cs[0].d)}</p>`:''}).join('')}</div></article>`:'';
@@ -163,7 +163,7 @@ window.spBuildsView=function(g){
 };
 document.addEventListener('click',e=>{const f=e.target.closest('[data-bf]');if(f){bfilt=f.dataset.bf;render();return}
   const sbt=e.target.closest('[data-bsrc]');if(sbt){setSrc(sbt.dataset.bsrc);render();const el=document.getElementById('spp');if(el&&!el.hidden&&el._cur){const y=el.scrollTop;openSPPage(el._cur[0],el._cur[1]).then(()=>{el.scrollTop=y})}}});
-loadSB();loadSPB();
+loadSB();loadSPB();window.loadSPB=loadSPB;window.spMot3=(D,n)=>mot3(D,n);
 
 /* ---------- Tier list (Silver Palace) ---------- */
 let trole='all',tmine=false;

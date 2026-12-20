@@ -8,7 +8,7 @@ const P=window.PG;const {esc}=P;
 const nf=n=>(+n||0).toLocaleString('pt-BR');
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const DB=()=>window.GDB&&GDB.sp;
-let BN=null,SBD=null;
+let BN=null,SBD=null,SPBD=null;
 const loadBN=()=>BN?Promise.resolve(BN):fetch('/data/curated/sp-banners.json'+(window.PGBUST||'')).then(r=>r.json()).then(j=>BN=j).catch(()=>null);
 const rerender=()=>P.render();
 function ensure(){let need=false;if(!BN){need=true;loadBN().then(rerender)}if(!SBD&&window.loadSB){need=true;loadSB().then(d=>{SBD=d||{};rerender()})}return !need}
@@ -90,10 +90,10 @@ function bancoView(g){
       <div class="bk-tags">${c.pair?`<span class="tg pair">par de ${esc(c.pair)}</span>`:''}${c.pair2?`<span class="tg pair">combina com ${esc(c.pair2)}</span>`:''}${c.who.map(w=>`<span class="tg who">recomendado: ${esc(w)}</span>`).join('')}${c.src?`<span class="tg src">${esc(c.src)}</span>`:''}</div></div></article>`).join('')||'<p class="mut">Nada encontrado.</p>'}</div>`;
   }else if(!SBD){body='<p class="mut">Carregando…</p>'}
   else if(bk==='mot'){
-    const users={};for(const [n,c] of Object.entries((window.GSPB&&GSPB.chars)||{}))for(const m of (c.mot||[]))(users[m.n]=users[m.n]||[]).push(n);
+    if(!SPBD&&window.loadSPB)loadSPB().then(d=>{SPBD=d||{};rerender()});const users={};for(const [n,c] of Object.entries((SPBD&&SPBD.chars)||{}))for(const m of (c.mot||[]))(users[m.n]=users[m.n]||[]).push(n);
     const L=Object.entries(SBD.mots||{}).filter(([n,m])=>(brar==='all'||String(m.r)===brar)&&(!q||norm(n+' '+m.d+' '+(m.en||'')).includes(q))).sort((a,b)=>b[1].r-a[1].r||a[0].localeCompare(b[0]));
     body=`<div class="bk-f"><div class="seg">${['all','5','4','3'].map(r=>`<button data-brar="${r}" aria-pressed="${brar===r}">${r==='all'?'Todas':r+'★'}</button>`).join('')}</div></div>
-    <div class="bk-list">${L.map(([n,m])=>{let d=m.d||'';(m.p||[]).forEach((v,i)=>{d=d.split('{'+i+'}').join(v)});return `<article class="bk-c r${m.r}"><img src="/img/spb/${esc(m.i)}.webp" alt="" loading="lazy"><div><h3>${esc(n)} <small>${m.r}★${m.id?' · '+esc(String(m.id).replace(/<[^>]+>/g,'').trim()):''}</small></h3><p>${esc(clean(d))}</p>${users[n]?`<div class="bk-tags">${users[n].map(u=>`<span class="tg who">${esc(u)}</span>`).join('')}</div>`:''}</div></article>`}).join('')}</div>
+    <div class="bk-list">${L.map(([n,m])=>{let d=m.d||'';(m.p||[]).forEach((v,i)=>{d=d.split('{'+i+'}').join(v)});return `<article class="bk-c r${m.r} clk" data-mot="${esc(n)}" role="button" tabindex="0"><img src="/img/spb/${esc(m.i)}.webp" alt="" loading="lazy"><div><h3>${esc(n)} <small>${m.r}★${m.id?' · '+esc(String(m.id).replace(/<[^>]+>/g,'').trim()):''}</small></h3><p>${esc(clean(d))}</p>${users[n]?`<div class="bk-tags">${users[n].map(u=>`<span class="tg who">${esc(u)}</span>`).join('')}</div>`:''}</div></article>`}).join('')}</div>
     <p class="note">Valores no refinamento 1. Quem usa: builds do SilverPalaceBuild.</p>`;
   }else if(bk==='imp'){
     const L=Object.entries(SBD.suits||{}).filter(([n,s])=>!q||norm(n+' '+s.d).includes(q));
@@ -163,4 +163,51 @@ window.teamBuilderView=function(g){
 document.addEventListener('change',e=>{const s=e.target.closest('[data-tb]');if(!s)return;const g=P.gameById(P.st().game);TB[g.id][+s.dataset.tb]=s.value||null;rerender()});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-tbadd]');if(a){const g=P.gameById(P.st().game);const t=TB[g.id];const i=t.indexOf(null);if(i>=0)t[i]=a.dataset.tbadd;rerender();return}
   if(e.target.closest('[data-tbclr]')){const g=P.gameById(P.st().game);TB[g.id]=[null,null,null,null];rerender()}});
+/* ---------------- Página do Motive ---------------- */
+const IDN=s=>String(s||'').replace(/<[^>]+>/g,'').trim();
+async function openMotive(name){
+  const [sb,spb]=await Promise.all([window.loadSB?loadSB():null,window.loadSPB?loadSPB():null]);SBD=sb||SBD;SPBD=spb||SPBD;
+  const m=sb&&sb.mots[name];if(!m)return;
+  const g=P.gameById('sp'),idn=IDN(m.id),fillv=(d,v)=>{d=clean(d||'');return v?d.replace(/X/g,()=>'X'):d};
+  const eff=(vals)=>{let d=m.d||'';(vals||[]).forEach((v,i)=>{d=d.split('{'+i+'}').join(`<b>${+(+v).toFixed(2)}</b>`)});return esc(clean(d)).replace(/&lt;b&gt;/g,'<b>').replace(/&lt;\/b&gt;/g,'</b>')};
+  // quem usa: builds das duas fontes
+  const rows=[];const pr=(g.b||{});
+  for(const c of g.chars){
+    const ch=sb.chars[c.n];if(!ch||IDN(ch.idn)!==idn)continue;
+    const sl=((spb&&spb.chars&&spb.chars[c.n]&&spb.chars[c.n].mot)||[]).map(x=>x.n),pl=(pr[c.n]&&pr[c.n].w)||[];
+    const iS=sl.indexOf(name),iP=pl.indexOf(name);
+    let rank=null,best=null,src=[];
+    if(iS>=0){rank=iS+1;best=sl[0];src.push('SilverPalaceBuild')}
+    if(iP>=0){rank=rank==null?iP+1:Math.min(rank,iP+1);best=best||pl[0];src.push('Prydwen')}
+    let m3=null;if(m.r===3&&window.spMot3){const L=spMot3(sb,c.n);const k=L.findIndex(x=>x.n===name);if(k>=0)m3={k:k+1,why:L[k].why}}
+    rows.push({c,rank,best:best||sl[0]||pl[0],src,m3,own:P.owned(g,c.id)});
+  }
+  const used=rows.filter(r=>r.rank||r.m3).sort((a,b)=>(a.rank||9)-(b.rank||9)||(a.m3?a.m3.k:9)-(b.m3?b.m3.k:9));
+  const other=rows.filter(r=>!r.rank&&!r.m3);
+  const card=r=>{const img=P.CARDIMG(g,r.c);let verdict;
+    if(r.rank===1)verdict='<span class="mv best">Melhor opção</span>';
+    else if(r.rank)verdict=`<span class="mv alt">${r.rank}ª opção</span><span class="mb">Melhor: <b data-mot="${esc(r.best)}" class="lnk2">${esc(r.best)}</b></span>`;
+    else verdict=`<span class="mv m3">${r.m3.k===1?'Melhor 3★':r.m3.k+'ª opção 3★'}</span><span class="mb">${esc(r.m3.why)}${r.best?` · melhor geral: <b data-mot="${esc(r.best)}" class="lnk2">${esc(r.best)}</b>`:''}</span>`;
+    return `<li class="${r.own?'':'no'}" style="--ec:${P.elCol(g,r.c)}"><img src="${img}" alt="" data-info="${r.c.id}" role="button" tabindex="0"><div><b>${esc(r.c.n)}</b>${r.own?' <span class="okc">✓ sua</span>':''}<div class="mvs">${verdict}</div>${r.src.length?`<em>fonte: ${r.src.join(' e ')}</em>`:''}</div></li>`};
+  let el=document.getElementById('motp');if(!el){el=document.createElement('div');el.id='motp';el.className='pmodal';document.body.appendChild(el)}
+  el.innerHTML=`<div class="pm-box mo" role="dialog" aria-modal="true" aria-label="${esc(name)}">
+    <header class="mo-top"><img class="r${m.r}" src="/img/spb/${esc(m.i)}.webp" alt=""><div><span class="mo-k">${m.r}★ Motive · Identidade ${esc(idn)}</span><h3>${esc(name)}</h3>${m.st&&m.st.length?`<span class="mo-st">${m.st.map(s=>`${esc(s[0])} ${nf(s[1])}`).join(' · ')}</span>`:''}</div><button class="pm-ic" data-moclose title="Fechar (Esc)">✕</button></header>
+    <div class="mo-body">
+      <section><h4>${esc(m.en||'Efeito')}</h4><p>${eff(m.p)}</p>${m.p5&&JSON.stringify(m.p5)!==JSON.stringify(m.p)?`<p class="mut small">No Attunement 5: ${eff(m.p5)}</p>`:''}
+      <p class="note">A passiva só ativa em personagens ${esc(idn)}. Em outras Identidades, ele dá só HP e ATK.</p></section>
+      <section><h4>Quem usa</h4>${used.length?`<ul class="mo-u">${used.map(card).join('')}</ul>`:'<p class="mut">Nenhuma build recomenda esse Motive.</p>'}</section>
+      ${other.length?`<section><h4>Também ativa em (${esc(idn)}), mas não é recomendado</h4><div class="mo-o">${other.map(r=>`<span class="tg ${r.own?'who':''}" data-info="${r.c.id}" role="button" tabindex="0">${esc(r.c.n)}${r.best?` · usa ${esc(r.best)}`:''}</span>`).join('')}</div></section>`:''}
+    </div></div>`;
+  el.hidden=false;el.querySelector('[data-moclose]').focus();
+}
+window.openMotive=openMotive;
+const closeMot=()=>{const el=document.getElementById('motp');if(el)el.hidden=true};
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-moclose]')||e.target.id==='motp'){closeMot();return}
+  const mo=e.target.closest('[data-mot]');if(mo){e.preventDefault();e.stopPropagation();openMotive(mo.dataset.mot);return}
+  if(e.target.closest('#motp [data-info]'))closeMot();
+},true);
+document.addEventListener('keydown',e=>{const el=document.getElementById('motp');if(!el||el.hidden)return;if(e.key==='Escape'){e.stopPropagation();closeMot()}else if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-mot]')){e.preventDefault();openMotive(e.target.dataset.mot)}},true);
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-mot]')){e.preventDefault();openMotive(e.target.dataset.mot)}});
+
 })();
