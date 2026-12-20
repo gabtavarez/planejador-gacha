@@ -642,3 +642,46 @@ h2.sec{font-size:19px;margin:24px 0 8px}
 .side .mats{grid-template-columns:1fr}
 .side .mat .mi{width:24px;height:24px;border-radius:5px}
 .mat .inv input{width:84px}
+
+/* ===== Planejador: editor em modal com abas (estilo Seelie) ===== */
+.plan{display:block}
+.pmodal{position:fixed;inset:0;z-index:60;display:grid;place-items:start center;padding:6vh 16px 16px;background:rgb(8 9 14/.62);backdrop-filter:blur(2px);overflow:auto;max-height:none;border:0;border-radius:0;top:0}
+.pm-box{width:min(640px,100%);background:var(--card);border:1px solid var(--line2);border-radius:14px;box-shadow:0 24px 60px rgb(0 0 0/.45);overflow:hidden}
+.pm-top{display:flex;align-items:center;gap:12px;padding:12px 14px;background:linear-gradient(100deg,color-mix(in oklab,var(--ec) 30%,var(--card2)),var(--card2) 70%);border-bottom:1px solid var(--line)}
+.pm-top .pic{width:44px;height:44px;border-radius:50%;flex:none}
+.pm-tt{flex:1;min-width:0}.pm-tt h3{font-size:19px;line-height:1.1}.pm-tt span{font-size:12px;color:var(--mut)}
+.pm-pre{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.pm-pre button{min-height:30px;padding:0 9px;border:0;background:var(--card);font-size:12px;font-weight:600;color:var(--ink)}
+.pm-pre button+button{border-left:1px solid var(--line)}
+.pm-pre button:hover{background:color-mix(in oklab,var(--acc) 22%,var(--card))}
+.pm-ic{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;flex:none;display:grid;place-items:center;padding:0}
+.pm-ic:hover{border-color:var(--acc)}
+.pm-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;padding:10px 14px 0}
+.pm-tabs button{min-height:36px;border-radius:8px;border:1px solid transparent;background:none;color:var(--mut);font-weight:700;font-size:13px}
+.pm-tabs button:hover{color:var(--ink)}
+.pm-tabs button[aria-selected=true]{color:var(--ink);border-color:var(--acc);background:color-mix(in oklab,var(--acc) 12%,var(--card))}
+.pm-body{padding:8px 14px 12px;min-height:150px}
+.pm-hd2{display:grid;grid-template-columns:1fr 40px 1fr;text-align:center;font-size:11.5px;color:var(--mut);margin:6px 0 2px;padding-left:120px}
+.pm-row{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.pm-row .elab{font-size:13.5px;font-weight:600}
+.pm-ct{display:grid;grid-template-columns:1fr 40px 1fr;align-items:center;justify-items:center;gap:4px}
+.pm-ct .pdone{font-size:18px;color:var(--acc-ink);min-width:36px;min-height:34px}
+.pm-ct i{font-style:normal;color:var(--mut)}
+.pm-ct select{min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 8px}
+.pm-body .pst button,.pm-body .pst input{min-height:36px}.pm-body .pst button{min-width:34px}
+.pm-build .br{grid-template-columns:100px 1fr;font-size:13px;padding:6px 0}
+.pm-foot{border-top:1px solid var(--line);background:var(--card2);padding:10px 14px}
+.pm-fl{display:block;font-size:11.5px;color:var(--mut);margin-bottom:6px}
+.pm-cost{display:flex;flex-wrap:wrap;gap:6px}
+.pm-c{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 2px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:12.5px}
+.pm-c img{width:26px;height:26px;border-radius:50%;object-fit:contain;background:var(--card2)}
+.r5.pm-c img{background:#6d5420}.r4.pm-c img{background:#463170}.r3.pm-c img{background:#24486a}.r2.pm-c img{background:#2c5238}
+.pm-c.ok{box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--good) 60%,var(--line))}.pm-c.ok b{color:var(--good)}
+.pm-none{margin:0;font-size:13px;color:var(--good)}
+@media(max-width:560px){
+ .pmodal{padding:0;place-items:end stretch}
+ .pm-box{width:100%;border-radius:14px 14px 0 0;max-height:92vh;overflow:auto}
+ .pm-pre{display:none}
+ .pm-row{grid-template-columns:1fr}.pm-hd2{padding-left:0}
+}
+.pm-top .pic .elb{display:none}.pm-top .pic img{object-position:50% 12%}

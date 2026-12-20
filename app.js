@@ -197,7 +197,7 @@ function modal(html,ctx){
   m.querySelector('.mc').innerHTML=html;m.hidden=false;document.body.style.overflow='hidden';m.querySelector('.mx').focus();
 }
 function closeModal(){const m=document.getElementById('modal');if(m){m.hidden=true;document.body.style.overflow=''}modalCtx=null}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-info],[data-otog]')){e.preventDefault();e.target.click()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(planOpen){planOpen=false;render();return}closeModal()}if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-info],[data-otog]')){e.preventDefault();e.target.click()}});
 
 /* ---------- Atualizar, exportar, importar ---------- */
 function refreshData(){sessionStorage.setItem('pg-bust',String(Date.now()));location.reload()}
@@ -395,24 +395,33 @@ function tasks(g,plan){
   return out;
 }
 const numIn=(id,v,max,lab)=>`<input type="number" inputmode="numeric" id="${id}" min="1" max="${max}" value="${v}" aria-label="${esc(lab)}">`;
+let ptab='lv',planOpen=false;
 function editor(g,c,e){
   const L=g.bl,b=g.b[c.n];
   const stp=(id,v,max,lab)=>`<span class="pst"><button type="button" data-pstep="${id}" data-d="-1" aria-label="${esc(lab)}: diminuir">−</button>${numIn(id,v,max,lab)}<button type="button" data-pstep="${id}" data-d="1" aria-label="${esc(lab)}: aumentar">+</button></span>`;
-  const r=(lab,kc,kt,vc,vt,max)=>`<div class="er2"><span class="elab">${esc(lab)}</span><div class="erc">${stp(kc,vc,max,lab+' atual')}<button type="button" class="pdone" data-pdone="${kc}|${kt}" title="Cheguei na meta" aria-label="${esc(lab)}: atual igual à meta" ${vc>=vt?'disabled':''}>✓</button>${stp(kt,vt,max,lab+' meta')}</div></div>`;
+  const r=(lab,kc,kt,vc,vt,max)=>`<div class="pm-row"><span class="elab">${esc(lab)}</span><div class="pm-ct">${stp(kc,vc,max,lab+' atual')}<button type="button" class="pdone" data-pdone="${kc}|${kt}" title="Cheguei na meta" aria-label="${esc(lab)}: atual igual à meta" ${vc>=vt?'disabled':''}>»</button>${stp(kt,vt,max,lab+' meta')}</div></div>`;
   const coreSel=(id,v,lab)=>`<select id="${id}" aria-label="${lab}">${L.core[1].map((x,i)=>`<option value="${i}" ${v===i?'selected':''}>${x}</option>`).join('')}</select>`;
-  return `<div class="eh">${pic(g,c,elCol(g,c))}<div><h3>${esc(c.n)}</h3><div class="mut">${pct(g,e)}% da meta</div></div></div>
-  <div class="eact"><button data-pfin="${c.id}" class="pri">Tudo no meta</button><button data-preall="rec">Recomendado em todos</button><button data-rm="${c.id}" class="ghost" title="Tirar do plano">Tirar</button></div>
-  <div class="lbl">Meta rápida</div>
-  <div class="pres">${PRESETS.map(([k,v])=>`<button data-pre="${k}">${v}</button>`).join('')}</div>
-  <div class="ehead2"><span>Atual</span><span>Meta</span></div>
-  ${r('Nível','p-c-lv','p-t-lv',e.c.lv,e.t.lv,L.lvmax)}
-  ${r(L.wl,'p-c-wp','p-t-wp',e.c.wp,e.t.wp,L.wmax)}
-  ${skillOrder(g,c).map(k=>r(skName(g,k),'p-c-s-'+k,'p-t-s-'+k,e.c.s[k]||1,e.t.s[k]||1,L.smax)).join('')}
-  ${L.core?`<div class="er"><span>${L.core[0]}</span>${coreSel('p-c-core',e.c.core,'Core atual')}<i>→</i>${coreSel('p-t-core',e.t.core,'Core meta')}</div>`:''}
-  <p class="mut small">Skills listadas na ordem de prioridade da build.</p>
-  ${(()=>{const r=costFor(g,c,e);if(!r)return '';if(r.miss)return '<p class="mut small">Sem dados de custo pra esse personagem ainda.</p>';return `<div class="lbl" style="margin-top:12px">Custo até a meta</div>${matList(g,r.m,null,false)}${r.wmiss?`<p class="mut small">Custo da arma não incluído (Motive não encontrado no banco).</p>`:''}`})()}
-  ${b?`<details class="ebuild"><summary>Build recomendada</summary>${buildBody(g,c.n,b,true)}</details>`:'<p class="mut small">Sem build publicada ainda.</p>'}
-  `;
+  const head=`<div class="pm-hd2"><span>Atual</span><span></span><span>Meta</span></div>`;
+  const tabs=[['lv','Nível'],['sk','Skills'],['wp',L.wl],...(b?[['build','Build']]:[])];
+  if(!tabs.some(x=>x[0]===ptab))ptab='lv';
+  const cost=(()=>{const rr=costFor(g,c,e);if(!rr)return '';if(rr.miss)return '<p class="mut small">Sem dados de custo pra esse personagem ainda.</p>';
+    const d=DB(g),ids=Object.keys(rr.m).sort((x,y)=>(x==='1'?-1:y==='1'?1:(d.mat[y]?.[1]||0)-(d.mat[x]?.[1]||0)));
+    if(!ids.length)return '<p class="pm-none">Nada a gastar: já está na meta.</p>';
+    const inv=(st.inv||{})[g.id]||{};
+    return `<div class="pm-cost">${ids.map(id=>{const m=d.mat[id]||[id,1],h=inv[id]||0,ok=h>=rr.m[id];return `<span class="pm-c r${m[1]} ${ok?'ok':''}" title="${esc(m[0])}: precisa ${nf(rr.m[id])}${h?', tem '+nf(h):''}">${d.icons[id]?`<img src="${d.icons[id]}" alt="">`:''}<b>${nf(rr.m[id])}</b></span>`}).join('')}</div>`})();
+  return `<div class="pm-box" role="dialog" aria-modal="true" aria-label="Metas de ${esc(c.n)}">
+  <header class="pm-top" style="--ec:${elCol(g,c)}">${pic(g,c,elCol(g,c))}<div class="pm-tt"><h3>${esc(c.n)}</h3><span>${pct(g,e)}% da meta</span></div>
+    <div class="pm-pre">${PRESETS.map(([k,v])=>`<button data-pre="${k}" title="Meta ${esc(v)}">${v}</button>`).join('')}</div>
+    <button class="pm-ic" data-pfin="${c.id}" title="Tudo no meta (concluído)">✓</button><button class="pm-ic" data-rm="${c.id}" title="Tirar do plano">🗑</button><button class="pm-ic" data-pclose title="Fechar (Esc)">✕</button></header>
+  <nav class="pm-tabs" role="tablist">${tabs.map(([k,v])=>`<button role="tab" data-ptab="${k}" aria-selected="${k===ptab}">${esc(v)}</button>`).join('')}</nav>
+  <div class="pm-body">
+    <section data-pp="lv" ${ptab==='lv'?'':'hidden'}>${head}${r('Nível','p-c-lv','p-t-lv',e.c.lv,e.t.lv,L.lvmax)}${L.core?`<div class="pm-row"><span class="elab">${L.core[0]}</span><div class="pm-ct">${coreSel('p-c-core',e.c.core,'Core atual')}<i>»</i>${coreSel('p-t-core',e.t.core,'Core meta')}</div></div>`:''}</section>
+    <section data-pp="sk" ${ptab==='sk'?'':'hidden'}>${head}${skillOrder(g,c).map(k=>r(skName(g,k),'p-c-s-'+k,'p-t-s-'+k,e.c.s[k]||1,e.t.s[k]||1,L.smax)).join('')}<p class="mut small">Na ordem de prioridade da build.</p></section>
+    <section data-pp="wp" ${ptab==='wp'?'':'hidden'}>${head}${r(L.wl,'p-c-wp','p-t-wp',e.c.wp,e.t.wp,L.wmax)}</section>
+    ${b?`<section data-pp="build" ${ptab==='build'?'':'hidden'} class="pm-build">${buildBody(g,c.n,b,true)}</section>`:''}
+  </div>
+  <footer class="pm-foot"><span class="pm-fl">Custo até a meta</span>${cost}</footer>
+  </div>`;
 }
 function viewPlano(g){
   const plan=planOf(g),ids=planIds(g,plan);
@@ -422,11 +431,11 @@ function viewPlano(g){
   const sel=selPlan&&g.chars.find(c=>c.id===selPlan);
   const tk=tasks(g,plan);
   return `<div class="plan">
-  <aside class="side">${sel?editor(g,sel,plan[selPlan]):'<p class="mut">Adicione um personagem pra definir metas.</p>'}</aside>
+  ${sel&&planOpen?`<div class="pmodal side" data-pbg>${editor(g,sel,plan[selPlan])}</div>`:''}
   <div class="pmain">
     <div class="tools"><select id="padd" aria-label="Adicionar personagem"><option value="">+ Adicionar personagem da conta</option>${cand.map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('')}</select>
-    <span class="mut">Defina o nível atual e a meta de cada um na barra lateral.</span></div>
-    <div class="pcards">${ids.map(id=>{const c=g.chars.find(x=>x.id===id);if(!c)return '';const e=plan[id],p=pct(g,e);return `<button class="pcard" data-sel="${id}" aria-pressed="${id===selPlan}" style="--ec:${elCol(g,c)}">
+    <button type="button" data-preall="rec">Meta recomendada em todos</button><span class="mut">Clique num personagem pra editar nível, skills e Motive.</span></div>
+    <div class="pcards">${ids.map(id=>{const c=g.chars.find(x=>x.id===id);if(!c)return '';const e=plan[id],p=pct(g,e);return `<button class="pcard" data-sel="${id}" aria-pressed="false" style="--ec:${elCol(g,c)}">
       ${pic(g,c,elCol(g,c))}<div class="pi"><div class="pt"><b>${esc(c.n)}</b><span class="pp">${p}%</span></div>
       ${dims(g,e).map(([l,a,t])=>`<div class="bar2"><span>${esc(l)}</span><div class="trk"><i style="width:${t?Math.min(100,100*Math.min(a,t)/t):100}%"></i></div><em>${l===g.bl.core?.[0]?g.bl.core[1][a]+'/'+g.bl.core[1][t]:a+'/'+t}</em></div>`).join('')}</div></button>`}).join('')}</div>
     ${g.id==='sp'&&DB(g)?viewScan(g):''}
@@ -448,7 +457,7 @@ function bindPlano(g){
   const sd=document.getElementById('sdrop');if(sd){sd.addEventListener('dragover',ev=>{ev.preventDefault();sd.classList.add('hov')});sd.addEventListener('dragleave',()=>sd.classList.remove('hov'));sd.addEventListener('drop',ev=>{ev.preventDefault();scanFiles([...ev.dataTransfer.files].filter(f=>f.type.startsWith('image/')))})}
   document.querySelectorAll('[data-son],[data-sid],[data-sq]').forEach(el=>el.addEventListener('change',ev=>{const t=ev.target;if(t.dataset.son!=null)SCAN.res[t.dataset.son].on=t.checked;if(t.dataset.sid!=null){const r=SCAN.res[t.dataset.sid];r.id=t.value||null;r.on=!!r.id}if(t.dataset.sq!=null)SCAN.res[t.dataset.sq].qty=Math.max(0,parseInt(t.value,10)||0);render()}));
   document.querySelectorAll('[data-inv]').forEach(inp=>inp.addEventListener('change',ev=>{st.inv[g.id][ev.target.dataset.inv]=Math.max(0,parseInt(ev.target.value,10)||0);save();const id=ev.target.dataset.inv;render();const n=document.querySelector(`[data-inv="${id}"]`);if(n)n.focus()}));const plan=planOf(g);const e=selPlan&&plan[selPlan];
-  const add=document.getElementById('padd');if(add)add.addEventListener('change',ev=>{const id=ev.target.value;if(!id)return;const c=g.chars.find(x=>x.id===id);plan[id]={c:blank(g),t:makePreset(g,c,'rec')};selPlan=id;save();render();const sd=document.querySelector('.side');if(sd)sd.scrollIntoView({block:'nearest',behavior:'smooth'})});
+  const add=document.getElementById('padd');if(add)add.addEventListener('change',ev=>{const id=ev.target.value;if(!id)return;const c=g.chars.find(x=>x.id===id);plan[id]={c:blank(g),t:makePreset(g,c,'rec')};selPlan=id;planOpen=true;ptab='lv';save();render()});
   if(!e)return;
   const setPlan=(id,val,focusSel)=>{
     const el=document.getElementById(id);const max=el&&+el.max||999;const v=Math.max(0,Math.min(max,val));
@@ -493,10 +502,12 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-sapply]')){const g=gameById(st.game);st.inv=st.inv||{};st.inv[g.id]=st.inv[g.id]||{};const best={};for(const r of SCAN.res)if(r.on&&r.id)best[r.id]=Math.max(best[r.id]||0,r.qty);Object.assign(st.inv[g.id],best);save();SCAN.res=[];SCAN.msg=Object.keys(best).length+' materiais atualizados no inventário.';render();return}
   if(e.target.closest('[data-sclear]')){SCAN.res=[];SCAN.msg='';render();return}
   if(e.target.closest('[data-more]')){ilim+=200;render();return}
-  const sp=e.target.closest('[data-sel]');if(sp){selPlan=sp.dataset.sel;render();document.querySelector('.side')?.scrollIntoView({block:'nearest'});return}
+  const sp=e.target.closest('[data-sel]');if(sp){selPlan=sp.dataset.sel;planOpen=true;render();document.querySelector('.pm-box [data-ptab][aria-selected=true]')?.focus();return}
+  const pt=e.target.closest('[data-ptab]');if(pt){ptab=pt.dataset.ptab;document.querySelectorAll('[data-ptab]').forEach(x=>x.setAttribute('aria-selected',x===pt));document.querySelectorAll('[data-pp]').forEach(x=>x.hidden=x.dataset.pp!==ptab);return}
+  if(e.target.closest('[data-pclose]')||e.target.matches('[data-pbg]')){planOpen=false;render();return}
   const pr=e.target.closest('[data-pre]');if(pr){const g=gameById(st.game),c=g.chars.find(x=>x.id===selPlan);planOf(g)[selPlan].t=makePreset(g,c,pr.dataset.pre);save();render();return}
   const pa=e.target.closest('[data-preall]');if(pa){const g=gameById(st.game),plan=planOf(g);for(const id in plan){const c=g.chars.find(x=>x.id===id);plan[id].t=makePreset(g,c,pa.dataset.preall)}save();render();return}
-  const rm=e.target.closest('[data-rm]');if(rm){const g=gameById(st.game);delete planOf(g)[rm.dataset.rm];selPlan=null;save();render();return}
+  const rm=e.target.closest('[data-rm]');if(rm){const g=gameById(st.game);delete planOf(g)[rm.dataset.rm];selPlan=null;planOpen=false;save();render();return}
   const fe=e.target.closest('[data-fel]');if(fe){fel=fe.dataset.fel;render();return}
   const fr=e.target.closest('[data-frole]');if(fr){frole=fr.dataset.frole;render();return}
   const ag=e.target.closest('.ag');if(ag){const g=gameById(st.game);const id=ag.dataset.id;const a=st.own[g.id];const i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);save();ag.setAttribute('aria-pressed',i<0);const m=document.querySelector('main .mut:not(.nm)');render();return}
