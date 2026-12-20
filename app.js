@@ -19,14 +19,21 @@ function setAcc(){const g=gameById(st.game);document.documentElement.style.setPr
 const lead3=g=>{const t=g.teams.find(t=>t.now)||g.teams[0];return t.m.map(n=>byName(g,n)).filter(Boolean).slice(0,3)};
 const emb=g=>`<span class="emb" style="--c:${g.acc}" aria-hidden="true">${esc(g.mono)}</span>`;
 const imgOf=(g,c)=>c&&ICON[g.id]&&ICON[g.id][c.id]?`<img src="${ICON[g.id][c.id]}" alt="">`:'';
-const TABS=g=>[['conta','Minha conta'],...(g.id==='sp'?[['meu','Meu plano']]:[]),['plano','Planejador'],...(g.id==='sp'?[['inv','Inventário']]:[]),['builds','Builds'],...(window.GDB&&GDB[g.id]?[['itens','Itens']]:[]),['ascensao','Guia de ascensão'],['pulls','Pulls'],['times','Times'],...(g.id==='sp'?[['tier','Tier list'],['banco','Banco']]:[])];
+const TABS=g=>[['conta','Minha conta'],...(g.id==='sp'?[['meu','Meu plano']]:[]),['plano','Planejador'],...(g.id==='sp'?[['inv','Inventário']]:[]),['builds','Builds'],...(window.GDB&&GDB[g.id]&&g.id!=='sp'?[['itens','Itens']]:[]),['ascensao','Guia de ascensão'],['pulls','Pulls'],['times','Times'],...(g.id==='sp'?[['banco','Banco']]:[])];
+const NAVG=[['Conta',['conta','meu','inv']],['Planejar',['plano','pulls','ascensao']],['Consultar',['builds','times','banco','itens']]];
+const SVG=p=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const NICO={conta:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',meu:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/>',plano:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',inv:'<path d="M3.5 8 12 3.5 20.5 8v8L12 20.5 3.5 16Z"/><path d="M3.5 8 12 12.5 20.5 8M12 12.5v8"/>',builds:'<path d="M14.5 4.5 19.5 9.5 9 20H4v-5Z"/><path d="m12.5 6.5 5 5"/>',itens:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',ascensao:'<path d="M4 20h5v-5h5v-5h6"/><path d="m16 6 4 4-4 0"/>',pulls:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.8 6.7 19.4l1.2-6L3.4 9.3l6-.7Z"/>',times:'<circle cx="8" cy="9" r="3"/><circle cx="16.5" cy="9" r="3"/><path d="M2.5 20c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5M11.5 18.5c.9-2.3 2.7-3.5 5-3.5 2.5 0 4.4 1.7 5 5"/>',banco:'<path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3Z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',all:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>'};
+let railMin=(()=>{try{return localStorage.getItem('pg-rail')==='min'}catch(e){return false}})();
+const GINI={zzz:'ZZZ',wuwa:'WW',sp:'SP'};
 function rail(g){
-  return `<aside class="rail"><div class="brand">Planejador<small>Contas gacha</small></div>
-  <button class="srch-btn" data-search type="button" aria-label="Buscar (Ctrl+K)"><span>⌕ Buscar</span><kbd>Ctrl K</kbd></button>
+  const tabs=g?TABS(g):[],has=k=>tabs.some(t=>t[0]===k),lab=k=>(tabs.find(t=>t[0]===k)||[])[1];
+  return `<aside class="rail ${railMin?'min':''}"><div class="rtop"><div class="brand">${railMin?'<span class="mono">P</span>':'Planejador<small>Contas gacha</small>'}</div>
+  <button class="rtog" data-railtog type="button" aria-label="${railMin?'Abrir barra lateral':'Recolher barra lateral'}" title="${railMin?'Abrir barra lateral':'Recolher barra lateral'}" aria-expanded="${!railMin}">${SVG(railMin?'<path d="m9 6 6 6-6 6"/>':'<path d="m15 6-6 6 6 6"/>')}</button></div>
+  <button class="srch-btn" data-search type="button" aria-label="Buscar (Ctrl+K)" title="Buscar (Ctrl+K)">${SVG(NICO.search)}<span class="rl">Buscar</span><kbd>Ctrl K</kbd></button>
   <nav class="rgroup" aria-label="Jogos"><span>Jogos</span>
-  <button class="gbtn" data-g="all" aria-current="${!g}" style="--c:var(--line2)">Visão geral<em></em></button>
-  ${G.games.map(x=>`<button class="gbtn" data-g="${x.id}" aria-current="${!!g&&x.id===g.id}" style="--c:${accOf(x)}">${esc(x.name)}<em>${st.own[x.id].length}</em></button>`).join('')}</nav>
-  ${g?`<nav class="nav rgroup" role="tablist" aria-label="Seções"><span>${esc(g.short)}</span>${TABS(g).map(([k,v])=>`<button role="tab" data-t="${k}" aria-selected="${st.tab===k}">${v}</button>`).join('')}</nav>`:''}
+  <button class="gbtn" data-g="all" aria-current="${!g}" style="--c:var(--line2)" title="Visão geral"><i class="gi">${SVG(NICO.all)}</i><span class="rl">Visão geral</span><em></em></button>
+  ${G.games.map(x=>`<button class="gbtn" data-g="${x.id}" aria-current="${!!g&&x.id===g.id}" style="--c:${accOf(x)}" title="${esc(x.name)}"><i class="gi gt">${GINI[x.id]||esc(x.short||x.name).slice(0,2)}</i><span class="rl">${esc(x.name)}</span><em>${st.own[x.id].length}</em></button>`).join('')}</nav>
+  ${g?NAVG.map(([gn,ks])=>{const L=ks.filter(has);return L.length?`<nav class="nav rgroup" role="tablist" aria-label="${gn}"><span>${gn}</span>${L.map(k=>`<button role="tab" data-t="${k}" aria-selected="${st.tab===k}" title="${esc(lab(k))}">${SVG(NICO[k]||NICO.itens)}<span class="rl">${esc(lab(k))}</span></button>`).join('')}</nav>`:''}).join(''):''}
   <div class="rfoot"><p>Dados de ${fmtDate(G.meta.updated)}. Atualizam sozinhos todo dia.</p><p>Fontes: Prydwen, SilverPalaceBuild, nanoka.cc, SP Everness.</p><p><button class="lnk" data-export>Exportar</button> · <button class="lnk" data-import>Importar</button></p></div></aside>`;
 }
 function pageHead(g){
@@ -39,7 +46,7 @@ function pageHead(g){
 }
 function shell(g,inner){
   const tab=TABS(g).find(x=>x[0]===st.tab)||TABS(g)[0];
-  return `<div class="app">${rail(g)}<main class="page">${pageHead(g)}<h2 class="tt">${esc(tab[1])}</h2>${inner}</main></div>`;
+  return `<div class="app ${railMin?'rmin':''}">${rail(g)}<main class="page">${pageHead(g)}<h2 class="tt">${esc(tab[1])}</h2>${inner}</main></div>`;
 }
 function teamStatus(g,t){const miss=t.m.filter(n=>!hasName(g,n));return miss}
 function teamCard(g,t){
@@ -166,6 +173,7 @@ function viewTimes(g){
   }else if(timesTab==='futuro'){
     body=`<h2 class="sec">Falta 1 personagem</h2><p class="mut">Ordenados pelo tier do time. Quem está no banner aparece marcado.</p>${near.length?`<div class="tlist">${near.map(r=>teamRow(g,r)).join('')}</div>`:'<p class="mut">Nenhum.</p>'}
     <h2 class="sec">Falta 2 personagens</h2>${far.length?`<div class="tlist">${far.slice(0,8).map(r=>teamRow(g,r)).join('')}</div>`:'<p class="mut">Nenhum.</p>'}`;
+  }else if(g.id==='sp'&&window.spTierView){body=window.spTierView(g)+(res.length?`<h2 class="sec">Times por tier</h2>${[...new Set(res.map(r=>r.t.tier))].map(t=>`<h3 class="tsub">${esc(t)}</h3><div class="tlist">${res.filter(r=>r.t.tier===t).map(r=>teamRow(g,r)).join('')}</div>`).join('')}`:'')
   }else{
     const tiers=[...new Set(res.map(r=>r.t.tier))];
     body=`${tl.teams&&tl.teams.length?'':`<p class="lead">O Prydwen não tem tier list de times pro ${esc(g.short)}. Os times abaixo usam o tier do DPS na tier list de personagens.</p>`}
@@ -471,7 +479,7 @@ function viewPlano(g){
   </div></div>`;
 }
 function bindItens(g){
-  if(!g||st.tab!=='itens')return;
+  if(!g||(st.tab!=='itens'&&!(st.tab==='banco'&&document.getElementById('iq'))))return;
   const i=document.getElementById('iq');if(i)i.addEventListener('input',e=>{iq=e.target.value.trim().toLowerCase();ilim=120;const p=e.target.selectionStart;render();const n=document.getElementById('iq');n.focus();n.setSelectionRange(p,p)});
   const s=document.getElementById('ity');if(s)s.addEventListener('change',e=>{ity=e.target.value;ilim=120;render()});
 }
@@ -507,7 +515,9 @@ function bindPlano(g){
 }
 
 function render(){
-  setAcc();const app=document.getElementById('app');const g=gameById(st.game);document.documentElement.dataset.g=g?g.id:'all';
+  setAcc();const app=document.getElementById('app');const g=gameById(st.game);
+  if(g&&g.id==='sp'&&st.tab==='tier'){st.tab='times';timesTab='tier'}
+  if(g&&g.id==='sp'&&st.tab==='itens'){st.tab='banco';window.spBancoTab&&spBancoTab('all')}document.documentElement.dataset.game=g?g.id:'all';
   if(!g){app.innerHTML=viewAll();return}
   app.innerHTML=shell(g,({conta:viewConta,plano:viewPlano,builds:viewBuilds,itens:viewItens,ascensao:viewAsc,pulls:viewPulls,times:viewTimes,tier:g=>window.spTierView?window.spTierView(g):'',banco:g=>window.spBancoView?window.spBancoView(g):'',meu:g=>window.spPlanView?window.spPlanView(g):'',inv:g=>window.spInvView?window.spInvView(g):''}[st.tab]||viewConta)(g));
   bindPlano(g);
@@ -528,6 +538,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-doimport]')){doImport();return}
   if(e.target.closest('[data-copyta]')){const ta=document.querySelector('.mc .ta');ta.select();navigator.clipboard?.writeText(ta.value).catch(()=>document.execCommand('copy'));e.target.textContent='Copiado';return}
   const gb=e.target.closest('[data-g]');if(gb){st.game=gb.dataset.g;if(st.game!=='all'&&!st.tab)st.tab='conta';q='';filt='all';fel='all';frar='all';sortBy='def';frole='all';save();render();window.scrollTo(0,0);return}
+  if(e.target.closest('[data-railtog]')){railMin=!railMin;try{localStorage.setItem('pg-rail',railMin?'min':'')}catch(_){}render();document.querySelector('[data-railtog]')?.focus();return}
   const tb=e.target.closest('[data-t]');if(tb){st.tab=tb.dataset.t;save();render();return}
   const fb=e.target.closest('[data-f]');if(fb){filt=fb.dataset.f;render();return}
   if(e.target.closest('[data-sapply]')){const g=gameById(st.game);st.inv=st.inv||{};st.inv[g.id]=st.inv[g.id]||{};const best={};for(const r of SCAN.res)if(r.on&&r.id)best[r.id]=Math.max(best[r.id]||0,r.qty);Object.assign(st.inv[g.id],best);save();SCAN.res=[];SCAN.msg=Object.keys(best).length+' materiais atualizados no inventário.';render();return}
@@ -553,5 +564,5 @@ function importScan(txt){let j;try{j=JSON.parse(txt)}catch(e){return false}if(!j
 document.addEventListener('paste',ev=>{const tx=ev.clipboardData?.getData('text');if(tx&&tx.includes('sp-scanner')&&importScan(tx)){ev.preventDefault();return}
   const g=gameById(st.game);if(!g||st.tab!=='plano'||!DB(g)||g.id!=='sp')return;const fs=[...(ev.clipboardData?.items||[])].filter(x=>x.type.startsWith('image/')).map(x=>x.getAsFile()).filter(Boolean);if(fs.length){ev.preventDefault();scanFiles(fs)}});
 render();
-window.PG={openFicha,goItems:(q)=>{iq=String(q||'').toLowerCase();ity='all';st.tab='itens';save();render()},CARDIMG,DB,nf,needs:g=>{const plan=planOf(g),tot={};for(const id of planIds(g,plan)){const c=g.chars.find(x=>x.id===id);const r=costFor(g,c,plan[id]);if(r&&!r.miss)addC(tot,Object.entries(r.m))}return tot},esc,elCol,elIco,ICON,TORD,ctier,teamPool,teamRow,resolve,owned,save,render,gameById,skName,loadKits:window.loadKits,closeModal,st:()=>st};
+window.PG={openFicha,goItems:(q)=>{iq=String(q||'').toLowerCase();ity='all';if(st.game==='sp'){st.tab='banco';window.spBancoTab&&spBancoTab('all')}else st.tab='itens';save();render()},viewItens:g=>viewItens(g),CARDIMG,DB,nf,needs:g=>{const plan=planOf(g),tot={};for(const id of planIds(g,plan)){const c=g.chars.find(x=>x.id===id);const r=costFor(g,c,plan[id]);if(r&&!r.miss)addC(tot,Object.entries(r.m))}return tot},esc,elCol,elIco,ICON,TORD,ctier,teamPool,teamRow,resolve,owned,save,render,gameById,skName,loadKits:window.loadKits,closeModal,st:()=>st};
 }

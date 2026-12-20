@@ -80,9 +80,10 @@ function catalysts(){
 }
 function bancoView(g){
   ensure();
-  const tabs=[['cat','Catalisadores'],['mot','Motivos'],['imp','Implements'],['ep','Epifanias']];
+  const tabs=[['cat','Catalisadores'],['mot','Motivos'],['imp','Implements'],['ep','Epifanias'],['all','Todos os itens']];
   const q=norm(bq);let body='';
-  if(bk==='cat'){
+  if(bk==='all'){body=P.viewItens?P.viewItens(g):''}
+  else if(bk==='cat'){
     const L=catalysts().filter(c=>!q||norm(c.n+' '+c.d+' '+c.who.join(' ')).includes(q));
     body=`<p class="mut">Catalisadores vão no Reator e disparam ao usar o Tactical Assault. Os que formam par aparecem ligados. Os números do jogo aparecem como X porque a base não traz os valores.</p>
     <div class="bk-list">${L.map(c=>`<article class="bk-c">${c.img?`<img src="${esc(c.img)}" alt="" loading="lazy">`:'<span class="bk-ph"></span>'}<div><h3>${esc(c.n)}</h3><p>${esc(c.d).replace(/\n/g,'<br>')}</p>
@@ -103,9 +104,9 @@ function bancoView(g){
   }
   return `<p class="lead">Catálogo do jogo pra consulta rápida. Também dá pra achar qualquer coisa com Ctrl+K.</p>
   <div class="bk-top"><div class="seg" role="tablist">${tabs.map(([k,v])=>`<button role="tab" data-bk="${k}" aria-pressed="${bk===k}">${v}</button>`).join('')}</div>
-  <input type="search" data-bq placeholder="Filtrar nesta lista" value="${esc(bq)}" aria-label="Filtrar"></div>${body}`;
+  ${bk==='all'?'':`<input type="search" data-bq placeholder="Filtrar nesta lista" value="${esc(bq)}" aria-label="Filtrar">`}</div>${body}`;
 }
-window.spBancoView=bancoView;
+window.spBancoView=bancoView;window.spBancoTab=k=>{bk=k};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(b){bk=b.dataset.bk;bq='';rerender();return}const r=e.target.closest('[data-brar]');if(r){brar=r.dataset.brar;rerender()}});
 document.addEventListener('input',e=>{if(e.target.matches('[data-bq]')){bq=e.target.value;const pos=e.target.selectionStart;rerender();const i=document.querySelector('[data-bq]');if(i){i.focus();i.setSelectionRange(pos,pos)}}});
 
