@@ -172,10 +172,10 @@ function plan(g){
     ord.forEach((k,i)=>{if(c.lock[k])return;const cur=c.s[k]||1,goal=goals[i]||0;if(cur>=goal)return;
       const score=(goal-cur)*(4-i);if(!best||score>best.score)best={k,cur,goal,score,i}});
     if(!best)continue;
-    const pr=dps?48:Math.round(24+r.w*3);
+    const pr=dps?48:8;   // suporte: o nível da skill quase sempre só aumenta o dano dela; o buff costuma ser fixo
     push(pr,'Método',`${n}: ${SKN[best.k]} ${best.cur} → ${best.cur+1}`,
       `Ordem da build: ${ord.map((k,i)=>SKN[k]+(goals[i]?' (meta '+goals[i]+')':'')+(c.lock[k]?' (travada)':'')).join(' > ')}.`+
-      (dps?'':' Suporte: só a skill que dá o buff precisa subir; as outras podem esperar.')+
+      (dps?'':' Suporte: subir o nível costuma aumentar só o dano dela (confira na tela de Detalhes se o buff muda). Deixe pra depois das skills dos DPS e dos Motives.')+
       (Object.keys(c.lock).some(k=>c.lock[k])?' Skill travada espera o Avanço de Potencial Nv. 4 (Nível de Crise 4).':''),
       'sk-'+n,{t:'sk',n,k:best.k},costOf({t:'sk',n,k:best.k}));
   }
