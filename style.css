@@ -847,3 +847,14 @@ button.tg.add{cursor:pointer;color:var(--acc-ink)}button.tg.add:hover{background
 .spm-s1 .pk button{height:28px}
 .spm-s1 .pk{min-width:240px}
 .pcf .seg{display:flex}.pcf .seg button{flex:1;min-height:38px;font-size:13px}
+/* rota de farm: blocos grandes */
+.farm-m{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.fm{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
+.fm-i{position:relative;display:block;width:100%;aspect-ratio:1;border-radius:10px;overflow:hidden;background:linear-gradient(160deg,#3a3f4f,#262a36)}
+.fm.r5 .fm-i{background:linear-gradient(160deg,#a5782c,#5b4018)}.fm.r4 .fm-i{background:linear-gradient(160deg,#7a59c4,#3e2b6e)}
+.fm.r3 .fm-i{background:linear-gradient(160deg,#3f7db8,#1f3f62)}.fm.r2 .fm-i{background:linear-gradient(160deg,#4f8a5c,#284a30)}
+.fm-i img{position:absolute;inset:8% 8% 22%;width:84%;height:70%;object-fit:contain;filter:drop-shadow(0 3px 6px rgb(0 0 0/.35))}
+.fm-i b{position:absolute;left:0;right:0;bottom:0;padding:3px 0;background:rgb(10 10 16/.72);color:#fff;font:600 14px/1.2 Oswald,var(--ui);letter-spacing:.02em}
+.fm-n{font-size:12px;line-height:1.25;color:var(--ink);max-width:100%}
+@media(max-width:560px){.farm-m{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}.fm-n{font-size:11px}}
+.farm-l{grid-template-columns:repeat(auto-fill,minmax(min(100%,500px),1fr))}

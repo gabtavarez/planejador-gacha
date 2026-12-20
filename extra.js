@@ -124,7 +124,7 @@ window.spFarmView=function(g){
   return `<section class="farm">
   <p class="mut">O que falta pras metas do Planejador, agrupado por onde farmar. Comece pelo topo: é o grupo que mais destrava.${vit?` Vitalidade atual: <b>${nf(vit)}</b>/240.`:''}</p>
   <ol class="farm-l">${ozMiss?`<li><div class="farm-h"><b>Ounce</b><span>faltam ${nf(ozMiss)}</span></div></li>`:''}${G.map(([w,l],i)=>`<li${i===0?' class="top"':''}><div class="farm-h"><b>${esc(w)}</b><span>${l.length} ${l.length>1?'materiais':'material'}</span></div>
-    <div class="farm-m">${l.sort((a,b)=>(d.mat[b[0]]||[0,0])[1]-(d.mat[a[0]]||[0,0])[1]).map(([id,m,n])=>{const mm=d.mat[id]||[id,1];return `<span class="pm-c r${mm[1]}" title="${esc(mm[0])}: faltam ${nf(m)} de ${nf(n)}">${d.icons[id]?`<img src="${d.icons[id]}" alt="">`:''}<b>${nf(m)}</b><em>${esc(mm[0])}</em></span>`}).join('')}</div></li>`).join('')}</ol></section>`;
+    <div class="farm-m">${l.sort((a,b)=>(d.mat[b[0]]||[0,0])[1]-(d.mat[a[0]]||[0,0])[1]).map(([id,m,n])=>{const mm=d.mat[id]||[id,1];return `<div class="fm r${mm[1]}" title="${esc(mm[0])}: faltam ${nf(m)} de ${nf(n)}"><span class="fm-i">${d.icons[id]?`<img src="${d.icons[id]}" alt="" loading="lazy">`:''}<b>${nf(m)}</b></span><span class="fm-n">${esc(mm[0])}</span></div>`}).join('')}</div></li>`).join('')}</ol></section>`;
 };
 
 /* ---------------- 4) Montador de times ---------------- */
