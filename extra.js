@@ -27,7 +27,9 @@ window.spBannersView=function(g){
   const cur=bs.filter(b=>b.s<=now),next=bs.filter(b=>b.s>now);
   const chars=bs.filter(b=>b.type==='char');
   if(!pc.tgt||!chars.some(b=>b.name===pc.tgt))pc.tgt=(chars[0]||{}).name||'';
-  const card=b=>{const c=b.c?g.chars.find(x=>x.n===b.c):null,has=c&&P.owned(g,c.id),img=c?P.CARDIMG(g,c):'';const live=b.s<=now;
+  const nm=x=>String(x||'').toLowerCase().replace(/^the\s+/,'').replace(/\s+mystery$/,'').trim();
+  const hasMot=m=>{if(!m)return false;const k=nm(m);return Object.values((P.st().sp||{}).ch||{}).some(c=>c&&c.mot&&nm(c.mot)===k)};
+  const card=b=>{const c=b.c?g.chars.find(x=>x.n===b.c):null,has=c?P.owned(g,c.id):hasMot(b.m),img=c?P.CARDIMG(g,c):'';const live=b.s<=now;
     return `<article class="bn ${b.type}" style="--ec:${c?P.elCol(g,c):'var(--acc)'}">
       ${img?`<img src="${img}" alt="" loading="lazy">`:SBD&&SBD.mots&&SBD.mots[b.m]?`<img src="/img/spb/${esc(SBD.mots[b.m].i)}.webp" alt="" loading="lazy">`:`<span class="bn-m">?</span>`}
       <div class="bn-t"><span class="bn-k">${b.type==='char'?'Personagem':'Motive'}${has?' · <b class="okc">já tem</b>':''}</span><b>${esc(b.c||b.m)}</b><em>${esc(b.name)}</em></div>
