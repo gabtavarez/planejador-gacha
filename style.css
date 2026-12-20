@@ -1154,3 +1154,6 @@ button.ghost,.ghost{background:transparent;border:1px solid var(--line)}
 .impf-a.main{box-shadow:inset 0 0 0 1px var(--acc)}
 .impf-a i{color:var(--mut);font-style:normal}
 @media (max-width:560px){.impf-s{grid-template-columns:1fr}}
+.impf-n{display:flex;align-items:center;gap:8px}
+.impf-p{display:inline-flex;gap:2px;flex:none}
+.impf-p img{width:30px;height:30px;object-fit:contain;background:var(--card3);border-radius:6px}

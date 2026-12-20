@@ -115,7 +115,9 @@ document.addEventListener('input',e=>{if(e.target.matches('[data-bq]')){bq=e.tar
 /* ---------------- 3b) Onde farmar Implements ---------------- */
 // Pontua cada domínio pelos personagens da conta que usam um dos 2 sets dele.
 // Set principal da build vale 2, alternativo 1; quem está nos times vale 1,5x.
+const impPics=n=>{const su=(SBD&&SBD.suits||{})[n];return su?`<span class="impf-p">${Object.values(su.i||{}).slice(0,4).map(i=>`<img src="/img/spb/${esc(i)}.webp" alt="" loading="lazy">`).join('')}</span>`:''};
 window.spImpFarmView=function(g){
+  if(!SBD&&window.loadSB){loadSB().then(d=>{SBD=d||{};rerender()})}
   if(!IMPD){loadIMP().then(rerender);return '<p class="mut">Carregando domínios…</p>'}
   if(!SPBD&&window.loadSPB){loadSPB().then(d=>{SPBD=d||{};rerender()});return ''}
   const st=P.st(),sp=st.sp||{},ownIds=new Set((st.own||{}).sp||[]);
@@ -135,7 +137,7 @@ window.spImpFarmView=function(g){
   <p class="mut">Cada domínio dá 2 sets e custa ${IMPD.cost||30} de Vitalidade. A ordem considera quem você tem, se o set é o principal da build e se o personagem está nos seus times.</p>
   <ol class="impf-l">${rows.map((r,i)=>`<li class="impf-r${i===0&&r.score?' top':''}${r.score?'':' none'}">
     <div class="impf-h"><b>${esc(r.dm.pt)}</b><small>${esc(r.dm.n)}</small><span>${r.users.length?`${r.users.length} ${r.users.length>1?'personagens':'personagem'}`:'ninguém da conta'}</span></div>
-    <div class="impf-s">${r.dm.sets.map(x=>{const u=r.users.filter(y=>y.set===x);return `<div class="impf-set${u.length?'':' off'}"><span class="impf-n">${esc(x)}</span><span class="impf-u">${u.map(y=>`<span class="impf-a${y.main?' main':''}" title="${esc(y.c.n)}: ${y.main?'melhor set':'set alternativo'}${y.team?', no time':''}"><img src="${esc(ico(y.c))}" alt="" loading="lazy">${esc(y.c.n)}${y.main?'':' <i>alt.</i>'}</span>`).join('')||'<em>ninguém</em>'}</span></div>`}).join('')}</div></li>`).join('')}</ol>
+    <div class="impf-s">${r.dm.sets.map(x=>{const u=r.users.filter(y=>y.set===x);return `<div class="impf-set${u.length?'':' off'}"><span class="impf-n">${impPics(x)}<span>${esc(x)}</span></span><span class="impf-u">${u.map(y=>`<span class="impf-a${y.main?' main':''}" title="${esc(y.c.n)}: ${y.main?'melhor set':'set alternativo'}${y.team?', no time':''}"><img src="${esc(ico(y.c))}" alt="" loading="lazy">${esc(y.c.n)}${y.main?'':' <i>alt.</i>'}</span>`).join('')||'<em>ninguém</em>'}</span></div>`}).join('')}</div></li>`).join('')}</ol>
   <p class="note">Domínios: ${esc(IMPD.src)}. Sets recomendados: builds do SilverPalaceBuild.</p></section>`;
 };
 
