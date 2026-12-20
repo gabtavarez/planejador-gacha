@@ -409,7 +409,7 @@ window.spApplyScan=function(j){
   for(const n in (j.chars||{})){
     const v=j.chars[n],d=chOf(sp,n),c=g.chars.find(x=>x.n===n);
     if(c&&!P.owned(g,c.id))P.st().own.sp.push(c.id);
-    if(v.lv)d.lv=v.lv;if(v.cap)d.cap=v.cap;else if(v.lv&&d.cap<v.lv)d.cap=Math.ceil(v.lv/10)*10;
+    if(v.wp)d.wp=v.wp;if(v.lv)d.lv=v.lv;if(v.cap)d.cap=v.cap;else if(v.lv&&d.cap<v.lv)d.cap=Math.ceil(v.lv/10)*10;
     d.s=d.s||{};for(const k of ['bas','ski','ult','tac'])if(v.s&&v.s[k])d.s[k]=v.s[k];
     if(v.s&&v.s.pas!=null)d.pas=!!v.s.pas;
   }

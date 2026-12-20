@@ -6,7 +6,14 @@ SP Scanner - Silver Palace -> Planejador gacha
 2. Deixe o jogo em português, em tela cheia ou janela sem borda, no monitor principal.
    O leitor de texto usa o idioma pt-BR do Windows. Se o scanner avisar que o português não está
    disponível, instale em Configurações > Hora e idioma > Idioma e região > Português (Brasil).
-3. Conta: abra a tela de Reputação (ou o Combat Training, que mostra a Vitalidade) e aperte F7.
+3. NOVO - Nível de todos de uma vez (F6): abra a "Lista de Personagens" (Experimento Mental > um Projeto,
+   ou a lista ao montar o time: a grade com retratos e "Nv. X") e aperte F6. Na 1ª vez abre uma janela
+   pedindo pra você clicar no nome de cada retrato (uma vez só; ele guarda em sp_portraits.json).
+   Das próximas vezes é instantâneo.
+   CONTROLE VIRTUAL: o jogo ignora tecla e clique simulados, mas aceita controle de Xbox. O scanner cria um
+   controle virtual (driver ViGEmBus, o mesmo do DS4Windows/Steam; instala sozinho na 1ª vez) e usa ele pra
+   passar de personagem e de aba. Assim o F9 lê nível, Motive e Métodos de todos numa passada só.
+3b. Conta: abra a tela de Reputação (ou o Combat Training, que mostra a Vitalidade) e aperte F7.
    Ele lê Reputação, EXP, Nível de Crise, Vitalidade e Ounce do que estiver visível.
 4. Inventário: abra o Inventário (qualquer aba) e aperte F8. Se o jogo aceitar tecla/clique simulados, ele passa
    pelas abas e rola sozinho. Se ignorar (acontece), entra em MODO MANUAL: você rola o inventário e troca de

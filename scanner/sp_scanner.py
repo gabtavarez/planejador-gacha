@@ -1,6 +1,7 @@
 """SP Scanner - lê inventário e personagens do Silver Palace e gera JSON pro Planejador gacha.
 
 Uso: rode iniciar.bat, abra o jogo em tela cheia (ou janela sem borda) no monitor principal.
+  F6  = nível de todos (abra a Lista de Personagens: grade com retratos e 'Nv. X')
   F7  = ler conta (Reputação, Nível de Crise, Vitalidade, Ounce) na tela aberta
   F8  = escanear inventário (abra o Inventário em qualquer aba antes)
   F9  = escanear personagens (abra a tela do 1º personagem, aba Identidade)
@@ -12,7 +13,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 import mss
 from sp_parse import match_name, parse_methods, parse_account, unrotate
-import sp_chars
+import sp_chars, sp_grid, sp_pad
 from scipy import ndimage
 
 HERE = os.path.dirname(sys.executable) if getattr(sys, 'frozen', False) else os.path.dirname(os.path.abspath(__file__))
@@ -83,8 +84,13 @@ SC = {'Q': 0x10, 'E': 0x12, 'ESC': 0x01}
 VK = {'Q': 0x51, 'E': 0x45, 'ESC': 0x1B}
 KEY_METHOD = 'sc'
 FG_HWND = None
+PAD_MAP = {'E': 'RB', 'Q': 'LB', 'ESC': 'B'}
 def key(name, hold=0.12, method=None):
     method = method or KEY_METHOD
+    if method == 'pad' or method.startswith('pad:'):
+        pad = sp_pad.get_pad()
+        if pad: pad.press(method[4:] if method.startswith('pad:') else PAD_MAP.get(name, name), hold)
+        return
     sc, vk = SC[name], VK[name]
     if method == 'post' and FG_HWND:
         lp = 1 | (sc << 16)
@@ -433,6 +439,11 @@ def changed(a, b):
 def find_input_method(m):
     """Descobre como o jogo aceita a troca de aba. Retorna 'sc' | 'vk' | 'kbe' | 'click' | None."""
     global KEY_METHOD
+    if sp_pad.get_pad():
+        a0, _ = grab(); key('E', method='pad'); time.sleep(1.0); a1, _ = grab()
+        if changed(a0, a1):
+            key('Q', method='pad'); time.sleep(0.8)
+            KEY_METHOD = 'pad'; print('  controle virtual funciona (RB/LB trocam de aba)'); return 'pad'
     for meth in ('sc', 'vk', 'kbe'):
         a0, _ = grab(); key('E', method=meth); time.sleep(1.0); a1, _ = grab()
         if changed(a0, a1):
@@ -454,7 +465,11 @@ def scan_tab(inv, label):
         sig = (ncell, tuple(sorted(found.items())))
         if ncell == 0 or sig == last or ncell < 40: break  # menos de ~5 fileiras cheias: não precisa rolar
         last = sig
-        wheel(m['left'] + m['width'] * .35, m['top'] + m['height'] * .55, -6); time.sleep(0.7)
+        if KEY_METHOD == 'pad':
+            for _ in range(5): key('DOWN', .08, 'pad:DOWN')
+            time.sleep(0.6)
+        else:
+            wheel(m['left'] + m['width'] * .35, m['top'] + m['height'] * .55, -6); time.sleep(0.7)
 
 def live_capture(inv, max_seconds=420):
     """Modo manual: lê a tela a cada ~0,6 s enquanto o usuário rola/troca de aba com o mouse. F8 de novo = terminar, F10 = cancelar."""
@@ -553,6 +568,7 @@ def dump_debug(a, name, lines):
     except Exception as ex:
         print('     não consegui salvar debug:', ex)
 
+LAST_KIND = [None]
 def read_current_char(chars, ok=None, fails=None):
     """Lê o que estiver visível (a aba aberta) do personagem atual e junta com o já lido dele."""
     a, m = grab()
@@ -562,20 +578,20 @@ def read_current_char(chars, ok=None, fails=None):
         print('  não reconheci o nome em:', raw.strip()[:40] or '(vazio)'); dump_debug(a, None, ['cabeçalho: ' + raw]); return chars, None
     if '|' in raw: learn_alias(raw, name)
     if ok is not None and name in ok: return chars, name        # já lido nesta passada
-    e = dict(chars.get(name) or {}); dbg = []; got = []
+    e = dict(chars.get(name) or {}); dbg = []; got = []; LAST_KIND[0] = None
     # descobre a aba pelo CONTEÚDO da tela (pílulas dos Métodos / dígitos grandes do nível), não só pelo cabeçalho
     sk = sp_chars.read_methods(a, _ocr_img, dbg)
     if sk and len(sk) >= 4:
-        e['s'] = sk; got.append('métodos ' + ' '.join(f'{k}={v}' for k, v in sk.items()))
+        e['s'] = sk; LAST_KIND[0] = 's'; got.append('métodos ' + ' '.join(f'{k}={v}' for k, v in sk.items()))
     else:
         lv = sp_chars.read_level(a, _ocr_img, dbg)
         if lv:
-            e['lv'] = lv[0]
+            e['lv'] = lv[0]; LAST_KIND[0] = 'lv'
             if lv[1]: e['cap'] = lv[1]
             got.append(f'nível {lv[0]}' + (f' (teto {lv[1]})' if lv[1] else ''))
         else:
             wp = sp_chars.read_motive(a, _ocr_img, dbg)
-            if wp: e['wp'] = wp[0]; got.append(f'Motive {wp[0]}' + (f'/{wp[1]}' if wp[1] else ''))
+            if wp: e['wp'] = wp[0]; LAST_KIND[0] = 'wp'; got.append(f'Motive {wp[0]}' + (f'/{wp[1]}' if wp[1] else ''))
     chars[name] = e
     if got:
         print(f'  {name}: ' + ', '.join(got))
@@ -608,7 +624,8 @@ ADV = [None]   # (método, tempo) que funcionou
 def try_advance(before):
     """Tenta passar pro próximo personagem com E, de várias formas. Sucesso = o nome no cabeçalho mudou."""
     global FG_HWND
-    combos = [ADV[0]] if ADV[0] else [('sc', .12), ('sc', .3), ('vk', .12), ('kbe', .12), ('post', .12), ('vk', .3), ('sc', .04)]
+    pads = [('pad:' + b, .12) for b in ('RB', 'RT', 'RIGHT', 'LB', 'LT', 'LEFT')] if sp_pad.get_pad() else []
+    combos = [ADV[0]] if ADV[0] else pads + [('sc', .12), ('sc', .3), ('vk', .12), ('kbe', .12), ('post', .12), ('vk', .3), ('sc', .04)]
     for meth, hold in combos:
         try:
             if FG_HWND: user32.SetForegroundWindow(FG_HWND)
@@ -620,6 +637,122 @@ def try_advance(before):
             ADV[0] = (meth, hold); return True
     return False
 
+# ---------------- modo automático com controle virtual ----------------
+TAB_PAIRS = [('DOWN', 'UP'), ('RT', 'LT'), ('RIGHT', 'LEFT'), ('RB', 'LB')]
+def pad_step(btn):
+    key('E', .12, 'pad:' + btn); time.sleep(0.6); settle(2.5)
+
+def find_tab_buttons(chars, name, adv):
+    """Descobre qual botão troca de aba (Identidade/Motivo/Métodos) sem trocar de personagem."""
+    kind0 = LAST_KIND[0]
+    for f, b in TAB_PAIRS:
+        if adv in (f, b): continue
+        for btn, other in ((f, b), (b, f)):
+            pad_step(btn)
+            n2 = header_name()
+            if n2 and n2 != name:            # esse botão troca de personagem: volta
+                pad_step(other); continue
+            chars, n2 = read_current_char(chars)
+            if n2 == name and LAST_KIND[0] and LAST_KIND[0] != kind0:
+                print(f'  (abas: {btn}/{other})'); return chars, (btn, other)
+    return chars, None
+
+def full_pass(chars):
+    """Lê as 3 abas de cada personagem e passa pro próximo sozinho. Retorna chars ou None se não deu."""
+    pad = sp_pad.get_pad()
+    if not pad: return None
+    settle(3.0)
+    chars, first = read_current_char(chars)
+    if not first: print('  Não reconheci o personagem na tela. Abra a tela de um personagem e aperte F9.'); return None
+    # 1) botão que passa de personagem
+    adv = None
+    for b in ('RB', 'RT', 'RIGHT', 'LB', 'LT', 'LEFT'):
+        pad_step(b); n2 = header_name()
+        if n2 and n2 != first:
+            adv = b; print(f'  Controle virtual funciona: {b} passa de personagem.'); break
+    if not adv:
+        print('  O jogo não respondeu ao controle virtual nesta tela.'); return None
+    # volta pro primeiro
+    back = {'RB': 'LB', 'LB': 'RB', 'RT': 'LT', 'LT': 'RT', 'RIGHT': 'LEFT', 'LEFT': 'RIGHT'}[adv]
+    pad_step(back)
+    if header_name() != first: print('  (não voltei pro primeiro; sigo daqui)')
+    chars, cur = read_current_char(chars)
+    chars, tabs = find_tab_buttons(chars, cur or first, adv)
+    if not tabs: print('  Não achei o botão de trocar de aba: vou ler só a aba aberta de cada um (rode de novo em outra aba).')
+    seen = []; d = 0
+    for _ in range(40):
+        if stop_requested(): print('Cancelado.'); return chars
+        chars, name = read_current_char(chars)
+        if not name: pad_step(adv); continue
+        if name in seen and name == seen[0]: print('  Voltou ao primeiro personagem: fim da lista.'); break
+        if name not in seen: seen.append(name)
+        if tabs:
+            for _k in range(2):
+                pad_step(tabs[d]); chars, _n = read_current_char(chars)
+            d = 1 - d                      # na próxima, percorre as abas no sentido contrário
+        pad_step(adv)
+    return chars
+
+# ---------------- Lista de Personagens: nível de todos numa captura ----------------
+PORT_FILE = os.path.join(HERE, 'sp_portraits.json')
+def load_refs():
+    try: return json.load(open(PORT_FILE, encoding='utf-8'))
+    except Exception: return {}
+
+def save_refs(refs):
+    json.dump({k: [[round(x, 4) for x in v] for v in L[-3:]] for k, L in refs.items()}, open(PORT_FILE, 'w', encoding='utf-8'))
+
+def ask_labels(items, names):
+    """Janela pra rotular retratos desconhecidos (só na 1ª vez). items: [(PIL img, nível)]. Retorna [nome|None]."""
+    import tkinter as tk
+    from PIL import ImageTk
+    res = [None] * len(items); i = [0]
+    root = tk.Tk(); root.title('SP Scanner: quem é este personagem?'); root.attributes('-topmost', True); root.configure(bg='#16120f')
+    info = tk.Label(root, fg='#f1e8da', bg='#16120f', font=('Segoe UI', 11)); info.pack(pady=(10, 4))
+    pic = tk.Label(root, bg='#16120f'); pic.pack()
+    grid = tk.Frame(root, bg='#16120f'); grid.pack(padx=10, pady=10)
+    def show():
+        if i[0] >= len(items): root.destroy(); return
+        im, lv = items[i[0]]
+        ph = ImageTk.PhotoImage(im.resize((150, int(150 * im.height / max(1, im.width))))); pic.configure(image=ph); pic.image = ph
+        info.configure(text=f'Retrato {i[0] + 1} de {len(items)} (Nv. {lv}). Clique no nome. Isso só é pedido uma vez.')
+    def pick(n):
+        res[i[0]] = n; i[0] += 1; show()
+    for k, n in enumerate(sorted(names) + ['Pular']):
+        tk.Button(grid, text=n, width=16, command=lambda n=n: pick(None if n == 'Pular' else n),
+                  bg='#2a231e', fg='#f1e8da', activebackground='#d4b06a', relief='flat').grid(row=k // 4, column=k % 4, padx=3, pady=3)
+    show(); root.mainloop()
+    return res
+
+def run_roster():
+    if not OCR: print('OCR do Windows não disponível.'); return
+    a, m = grab(); img = Image.fromarray(a.astype('uint8'))
+    left = img.crop((0, 0, int(img.width * .45), img.height))
+    words = ocr(left, 2)
+    refs = load_refs()
+    cards, colp, rowp = sp_grid.read_grid(img, words, refs)
+    if len(cards) < 2:
+        print('  Não achei a grade "Lista de Personagens" (retratos com "Nv. X").')
+        print('  Abra: Experimento Mental > um Projeto > Lista de Personagens (ou a lista ao montar o time) e aperte F6.')
+        dump_debug(a, 'lista', [str(w) for w in words[:60]]); return
+    unk = [c for c in cards if not (c['score'] >= .82 and c['score'] - c['second'] >= .10)]
+    if unk:
+        print(f'  {len(unk)} retrato(s) novo(s): abrindo janela pra você dizer quem é (só desta vez).')
+        crops = [(sp_grid.portrait(img, c['cx'], c['ty'], colp, rowp), c['lv']) for c in unk]
+        labels = ask_labels(crops, CHARS)
+        for c, n in zip(unk, labels):
+            c['best'] = n
+            if n: refs.setdefault(n, []).append(list(map(float, c['vec'])))
+        save_refs(refs)
+    out = {}; used = set()
+    for c in sorted(cards, key=lambda c: -c['score']):
+        n = c['best']
+        if not n or n in used: continue
+        used.add(n); out[n] = {'lv': c['lv']}
+    for n, e in out.items(): print(f'  {n}: Nv. {e["lv"]}')
+    print(f'{len(out)} personagens lidos de {len(cards)} retratos.')
+    emit({'chars': out})
+
 def run_characters():
     global FG_HWND
     if not OCR:
@@ -629,6 +762,13 @@ def run_characters():
     print('  >>> Abra a tela do 1º personagem numa aba (Identidade, Métodos ou Motivo). Repita 3 vezes, uma por aba.')
     print('  >>> F9 de novo termina; F10 cancela. Se algo não for lido, a tela é salva em sp_debug: me mande a pasta.')
     while pressed(0x78): time.sleep(0.05)
+    if sp_pad.get_pad():
+        print('  Testando o controle virtual...')
+        got = full_pass({})
+        if got is not None:
+            print(f'{len([1 for v in got.values() if v])} personagens lidos.')
+            emit({'chars': {k: v for k, v in got.items() if v}}); return
+        print('  Sigo no modo de antes (tecla E simulada ou você troca de personagem).')
     chars = {}; t0 = time.time(); prev = None; stable = 0; ok = set(); fails = {}
     auto = True; order = []; steps = 0
     while time.time() - t0 < 900:
@@ -661,13 +801,16 @@ def main():
     print(f'SP Scanner build {BUILD}')
     auto_update()
     print('OCR do Windows:', 'ok' if OCR else 'indisponível (só inventário)')
-    print('Aguardando F7 (conta), F8 (inventário), F9 (personagens) ou F10 (sair)...')
+    print('Aguardando F6 (níveis), F7 (conta), F8 (inventário), F9 (personagens) ou F10 (sair)...')
     while True:
-        if pressed(0x76): run_account(); print('\nAguardando F7 / F8 / F9 / F10...')
-        elif pressed(0x77): run_inventory(); print('\nAguardando F7 / F8 / F9 / F10...')
-        elif pressed(0x78): run_characters(); print('\nAguardando F7 / F8 / F9 / F10...')
+        if pressed(0x75): run_roster(); print('\nAguardando F6 / F7 / F8 / F9 / F10...')
+        elif pressed(0x76): run_account(); print('\nAguardando F6 / F7 / F8 / F9 / F10...')
+        elif pressed(0x77): run_inventory(); print('\nAguardando F6 / F7 / F8 / F9 / F10...')
+        elif pressed(0x78): run_characters(); print('\nAguardando F6 / F7 / F8 / F9 / F10...')
         elif pressed(0x79): break
         time.sleep(0.05)
+    p = sp_pad._PAD[0]
+    if p: p.close()
 
 if __name__ == '__main__':
     if not getattr(sys, 'frozen', False) and not ctypes.windll.shell32.IsUserAnAdmin():
