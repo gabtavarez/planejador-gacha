@@ -228,7 +228,7 @@ function motRow(n,p,d){
   const cur=d.mot&&D.mots[d.mot],inf=cur&&motInfo(D,n,d.mot);
   if(!cur)return `<div class="spm-mot"><button type="button" class="mslot empty" data-spmotpick="${esc(n)}"><span class="mslot-i">+</span><span><b>Escolher Motive</b><em>ver os recomendados</em></span></button></div>`;
   return `<div class="spm-mot"><button type="button" class="mslot r${cur.r}" data-spmotpick="${esc(n)}" title="Trocar Motive"><img src="/img/spb/${esc(cur.i)}.webp" alt=""><span><i class="mst">${STARS(cur.r)}</i><b>${esc(d.mot.replace(/^The /,''))}</b>${inf.tag?`<em class="mtag ${inf.cls}">${inf.tag}</em>`:''}</span></button>
-    <div class="mlv"><div class="mlvl"><span>Nível</span><div class="pk c mpk" role="group" aria-label="Nível do Motive de ${esc(n)}">${[1,10,20,30,40,50,60,70,80].map(x=>{const v=d.wp||1;return `<button type="button" data-spset="ch.${p}.wp" data-v="${x}" class="${x<=v?'on':''}${x===v?' cur':''}" aria-pressed="${x===v}">${x}</button>`}).join('')}${num(`ch.${p}.wp`,d.wp||1,1,80,'Nível exato do Motive de '+n,52)}</div></div><label>Sintonia <span class="msint">${[1,2,3,4,5].map(x=>`<button type="button" data-spset="ch.${p}.ref" data-v="${x}" class="${x<=(d.ref||1)?'on':''}" aria-label="Sintonia ${x}" aria-pressed="${x===(d.ref||1)}">${x}</button>`).join('')}</span></label>
+    <div class="mlv"><div class="mlvl"><span>Nv do Motive</span><div class="pk c mpk" role="group" aria-label="Nível do Motive de ${esc(n)}">${[1,10,20,30,40,50,60,70,80].map(x=>{const v=d.wp||1;return `<button type="button" data-spset="ch.${p}.wp" data-v="${x}" class="${x<=v?'on':''}${x===v?' cur':''}" aria-pressed="${x===v}">${x}</button>`}).join('')}${num(`ch.${p}.wp`,d.wp||1,1,80,'Nível exato do Motive de '+n,52)}</div></div><label>Sintonia <span class="msint">${[1,2,3,4,5].map(x=>`<button type="button" data-spset="ch.${p}.ref" data-v="${x}" class="${x<=(d.ref||1)?'on':''}" aria-label="Sintonia ${x}" aria-pressed="${x===(d.ref||1)}">${x}</button>`).join('')}</span></label>
     ${inf.rank!==0&&inf.best&&inf.best!==d.mot?`<span class="mbest">Melhor pra ${esc(n)}: <b data-mot="${esc(inf.best)}" class="lnk2">${esc(inf.best.replace(/^The /,''))}</b></span>`:''}</div></div>`;
 }
 /* galeria pra escolher */
@@ -260,17 +260,26 @@ function openMotPicker(n){
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-spmotpick]');if(b)openMotPicker(b.dataset.spmotpick)});
 
 function charRow(g,c,sp,pcap){
-  const n=c.n,d=chOf(sp,n),r=ROLE[n]||{},dps=r.k==='dps';
+  const n=c.n,d=chOf(sp,n),r=ROLE[n]||{};
   const p=n.replace(/"/g,''),full=d.lv>=d.cap,canBreak=full&&d.cap<pcap,blockedBreak=full&&d.cap>=pcap;
-  const pctLv=Math.min(100,Math.round(100*d.lv/Math.max(1,d.cap)));
-  return `<div class="spm-row ${full?'full':''}"><div class="spm-who">${pic(c,elCol(g,c))}<div><b>${esc(n)}</b><span class="mut">${esc(c.s||'')}</span></div></div>
-  <div class="spm-lvl"><div class="spm-l1">${step(n,`ch.${p}.lv`,d.lv,1,80,n+' nível','lv')}<span class="spm-cap">/ ${d.cap}</span></div>
-    <div class="spm-chips"><button type="button" class="spm-c" data-spa="lvmax" data-n="${esc(n)}" ${full?'disabled':''}>No teto</button>
-    ${canBreak?`<button type="button" class="spm-c brk" data-spa="brk" data-n="${esc(n)}">Quebrei: teto ${d.cap+10}</button>`:blockedBreak?`<button type="button" class="spm-c" disabled title="Só com o próximo Nível de Crise">Teto do NC ${sp.acc.cl}</button>`:''}</div>
-    <div class="pk c spm-pk" role="group" aria-label="${esc(n)}: nível">${[...new Set([1,...Array.from({length:Math.floor(d.cap/10)},(_,i)=>(i+1)*10),d.cap])].map(x=>`<button type="button" data-spset="ch.${p}.lv" data-v="${x}" class="${x<=d.lv?'on':''}${x===d.lv?' cur':''}" aria-pressed="${x===d.lv}">${x}</button>`).join('')}</div></div>
-  ${dps?`<div class="spm-sk">${['bas','ski','ult','tac'].map(k=>`<div class="spm-s1"><span>${SKN[k].split(' ')[0]}</span><div class="pk c" role="group" aria-label="${esc(n+' '+SKN[k])}">${Array.from({length:10},(_,i)=>i+1).map(x=>{const v=(d.s||{})[k]||1;return `<button type="button" data-spset="ch.${p}.s.${k}" data-v="${x}" class="${x<=v?'on':''}${x===v?' cur':''}" aria-pressed="${x===v}">${x}</button>`}).join('')}</div><label class="spm-lk">${chk(`ch.${p}.lock.${k}`,(d.lock||{})[k],'Travada: '+SKN[k])}<i>trav.</i></label></div>`).join('')}</div>`:''}
-  ${motRow(n,p,d)}
-  ${r.pas?`<label class="spm-pas">${chk(`ch.${p}.pas`,d.pas,'Passiva '+r.pas+' liberada')} ${esc(r.pas)}</label>`:''}</div>`;
+  const img=(P.CARDIMG&&P.CARDIMG(g,c))||(ICON.sp&&ICON.sp[c.id])||'';
+  const el=(g.el[c.e]||[c.e])[0];
+  const marks=[...new Set([1,...Array.from({length:Math.floor(d.cap/10)},(_,i)=>(i+1)*10),d.cap])];
+  const sk=k=>{const v=(d.s||{})[k]||1,lk=(d.lock||{})[k];return `<div class="cr-skr"><span class="cr-skn">${SKN[k].replace('Ataque ','').replace(' Assault','')}</span>
+    <div class="cr-seg" role="group" aria-label="${esc(n+' '+SKN[k])}">${Array.from({length:10},(_,i)=>i+1).map(x=>`<button type="button" data-spset="ch.${p}.s.${k}" data-v="${x}" class="${x<=v?'on':''}" aria-label="${esc(SKN[k])} ${x}" aria-pressed="${x===v}" title="${x}"></button>`).join('')}</div>
+    <b class="cr-skv">${v}</b><label class="cr-lk" title="${lk?'Travada: não recomendar subir':'Travar esta skill'}"><input type="checkbox" data-spf="ch.${p}.lock.${k}" ${lk?'checked':''} aria-label="Travar ${esc(SKN[k])}"><span aria-hidden="true">${lk?'🔒':'🔓'}</span></label></div>`};
+  return `<article class="cr ${full?'full':''}" style="--ec:${elCol(g,c)}">
+  <div class="cr-id"><span class="cr-art">${img?`<img src="${img}" alt="" loading="lazy">`:''}</span>
+    <div class="cr-nm"><b>${esc(n)}</b><span>${P.elIco(g,c.e,'')}${esc(el)} · ${esc(c.s||'')}</span>
+    ${r.pas?`<label class="cr-pas ${d.pas?'on':''}"><input type="checkbox" data-spf="ch.${p}.pas" ${d.pas?'checked':''}><span>${d.pas?'✓':'＋'} ${esc(r.pas)}</span></label>`:''}</div></div>
+  <div class="cr-mid">
+    <div class="cr-lvh"><span>Nível</span><b>${d.lv}<i>/ ${d.cap}</i></b>
+      ${canBreak?`<button type="button" class="cr-brk" data-spa="brk" data-n="${esc(n)}">Avancei → teto ${d.cap+10}</button>`:blockedBreak?`<span class="cr-capn">teto do Nível de Crise ${sp.acc.cl}</span>`:''}</div>
+    <div class="pk c cr-trk" role="group" aria-label="${esc(n)}: nível">${marks.map(x=>`<button type="button" data-spset="ch.${p}.lv" data-v="${x}" class="${x<=d.lv?'on':''}${x===d.lv?' cur':''}" aria-pressed="${x===d.lv}">${x}</button>`).join('')}${num(`ch.${p}.lv`,d.lv,1,80,n+' nível exato',52)}</div>
+    ${motRow(n,p,d)}
+  </div>
+  <div class="cr-sk"><span class="cr-lab">Skills</span>${['bas','ski','ult','tac'].map(sk).join('')}</div>
+  </article>`;
 }
 
 window.spPlanView=function(g){
