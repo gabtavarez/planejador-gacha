@@ -116,9 +116,12 @@ function plan(g){
   // 1) gargalo: Reputação -> Nível de Crise
   const left=repLeft(a);
   // onde gastar Vitalidade: EXP só se alguém do time está abaixo do teto; senão material de skill/Motive/Implements
-  const lowLv=[...sp.team1,...sp.team2].filter(n=>own.has(n)).some(n=>{const c=chOf(sp,n);return (c.lv||1)<(c.cap||1)});
-  const WHERE=lowLv?'Combat Training III':'material de Método, Motive ou Implements';
-  const WHY=lowLv?' Alguém do time está abaixo do teto, então os livros de EXP ainda servem.':' Todo o time está no teto: livro de EXP sobra até o próximo Nível de Crise, então farme o que destrava skills, Motives e o set de Implements. A Reputação vem do mesmo jeito, por Vitalidade gasta.';
+  const capOf=c=>Math.min(c.cap||1,pcap);   // teto nunca passa do Nível de Crise
+  const lowLv=[...sp.team1,...sp.team2].filter(n=>own.has(n)).some(n=>{const c=chOf(sp,n);return (c.lv||1)<capOf(c)});
+  const INS=window.spInsTotal?spInsTotal():0;
+  const farmExp=lowLv&&INS<200000;          // só manda farmar EXP se falta livro (menos de 200 mil INS em estoque)
+  const WHERE=farmExp?'Combat Training III':'material de Método, Motive ou Implements';
+  const WHY=farmExp?` Tem gente abaixo do teto e só ${fmt(INS)} INS em livros no Inventário.`:lowLv?` Tem gente abaixo do teto, mas você já tem ${fmt(INS)} INS em livros: use os que tem e gaste a Vitalidade no resto.`:' Todo o time está no teto: livro de EXP sobra até o próximo Nível de Crise, então farme o que destrava skills, Motives e o set de Implements. A Reputação vem do mesmo jeito, por Vitalidade gasta.';
   if(cl<7){
     if(left>0){
       const have=Math.floor((a.vit||0)/CT3_VIT)*CT3_XP+(a.stab||0)*(STAB_VIT/CT3_VIT)*CT3_XP;
@@ -157,7 +160,7 @@ function plan(g){
   const cands=team.map(n=>({n,c:chOf(sp,n),w:(ROLE[n]||{w:1}).w}));
   for(const {n,c,w} of cands){
     const lvcap=Math.min(c.cap,pcap);
-    if(c.lv<c.cap)push(50+w,'Nível',`Suba ${n} de ${c.lv} para ${c.cap}`,'Nível abaixo do teto atual: use livros de EXP (saem do Combat Training III).','lv-'+n,{t:'lv',n});
+    if(c.lv<Math.min(c.cap,pcap))push(50+w,'Nível',`Suba ${n} de ${c.lv} para ${Math.min(c.cap,pcap)}`,'Nível abaixo do teto atual: use os livros de EXP do Inventário'+(window.spInsTotal&&spInsTotal()?` (você tem ${fmt(spInsTotal())} INS)`:'')+'. Se já subiu no jogo, atualize o nível aqui.','lv-'+n,{t:'lv',n});
     else if(c.cap<pcap){
       const el=ELM[n];
       push(40+w*3,'Quebra',`Avanço de Potencial de ${n}: ${c.cap} → ${c.cap+10}`,

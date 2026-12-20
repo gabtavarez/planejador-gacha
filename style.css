@@ -1206,3 +1206,7 @@ small.en{font-family:inherit;font-weight:400;font-size:.72em;color:var(--mut);ma
 .cd-c{display:inline-flex;align-items:center;gap:4px;margin:2px 6px 0 0;font-size:.8rem;cursor:pointer}
 .cd-c img{width:20px;height:20px;object-fit:contain}
 @media (max-width:760px){.cdv-t{grid-template-columns:1fr}}
+.sbooks{background:var(--card);border-radius:10px;padding:10px 14px;margin:10px 0}
+.sbooks h3{margin:0 0 8px;font-size:1rem}
+.sbooks-g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media (max-width:760px){.sbooks-g{grid-template-columns:repeat(2,1fr)}}

@@ -46,12 +46,22 @@ function res(g){
     ${r('crystal','Cristal de Reator',a.crystal==null?0:a.crystal,['mut','moeda de pull'])}
   </div>`;
 }
+/* Livros de EXP (INS por cópia: I 2.000, II 5.000, III 10.000, IV 20.000) */
+const BOOKS=[['11201001','Volume I',2000],['11201002','Volume II',5000],['11201003','Volume III',10000],['11201004','Volume IV',20000]];
+const insTotal=()=>BOOKS.reduce((s,[id,,v])=>s+qtyOf(id)*v,0);
+window.spInsTotal=insTotal;
+function books(){
+  const d=DB();
+  return `<div class="sbooks"><h3>Livros de EXP <small class="mut">A Ciência de Todas as Coisas</small></h3><div class="sbooks-g">${BOOKS.map(([id,n,v])=>`<label class="sres2"><span class="sres-i">${d.icons[id]?`<img src="${d.icons[id]}" alt="">`:''}${n} <small class="mut">${nf(v)} INS</small></span><input type="number" min="0" inputmode="numeric" data-isq="${id}" value="${qtyOf(id)}" aria-label="Livros ${n}"></label>`).join('')}</div>
+  <p class="mut small" id="sbooks-t">Total: <b>${nf(insTotal())} INS</b>. O Meu plano usa isso pra saber se ainda vale farmar Combat Training.</p></div>`;
+}
 window.spInvView=function(g){
   const d=DB();if(!d)return '<p class="mut">Banco de itens indisponível.</p>';
   const rs=[...new Set(Object.values(d.mat).map(m=>m[1]))].sort((a,b)=>b-a);
   return `<div class="sinv">
   <p class="lead">Seus materiais do Silver Palace. Edite a quantidade direto no card; a linha embaixo mostra o que o seu Planejador ainda pede.</p>
   <div id="sinv-res">${res(g)}</div>
+  ${books()}
   ${window.spFarmView?`<details class="farm-d" open><summary>Rota de farm</summary>${window.spFarmView(g)}</details>`:''}
   ${window.spImpFarmView?`<details class="farm-d"><summary>Onde farmar Implements</summary>${window.spImpFarmView(g)}</details>`:''}
   <div class="tools sinv-tools"><input id="sinv-q" type="search" placeholder="Buscar material" value="${esc(V.q)}" aria-label="Buscar material">
@@ -74,7 +84,7 @@ function tileUpd(id){ // atualiza só o card editado (mantém o foco)
 }
 document.addEventListener('change',e=>{
   const t=e.target;if(!t.closest||!t.closest('.sinv'))return;
-  if(t.dataset.isq){setQty(t.dataset.isq,parseInt(t.value,10)||0);if(t.dataset.isq==='1')ozUpd();else tileUpd(t.dataset.isq);return}
+  if(t.dataset.isq){setQty(t.dataset.isq,parseInt(t.value,10)||0);if(t.dataset.isq==='1')ozUpd();else if(/^112010/.test(t.dataset.isq)){const e=document.getElementById('sbooks-t');if(e)e.querySelector('b').textContent=nf(insTotal())+' INS'}else tileUpd(t.dataset.isq);return}
   if(t.dataset.isr){const a=window.spAcc();a[t.dataset.isr]=Math.max(0,parseInt(t.value,10)||0);save();return}
   if(t.id==='sinv-cat')V.cat=t.value;else if(t.id==='sinv-rar')V.rar=t.value;else if(t.id==='sinv-sort')V.sort=t.value;else if(t.id==='sinv-need')V.need=t.checked;else if(t.id==='sinv-have')V.have=t.checked;else return;
   setTimeout(upd,0);
