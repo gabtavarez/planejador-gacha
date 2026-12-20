@@ -92,10 +92,40 @@ function mot3Sec(D,n){
   <ul class="m3l">${L.map((x,i)=>`<li class="clk${i===0?' best':''}" data-mot="${esc(x.n)}" role="button" tabindex="0"><img class="r3" src="${IMG(x.m.i)}" alt=""><div><b>${esc(x.n)}</b>${i===0?' <span class="tag">melhor 3★</span>':''}${x.cond?' <span class="tag">situacional</span>':''}<p>${fill(x.m.d,x.m.p5||x.m.p)}</p><em class="${x.cond?'c':''}">${esc(x.why)}</em></div></li>`).join('')}</ul>
   <p class="note">Valores no Attunement 5 (3★ é fácil de duplicar). Só aparecem Motives da mesma Identidade, porque nos outros a passiva não ativa.</p></div></article>`;
 }
+/* Stats por fase do jogo (early ~50, mid ~70, late 80). Metas numéricas só onde há fonte; o resto é prioridade. */
+function phaseSec(D,n,B){
+  const ch=D&&D.chars[n];const tag=(ch&&ch.tag)||'';
+  const kind=/Skill Striker/.test(tag)?'skill':/Resonance Striker/.test(tag)?'reso':/Breaker/.test(tag)?'brk':/Healer/.test(tag)?'heal':'sup';
+  const main=(B&&B.main&&B.main.length?B.main:[]).slice(0,3),sub=(B&&B.sub&&B.sub.length?B.sub:[]).slice(0,4);
+  const k1=main[0]||{skill:'CRIT Rate',reso:'Resonance CRIT',brk:'Break DMG',heal:'Ultimate Charge Efficiency',sup:'Ultimate Charge Efficiency'}[kind];
+  const sp=x=>`<b>${esc(x)}</b>`;
+  const T={
+    skill:[`Feche o set de 4 peças da build, mesmo com peças azuis, com ${sp(k1)} onde o slot permitir. Taxa CRIT de uns 35–45% já sustenta a campanha.`,
+           `Epiphany nível 60–70 com Adendos em ${sp('CRIT Rate')} e ${sp('CRIT DMG')}. Meta de uns 55–65% de Taxa CRIT.`,
+           `Taxa CRIT em torno de ${sp('70–77%')} na ficha (contando o bônus do set). Depois disso, tudo o que sobrar em ${sp('CRIT DMG')}, e ATK% como complemento.`],
+    reso:[`Set de 4 peças da build com ${sp(k1)}. Nesta fase, o nível das skills rende mais que stat.`,
+          `Adendos em ${sp('Resonance CRIT')} e ${sp('Resonance CRIT Multiplier')}.`,
+          `${sp('Resonance CRIT')} e ${sp('Resonance CRIT Multiplier')} no máximo, ATK no resto.`],
+    brk:[`Set de 4 peças da build com ${sp(k1)}. Ele precisa atordoar, não matar.`,
+         `Adendos em stats de Quebra (${sp('Break DMG')} / ${sp('Break Exploit')}).`,
+         `Stats de Quebra no máximo; ${sp('Ultimate Charge Efficiency')} se a Ultimate dele faz parte do atordoamento.`],
+    sup:[`Set de 4 peças da build com ${sp('Ultimate Charge Efficiency')}. O valor dele é soltar o buff da Ultimate mais vezes.`,
+         `Adendos em ${sp('Ultimate Charge Efficiency')} e no stat que escala o buff (ver build).`,
+         `${sp('Ultimate Charge Efficiency')} até a Ultimate estar pronta a cada rotação do DPS; o resto no stat do buff.`],
+    heal:[`Set de 4 peças da build com ${sp(k1)}. HP% deixa a cura/escudo mais forte.`,
+          `Adendos em ${sp('Ultimate Charge Efficiency')}, ${sp('HP %')} e bônus de cura/escudo.`,
+          `${sp('Ultimate Charge Efficiency')} pra repetir o buff do time, e HP% no resto.`]
+  }[kind];
+  const extra=(n==='Gratia'?`<p class="note">Gratia não cura: ela protege o time com escudo (Skill) e aumenta o dano de todos com a Ultimate. Por isso ${sp('Ultimate Charge Efficiency')} vem antes de tudo.</p>`:'')+(n==='Morgane'?`<p class="note">Morgane: o bônus de 4 peças dela só liga com ${sp('125%')} de Ultimate Charge Efficiency.</p>`:'');
+  return `<div class="phase"><span class="lab">Stats por fase do jogo</span>
+  <ol class="phase-l">${['Early · nível ~50','Mid · nível ~70','Late · nível 80'].map((h,i)=>`<li><b>${h}</b><p>${T[i]}</p></li>`).join('')}</ol>
+  ${main.length||sub.length?`<p class="mut small">Da build: atributo principal ${main.map(esc).join(' › ')||'—'}${sub.length?`; Adendos ${sub.map(esc).join(' › ')}`:''}.</p>`:''}${extra}
+  <p class="note">Implements têm stats fixos (não há rolagem): o que muda por fase é o nível da peça, o set certo e os Adendos da Epiphany. Faixas de early e mid são estimativas rumo à meta de late; a meta de 70–77% de Taxa CRIT é do guia GameTrek.</p></div>`;
+}
 function buildSec(g,c,D){
   const B=pickB(g,c.n);
   const head=`<div class="bsh"><h2>Build</h2>${srcSeg()}</div>`;
-  if(!B)return `<section id="sp-build">${head}<p class="mut">Nenhuma das fontes publicou build pra ${esc(c.n)} ainda.</p>${mot3Sec(D,c.n)}</section>`;
+  if(!B)return `<section id="sp-build">${head}<p class="mut">Nenhuma das fontes publicou build pra ${esc(c.n)} ainda.</p>${phaseSec(D,c.n,null)}${mot3Sec(D,c.n)}</section>`;
   const motO=n=>{const m=D&&D.mots[n];return m&&{m,img:`<img class="r${m.r}" src="${IMG(m.i)}" alt="">`}};
   const setO=n=>{const S=D&&D.suits[n];return S&&{S,img:`<span class="set4">${['Head','Neck','Secondary Weapon','Accessory'].map(sl=>S.i[sl]?`<img src="${IMG(S.i[sl])}" alt="">`:'').join('')}</span>`}};
   const epO=n=>{const e=D&&D.eps[n];return e&&{e,img:`<img class="r${e.r}" src="${IMG(e.i)}" alt="">`}};
@@ -112,6 +142,7 @@ function buildSec(g,c,D){
   </div>
   <div class="spstats"><div><span class="lab">Atributo principal</span><div class="chain">${chainH(D,B.mainRaw,B.main)}</div></div>
   ${B.sub.length?`<div><span class="lab">${B.src==='spb'?'Addendums (substats)':'Substats'}</span><div class="chain">${chainH(D,B.subRaw,B.sub)}</div></div>`:''}</div>
+  ${phaseSec(D,c.n,B)}
   <a class="srclink" href="${esc(B.link)}" target="_blank" rel="noopener">Build completa no ${esc(SRC[B.src])}</a></section>`;
 }
 

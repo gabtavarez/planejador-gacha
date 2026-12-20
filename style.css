@@ -1166,3 +1166,11 @@ button.ghost,.ghost{background:transparent;border:1px solid var(--line)}
 .catfit-l em{display:block;color:var(--mut);font-style:normal;font-size:.75rem}
 .catfit-l .tag{font-size:.7rem}
 figure.clk{cursor:pointer}
+/* Stats por fase */
+.phase{margin-top:14px;background:var(--card);border-radius:10px;padding:12px 14px}
+.phase-l{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.phase-l li{background:var(--card2);border-radius:8px;padding:10px}
+.phase-l li b{display:block;margin-bottom:4px;color:var(--acc)}
+.phase-l li p{margin:0;font-size:.88rem;line-height:1.45}
+.phase-l li p b{display:inline;color:var(--ink);margin:0}
+@media (max-width:760px){.phase-l{grid-template-columns:1fr}}
