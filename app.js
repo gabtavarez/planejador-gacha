@@ -401,6 +401,7 @@ function editor(g,c,e){
   const r=(lab,kc,kt,vc,vt,max)=>`<div class="er2"><span class="elab">${esc(lab)}</span><div class="erc">${stp(kc,vc,max,lab+' atual')}<button type="button" class="pdone" data-pdone="${kc}|${kt}" title="Cheguei na meta" aria-label="${esc(lab)}: atual igual à meta" ${vc>=vt?'disabled':''}>✓</button>${stp(kt,vt,max,lab+' meta')}</div></div>`;
   const coreSel=(id,v,lab)=>`<select id="${id}" aria-label="${lab}">${L.core[1].map((x,i)=>`<option value="${i}" ${v===i?'selected':''}>${x}</option>`).join('')}</select>`;
   return `<div class="eh">${pic(g,c,elCol(g,c))}<div><h3>${esc(c.n)}</h3><div class="mut">${pct(g,e)}% da meta</div></div></div>
+  <div class="eact"><button data-pfin="${c.id}" class="pri">Tudo no meta</button><button data-preall="rec">Recomendado em todos</button><button data-rm="${c.id}" class="ghost" title="Tirar do plano">Tirar</button></div>
   <div class="lbl">Meta rápida</div>
   <div class="pres">${PRESETS.map(([k,v])=>`<button data-pre="${k}">${v}</button>`).join('')}</div>
   <div class="ehead2"><span>Atual</span><span>Meta</span></div>
@@ -410,8 +411,8 @@ function editor(g,c,e){
   ${L.core?`<div class="er"><span>${L.core[0]}</span>${coreSel('p-c-core',e.c.core,'Core atual')}<i>→</i>${coreSel('p-t-core',e.t.core,'Core meta')}</div>`:''}
   <p class="mut small">Skills listadas na ordem de prioridade da build.</p>
   ${(()=>{const r=costFor(g,c,e);if(!r)return '';if(r.miss)return '<p class="mut small">Sem dados de custo pra esse personagem ainda.</p>';return `<div class="lbl" style="margin-top:12px">Custo até a meta</div>${matList(g,r.m,null,false)}${r.wmiss?`<p class="mut small">Custo da arma não incluído (Motive não encontrado no banco).</p>`:''}`})()}
-  ${b?`<details class="ebuild" open><summary>Build</summary>${buildBody(g,c.n,b,true)}</details>`:'<p class="mut small">Sem build publicada ainda.</p>'}
-  <div class="eact"><button data-pfin="${c.id}" class="pri">Tudo no meta</button><button data-preall="rec">Recomendado em todos</button><button data-rm="${c.id}" class="ghost">Tirar do plano</button></div>`;
+  ${b?`<details class="ebuild"><summary>Build recomendada</summary>${buildBody(g,c.n,b,true)}</details>`:'<p class="mut small">Sem build publicada ainda.</p>'}
+  `;
 }
 function viewPlano(g){
   const plan=planOf(g),ids=planIds(g,plan);
@@ -431,7 +432,7 @@ function viewPlano(g){
     ${g.id==='sp'&&DB(g)?viewScan(g):''}
     ${DB(g)?(()=>{const tot={};let miss=[];for(const id of ids){const c=g.chars.find(x=>x.id===id);const r=costFor(g,c,plan[id]);if(r&&r.miss)miss.push(c.n);else if(r)addC(tot,Object.entries(r.m))}st.inv=st.inv||{};st.inv[g.id]=st.inv[g.id]||{};return `<h2 class="sec">Materiais pra todas as metas</h2><p class="mut">Digite quanto você tem de cada um pra ver o que falta farmar.</p>${matList(g,tot,st.inv[g.id],true)}${miss.length?`<p class="note">Sem dados de custo: ${miss.map(esc).join(', ')}.</p>`:''}`})():''}
     <h2 class="sec">Próximos upgrades</h2>
-    ${tk.length?`<ol class="tasks">${tk.slice(0,15).map(([c,txt])=>`<li>${pic(g,c,elCol(g,c))}<b>${esc(c.n)}</b><span>${esc(txt)}</span></li>`).join('')}</ol>${tk.length>15?`<p class="mut">+${tk.length-15} upgrades depois desses.</p>`:''}`:'<p>Tudo nas metas. 🎉</p>'}
+    ${tk.length?(()=>{const li=([c,txt])=>`<li>${pic(g,c,elCol(g,c))}<b>${esc(c.n)}</b><span>${esc(txt)}</span></li>`;return `<ol class="tasks">${tk.slice(0,6).map(li).join('')}</ol>${tk.length>6?`<details class="tmore"><summary>Ver mais ${Math.min(tk.length,30)-6} upgrades</summary><ol class="tasks" start="7">${tk.slice(6,30).map(li).join('')}</ol></details>`:''}`})():'<p>Tudo nas metas. 🎉</p>'}
     <p class="note">A ordem segue a prioridade do guia de ascensão.${DB(g)?' Os custos incluem quebras de nível (Potential Break), skills e Motive. O EXP pra subir de nível não entra, porque o banco não traz esse dado.':' Este jogo ainda não tem banco de materiais, então o app mostra só o que falta subir.'}</p>
   </div></div>`;
 }
