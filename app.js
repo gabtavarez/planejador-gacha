@@ -399,7 +399,11 @@ let ptab='lv',planOpen=false;
 function editor(g,c,e){
   const L=g.bl,b=g.b[c.n];
   const stp=(id,v,max,lab)=>`<span class="pst"><button type="button" data-pstep="${id}" data-d="-1" aria-label="${esc(lab)}: diminuir">−</button>${numIn(id,v,max,lab)}<button type="button" data-pstep="${id}" data-d="1" aria-label="${esc(lab)}: aumentar">+</button></span>`;
-  const r=(lab,kc,kt,vc,vt,max)=>`<div class="pm-row"><span class="elab">${esc(lab)}</span><div class="pm-ct">${stp(kc,vc,max,lab+' atual')}<button type="button" class="pdone" data-pdone="${kc}|${kt}" title="Cheguei na meta" aria-label="${esc(lab)}: atual igual à meta" ${vc>=vt?'disabled':''}>»</button>${stp(kt,vt,max,lab+' meta')}</div></div>`;
+  const marks=(max,sk)=>sk?Array.from({length:max},(_,i)=>i+1):[...new Set([1,...Array.from({length:Math.floor(max/10)},(_,i)=>(i+1)*10),max])];
+  const track=(id,v,max,sk,lab,cls)=>`<div class="pk ${cls}" data-pk="${id}" data-max="${max}" data-sk="${sk?1:0}" role="group" aria-label="${esc(lab)}">${marks(max,sk).map(x=>`<button type="button" data-pset="${id}" data-v="${x}" class="${x<=v?'on':''}${x===v?' cur':''}" aria-pressed="${x===v}" aria-label="${esc(lab)} ${x}">${x}</button>`).join('')}${numIn(id,v,max,lab)}</div>`;
+  const r=(lab,kc,kt,vc,vt,max,sk)=>`<div class="pm-row2"><div class="pm-lh"><span class="elab">${esc(lab)}</span><span class="pm-v">${vc} <i>»</i> ${vt}</span><button type="button" class="pm-eq" data-pdone="${kc}|${kt}" ${vc>=vt?'disabled':''} title="Marcar como concluído: atual vira a meta">✓ cheguei</button></div>
+    <div class="pm-line"><span>Atual</span>${track(kc,vc,max,sk,lab+' atual','c')}</div>
+    <div class="pm-line"><span>Meta</span>${track(kt,vt,max,sk,lab+' meta','t')}</div></div>`;
   const coreSel=(id,v,lab)=>`<select id="${id}" aria-label="${lab}">${L.core[1].map((x,i)=>`<option value="${i}" ${v===i?'selected':''}>${x}</option>`).join('')}</select>`;
   const head=`<div class="pm-hd2"><span>Atual</span><span></span><span>Meta</span></div>`;
   const tabs=[['lv','Nível'],['sk','Skills'],['wp',L.wl],...(b?[['build','Build']]:[])];
@@ -415,9 +419,9 @@ function editor(g,c,e){
     <button class="pm-ic" data-pfin="${c.id}" title="Tudo no meta (concluído)">✓</button><button class="pm-ic" data-rm="${c.id}" title="Tirar do plano">🗑</button><button class="pm-ic" data-pclose title="Fechar (Esc)">✕</button></header>
   <nav class="pm-tabs" role="tablist">${tabs.map(([k,v])=>`<button role="tab" data-ptab="${k}" aria-selected="${k===ptab}">${esc(v)}</button>`).join('')}</nav>
   <div class="pm-body">
-    <section data-pp="lv" ${ptab==='lv'?'':'hidden'}>${head}${r('Nível','p-c-lv','p-t-lv',e.c.lv,e.t.lv,L.lvmax)}${L.core?`<div class="pm-row"><span class="elab">${L.core[0]}</span><div class="pm-ct">${coreSel('p-c-core',e.c.core,'Core atual')}<i>»</i>${coreSel('p-t-core',e.t.core,'Core meta')}</div></div>`:''}</section>
-    <section data-pp="sk" ${ptab==='sk'?'':'hidden'}>${head}${skillOrder(g,c).map(k=>r(skName(g,k),'p-c-s-'+k,'p-t-s-'+k,e.c.s[k]||1,e.t.s[k]||1,L.smax)).join('')}<p class="mut small">Na ordem de prioridade da build.</p></section>
-    <section data-pp="wp" ${ptab==='wp'?'':'hidden'}>${head}${r(L.wl,'p-c-wp','p-t-wp',e.c.wp,e.t.wp,L.wmax)}</section>
+    <section data-pp="lv" ${ptab==='lv'?'':'hidden'}>${r('Nível','p-c-lv','p-t-lv',e.c.lv,e.t.lv,L.lvmax,false)}${L.core?`<div class="pm-row"><span class="elab">${L.core[0]}</span><div class="pm-ct">${coreSel('p-c-core',e.c.core,'Core atual')}<i>»</i>${coreSel('p-t-core',e.t.core,'Core meta')}</div></div>`:''}</section>
+    <section data-pp="sk" ${ptab==='sk'?'':'hidden'}>${skillOrder(g,c).map(k=>r(skName(g,k),'p-c-s-'+k,'p-t-s-'+k,e.c.s[k]||1,e.t.s[k]||1,L.smax,true)).join('')}<p class="mut small">Na ordem de prioridade da build.</p></section>
+    <section data-pp="wp" ${ptab==='wp'?'':'hidden'}>${r(L.wl,'p-c-wp','p-t-wp',e.c.wp,e.t.wp,L.wmax,false)}</section>
     ${b?`<section data-pp="build" ${ptab==='build'?'':'hidden'} class="pm-build">${buildBody(g,c.n,b,true)}</section>`:''}
   </div>
   <footer class="pm-foot"><span class="pm-fl">Custo até a meta</span>${cost}</footer>
@@ -463,11 +467,17 @@ function bindPlano(g){
     const el=document.getElementById(id);const max=el&&+el.max||999;const v=Math.max(0,Math.min(max,val));
     const[,side,k,sk]=id.split('-');const o=side==='c'?e.c:e.t;
     if(k==='s')o.s[sk]=Math.max(1,v);else if(k==='core')o.core=v;else o[k]=Math.max(1,v);
+    if(k!=='core'){const gv=x=>k==='s'?(x.s[sk]||1):x[k],sv=(x,val)=>{if(k==='s')x.s[sk]=val;else x[k]=val};
+      if(side==='c'&&gv(e.c)>gv(e.t))sv(e.t,gv(e.c));if(side==='t'&&gv(e.t)<gv(e.c)){sv(e.c,gv(e.t));if(g.id==='sp'&&window.spSetChar){const cc=g.chars.find(x=>x.id===selPlan);if(cc&&k!=='wp')window.spSetChar(cc.n,k==='s'?sk:'lv',gv(e.c))}}}
     if(side==='c'&&g.id==='sp'&&window.spSetChar){const c=g.chars.find(x=>x.id===selPlan);if(c&&(k==='lv'||k==='s'))window.spSetChar(c.n,k==='s'?sk:'lv',o[k==='s'?'s':'lv'][k==='s'?sk:undefined]??o.lv)}
     save();render();const n=focusSel?document.querySelector(focusSel):document.getElementById(id);if(n)n.focus({preventScroll:true});
   };
   document.querySelectorAll('.side input,.side select').forEach(inp=>inp.addEventListener('change',ev=>setPlan(ev.target.id,parseInt(ev.target.value,10)||0)));
   document.querySelectorAll('.side [data-pstep]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.pstep,inp=document.getElementById(id);setPlan(id,(parseInt(inp.value,10)||0)+(+b.dataset.d),`[data-pstep="${id}"][data-d="${b.dataset.d}"]`)}));
+  document.querySelectorAll('.side [data-pset]').forEach(b=>b.addEventListener('click',()=>setPlan(b.dataset.pset,+b.dataset.v,`[data-pset="${b.dataset.pset}"][data-v="${b.dataset.v}"]`)));
+  document.querySelectorAll('.side [data-pk]').forEach(pk=>pk.addEventListener('wheel',ev=>{ev.preventDefault();const id=pk.dataset.pk,cur=parseInt(document.getElementById(id).value,10)||1,up=ev.deltaY<0;
+    let nv;if(pk.dataset.sk==='1')nv=cur+(up?1:-1);else{const m=[...pk.querySelectorAll('[data-v]')].map(x=>+x.dataset.v);nv=up?(m.find(x=>x>cur)??cur):([...m].reverse().find(x=>x<cur)??1)}
+    setPlan(id,nv,`[data-pk="${id}"] input`)},{passive:false}));
   document.querySelectorAll('.side [data-pdone]').forEach(b=>b.addEventListener('click',()=>{const[kc,kt]=b.dataset.pdone.split('|');setPlan(kc,parseInt(document.getElementById(kt).value,10)||0)}));
   document.querySelectorAll('.side [data-pfin]').forEach(b=>b.addEventListener('click',()=>{
     const c=g.chars.find(x=>x.id===b.dataset.pfin);e.c.lv=e.t.lv;e.c.wp=e.t.wp;e.c.core=e.t.core;g.bl.skills.forEach(([k])=>e.c.s[k]=e.t.s[k]||1);

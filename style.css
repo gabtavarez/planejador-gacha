@@ -685,3 +685,25 @@ h2.sec{font-size:19px;margin:24px 0 8px}
  .pm-row{grid-template-columns:1fr}.pm-hd2{padding-left:0}
 }
 .pm-top .pic .elb{display:none}.pm-top .pic img{object-position:50% 12%}
+
+/* ===== trilhas de valor (1 clique pra qualquer nível) ===== */
+.pm-row2{padding:9px 0;border-top:1px solid var(--line)}
+.pm-row2:first-child{border-top:0}
+.pm-lh{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.pm-lh .elab{font-size:14px;font-weight:700}
+.pm-v{font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}.pm-v i{font-style:normal;color:var(--acc-ink)}
+.pm-eq{margin-left:auto;min-height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--good);font-size:12px;font-weight:700}
+.pm-eq:disabled{opacity:.35;color:var(--mut)}
+.pm-eq:not(:disabled):hover{border-color:var(--good)}
+.pm-line{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:6px;margin-top:4px}
+.pm-line>span{font-size:11.5px;color:var(--mut)}
+.pk{display:flex;align-items:center;gap:3px;min-width:0}
+.pk button{flex:1 1 0;min-width:0;height:30px;padding:0;border:1px solid var(--line);background:var(--card2);color:var(--mut);font-size:12.5px;font-weight:600;border-radius:6px;font-variant-numeric:tabular-nums;cursor:pointer;transition:background .08s}
+.pk button:hover{border-color:var(--line2);color:var(--ink)}
+.pk.c button.on{background:color-mix(in oklab,var(--ink) 14%,var(--card2));color:var(--ink);border-color:transparent}
+.pk.t button.on{background:color-mix(in oklab,var(--acc) 30%,var(--card2));color:var(--ink);border-color:transparent}
+.pk.c button.cur{background:color-mix(in oklab,var(--ink) 34%,var(--card2))}
+.pk.t button.cur{background:var(--acc);color:#14121e}
+.pk input{flex:0 0 50px;width:50px;height:30px;min-height:30px;border-radius:6px;border:1px solid var(--line);background:var(--bg);text-align:center;font-size:13px;padding:0;margin-left:4px}
+.pk input:focus,.pk button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+@media(max-width:560px){.pk button{height:34px;font-size:12px}.pk input{flex-basis:44px;width:44px;height:34px}.pm-line{grid-template-columns:38px 1fr}}
