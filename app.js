@@ -373,11 +373,14 @@ function viewScan(g){
 const PRE={zzz:{jog:[50,7,3],rec:[60,9,6]},wuwa:{jog:[80,6,0],rec:[90,6,0]},sp:{jog:[60,6,0],rec:[70,7,0]}};
 const PRE_TOP={zzz:[12,12],wuwa:[10,10,8],sp:[10,10]};
 const PRESETS=[['jog','Jogável'],['rec','Recomendado'],['max','Máximo']];
+/* Silver Palace: nível de personagem e de Motive não passa do teto do Nível de Crise da conta (NC 1..7) */
+const SP_CAP=[30,40,50,60,70,80,80];
+const spCap=()=>SP_CAP[Math.max(1,Math.min(7,((st.sp&&st.sp.acc&&st.sp.acc.cl)||3)|0))-1];
 function skillOrder(g,c){const b=c&&g.b[c.n];return b?b.sk:g.bl.skills.map(s=>s[0])}
 function makePreset(g,c,kind){
   const L=g.bl,o={lv:L.lvmax,wp:L.wmax,s:{},core:L.core?6:0};
   if(kind==='max'){L.skills.forEach(([k])=>o.s[k]=L.smax);return o}
-  const p=PRE[g.id][kind];o.lv=p[0];o.wp=p[0];o.core=L.core?p[2]:0;
+  const p=PRE[g.id][kind];const lv=g.id==='sp'?spCap():p[0];o.lv=lv;o.wp=lv;o.core=L.core?p[2]:0;
   const ord=skillOrder(g,c);L.skills.forEach(([k])=>o.s[k]=p[1]);
   if(kind==='rec')(PRE_TOP[g.id]||[]).forEach((v,i)=>{if(ord[i])o.s[ord[i]]=v});
   return o;
@@ -386,6 +389,7 @@ function blank(g){const o={lv:1,wp:1,s:{},core:0};g.bl.skills.forEach(([k])=>o.s
 let selPlan=null;
 function planOf(g){
   st.plan=st.plan||{};
+  if(g.id==='sp'&&st.plan.sp&&!st.spCapFix){const cap=spCap();for(const id in st.plan.sp){const t=st.plan.sp[id]&&st.plan.sp[id].t;if(t){if(t.lv>cap)t.lv=cap;if(t.wp>cap)t.wp=cap}}st.spCapFix=1;save()}
   if(!st.plan[g.id]){st.plan[g.id]={};g.asc.prio.forEach(([n])=>{const c=byName(g,n);if(c&&owned(g,c.id))st.plan[g.id][c.id]={c:blank(g),t:makePreset(g,c,'rec')}});save()}
   return st.plan[g.id];
 }
