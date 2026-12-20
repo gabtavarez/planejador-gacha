@@ -975,3 +975,14 @@ button.tg.add{cursor:pointer;color:var(--acc-ink)}button.tg.add:hover{background
 .mv.m3{color:var(--acc-ink);border-color:color-mix(in oklab,var(--acc) 50%,var(--line))}
 .mb{font-size:12px;color:var(--mut)}.lnk2{color:var(--acc-ink);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .mo-o{display:flex;flex-wrap:wrap;gap:6px}.mo-o .tg{cursor:pointer}
+.spm-mot{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding-top:8px;margin-top:4px;border-top:1px dashed var(--line)}
+.spm-mot>img,.spm-mot0{width:40px;height:40px;flex:none;border-radius:8px;object-fit:contain;background:#21405e;cursor:pointer}
+.spm-mot>img.r5{background:#5c4720}.spm-mot>img.r4{background:#3d2c63}
+.spm-mot0{display:grid;place-items:center;background:var(--card2);color:var(--mut);cursor:default}
+.spm-mot1{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.spm-mot1 select{min-height:34px;max-width:260px;font-size:13px}
+.spm-mot1 label{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mut)}
+.mtag{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
+.mtag.ok{color:var(--good);border-color:color-mix(in oklab,var(--good) 50%,var(--line))}
+.mtag.alt{color:#e0b14a;border-color:color-mix(in oklab,#e0b14a 45%,var(--line));font-weight:600}
+.mtag.bad{color:var(--bad);border-color:color-mix(in oklab,var(--bad) 50%,var(--line))}

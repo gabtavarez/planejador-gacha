@@ -93,7 +93,7 @@ function summaryText(g){
   const names=[...new Set([...sp.team1,...sp.team2,...g.chars.map(c=>c.n)])].filter(n=>own.has(n));
   for(const n of names){const c=chOf(sp,n),sk=c.s||{};const gc=g.chars.find(x=>x.n===n);const e=gc?((g.el[gc.e]||[gc.e])[0]+(gc.s?', '+gc.s:'')):'';
     const parts=[`Nv ${c.lv||1}/${c.cap||20}`];
-    if(c.wp)parts.push(`Motive Nv ${c.wp}${c.mot?' ('+c.mot+')':''}`);else if(c.mot)parts.push(`Motive ${c.mot}`);
+    if(c.mot)parts.push(`Motive ${c.mot} Nv ${c.wp||1}${c.ref?' S'+c.ref:''}`);else if(c.wp)parts.push(`Motive Nv ${c.wp}`);
     parts.push(`skills ${sk.bas||1}/${sk.ski||1}/${sk.ult||1}/${sk.tac||1}`);
     if(c.pas!=null)parts.push(`passiva ${c.pas?'sim':'não'}`);
     L.push(`- ${n}${e?' ['+e+']':''}: ${parts.join(' · ')}`)}
@@ -209,6 +209,30 @@ const chk=(path,v,lab)=>`<input type="checkbox" data-spf="${esc(path)}" ${v?'che
 function step(n,path,v,min,max,lab,act,w){
   return `<span class="spm-st"><button type="button" class="spm-b" data-spa="${act}" data-n="${esc(n)}" data-v="-1" aria-label="${esc(lab)}: diminuir">−</button>${num(path,v,min,max,lab,w||52)}<button type="button" class="spm-b" data-spa="${act}" data-n="${esc(n)}" data-v="1" aria-label="${esc(lab)}: aumentar">+</button></span>`;
 }
+
+/* ---------- Motive equipado ---------- */
+let MOTD=null,SPBR=null;
+function motData(){if(!MOTD&&window.loadSB){MOTD='loading';loadSB().then(d=>{MOTD=d||{};refresh()})}if(!SPBR&&window.loadSPB){SPBR='loading';loadSPB().then(d=>{SPBR=d||{};refresh()})}return MOTD&&MOTD!=='loading'?MOTD:null}
+const IDN0=s=>String(s||'').replace(/<[^>]+>/g,'').trim();
+function motRow(n,p,d){
+  const D=motData();if(!D)return '';
+  const ch=D.chars&&D.chars[n],idn=ch?IDN0(ch.idn):'',M=D.mots||{};
+  const all=Object.entries(M).sort((a,b)=>b[1].r-a[1].r||a[0].localeCompare(b[0]));
+  const same=all.filter(([,m])=>IDN0(m.id)===idn),other=all.filter(([,m])=>IDN0(m.id)!==idn);
+  const cur=d.mot&&M[d.mot];
+  const rec=((SPBR&&SPBR!=='loading'&&SPBR.chars&&SPBR.chars[n]&&SPBR.chars[n].mot)||[]).map(x=>x.n);
+  let badge='';
+  if(cur){const ok=IDN0(cur.id)===idn,i=rec.indexOf(d.mot);
+    badge=!ok?'<span class="mtag bad" title="Identidade diferente: a passiva não ativa">⚠ passiva não ativa</span>'
+      :i===0?'<span class="mtag ok">melhor opção</span>':i>0?`<span class="mtag alt">${i+1}ª opção · melhor: ${esc(rec[0])}</span>`
+      :cur.r===3&&window.spMot3&&spMot3(D,n).some(x=>x.n===d.mot)?'<span class="mtag ok">bom 3★</span>':(rec[0]?`<span class="mtag alt">melhor: ${esc(rec[0])}</span>`:'')}
+  const opt=([mn,m])=>`<option value="${esc(mn)}" ${d.mot===mn?'selected':''}>${m.r}★ ${esc(mn.replace(/^The /,'').replace(/ Mystery$/,''))}</option>`;
+  return `<div class="spm-mot">${cur?`<img class="r${cur.r}" src="/img/spb/${esc(cur.i)}.webp" alt="" data-mot="${esc(d.mot)}" role="button" tabindex="0" title="Ver o Motive">`:'<span class="spm-mot0">?</span>'}
+    <div class="spm-mot1"><select data-spmot="${esc(n)}" aria-label="Motive de ${esc(n)}"><option value="">Motive: nenhum</option>${same.length?`<optgroup label="${esc(idn)} (passiva ativa)">${same.map(opt).join('')}</optgroup>`:''}<optgroup label="Outras Identidades (só HP/ATK)">${other.map(opt).join('')}</optgroup></select>
+    ${cur?`<label>Nv ${num(`ch.${p}.wp`,d.wp||1,1,80,'Nível do Motive de '+n,52)}</label><label>Sintonia ${num(`ch.${p}.ref`,d.ref||1,1,5,'Sintonia do Motive de '+n,44)}</label>`:''}${badge}</div></div>`;
+}
+document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-spmot]');if(!s)return;const sp=S(),d=chOf(sp,s.dataset.spmot);d.mot=s.value||undefined;if(d.mot&&!d.wp)d.wp=1;save();refresh()});
+
 function charRow(g,c,sp,pcap){
   const n=c.n,d=chOf(sp,n),r=ROLE[n]||{},dps=r.k==='dps';
   const p=n.replace(/"/g,''),full=d.lv>=d.cap,canBreak=full&&d.cap<pcap,blockedBreak=full&&d.cap>=pcap;
@@ -219,6 +243,7 @@ function charRow(g,c,sp,pcap){
     ${canBreak?`<button type="button" class="spm-c brk" data-spa="brk" data-n="${esc(n)}">Quebrei: teto ${d.cap+10}</button>`:blockedBreak?`<button type="button" class="spm-c" disabled title="Só com o próximo Nível de Crise">Teto do NC ${sp.acc.cl}</button>`:''}</div>
     <div class="pk c spm-pk" role="group" aria-label="${esc(n)}: nível">${[...new Set([1,...Array.from({length:Math.floor(d.cap/10)},(_,i)=>(i+1)*10),d.cap])].map(x=>`<button type="button" data-spset="ch.${p}.lv" data-v="${x}" class="${x<=d.lv?'on':''}${x===d.lv?' cur':''}" aria-pressed="${x===d.lv}">${x}</button>`).join('')}</div></div>
   ${dps?`<div class="spm-sk">${['bas','ski','ult','tac'].map(k=>`<div class="spm-s1"><span>${SKN[k].split(' ')[0]}</span><div class="pk c" role="group" aria-label="${esc(n+' '+SKN[k])}">${Array.from({length:10},(_,i)=>i+1).map(x=>{const v=(d.s||{})[k]||1;return `<button type="button" data-spset="ch.${p}.s.${k}" data-v="${x}" class="${x<=v?'on':''}${x===v?' cur':''}" aria-pressed="${x===v}">${x}</button>`}).join('')}</div><label class="spm-lk">${chk(`ch.${p}.lock.${k}`,(d.lock||{})[k],'Travada: '+SKN[k])}<i>trav.</i></label></div>`).join('')}</div>`:''}
+  ${motRow(n,p,d)}
   ${r.pas?`<label class="spm-pas">${chk(`ch.${p}.pas`,d.pas,'Passiva '+r.pas+' liberada')} ${esc(r.pas)}</label>`:''}</div>`;
 }
 
