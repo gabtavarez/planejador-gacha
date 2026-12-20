@@ -80,9 +80,61 @@ function catalysts(){
   const gives={};for(const c of L){const m=/Grants? (?:the holder )?([A-Z][A-Za-z]+)/.exec(c.d);if(m)gives[m[1]]=c.n}
   for(const c of L){const m=/equipped alongside ([A-Z][A-Za-z]+)/.exec(c.d);if(m&&gives[m[1]]){c.pair=gives[m[1]];const o=L.find(x=>x.n===gives[m[1]]);if(o)o.pair2=c.n}}
   const rec=(BN&&BN.catalysts)||{},src=(BN&&BN.catSources)||{};
+  for(const [a,b] of ((CATD||{}).pairs||[])){const A=L.find(x=>x.n===a),B=L.find(x=>x.n===b);if(A&&B){B.pair=a;A.pair2=b}}
   for(const c of L){c.who=Object.keys(rec).filter(k=>rec[k].includes(c.n));c.src=src[c.n]||'';c.tag=((CATD||{}).tags||{})[c.n]||''}
   return L;
 }
+/* ---------------- 2b) Meus catalisadores + distribuição sugerida por time ---------------- */
+const REACT=[1,3,7,14,14,14,14];               // Limite de Potência do Reator por Nível de Crise
+const SLOTC=[1,2,4];                            // custo do 1º, 2º e 3º catalisador no mesmo personagem
+const TEAMBUFF=new Set(['Asphaltnium','Fluorescent Uranium','Heavy Black Lead']);   // ajudam o time todo
+const ELTAG={Scorch:'Ignis',Jovian:'Gravitas',Thundercall:'Fulmen'};
+function spS(){const st=P.st();st.sp=st.sp||{};return st.sp}
+function myCats(){const sp=spS();return new Set(sp.cats||[])}
+function catScore(c,ch){                        // valor de um catalisador num personagem
+  const r=catRank(c.n,ch.n);const dps=/Striker/.test(ch.s||'');
+  let v=r===1?10:r===2?6:0;
+  if(!v&&TEAMBUFF.has(c.n))v=4;
+  const el=ELTAG[c.tag];if(el&&ch.e!==el)v=Math.min(v,1);   // Scorch/Jovian/Thundercall só no elemento certo
+  if(!TEAMBUFF.has(c.n)&&dps)v*=1.5;           // dano pessoal rende mais no DPS
+  return v;
+}
+function distribute(team,owned,budget){
+  // busca exaustiva (com corte por orçamento) entre os melhores candidatos: cada catalisador vai pra um personagem ou fica de fora
+  const L=catalysts().filter(c=>owned.has(c.n));const seen=new Set();let uniq=L.filter(c=>!seen.has(c.n)&&seen.add(c.n));
+  const needs=c=>/equipped alongside/i.test(c.d);          // só funciona junto do par (ex.: Urânio com Trauma)
+  const paired=(a,b)=>a.pair===b.n||a.pair2===b.n||b.pair===a.n||b.pair2===a.n;
+  const base=uniq.map(c=>team.map(ch=>catScore(c,ch)));
+  uniq=uniq.map((c,k)=>({c,b:base[k]})).filter(x=>Math.max(...x.b)>0||needs(x.c)).sort((a,b)=>Math.max(...b.b)-Math.max(...a.b)).slice(0,budget>7?11:9);
+  const val=sets=>{let v=0;sets.forEach((L,ci)=>{for(const x of L){const hasP=L.some(y=>y!==x&&paired(x.c,y.c));if(needs(x.c)&&!hasP)continue;v+=x.b[ci]+(hasP?3:0)}});return v};
+  const sets=team.map(()=>[]);let best={v:0,sets:team.map(()=>[]),spent:0};
+  const cost=()=>sets.reduce((s,L)=>s+L.reduce((a,_,k)=>a+SLOTC[k],0),0);
+  (function go(k){
+    if(k===uniq.length){const v=val(sets),sp=cost();if(v>best.v||(v===best.v&&sp<best.spent))best={v,spent:sp,sets:sets.map(L=>L.slice())};return}
+    go(k+1);
+    for(let ci=0;ci<team.length;ci++){const L=sets[ci];if(L.length>=3)continue;if(cost()+SLOTC[L.length]>budget)continue;L.push(uniq[k]);go(k+1);L.pop()}
+  })(0);
+  return {slot:team.map((ch,ci)=>({ch,cats:best.sets[ci].map(x=>x.c)})),spent:best.spent};
+}
+function catDistView(g){
+  const sp=spS(),own=myCats(),cl=Math.min(7,Math.max(1,(sp.acc&&sp.acc.cl)|0||3)),R=REACT[cl-1];
+  const L=catalysts();const uniq=[];const seen=new Set();for(const c of L)if(!seen.has(c.n)){seen.add(c.n);uniq.push(c)}
+  const roster=g.chars.filter(c=>P.owned(g,c.id));
+  const teams=[sp.team1||[],sp.team2||[]];
+  const sel=(t,i)=>`<select data-cteam="${t}-${i}" aria-label="Time ${t+1}, posição ${i+1}"><option value="">—</option>${roster.map(c=>`<option ${teams[t][i]===c.n?'selected':''}>${esc(c.n)}</option>`).join('')}</select>`;
+  const chip=c=>`<button type="button" class="cown${own.has(c.n)?' on':''}" data-cown="${esc(c.n)}" aria-pressed="${own.has(c.n)}" title="${esc(ptn('cat',c.n))}">${c.img?`<img src="${esc(c.img)}" alt="">`:''}<span>${esc(ptn('cat',c.n))}</span></button>`;
+  const teamOut=t=>{const chs=teams[t].map(n=>g.chars.find(c=>c.n===n)).filter(Boolean);if(!chs.length)return '<p class="mut">Escolha os personagens acima.</p>';
+    if(!own.size)return '<p class="mut">Marque os catalisadores que você tem.</p>';
+    const {slot,spent}=distribute(chs,own,R);
+    return `<ul class="cdist">${slot.map(x=>`<li><img src="${P.CARDIMG(g,x.ch)}" alt=""><div><b>${esc(x.ch.n)}</b><span>${x.cats.length?x.cats.map(c=>`<span class="cd-c" data-cat="${esc(c.n)}" role="button" tabindex="0">${c.img?`<img src="${esc(c.img)}" alt="">`:''}${esc(ptn('cat',c.n))}</span>`).join(''):'<em>nenhum</em>'}</span></div><i>${x.cats.reduce((s,_,k)=>s+SLOTC[k],0)}</i></li>`).join('')}</ul><p class="mut small">Potência usada: ${spent} de ${R}.</p>`};
+  return `<section class="cdv"><h2 class="bk-h2">Meus catalisadores</h2>
+  <p class="mut">Clique nos que você tem. A sugestão usa só esses e o Limite de Potência do seu Nível de Crise (${R}). No mesmo personagem, o 1º custa 1, o 2º custa 2 e o 3º custa 4.</p>
+  <div class="cown-g">${uniq.map(chip).join('')}</div>
+  <div class="cdv-t">${[0,1].map(t=>`<div class="cdv-team"><h3>Time ${t+1}</h3><div class="cdv-sel">${[0,1,2,3].map(i=>sel(t,i)).join('')}</div>${teamOut(t)}</div>`).join('')}</div>
+  <p class="note">Critério: catalisador da build do personagem vale mais, depois os que combinam com o kit; Trauma (Asfaltânio + Urânio) e Chumbo Preto Pesado ajudam o time todo; Scorch, Jovian e Thundercall só no elemento certo; dano pessoal rende mais no DPS; par no mesmo personagem ganha bônus, e o que só funciona junto do par (como o Urânio Fluorescente) nunca fica sozinho. Os times são os mesmos do Meu plano. Cada time tem o próprio Reator, então o mesmo catalisador pode aparecer nos dois.</p></section>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cown]');if(!b)return;const sp=spS();const s=new Set(sp.cats||[]);const n=b.dataset.cown;s.has(n)?s.delete(n):s.add(n);sp.cats=[...s];P.save();const y=scrollY;rerender();scrollTo(0,y)});
+document.addEventListener('change',e=>{const i=e.target.closest('[data-cteam]');if(!i)return;const [t,k]=i.dataset.cteam.split('-').map(Number);const sp=spS();const key=t?'team2':'team1';const arr=(sp[key]||[]).slice();while(arr.length<4)arr.push('');arr[k]=i.value;sp[key]=arr.filter(Boolean);P.save();const y=scrollY;rerender();scrollTo(0,y)});
 function bancoView(g){
   ensure();
   const tabs=[['cat','Catalisadores'],['mot','Motivos'],['imp','Implements'],['ep','Epifanias'],['all','Todos os itens']];
@@ -91,7 +143,7 @@ function bancoView(g){
   else if(bk==='cat'){
     const L=catalysts().filter(c=>!q||norm(c.n+' '+ptn('cat',c.n)+' '+c.d+' '+c.who.join(' ')).includes(q));
     body=`<p class="mut">Catalisadores vão no Reator e disparam ao usar o Tactical Assault. Os que formam par aparecem ligados. Cada distrito tem um Poderoso Adversário (ícone de hexágono com lobo no mapa) que dá 1 catalisador uma vez só, junto com 30 Reactor Crystal e 16.000 Ounce. Os números do jogo aparecem como X porque a base não traz os valores.</p>
-    <div class="bk-list">${L.map(c=>`<article class="bk-c clk" data-cat="${esc(c.n)}" role="button" tabindex="0">${c.img?`<img src="${esc(c.img)}" alt="" loading="lazy">`:'<span class="bk-ph"></span>'}<div><h3>${ptnH('cat',c.n,esc)}</h3><p>${esc(c.d).replace(/\n/g,'<br>')}</p>
+    ${q?'':catDistView(g)}<h2 class="bk-h2">Todos os catalisadores</h2><div class="bk-list">${L.map(c=>`<article class="bk-c clk" data-cat="${esc(c.n)}" role="button" tabindex="0">${c.img?`<img src="${esc(c.img)}" alt="" loading="lazy">`:'<span class="bk-ph"></span>'}<div><h3>${ptnH('cat',c.n,esc)}</h3><p>${esc(c.d).replace(/\n/g,'<br>')}</p>
       <div class="bk-tags">${c.tag?`<span class="tg">${esc(c.tag)}</span>`:''}${c.pair?`<span class="tg pair">par de ${esc(ptn('cat',c.pair))}</span>`:''}${c.pair2?`<span class="tg pair">combina com ${esc(ptn('cat',c.pair2))}</span>`:''}${c.who.map(w=>`<span class="tg who">recomendado: ${esc(w)}</span>`).join('')}${c.src?`<span class="tg src">${esc(c.src)}</span>`:''}</div></div></article>`).join('')||'<p class="mut">Nada encontrado.</p>'}</div>`;
   }else if(!SBD){body='<p class="mut">Carregando…</p>'}
   else if(bk==='mot'){
@@ -200,7 +252,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-tbadd]');i
   if(e.target.closest('[data-tbclr]')){const g=P.gameById(P.st().game);TB[g.id]=[null,null,null,null];rerender()}});
 /* ---------------- Página do Catalisador ---------------- */
 // rank por personagem: 1 = recomendação da build (Prydwen), 2 = combina com o kit (lista Gaming Deputy)
-function catRank(n,ch){const rec=(BN&&BN.catalysts||{})[ch]||[];if(rec.includes(n))return 1;return (((CATD||{}).users||{})[n]||[]).includes(ch)?2:0}
+function catRank(n,ch){const rec=((BN&&BN.catalysts||{})[ch]||[]).concat(((CATD||{}).best||{})[ch]||[]);if(rec.includes(n))return 1;return (((CATD||{}).users||{})[n]||[]).includes(ch)?2:0}
 window.spCatFor=async function(ch){
   await Promise.all([loadBN(),loadCAT()]);const L=catalysts();
   return L.map(c=>({c,r:catRank(c.n,ch)})).filter(x=>x.r).sort((a,b)=>a.r-b.r||a.c.n.localeCompare(b.c.n));
