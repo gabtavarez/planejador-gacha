@@ -189,10 +189,10 @@ function charRow(g,c,sp,pcap){
   const pctLv=Math.min(100,Math.round(100*d.lv/Math.max(1,d.cap)));
   return `<div class="spm-row ${full?'full':''}"><div class="spm-who">${pic(c,elCol(g,c))}<div><b>${esc(n)}</b><span class="mut">${esc(c.s||'')}</span></div></div>
   <div class="spm-lvl"><div class="spm-l1">${step(n,`ch.${p}.lv`,d.lv,1,80,n+' nível','lv')}<span class="spm-cap">/ ${d.cap}</span></div>
-    <div class="spm-chips"><button type="button" class="spm-c" data-spa="lvadd" data-n="${esc(n)}" data-v="5">+5</button><button type="button" class="spm-c" data-spa="lvadd" data-n="${esc(n)}" data-v="10">+10</button><button type="button" class="spm-c" data-spa="lvmax" data-n="${esc(n)}" ${full?'disabled':''}>No teto</button>
+    <div class="spm-chips"><button type="button" class="spm-c" data-spa="lvmax" data-n="${esc(n)}" ${full?'disabled':''}>No teto</button>
     ${canBreak?`<button type="button" class="spm-c brk" data-spa="brk" data-n="${esc(n)}">Quebrei: teto ${d.cap+10}</button>`:blockedBreak?`<button type="button" class="spm-c" disabled title="Só com o próximo Nível de Crise">Teto do NC ${sp.acc.cl}</button>`:''}</div>
-    <div class="spm-trk" aria-hidden="true"><i style="width:${pctLv}%"></i></div></div>
-  ${dps?`<div class="spm-sk">${['bas','ski','ult','tac'].map(k=>`<div class="spm-s1"><span>${SKN[k].split(' ')[0]}</span>${step(n,`ch.${p}.s.${k}`,(d.s||{})[k]||1,1,10,n+' '+SKN[k],'sk:'+k,44)}<label class="spm-lk">${chk(`ch.${p}.lock.${k}`,(d.lock||{})[k],'Travada: '+SKN[k])}<i>trav.</i></label></div>`).join('')}</div>`:''}
+    <div class="pk c spm-pk" role="group" aria-label="${esc(n)}: nível">${[...new Set([1,...Array.from({length:Math.floor(d.cap/10)},(_,i)=>(i+1)*10),d.cap])].map(x=>`<button type="button" data-spset="ch.${p}.lv" data-v="${x}" class="${x<=d.lv?'on':''}${x===d.lv?' cur':''}" aria-pressed="${x===d.lv}">${x}</button>`).join('')}</div></div>
+  ${dps?`<div class="spm-sk">${['bas','ski','ult','tac'].map(k=>`<div class="spm-s1"><span>${SKN[k].split(' ')[0]}</span><div class="pk c" role="group" aria-label="${esc(n+' '+SKN[k])}">${Array.from({length:10},(_,i)=>i+1).map(x=>{const v=(d.s||{})[k]||1;return `<button type="button" data-spset="ch.${p}.s.${k}" data-v="${x}" class="${x<=v?'on':''}${x===v?' cur':''}" aria-pressed="${x===v}">${x}</button>`}).join('')}</div><label class="spm-lk">${chk(`ch.${p}.lock.${k}`,(d.lock||{})[k],'Travada: '+SKN[k])}<i>trav.</i></label></div>`).join('')}</div>`:''}
   ${r.pas?`<label class="spm-pas">${chk(`ch.${p}.pas`,d.pas,'Passiva '+r.pas+' liberada')} ${esc(r.pas)}</label>`:''}</div>`;
 }
 
@@ -290,6 +290,12 @@ function setPath(sp,path,val){
     d[k[2]]=val;
   }
 }
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-spset]');if(!b)return;
+  UNDO=null;const sp=S(),path=b.dataset.spset,v=+b.dataset.v;setPath(sp,path,v);
+  const c=path.match(/^ch\.(.+)\.lv$/);if(c){const d=chOf(sp,c[1]);if(d.lv>d.cap)d.cap=Math.min(80,Math.ceil(d.lv/10)*10)}
+  save();const y=scrollY;setTimeout(()=>{refresh();scrollTo(0,y);document.querySelector(`[data-spset="${CSS.escape(path)}"][data-v="${v}"]`)?.focus({preventScroll:true})},0);
+});
 document.addEventListener('change',e=>{
   const el=e.target.closest&&e.target.closest('[data-spf]');if(!el)return;
   UNDO=null;const sp=S(),path=el.dataset.spf;

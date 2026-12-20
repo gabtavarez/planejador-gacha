@@ -19,7 +19,7 @@ function chain(s){return String(s||'').split(/\s*(>|=)\s*/).filter(Boolean)}
 function hero(g,c,k,E,ct){
   const col=elCol(g,c);const por=E&&E.portrait?IMG(E.portrait):(ICON.sp&&ICON.sp[c.id])||'';
   return `<header class="sph" style="--ec:${col}">
-  <div class="sph-art">${por?`<img src="${por}" alt="">`:''}</div>
+  <div class="sph-art">${por?`<img class="sph-bg" src="${por}" alt="">`:''}<img class="sph-card" src="${PG.CARDIMG(g,c)}" alt="" onerror="this.remove()"></div>
   <div class="sph-txt">
     ${E&&E.title?`<p class="sph-t">${esc(E.title)}</p>`:''}
     <h1>${esc(c.n)}</h1>
