@@ -63,6 +63,19 @@ function viewAll(){
 }
 
 let q='',filt='all',fel='all',frar='all',sortBy='def',frole='all';
+const TCOL={'T0':'#ff5c8a','T0.5':'#ff8a3d','T1':'#f2c94c','T1.5':'#b58cff','T2':'#5aa9ff','T3':'#4fd1c5','T4':'#8a93a6','T5':'#8a93a6'};
+const CARDIMG=(g,c)=>g.id==='sp'?`/img/card/sp/${c.id}.webp`:(ICON[g.id]&&ICON[g.id][c.id])||'';
+function gcard(g,c,r){
+  const own=owned(g,c.id),col=elCol(g,c),ct=ctier(g,c.n),tc=ct?(TCOL[ct.tier]||'#8a93a6'):null,fb=(ICON[g.id]&&ICON[g.id][c.id])||'';
+  const sp=g.id==='sp';
+  const inner=`<span class="gc-art">${CARDIMG(g,c)?`<img src="${CARDIMG(g,c)}" alt="" loading="lazy" decoding="async"${fb&&sp?` onerror="this.onerror=null;this.src='${fb}';this.classList.add('fb')"`:''}>`:''}</span>
+    ${ct?`<span class="gc-tier" style="--tc:${tc}" title="Tier ${esc(ct.tier)} (Prydwen)">${esc(ct.tier)}</span>`:''}
+    <span class="gc-rk">${esc(g.rshort[r]||r)}</span>
+    <span class="gc-foot"><span class="gc-meta">${elIco(g,c.e)}${esc(c.s||(g.el[c.e]||[c.e])[0])}</span><span class="gc-nm" style="--fs:${Math.max(...c.n.split(' ').map(w=>w.length))>9?17:c.n.length>12?19:22}px">${esc(c.n)}</span>${c.new?'<span class="pill free">em breve</span>':''}</span>`;
+  return sp
+    ?`<div class="gc" data-info="${c.id}" role="button" tabindex="0" aria-pressed="${own}" aria-label="Abrir ${esc(c.n)}" style="--ec:${col}"><span class="otog" data-otog="${c.id}" role="button" tabindex="0" aria-label="${own?'Tirar da conta':'Marcar como meu'}" title="${own?'Na sua conta':'Marcar como meu'}">${own?'✓':'+'}</span>${inner}<span class="gc-go" aria-hidden="true">↗</span></div>`
+    :`<button class="gc" data-id="${c.id}" aria-pressed="${own}" style="--ec:${col}"><span class="info" data-info="${c.id}" role="button" tabindex="0" aria-label="Ficha de ${esc(c.n)}" title="Ver ficha">↗</span><span class="gc-own" aria-hidden="true">✓</span>${inner}</button>`;
+}
 function viewConta(g){
   const SORT={def:null,new:(a,b)=>b.o-a.o,old:(a,b)=>a.o-b.o,az:(a,b)=>a.n.localeCompare(b.n),za:(a,b)=>b.n.localeCompare(a.n)};
   const list=g.chars.filter(c=>{const t=(c.n+' '+c.e+' '+(c.s||'')).toLowerCase();if(q&&!t.includes(q))return false;if(fel!=='all'&&c.e!==fel)return false;if(frar!=='all'&&c.r!==frar)return false;if(frole!=='all'&&c.s!==frole)return false;if(filt==='own')return owned(g,c.id);if(filt==='miss')return !owned(g,c.id);return true});
@@ -77,7 +90,7 @@ function viewConta(g){
   <div class="elrow" role="group" aria-label="Filtrar por elemento"><button data-fel="all" aria-pressed="${fel==='all'}">Todos</button>${Object.keys(g.el).map(k=>`<button data-fel="${esc(k)}" aria-pressed="${fel===k}" style="--ec:${g.el[k][1]}">${elIco(g,k)}${esc(g.el[k][0])}</button>`).join('')}</div>
   ${(()=>{const rs=[...new Set(g.chars.map(c=>c.s).filter(Boolean))].sort();return rs.length>1?`<div class="elrow rolerow" role="group" aria-label="Filtrar por função"><span class="rl">Função</span><button data-frole="all" aria-pressed="${frole==='all'}">Todas</button>${rs.map(r=>`<button data-frole="${esc(r)}" aria-pressed="${frole===r}">${esc(r)} <em>${g.chars.filter(c=>c.s===r).length}</em></button>`).join('')}</div>`:''})()}
 
-  ${groups.map(r=>{const cs=list.filter(c=>c.r===r);return cs.length?`<h3 class="grp">${esc(g.rlabel[r]||r)} <span class="mut">${cs.filter(c=>owned(g,c.id)).length} de ${cs.length}</span></h3><div class="roster">${cs.map(c=>`${g.id==='sp'?`<div class="ag sp" data-info="${c.id}" role="button" tabindex="0" aria-pressed="${owned(g,c.id)}" aria-label="Abrir ${esc(c.n)}" style="--ec:${elCol(g,c)}"><span class="otog" data-otog="${c.id}" role="button" tabindex="0" aria-label="${owned(g,c.id)?'Tirar da conta':'Marcar como meu'}" title="${owned(g,c.id)?'Na sua conta':'Marcar como meu'}">${owned(g,c.id)?'✓':'+'}</span>`:`<button class="ag" data-id="${c.id}" aria-pressed="${owned(g,c.id)}" style="--ec:${elCol(g,c)}"><span class="info" data-info="${c.id}" role="button" tabindex="0" aria-label="Ficha de ${esc(c.n)}" title="Ver ficha">i</span>`}<span class="rk">${esc(g.rshort[r]||r)}</span>${pic(g,c,elCol(g,c))}<span class="nm">${esc(c.n)}${c.new?' <span class="pill free">em breve</span>':''}</span><span class="mut elt">${elIco(g,c.e)}${esc((g.el[c.e]||[c.e])[0])}${c.s?' · '+esc(c.s):''}</span>${g.id==='sp'?'</div>':'</button>'}`).join('')}</div>`:''}).join('')}`;
+  ${groups.map(r=>{const cs=list.filter(c=>c.r===r);return cs.length?`<h3 class="grp">${esc(g.rlabel[r]||r)} <span class="mut">${cs.filter(c=>owned(g,c.id)).length} de ${cs.length}</span></h3><div class="roster cards">${cs.map(c=>gcard(g,c,r)).join('')}</div>`:''}).join('')}`;
 }
 
 function viewAsc(g){
@@ -520,7 +533,7 @@ document.addEventListener('click',e=>{
   const rm=e.target.closest('[data-rm]');if(rm){const g=gameById(st.game);delete planOf(g)[rm.dataset.rm];selPlan=null;planOpen=false;save();render();return}
   const fe=e.target.closest('[data-fel]');if(fe){fel=fe.dataset.fel;render();return}
   const fr=e.target.closest('[data-frole]');if(fr){frole=fr.dataset.frole;render();return}
-  const ag=e.target.closest('.ag');if(ag){const g=gameById(st.game);const id=ag.dataset.id;const a=st.own[g.id];const i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);save();ag.setAttribute('aria-pressed',i<0);const m=document.querySelector('main .mut:not(.nm)');render();return}
+  const ag=e.target.closest('button.gc,button.ag');if(ag){const g=gameById(st.game);const id=ag.dataset.id;const a=st.own[g.id];const i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);save();ag.setAttribute('aria-pressed',i<0);const m=document.querySelector('main .mut:not(.nm)');render();return}
   if(e.target.id==='copy'){const g=gameById(st.game);const txt=`Meus personagens ${g.short} (${st.own[g.id].length}): `+g.chars.filter(c=>owned(g,c.id)).map(c=>c.n).join(', ');const m=document.getElementById('msg');navigator.clipboard.writeText(txt).then(()=>m.textContent='Lista copiada.').catch(()=>m.textContent=txt)}
 });
 function importScan(txt){let j;try{j=JSON.parse(txt)}catch(e){return false}if(!j||j.app!=='sp-scanner')return false;if(window.spApplyScan)window.spApplyScan(j);

@@ -707,3 +707,40 @@ h2.sec{font-size:19px;margin:24px 0 8px}
 .pk input{flex:0 0 50px;width:50px;height:30px;min-height:30px;border-radius:6px;border:1px solid var(--line);background:var(--bg);text-align:center;font-size:13px;padding:0;margin-left:4px}
 .pk input:focus,.pk button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 @media(max-width:560px){.pk button{height:34px;font-size:12px}.pk input{flex-basis:44px;width:44px;height:34px}.pm-line{grid-template-columns:38px 1fr}}
+
+/* ===== cards de personagem (Minha conta) ===== */
+.roster.cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,168px),1fr));gap:12px}
+.gc{position:relative;display:block;aspect-ratio:3/4;padding:0;border:1px solid color-mix(in oklab,var(--ec) 22%,#ffffff14);border-radius:12px;overflow:hidden;background:radial-gradient(120% 80% at 50% 20%,color-mix(in oklab,var(--ec) 26%,#1a1c26),#0f1017);text-align:left;cursor:pointer;isolation:isolate;transition:transform .15s,border-color .15s}
+.gc:hover{transform:translateY(-2px);border-color:color-mix(in oklab,var(--ec) 60%,transparent)}
+.gc:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.gc-art{position:absolute;inset:0;z-index:-1}
+.gc-art img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;transition:transform .3s}
+.gc-art img.fb{object-fit:contain;object-position:50% 0;padding-bottom:22%}
+.gc:hover .gc-art img{transform:scale(1.04)}
+.gc::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 45%,rgb(10 10 16/.55) 68%,rgb(10 10 16/.95) 100%)}
+.gc::before{content:"";position:absolute;left:10px;right:10px;bottom:6px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--ec),transparent 70%);z-index:2}
+.gc[aria-pressed=false] .gc-art img{filter:grayscale(.85) brightness(.55)}
+.gc[aria-pressed=false]:hover .gc-art img{filter:grayscale(.3) brightness(.8)}
+.gc-tier{position:absolute;top:8px;right:8px;min-width:42px;height:24px;padding:0 10px;display:grid;place-items:center;font:600 13px/1 Oswald,var(--ui);letter-spacing:.04em;color:var(--tc);background:rgb(12 12 18/.72);clip-path:polygon(12% 0,88% 0,100% 50%,88% 100%,12% 100%,0 50%);box-shadow:inset 0 0 0 1.5px var(--tc)}
+.gc-tier::before{content:"";position:absolute;inset:0;clip-path:inherit;border:1.5px solid var(--tc);pointer-events:none}
+.gc-rk{display:none}
+.gc-foot{position:absolute;left:12px;right:44px;bottom:14px;display:flex;flex-direction:column;gap:2px}
+.gc-meta{display:flex;align-items:center;gap:5px;font:600 10.5px/1 var(--ui);letter-spacing:.12em;text-transform:uppercase;color:rgb(255 255 255/.72)}
+.gc-meta .eli,.gc-meta img{width:13px;height:13px}
+.gc-nm{font:600 22px/1.02 Oswald,var(--ui);text-transform:uppercase;letter-spacing:.01em;color:#fff;text-shadow:0 2px 10px rgb(0 0 0/.6);overflow-wrap:anywhere}
+.gc[aria-pressed=false] .gc-nm{color:rgb(255 255 255/.7)}
+.gc-go,.gc .info{position:absolute;right:10px;bottom:14px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:600 14px/1 var(--ui);font-style:normal;color:#fff;background:rgb(12 12 18/.55);border:1px solid rgb(255 255 255/.28);top:auto;left:auto;opacity:1;z-index:3}
+.gc .info:hover,.gc:hover .gc-go{background:var(--acc);color:var(--on-acc);border-color:transparent}
+.gc .otog{top:8px;left:8px;right:auto;z-index:3}
+.gc[aria-pressed=true] .otog{background:var(--acc);color:var(--on-acc);border-color:transparent}
+button.gc[aria-pressed=true]::marker{content:none}
+button.gc[aria-pressed=true]:not(:hover){box-shadow:0 0 0 1.5px color-mix(in oklab,var(--acc) 70%,transparent)}
+@media(max-width:560px){.roster.cards{grid-template-columns:repeat(2,1fr);gap:8px}.gc-nm{font-size:18px}.gc-meta{font-size:9.5px}}
+.gc-own{position:absolute;top:8px;left:8px;width:26px;height:26px;border-radius:50%;display:none;place-items:center;font:700 13px/1 var(--ui);background:var(--acc);color:var(--on-acc);z-index:3}
+button.gc[aria-pressed=true] .gc-own{display:grid}
+.gc-nm{font-size:var(--fs,22px);overflow-wrap:normal;word-break:keep-all;hyphens:none}
+.gc .otog{position:absolute;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--ui);background:rgb(12 12 18/.7);color:#fff;border:1px solid rgb(255 255 255/.22)}
+.gc .pill{align-self:flex-start;margin-top:4px;font-size:10.5px;padding:1px 7px}
+.gc-tier{font-size:12px;min-width:44px}
+@media(max-width:560px){.gc-nm{font-size:calc(var(--fs,22px) - 3px)}}
+.gc-art img[src*='/card/sp/']{object-position:50% 0;image-rendering:auto}
