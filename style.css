@@ -1175,3 +1175,6 @@ figure.clk{cursor:pointer}
 .phase-l li p b{display:inline;color:var(--ink);margin:0}
 @media (max-width:760px){.phase-l{grid-template-columns:1fr}}
 small.en{font-family:inherit;font-weight:400;font-size:.72em;color:var(--mut);margin-left:4px}
+.tg.pass,.mpass{background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--acc);border-radius:99px;padding:1px 8px;font-size:.72rem;font-style:normal;font-weight:600;vertical-align:middle}
+.mp-c .mpass{position:absolute;top:6px;right:6px}
+.mp-c{position:relative}

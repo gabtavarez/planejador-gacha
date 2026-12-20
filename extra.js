@@ -96,9 +96,9 @@ function bancoView(g){
   }else if(!SBD){body='<p class="mut">Carregando…</p>'}
   else if(bk==='mot'){
     if(!SPBD&&window.loadSPB)loadSPB().then(d=>{SPBD=d||{};rerender()});const users={};for(const [n,c] of Object.entries((SPBD&&SPBD.chars)||{}))for(const m of (c.mot||[]))(users[m.n]=users[m.n]||[]).push(n);
-    const L=Object.entries(SBD.mots||{}).filter(([n,m])=>(brar==='all'||String(m.r)===brar)&&(!q||norm(n+' '+m.d+' '+(m.en||'')).includes(q))).sort((a,b)=>b[1].r-a[1].r||a[0].localeCompare(b[0]));
+    const L=Object.entries(SBD.mots||{}).filter(([n,m])=>(brar==='all'||String(m.r)===brar)&&(!q||norm(n+' '+ptn('mot',n)+' '+m.d+' '+(m.en||'')+(MOTPASS.has(n)?' passe':'')).includes(q))).sort((a,b)=>b[1].r-a[1].r||a[0].localeCompare(b[0]));
     body=`<div class="bk-f"><div class="seg">${['all','5','4','3'].map(r=>`<button data-brar="${r}" aria-pressed="${brar===r}">${r==='all'?'Todas':r+'★'}</button>`).join('')}</div></div>
-    <div class="bk-list">${L.map(([n,m])=>{let d=m.d||'';(m.p||[]).forEach((v,i)=>{d=d.split('{'+i+'}').join(v)});return `<article class="bk-c r${m.r} clk" data-mot="${esc(n)}" role="button" tabindex="0"><img src="/img/spb/${esc(m.i)}.webp" alt="" loading="lazy"><div><h3>${esc(n)} <small>${m.r}★${m.id?' · '+esc(String(m.id).replace(/<[^>]+>/g,'').trim()):''}</small></h3><p>${esc(clean(d))}</p>${users[n]?`<div class="bk-tags">${users[n].map(u=>`<span class="tg who">${esc(u)}</span>`).join('')}</div>`:''}</div></article>`}).join('')}</div>
+    <div class="bk-list">${L.map(([n,m])=>{let d=m.d||'';(m.p||[]).forEach((v,i)=>{d=d.split('{'+i+'}').join(v)});return `<article class="bk-c r${m.r} clk" data-mot="${esc(n)}" role="button" tabindex="0"><img src="/img/spb/${esc(m.i)}.webp" alt="" loading="lazy"><div><h3>${ptnH('mot',n,esc)} <small>${m.r}★${m.id?' · '+esc(String(m.id).replace(/<[^>]+>/g,'').trim()):''}</small> ${passTag(n)}</h3><p>${esc(clean(d))}</p>${users[n]?`<div class="bk-tags">${users[n].map(u=>`<span class="tg who">${esc(u)}</span>`).join('')}</div>`:''}</div></article>`}).join('')}</div>
     <p class="note">Valores no refinamento 1. Quem usa: builds do SilverPalaceBuild.</p>`;
   }else if(bk==='imp'){
     const where={};for(const dm of ((IMPD&&IMPD.domains)||[]))for(const x of dm.sets)where[x]=dm;
@@ -260,7 +260,7 @@ async function openMotive(name){
     return `<li class="${r.own?'':'no'}" style="--ec:${P.elCol(g,r.c)}"><img src="${img}" alt="" data-info="${r.c.id}" role="button" tabindex="0"><div><b>${esc(r.c.n)}</b>${r.own?' <span class="okc">✓ sua</span>':''}<div class="mvs">${verdict}</div>${r.src.length?`<em>fonte: ${r.src.join(' e ')}</em>`:''}</div></li>`};
   let el=document.getElementById('motp');if(!el){el=document.createElement('div');el.id='motp';el.className='pmodal';document.body.appendChild(el)}
   el.innerHTML=`<div class="pm-box mo" role="dialog" aria-modal="true" aria-label="${esc(name)}">
-    <header class="mo-top"><img class="r${m.r}" src="/img/spb/${esc(m.i)}.webp" alt=""><div><span class="mo-k">${m.r}★ Motive · Identidade ${esc(idn)}</span><h3>${esc(name)}</h3>${m.st&&m.st.length?`<span class="mo-st">${m.st.map(s=>`${esc(s[0])} ${nf(s[1])}`).join(' · ')}</span>`:''}</div><button class="pm-ic" data-moclose title="Fechar (Esc)">✕</button></header>
+    <header class="mo-top"><img class="r${m.r}" src="/img/spb/${esc(m.i)}.webp" alt=""><div><span class="mo-k">${m.r}★ Motive · Identidade ${esc(idn)}</span><h3>${ptnH('mot',name,esc)} ${passTag(name)}</h3>${m.st&&m.st.length?`<span class="mo-st">${m.st.map(s=>`${esc(s[0])} ${nf(s[1])}`).join(' · ')}</span>`:''}</div><button class="pm-ic" data-moclose title="Fechar (Esc)">✕</button></header>
     <div class="mo-body">
       <section><h4>${esc(m.en||'Efeito')}</h4><p>${eff(m.p)}</p>${m.p5&&JSON.stringify(m.p5)!==JSON.stringify(m.p)?`<p class="mut small">No Attunement 5: ${eff(m.p5)}</p>`:''}
       <p class="note">A passiva só ativa em personagens ${esc(idn)}. Em outras Identidades, ele dá só HP e ATK.</p></section>
