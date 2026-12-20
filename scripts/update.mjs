@@ -175,6 +175,7 @@ async function spEverness() {
   const db = await readJSON(D('auto', 'sp-db.json'), {});
   const kits = await readJSON(D('auto', 'kits-sp.json'), {});
   const auto = await readJSON(D('auto', 'sp.json'), { chars: [] });
+  try { const t = await q('{__type(name:"Character"){fields{name}}}'); await writeJSON(D('auto', 'sp-fields.json'), t.__type.fields.map((f) => f.name)); } catch (e) { log('SP fields', e.message); }
   db.chars ||= {};
   for (const c of list) {
     const d = (await q(`query($id:ID!){character(id:$id,locale:"en"){id name rarity elementName tagName teamHeadIconUrl breakthrough{level items{${BI}}} abilities{type typeName name briefIntro intro materials{level items{${BI}}} nodes{name materials{${BI}}}} persona{name desc} bio{description}}}`, { id: c.id })).character;
@@ -190,6 +191,14 @@ async function spEverness() {
       if (d.teamHeadIconUrl && !(await exists(imgF))) await iconPlain(d.teamHeadIconUrl, imgF, 200).catch(() => {});
       auto.chars.push({ id, n, r: String(d.rarity), e: d.elementName, s: d.tagName, o: 0, img: await exists(imgF), new: true });
       log('SP: personagem novo', n);
+    }
+    // arte vertical grande pros cards (mesma imagem do ícone de time, em resolução maior)
+    {
+      const ac = auto.chars.find((x) => x.n === n), cardF = path.join(ROOT, 'img', 'card', 'sp', `${ac ? ac.id : d.id}.webp`);
+      if (d.teamHeadIconUrl && !(await exists(cardF))) {
+        await fs.mkdir(path.dirname(cardF), { recursive: true });
+        try { const buf = Buffer.from(await (await fetch(d.teamHeadIconUrl, { headers: UA })).arrayBuffer()); await sharp(buf).resize({ height: 520, withoutEnlargement: true }).webp({ quality: 82 }).toFile(cardF); } catch (e) { log('SP card', n, e.message); }
+      }
     }
   }
   await writeJSON(D('auto', 'sp-db.json'), db);
