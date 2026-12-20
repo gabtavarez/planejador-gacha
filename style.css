@@ -858,3 +858,4 @@ button.tg.add{cursor:pointer;color:var(--acc-ink)}button.tg.add:hover{background
 .fm-n{font-size:12px;line-height:1.25;color:var(--ink);max-width:100%}
 @media(max-width:560px){.farm-m{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}.fm-n{font-size:11px}}
 .farm-l{grid-template-columns:repeat(auto-fill,minmax(min(100%,500px),1fr))}
+@media(max-width:560px){.farm-m{grid-template-columns:repeat(4,1fr);gap:6px}.fm-i b{font-size:12.5px}}
