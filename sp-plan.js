@@ -214,24 +214,50 @@ function step(n,path,v,min,max,lab,act,w){
 let MOTD=null,SPBR=null;
 function motData(){if(!MOTD&&window.loadSB){MOTD='loading';loadSB().then(d=>{MOTD=d||{};refresh()})}if(!SPBR&&window.loadSPB){SPBR='loading';loadSPB().then(d=>{SPBR=d||{};refresh()})}return MOTD&&MOTD!=='loading'?MOTD:null}
 const IDN0=s=>String(s||'').replace(/<[^>]+>/g,'').trim();
+function motInfo(D,n,mn){
+  const ch=D.chars&&D.chars[n],idn=ch?IDN0(ch.idn):'',m=D.mots[mn];if(!m)return null;
+  const rec=((SPBR&&SPBR!=='loading'&&SPBR.chars&&SPBR.chars[n]&&SPBR.chars[n].mot)||[]).map(x=>x.n);
+  const same=IDN0(m.id)===idn,i=rec.indexOf(mn),m3=m.r===3&&window.spMot3?spMot3(D,n).findIndex(x=>x.n===mn):-1;
+  let tag='',cls='';
+  if(!same){tag='passiva não ativa';cls='bad'}else if(i===0){tag='melhor opção';cls='ok'}else if(i>0){tag=(i+1)+'ª opção';cls='alt'}else if(m3===0){tag='melhor 3★';cls='ok'}else if(m3>0){tag='bom 3★';cls='alt'}
+  return {m,same,rank:i,m3,tag,cls,best:rec[0],idn};
+}
+const STARS=r=>'★'.repeat(r);
 function motRow(n,p,d){
   const D=motData();if(!D)return '';
-  const ch=D.chars&&D.chars[n],idn=ch?IDN0(ch.idn):'',M=D.mots||{};
-  const all=Object.entries(M).sort((a,b)=>b[1].r-a[1].r||a[0].localeCompare(b[0]));
-  const same=all.filter(([,m])=>IDN0(m.id)===idn),other=all.filter(([,m])=>IDN0(m.id)!==idn);
-  const cur=d.mot&&M[d.mot];
-  const rec=((SPBR&&SPBR!=='loading'&&SPBR.chars&&SPBR.chars[n]&&SPBR.chars[n].mot)||[]).map(x=>x.n);
-  let badge='';
-  if(cur){const ok=IDN0(cur.id)===idn,i=rec.indexOf(d.mot);
-    badge=!ok?'<span class="mtag bad" title="Identidade diferente: a passiva não ativa">⚠ passiva não ativa</span>'
-      :i===0?'<span class="mtag ok">melhor opção</span>':i>0?`<span class="mtag alt">${i+1}ª opção · melhor: ${esc(rec[0])}</span>`
-      :cur.r===3&&window.spMot3&&spMot3(D,n).some(x=>x.n===d.mot)?'<span class="mtag ok">bom 3★</span>':(rec[0]?`<span class="mtag alt">melhor: ${esc(rec[0])}</span>`:'')}
-  const opt=([mn,m])=>`<option value="${esc(mn)}" ${d.mot===mn?'selected':''}>${m.r}★ ${esc(mn.replace(/^The /,'').replace(/ Mystery$/,''))}</option>`;
-  return `<div class="spm-mot">${cur?`<img class="r${cur.r}" src="/img/spb/${esc(cur.i)}.webp" alt="" data-mot="${esc(d.mot)}" role="button" tabindex="0" title="Ver o Motive">`:'<span class="spm-mot0">?</span>'}
-    <div class="spm-mot1"><select data-spmot="${esc(n)}" aria-label="Motive de ${esc(n)}"><option value="">Motive: nenhum</option>${same.length?`<optgroup label="${esc(idn)} (passiva ativa)">${same.map(opt).join('')}</optgroup>`:''}<optgroup label="Outras Identidades (só HP/ATK)">${other.map(opt).join('')}</optgroup></select>
-    ${cur?`<label>Nv ${num(`ch.${p}.wp`,d.wp||1,1,80,'Nível do Motive de '+n,52)}</label><label>Sintonia ${num(`ch.${p}.ref`,d.ref||1,1,5,'Sintonia do Motive de '+n,44)}</label>`:''}${badge}</div></div>`;
+  const cur=d.mot&&D.mots[d.mot],inf=cur&&motInfo(D,n,d.mot);
+  if(!cur)return `<div class="spm-mot"><button type="button" class="mslot empty" data-spmotpick="${esc(n)}"><span class="mslot-i">+</span><span><b>Escolher Motive</b><em>ver os recomendados</em></span></button></div>`;
+  return `<div class="spm-mot"><button type="button" class="mslot r${cur.r}" data-spmotpick="${esc(n)}" title="Trocar Motive"><img src="/img/spb/${esc(cur.i)}.webp" alt=""><span><i class="mst">${STARS(cur.r)}</i><b>${esc(d.mot.replace(/^The /,''))}</b>${inf.tag?`<em class="mtag ${inf.cls}">${inf.tag}</em>`:''}</span></button>
+    <div class="mlv"><label>Nível ${num(`ch.${p}.wp`,d.wp||1,1,80,'Nível do Motive de '+n,56)}</label><label>Sintonia <span class="msint">${[1,2,3,4,5].map(x=>`<button type="button" data-spset="ch.${p}.ref" data-v="${x}" class="${x<=(d.ref||1)?'on':''}" aria-label="Sintonia ${x}" aria-pressed="${x===(d.ref||1)}">${x}</button>`).join('')}</span></label>
+    ${inf.rank!==0&&inf.best&&inf.best!==d.mot?`<span class="mbest">Melhor pra ${esc(n)}: <b data-mot="${esc(inf.best)}" class="lnk2">${esc(inf.best.replace(/^The /,''))}</b></span>`:''}</div></div>`;
 }
-document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-spmot]');if(!s)return;const sp=S(),d=chOf(sp,s.dataset.spmot);d.mot=s.value||undefined;if(d.mot&&!d.wp)d.wp=1;save();refresh()});
+/* galeria pra escolher */
+let MPF='rec',MPQ='';
+function openMotPicker(n){
+  const D=motData();if(!D)return;const sp=S(),d=chOf(sp,n);
+  const ch=D.chars[n],idn=ch?IDN0(ch.idn):'';
+  const list=Object.keys(D.mots).map(mn=>({mn,...motInfo(D,n,mn)}));
+  const recs=list.filter(x=>x.rank>=0||x.m3>=0).sort((a,b)=>(a.rank<0?50+a.m3:a.rank)-(b.rank<0?50+b.m3:b.rank));
+  const draw=()=>{const q=MPQ.toLowerCase();
+    let L=MPF==='rec'?recs:MPF==='idn'?list.filter(x=>x.same):list;
+    if(MPF!=='rec')L=L.slice().sort((a,b)=>b.m.r-a.m.r||(b.same-a.same)||a.mn.localeCompare(b.mn));
+    if(q)L=L.filter(x=>x.mn.toLowerCase().includes(q)||(x.m.d||'').toLowerCase().includes(q));
+    box.querySelector('.mp-g').innerHTML=L.map(x=>`<button type="button" class="mp-c r${x.m.r} ${d.mot===x.mn?'sel':''} ${x.same?'':'off'}" data-mpick="${esc(x.mn)}"><span class="mp-art"><img src="/img/spb/${esc(x.m.i)}.webp" alt="" loading="lazy"></span><i class="mst">${STARS(x.m.r)}</i><b>${esc(x.mn.replace(/^The /,'').replace(/ Mystery$/,''))}</b>${x.tag?`<em class="mtag ${x.cls}">${x.tag}</em>`:`<em class="mid">${esc(IDN0(x.m.id))}</em>`}</button>`).join('')||'<p class="mut">Nada encontrado.</p>';
+    box.querySelectorAll('[data-mpf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mpf===MPF))};
+  let el=document.getElementById('mpick');if(!el){el=document.createElement('div');el.id='mpick';el.className='pmodal';document.body.appendChild(el)}
+  el.innerHTML=`<div class="pm-box mp" role="dialog" aria-modal="true" aria-label="Escolher Motive de ${esc(n)}">
+    <header class="mp-top"><div><span class="mo-k">Motive de</span><h3>${esc(n)}</h3><span class="mo-k">Identidade ${esc(idn)}: só Motives ${esc(idn)} ativam a passiva</span></div><button class="pm-ic" data-mpclose title="Fechar (Esc)">✕</button></header>
+    <div class="mp-bar"><div class="seg"><button data-mpf="rec">Recomendados</button><button data-mpf="idn">${esc(idn)}</button><button data-mpf="all">Todos</button></div><input type="search" placeholder="Buscar Motive" data-mpq value="${esc(MPQ)}">${d.mot?'<button class="ghost" data-mpick="">Tirar Motive</button>':''}</div>
+    <div class="mp-g"></div></div>`;
+  const box=el.querySelector('.mp');el.hidden=false;draw();
+  el.onclick=ev=>{if(ev.target===el||ev.target.closest('[data-mpclose]')){el.hidden=true;return}
+    const f=ev.target.closest('[data-mpf]');if(f){MPF=f.dataset.mpf;draw();return}
+    const pk=ev.target.closest('[data-mpick]');if(pk){d.mot=pk.dataset.mpick||undefined;if(d.mot&&!d.wp)d.wp=1;save();el.hidden=true;refresh()}};
+  el.querySelector('[data-mpq]').oninput=ev=>{MPQ=ev.target.value;draw()};
+  el.onkeydown=ev=>{if(ev.key==='Escape'){ev.stopPropagation();el.hidden=true}};
+  (box.querySelector('.mp-c.sel')||box.querySelector('.mp-c'))?.focus();
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-spmotpick]');if(b)openMotPicker(b.dataset.spmotpick)});
 
 function charRow(g,c,sp,pcap){
   const n=c.n,d=chOf(sp,n),r=ROLE[n]||{},dps=r.k==='dps';
