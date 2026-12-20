@@ -65,7 +65,7 @@ function viewAll(){
 
 let q='',filt='all',fel='all',frar='all',sortBy='def',frole='all';
 const TCOL={'T0':'#ff5c8a','T0.5':'#ff8a3d','T1':'#f2c94c','T1.5':'#b58cff','T2':'#5aa9ff','T3':'#4fd1c5','T4':'#8a93a6','T5':'#8a93a6'};
-const CARDIMG=(g,c)=>g.id==='sp'?`/img/card/sp/${c.id}.webp`:(ICON[g.id]&&ICON[g.id][c.id])||'';
+const CARDIMG=(g,c)=>g.id==='sp'?`/img/card/sp/${c.id}.webp?v=2`:(ICON[g.id]&&ICON[g.id][c.id])||'';
 function gcard(g,c,r){
   const own=owned(g,c.id),col=elCol(g,c),ct=ctier(g,c.n),tc=ct?(TCOL[ct.tier]||'#8a93a6'):null,fb=(ICON[g.id]&&ICON[g.id][c.id])||'';
   const sp=g.id==='sp';
