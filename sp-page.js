@@ -102,12 +102,12 @@ function buildSec(g,c,D){
   const mot=rankList(B.mot,motO,(it,o,lab)=>`<article class="spi clk" data-mot="${esc(it.n)}" role="button" tabindex="0">${o?`<img class="ico r${o.m.r}" src="${IMG(o.m.i)}" alt="">`:'<span class="ico"></span>'}<div><span class="lab">Motive${lab?' · '+esc(lab):''}</span><h3>${esc(it.n)}</h3>${o&&o.m.d?`<p>${fill(o.m.d,o.m.p)}</p>`:''}</div></article>`,true);
   const sets=rankList(B.set,setO,(it,o,lab)=>`<article class="spi set">${o?`<div class="slots">${o.img.replace(/^<span class="set4">|<\/span>$/g,'')}</div>`:'<span class="ico"></span>'}<div><span class="lab">Implements · 4 peças${lab?' · '+esc(lab):''}</span><h3>${esc(it.n)}</h3>${it.note?`<span class="tag">${esc(it.note)}</span>`:''}${o?`<p>${esc(clean(o.S.d))}</p>`:''}</div></article>`);
   const eps=B.ep.length?rankList(B.ep,epO,(it,o,lab)=>`<article class="spi">${o?`<img class="ico r${o.e.r}" src="${IMG(o.e.i)}" alt="">`:'<span class="ico"></span>'}<div><span class="lab">Epiphany${lab?' · '+esc(lab):''}</span><h3>${esc(it.n)}</h3>${o?`<p>${fill(o.e.d)}</p>`:''}</div></article>`):'';
-  const cat=B.cat.length?`<article class="spi cats"><div class="catl">${B.cat.map(n=>{const cs=D&&D.cats[n];return `<figure>${cs?`<img src="${IMG(cs[0].i)}" alt="">`:'<span class="noimg"></span>'}<figcaption>${esc(n)}</figcaption></figure>`}).join('')}</div><div><span class="lab">Catalysts</span>${B.cat.map(n=>{const cs=D&&D.cats[n];return cs?`<p><b>${esc(n)}</b> ${fill(cs[0].d)}</p>`:''}).join('')}</div></article>`:'';
+  const cat=B.cat.length?`<article class="spi cats"><div class="catl">${B.cat.map(n=>{const cs=D&&D.cats[n];return `<figure class="clk" data-cat="${esc(n)}" role="button" tabindex="0">${cs?`<img src="${IMG(cs[0].i)}" alt="">`:'<span class="noimg"></span>'}<figcaption>${esc(n)}</figcaption></figure>`}).join('')}</div><div><span class="lab">Catalysts</span>${B.cat.map(n=>{const cs=D&&D.cats[n];return cs?`<p><b>${esc(n)}</b> ${fill(cs[0].d)}</p>`:''}).join('')}</div></article>`:'';
   return `<section id="sp-build">${head}
   ${B.fallback?`<p class="fb">${esc(SRC[bsrc])} não tem build pra ${esc(c.n)}. Mostrando a do ${esc(SRC[B.src])}.</p>`:''}
   <div class="spgrid">
     <div class="col">${mot}${mot3Sec(D,c.n)}${eps}</div>
-    <div class="col">${sets}${cat}
+    <div class="col">${sets}${cat}<article class="spi catfit" data-catfit="${esc(c.n)}" hidden></article>
       ${B.psy?`<article class="spi psyb"><span class="pbig">${esc(B.psy[0])}</span><div><span class="lab">Psyche com melhor custo-benefício</span><h3>${esc(B.psy[1])}</h3></div></article>`:''}</div>
   </div>
   <div class="spstats"><div><span class="lab">Atributo principal</span><div class="chain">${chainH(D,B.mainRaw,B.main)}</div></div>

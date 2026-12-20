@@ -8,7 +8,9 @@ const P=window.PG;const {esc}=P;
 const nf=n=>(+n||0).toLocaleString('pt-BR');
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const DB=()=>window.GDB&&GDB.sp;
-let BN=null,SBD=null,SPBD=null,IMPD=null;
+let BN=null,SBD=null,SPBD=null,IMPD=null,CATD=null;
+const loadCAT=()=>CATD?Promise.resolve(CATD):fetch('/data/curated/sp-catalysts.json'+(window.PGBUST||'')).then(r=>r.json()).then(j=>CATD=j).catch(()=>({tags:{},users:{},combos:[]}));
+window.spLoadCat=loadCAT;
 const loadIMP=()=>IMPD?Promise.resolve(IMPD):fetch('/data/curated/sp-implements.json'+(window.PGBUST||'')).then(r=>r.json()).then(j=>IMPD=j).catch(()=>({domains:[]}));
 const loadBN=()=>BN?Promise.resolve(BN):fetch('/data/curated/sp-banners.json'+(window.PGBUST||'')).then(r=>r.json()).then(j=>BN=j).catch(()=>null);
 const rerender=()=>P.render();
@@ -72,13 +74,13 @@ document.addEventListener('change',e=>{const i=e.target.closest('[data-pc]');if(
 let bk='cat',bq='',brar='all';
 const clean=s=>String(s||'').replace(/\{\d+\}\|plural\([^)]*\)/g,'').replace(/\{\d+\}/g,'X').replace(/\s+\n/g,'\n').trim();
 function catalysts(){
-  const d=DB();if(!d)return [];
+  const d=DB();if(!d)return [];if(!CATD)loadCAT().then(rerender);
   const L=d.items.filter(i=>/^215/.test(i[0])&&i[1]).map(i=>({id:i[0],n:i[1],d:clean(i[4]),img:d.icons[i[0]]||(SBD&&SBD.cats&&SBD.cats[i[1]]&&'/img/spb/'+SBD.cats[i[1]][0].i+'.webp')||''}));
   // pares: "Grants (the holder) X ..." <-> "When equipped alongside X"
   const gives={};for(const c of L){const m=/Grants? (?:the holder )?([A-Z][A-Za-z]+)/.exec(c.d);if(m)gives[m[1]]=c.n}
   for(const c of L){const m=/equipped alongside ([A-Z][A-Za-z]+)/.exec(c.d);if(m&&gives[m[1]]){c.pair=gives[m[1]];const o=L.find(x=>x.n===gives[m[1]]);if(o)o.pair2=c.n}}
   const rec=(BN&&BN.catalysts)||{},src=(BN&&BN.catSources)||{};
-  for(const c of L){c.who=Object.keys(rec).filter(k=>rec[k].includes(c.n));c.src=src[c.n]||''}
+  for(const c of L){c.who=Object.keys(rec).filter(k=>rec[k].includes(c.n));c.src=src[c.n]||'';c.tag=((CATD||{}).tags||{})[c.n]||''}
   return L;
 }
 function bancoView(g){
@@ -89,8 +91,8 @@ function bancoView(g){
   else if(bk==='cat'){
     const L=catalysts().filter(c=>!q||norm(c.n+' '+c.d+' '+c.who.join(' ')).includes(q));
     body=`<p class="mut">Catalisadores vão no Reator e disparam ao usar o Tactical Assault. Os que formam par aparecem ligados. Cada distrito tem um Poderoso Adversário (ícone de hexágono com lobo no mapa) que dá 1 catalisador uma vez só, junto com 30 Reactor Crystal e 16.000 Ounce. Os números do jogo aparecem como X porque a base não traz os valores.</p>
-    <div class="bk-list">${L.map(c=>`<article class="bk-c">${c.img?`<img src="${esc(c.img)}" alt="" loading="lazy">`:'<span class="bk-ph"></span>'}<div><h3>${esc(c.n)}</h3><p>${esc(c.d).replace(/\n/g,'<br>')}</p>
-      <div class="bk-tags">${c.pair?`<span class="tg pair">par de ${esc(c.pair)}</span>`:''}${c.pair2?`<span class="tg pair">combina com ${esc(c.pair2)}</span>`:''}${c.who.map(w=>`<span class="tg who">recomendado: ${esc(w)}</span>`).join('')}${c.src?`<span class="tg src">${esc(c.src)}</span>`:''}</div></div></article>`).join('')||'<p class="mut">Nada encontrado.</p>'}</div>`;
+    <div class="bk-list">${L.map(c=>`<article class="bk-c clk" data-cat="${esc(c.n)}" role="button" tabindex="0">${c.img?`<img src="${esc(c.img)}" alt="" loading="lazy">`:'<span class="bk-ph"></span>'}<div><h3>${esc(c.n)}</h3><p>${esc(c.d).replace(/\n/g,'<br>')}</p>
+      <div class="bk-tags">${c.tag?`<span class="tg">${esc(c.tag)}</span>`:''}${c.pair?`<span class="tg pair">par de ${esc(c.pair)}</span>`:''}${c.pair2?`<span class="tg pair">combina com ${esc(c.pair2)}</span>`:''}${c.who.map(w=>`<span class="tg who">recomendado: ${esc(w)}</span>`).join('')}${c.src?`<span class="tg src">${esc(c.src)}</span>`:''}</div></div></article>`).join('')||'<p class="mut">Nada encontrado.</p>'}</div>`;
   }else if(!SBD){body='<p class="mut">Carregando…</p>'}
   else if(bk==='mot'){
     if(!SPBD&&window.loadSPB)loadSPB().then(d=>{SPBD=d||{};rerender()});const users={};for(const [n,c] of Object.entries((SPBD&&SPBD.chars)||{}))for(const m of (c.mot||[]))(users[m.n]=users[m.n]||[]).push(n);
@@ -196,6 +198,40 @@ window.teamBuilderView=function(g){
 document.addEventListener('change',e=>{const s=e.target.closest('[data-tb]');if(!s)return;const g=P.gameById(P.st().game);TB[g.id][+s.dataset.tb]=s.value||null;rerender()});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-tbadd]');if(a){const g=P.gameById(P.st().game);const t=TB[g.id];const i=t.indexOf(null);if(i>=0)t[i]=a.dataset.tbadd;rerender();return}
   if(e.target.closest('[data-tbclr]')){const g=P.gameById(P.st().game);TB[g.id]=[null,null,null,null];rerender()}});
+/* ---------------- Página do Catalisador ---------------- */
+// rank por personagem: 1 = recomendação da build (Prydwen), 2 = combina com o kit (lista Gaming Deputy)
+function catRank(n,ch){const rec=(BN&&BN.catalysts||{})[ch]||[];if(rec.includes(n))return 1;return (((CATD||{}).users||{})[n]||[]).includes(ch)?2:0}
+window.spCatFor=async function(ch){
+  await Promise.all([loadBN(),loadCAT()]);const L=catalysts();
+  return L.map(c=>({c,r:catRank(c.n,ch)})).filter(x=>x.r).sort((a,b)=>a.r-b.r||a.c.n.localeCompare(b.c.n));
+};
+async function openCatalyst(name){
+  await Promise.all([loadBN(),loadCAT()]);const L=catalysts();const c=L.find(x=>x.n===name);if(!c)return;
+  const g=P.gameById('sp');const rec=(BN&&BN.catalysts)||{};
+  const rows=g.chars.map(ch=>({ch,r:catRank(name,ch.n),own:P.owned(g,ch.id),best:rec[ch.n]||[]})).filter(x=>x.r).sort((a,b)=>a.r-b.r||b.own-a.own);
+  const combo=((CATD||{}).combos||[]).find(k=>k.c.includes(name));
+  const note=((CATD||{}).notes||{})[name];
+  const card=x=>`<li class="${x.own?'':'no'}" style="--ec:${P.elCol(g,x.ch)}"><img src="${P.CARDIMG(g,x.ch)}" alt="" data-info="${x.ch.id}" role="button" tabindex="0"><div><b>${esc(x.ch.n)}</b>${x.own?' <span class="okc">✓ sua</span>':''}<div class="mvs">${x.r===1?'<span class="mv best">Recomendado na build</span>':'<span class="mv alt">Combina com o kit</span>'}${x.r===2&&x.best.length?`<span class="mb">Build usa: ${x.best.map(b=>`<b data-cat="${esc(b)}" class="lnk2">${esc(b)}</b>`).join(', ')}</span>`:''}</div></div></li>`;
+  let el=document.getElementById('motp');if(!el){el=document.createElement('div');el.id='motp';el.className='pmodal';document.body.appendChild(el)}
+  el.innerHTML=`<div class="pm-box mo" role="dialog" aria-modal="true" aria-label="${esc(name)}">
+    <header class="mo-top">${c.img?`<img src="${esc(c.img)}" alt="">`:''}<div><span class="mo-k">Catalisador${c.tag?' · '+esc(c.tag):''}</span><h3>${esc(name)}</h3>${c.src?`<span class="mo-st">${esc(c.src)}</span>`:''}</div><button class="pm-ic" data-moclose title="Fechar (Esc)">✕</button></header>
+    <div class="mo-body">
+      <section><h4>Efeito</h4><p>${esc(c.d).replace(/\n/g,'<br>')}</p>
+      ${c.pair||c.pair2?`<p class="mut small">${c.pair?`Par de <b data-cat="${esc(c.pair)}" class="lnk2">${esc(c.pair)}</b>. `:''}${c.pair2?`Combina com <b data-cat="${esc(c.pair2)}" class="lnk2">${esc(c.pair2)}</b>.`:''}</p>`:''}
+      ${combo?`<p class="note">Combo ${esc(combo.n)}: ${combo.c.map(x=>x===name?`<b>${esc(x)}</b>`:`<b data-cat="${esc(x)}" class="lnk2">${esc(x)}</b>`).join(' + ')}, ${esc(combo.who)}.</p>`:''}</section>
+      <section><h4>Em quem usar</h4>${rows.length?`<ul class="mo-u">${rows.map(card).join('')}</ul>`:`<p class="mut">${esc(note||'Nenhuma fonte recomenda pra um personagem específico.')}</p>`}</section>
+      <p class="note">"Recomendado na build": escolhido nas builds da Prydwen. "Combina com o kit": lista de personagens do Gaming Deputy. Cada personagem tem 3 espaços (custo 1, 2 e 4) e o Reator é dividido pelo time.</p>
+    </div></div>`;
+  el.hidden=false;el.querySelector('[data-moclose]').focus();
+}
+window.openCatalyst=openCatalyst;
+// seção "Catalisadores que combinam" na página do personagem
+function fillCatFit(){document.querySelectorAll('[data-catfit]:not([data-done])').forEach(async el=>{el.dataset.done=1;const n=el.dataset.catfit;const L=await window.spCatFor(n);if(!L.length)return;
+  el.innerHTML=`<div style="grid-column:1/-1"><span class="lab">Catalisadores que funcionam</span><ul class="catfit-l">${L.map(x=>`<li class="clk${x.r===1?' best':''}" data-cat="${esc(x.c.n)}" role="button" tabindex="0">${x.c.img?`<img src="${esc(x.c.img)}" alt="" loading="lazy">`:''}<div><b>${esc(x.c.n)}</b> <span class="tag">${x.r===1?'na build':'combina'}</span>${x.c.tag?`<em>${esc(x.c.tag)}</em>`:''}</div></li>`).join('')}</ul><p class="note">Clique pra ver o efeito e em quem mais funciona.</p></div>`;el.hidden=false})}
+new MutationObserver(fillCatFit).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('click',e=>{const k=e.target.closest('[data-cat]');if(k){e.preventDefault();e.stopPropagation();openCatalyst(k.dataset.cat)}},true);
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-cat]')){e.preventDefault();openCatalyst(e.target.dataset.cat)}});
+
 /* ---------------- Página do Motive ---------------- */
 const IDN=s=>String(s||'').replace(/<[^>]+>/g,'').trim();
 async function openMotive(name){

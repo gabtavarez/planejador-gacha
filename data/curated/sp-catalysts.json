@@ -1,0 +1,44 @@
+{
+ "src": "Gaming Deputy (lista de Catalisadores, personagens recomendados e combos); recomendação principal: builds da Prydwen",
+ "checked": "2026-12-20",
+ "tags": {
+  "Limestone": "CRIT Bonus", "Hexogen": "CRIT Bonus", "Tiger's Eye": "CRIT Bonus", "Heavy Black Lead": "CRIT Bonus",
+  "Nightshine Pearl": "Resonance Effect", "Concentrated Nitric Acid": "Resonance Effect", "Galena": "Resonance Effect",
+  "Wolframite": "Bleed", "Green Vitriol": "Bleed", "Lotus Agate": "Bleed",
+  "Golden Topaz": "Jovian", "Titanite": "Jovian", "Starbrite": "Jovian",
+  "Tourmaline": "Thundercall", "Refined Tourmaline": "Thundercall", "Aurum Sand": "Thundercall",
+  "Blaze Salts": "Scorch", "Galmei": "Scorch", "Rhodonite": "Scorch",
+  "Asphaltnium": "Trauma", "Fluorescent Uranium": "Trauma"
+ },
+ "users": {
+  "Limestone": ["Cinderella", "The Detective"],
+  "Hexogen": ["Bentham", "The Detective", "Lorin", "Rex", "Tinsley"],
+  "Tiger's Eye": ["Bentham", "Cinderella"],
+  "Heavy Black Lead": ["Argos", "Cinderella", "Cordelia", "Cynthia II", "The Detective", "Feys", "Firtho", "Gratia", "Tinsley"],
+  "Nightshine Pearl": ["Alf", "Bentham", "Lorin", "Rex", "Tinsley"],
+  "Concentrated Nitric Acid": ["Alf", "Rex", "Tinsley"],
+  "Galena": ["Alf", "Feys", "Rex"],
+  "Wolframite": ["Argos", "Firtho", "Grimm", "Gucia"],
+  "Green Vitriol": ["Argos", "Gucia"],
+  "Lotus Agate": [],
+  "Golden Topaz": ["Captain Kaboom", "The Detective"],
+  "Titanite": ["Captain Kaboom", "The Detective"],
+  "Starbrite": ["The Detective", "Skink", "Susan"],
+  "Tourmaline": ["Grimm", "Lorin"],
+  "Refined Tourmaline": ["Grimm", "Lorin"],
+  "Aurum Sand": ["Grimm", "Lorin", "Morgane"],
+  "Blaze Salts": ["Cinderella", "Cordelia"],
+  "Galmei": ["Cinderella", "Cordelia"],
+  "Rhodonite": ["Cinderella", "Cordelia", "Morgane", "Susan"],
+  "Asphaltnium": ["Argos", "Cynthia II", "Feys", "Firtho", "Gratia"],
+  "Fluorescent Uranium": ["Cynthia II", "Feys", "Firtho", "Gratia"]
+ },
+ "notes": {"Lotus Agate": "Para suportes e curandeiros de times de Sangramento (Bleed)."},
+ "combos": [
+  {"n": "Ignis (Scorch)", "c": ["Blaze Salts", "Galmei", "Rhodonite"], "who": "Cinderella e Cordelia"},
+  {"n": "Fulmen (Thundercall)", "c": ["Tourmaline", "Refined Tourmaline", "Aurum Sand"], "who": "Lorin e Grimm"},
+  {"n": "Gravitas (Jovian)", "c": ["Golden Topaz", "Titanite", "Starbrite"], "who": "principalmente a Detective"},
+  {"n": "Sangramento (Bleed)", "c": ["Wolframite", "Green Vitriol", "Lotus Agate"], "who": "Argos e Gucia"},
+  {"n": "Universal (Trauma)", "c": ["Asphaltnium", "Fluorescent Uranium"], "who": "suportes e curandeiros"}
+ ]
+}

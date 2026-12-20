@@ -1157,3 +1157,12 @@ button.ghost,.ghost{background:transparent;border:1px solid var(--line)}
 .impf-n{display:flex;align-items:center;gap:8px}
 .impf-p{display:inline-flex;gap:2px;flex:none}
 .impf-p img{width:30px;height:30px;object-fit:contain;background:var(--card3);border-radius:6px}
+/* Catalisadores na página do personagem */
+.catfit-l{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}
+.catfit-l li{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:8px;padding:6px 8px;cursor:pointer}
+.catfit-l li.best{box-shadow:inset 0 0 0 1px var(--acc)}
+.catfit-l img{width:30px;height:30px;object-fit:contain}
+.catfit-l b{font-size:.88rem}
+.catfit-l em{display:block;color:var(--mut);font-style:normal;font-size:.75rem}
+.catfit-l .tag{font-size:.7rem}
+figure.clk{cursor:pointer}
