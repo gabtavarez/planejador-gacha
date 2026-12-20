@@ -81,6 +81,32 @@ function farmList(pl){
   return `<section><h2 class="sec">O que farmar</h2><p class="mut">Soma do que as recomendações acima pedem, menos o que você tem no Inventário.</p>
   <ul class="spm-farm">${miss.map(([id,n,f])=>{const m=d.mat[id]||[id,1];return `<li class="r${m[1]}">${d.icons[id]?`<img src="${d.icons[id]}" alt="" width="32" height="32" loading="lazy">`:''}<div><b>${esc(m[0])}</b><span>faltam ${fmt(f)} de ${fmt(n)}</span>${where[id]?`<small>${esc(where[id])}</small>`:''}</div></li>`}).join('')}</ul></section>`}
 
+
+/* ---------- resumo em texto pra colar no chat ---------- */
+function summaryText(g){
+  const sp=S(),a=sp.acc||{},own=new Set(rosterOf(g).map(c=>c.n)),inv=(P.st().inv||{}).sp||{},d=window.GDB&&GDB.sp;
+  const L=[];const date=new Date().toLocaleDateString('pt-BR');
+  L.push(`Silver Palace — minha conta (${date})`);
+  L.push(`Reputação ${a.rep||'?'} · Nível de Crise ${a.cl||'?'} · Ounce ${fmt(inv['1']!=null?inv['1']:(a.oz||0))} · Reactor Crystal ${fmt(a.crystal||0)} · Vitalidade ${a.vit!=null?a.vit:'?'} · Estabilizadores ${a.stab!=null?a.stab:'?'}`);
+  L.push(`Time 1: ${sp.team1.join(', ')}`);L.push(`Time 2: ${sp.team2.join(', ')}`);
+  L.push('','Personagens (nível/teto · Motive · skills Básico/Skill/Ultimate/Tactical · passiva):');
+  const names=[...new Set([...sp.team1,...sp.team2,...g.chars.map(c=>c.n)])].filter(n=>own.has(n));
+  for(const n of names){const c=chOf(sp,n),sk=c.s||{};const gc=g.chars.find(x=>x.n===n);const e=gc?((g.el[gc.e]||[gc.e])[0]+(gc.s?', '+gc.s:'')):'';
+    const parts=[`Nv ${c.lv||1}/${c.cap||20}`];
+    if(c.wp)parts.push(`Motive Nv ${c.wp}${c.mot?' ('+c.mot+')':''}`);else if(c.mot)parts.push(`Motive ${c.mot}`);
+    parts.push(`skills ${sk.bas||1}/${sk.ski||1}/${sk.ult||1}/${sk.tac||1}`);
+    if(c.pas!=null)parts.push(`passiva ${c.pas?'sim':'não'}`);
+    L.push(`- ${n}${e?' ['+e+']':''}: ${parts.join(' · ')}`)}
+  const notOwn=g.chars.filter(c=>!own.has(c.n)&&!c.new).map(c=>c.n);if(notOwn.length)L.push('','Não tenho: '+notOwn.join(', '));
+  if(d){const it=Object.entries(inv).filter(([id,v])=>id!=='1'&&v>0&&d.mat[id]).sort((x,y)=>(d.mat[y[0]][1]-d.mat[x[0]][1])||y[1]-x[1]).slice(0,40);
+    if(it.length)L.push('','Inventário (materiais):',it.map(([id,v])=>`${d.mat[id][0]} ${fmt(v)}`).join('; '))}
+  return L.join('\n');
+}
+async function copySummary(g,btn){const t=summaryText(g);let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
+  if(ok){const o=btn.textContent;btn.textContent='✓ Copiado — cole no chat';setTimeout(()=>{btn.textContent=o},2500)}
+  else{const w=document.createElement('textarea');w.value=t;w.style.cssText='position:fixed;inset:10%;z-index:99;width:80%;height:70%';document.body.appendChild(w);w.select();w.addEventListener('blur',()=>w.remove())}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-spcopy]');if(b)copySummary(P.gameById('sp'),b)});
+
 function plan(g){
   const sp=S(),a=sp.acc,cl=Math.min(7,Math.max(1,a.cl|0)),pcap=PARTNER_CAP[cl-1],rcap=REP_CAP[cl-1];
   const out=[];const own=new Set(rosterOf(g).map(c=>c.n));
@@ -209,6 +235,7 @@ window.spPlanView=function(g){
   const doneKey=(k,l)=>`<label class="spm-chk">${chk('done.'+k,sp.done[k],l)} ${esc(l)}</label>`;
   return `<div class="spm">
   <section class="spm-acc"><h2 class="sec">Sua conta</h2>
+    <div class="tools"><button type="button" class="pri" data-spcopy>📋 Copiar resumo da conta</button><span class="mut">Copia nível, Motive e skills de todos os seus personagens, times e inventário, em texto pra colar no chat.</span></div>
     <div class="spm-grid">
       <label>Nível de Crise ${num('acc.cl',a.cl,1,7,'Nível de Crise',56)}</label>
       <label>Reputação ${num('acc.rep',a.rep,1,80,'Reputação',56)}</label>
