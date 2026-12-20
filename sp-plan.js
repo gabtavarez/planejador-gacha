@@ -115,20 +115,24 @@ function plan(g){
 
   // 1) gargalo: Reputação -> Nível de Crise
   const left=repLeft(a);
+  // onde gastar Vitalidade: EXP só se alguém do time está abaixo do teto; senão material de skill/Motive/Implements
+  const lowLv=[...sp.team1,...sp.team2].filter(n=>own.has(n)).some(n=>{const c=chOf(sp,n);return (c.lv||1)<(c.cap||1)});
+  const WHERE=lowLv?'Combat Training III':'material de Método, Motive ou Implements';
+  const WHY=lowLv?' Alguém do time está abaixo do teto, então os livros de EXP ainda servem.':' Todo o time está no teto: livro de EXP sobra até o próximo Nível de Crise, então farme o que destrava skills, Motives e o set de Implements. A Reputação vem do mesmo jeito, por Vitalidade gasta.';
   if(cl<7){
     if(left>0){
       const have=Math.floor((a.vit||0)/CT3_VIT)*CT3_XP+(a.stab||0)*(STAB_VIT/CT3_VIT)*CT3_XP;
       const rest=Math.max(0,left-have),days=Math.ceil(rest/(DAILY_XP+(DAY_VIT/CT3_VIT)*CT3_XP));
       const vit=Math.ceil(left/CT3_XP)*CT3_VIT;
-      push(100,'Agora',`Gaste Vitalidade em Combat Training III até a Reputação ${rcap}`,
-        `Faltam ${fmt(left)} EXP pra Reputação ${rcap} (${a.rep}, ${fmt(a.xp)}/${fmt(repCost(a.rep))}). Cada treino de ${CT3_VIT} Vitalidade dá ${CT3_XP} EXP, ou seja ${fmt(left/CT3_XP)} treinos e cerca de ${fmt(vit)} Vitalidade. Com a Vitalidade natural e as missões diárias, uns ${Math.max(1,days)} dias.`,'rep');
+      push(100,'Agora',`Gaste Vitalidade em ${WHERE} até a Reputação ${rcap}`,
+        `Faltam ${fmt(left)} EXP pra Reputação ${rcap} (${a.rep}, ${fmt(a.xp)}/${fmt(repCost(a.rep))}). Cada ${CT3_VIT} de Vitalidade gasta dá ${CT3_XP} EXP, ou seja cerca de ${fmt(vit)} Vitalidade. Com a Vitalidade natural e as missões diárias, uns ${Math.max(1,days)} dias.${WHY}`,'rep');
     }else{
       push(110,'Agora',`Faça o teste de Avanço Mental da Reputação ${rcap}`,
         `Reputação no teto. O teste (${TEST_NAME[cl]||'próximo'}) abre o Nível de Crise ${cl+1}: libera nível ${PARTNER_CAP[cl]} nos personagens, Hilbert Glória IV e Skills travadas.`,'test',{t:'cl'});
     }
   }
   // 2) Estabilizadores
-  if((a.stab||0)>0&&left>0)push(95,'Agora',`Use os ${a.stab} Estabilizadores em Combat Training III`,
+  if((a.stab||0)>0&&left>0)push(95,'Agora',`Use os ${a.stab} Estabilizadores em ${WHERE}`,
     `Cada um repõe ${STAB_VIT} Vitalidade (=${fmt(STAB_VIT/CT3_VIT*CT3_XP)} EXP) e expira no reset mensal virando só 1.000 Ounce. Escolha o roxo, nunca o Cristal de Reator dourado (é moeda de pull). Juntos rendem cerca de ${fmt(a.stab*STAB_VIT/CT3_VIT*CT3_XP)} EXP.`,'stab',{t:'stab'});
 
   // 3) passivas (baratas, buff fixo no time)
