@@ -730,7 +730,7 @@ def run_roster():
     left = img.crop((0, 0, int(img.width * .45), img.height))
     words = ocr(left, 2)
     refs = load_refs()
-    cards, colp, rowp = sp_grid.read_grid(img, words, refs)
+    cards, colp, rowp = sp_grid.read_grid(img, words, refs, ocr)
     if len(cards) < 2:
         print('  Não achei a grade "Lista de Personagens" (retratos com "Nv. X").')
         print('  Abra: Experimento Mental > um Projeto > Lista de Personagens (ou a lista ao montar o time) e aperte F6.')
@@ -748,8 +748,8 @@ def run_roster():
     for c in sorted(cards, key=lambda c: -c['score']):
         n = c['best']
         if not n or n in used: continue
-        used.add(n); out[n] = {'lv': c['lv']}
-    for n, e in out.items(): print(f'  {n}: Nv. {e["lv"]}')
+        used.add(n); out[n] = {'lv': c['lv']} if c['lv'] else {'own': 1}
+    for n, e in out.items(): print(f'  {n}: ' + (f'Nv. {e["lv"]}' if e.get('lv') else 'nível não lido'))
     print(f'{len(out)} personagens lidos de {len(cards)} retratos.')
     emit({'chars': out})
 
