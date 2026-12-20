@@ -224,7 +224,7 @@ async function spBuild() {
   const nm = (n) => (/TextMask/.test(n) ? 'Cinderella' : n === 'Munin' ? 'The Detective' : n);
   const list = (await q('{characters(locale:"en",limit:200){id name}}')).characters;
   for (const c of list) {
-    const r = (await q(`{character(id:"${c.id}",locale:"en"){name title portraitUrl stats{id name iconUrl} abilities{type typeName name briefIntro iconUrl nodes{type name iconUrl}} persona{name iconUrl}}}`)).character;
+    const r = (await q(`{character(id:"${c.id}",locale:"en"){name title identityName tagName elementName portraitUrl stats{id name iconUrl} abilities{type typeName name briefIntro iconUrl nodes{type name iconUrl}} persona{name iconUrl}}}`)).character;
     if (!r) continue;
     const seen = new Set(), ab = [];
     for (const a of r.abilities || []) {
@@ -233,10 +233,10 @@ async function spBuild() {
       ab.push({ t: a.type, tn: a.typeName, n: a.name, b: a.briefIntro, i: want(`sk/${c.id}_${a.type}`, a.iconUrl, 128), nodes });
     }
     for (const st of r.stats || []) out.stats[st.name] = want('stat/' + st.id, st.iconUrl, 64);
-    out.chars[nm(r.name)] = { id: c.id, title: r.title, portrait: want('portrait/' + c.id, r.portraitUrl, 760), ab, ps: (r.persona || []).map((p) => p.name), psi: want('ps', r.persona?.[0]?.iconUrl, 64) };
+    out.chars[nm(r.name)] = { id: c.id, title: r.title, idn: r.identityName, tag: r.tagName, el: r.elementName, portrait: want('portrait/' + c.id, r.portraitUrl, 760), ab, ps: (r.persona || []).map((p) => p.name), psi: want('ps', r.persona?.[0]?.iconUrl, 64) };
   }
-  for (const m of (await q('{motives(locale:"en",limit:300){id name rarity iconUrl effect{name desc params{refine values}}}}')).motives)
-    out.mots[m.name] = { r: m.rarity, i: want('mot/' + m.id, m.iconUrl, 160), en: m.effect?.name, d: m.effect?.desc, p: m.effect?.params?.[0]?.values };
+  for (const m of (await q('{motives(locale:"en",limit:300){id name rarity iconUrl identityName stats{name bShowPercent values} effect{name desc params{refine values}}}}')).motives)
+    out.mots[m.name] = { r: m.rarity, i: want('mot/' + m.id, m.iconUrl, 160), id: m.identityName, st: (m.stats || []).map((x) => [x.name, Array.isArray(x.values) ? x.values[x.values.length - 1] : x.values, x.bShowPercent ? 1 : 0]), en: m.effect?.name, d: m.effect?.desc, p: m.effect?.params?.[0]?.values, p5: m.effect?.params?.[m.effect.params.length - 1]?.values };
   for (const e of (await q('{equipments(locale:"en",limit:1000){id name rarity slotName iconUrl desc suit{name desc}}}')).equipments) {
     const id = e.id.split('_')[0];
     if (e.suit && e.rarity === 5) { out.suits[e.suit.name] ||= { d: e.suit.desc, i: {} }; out.suits[e.suit.name].i[e.slotName] = want('eq/' + id, e.iconUrl, 128); }
