@@ -39,9 +39,16 @@ class Pad:
                 self.err = 'driver ViGEmBus não instalado'; return
             r = d.vigem_connect(self.cli)
             if r != OK: self.err = f'ViGEmBus não respondeu (0x{r:08X}). Reinicie o PC e tente de novo.'; return
-        self.tgt = d.vigem_target_x360_alloc()
-        r = d.vigem_target_add(self.cli, self.tgt)
-        if r != OK: self.err = f'não consegui plugar o controle virtual (0x{r:08X})'; return
+        d.vigem_target_free.argtypes = (ctypes.c_void_p,); d.vigem_target_free.restype = None
+        r = 0
+        for tent in range(4):            # logo depois de instalar o driver, o 1º plug às vezes falha
+            self.tgt = d.vigem_target_x360_alloc()
+            r = d.vigem_target_add(self.cli, self.tgt)
+            if r == OK: break
+            d.vigem_target_free(self.tgt); time.sleep(1.5)
+        if r != OK:
+            self.err = (f'não consegui plugar o controle virtual (0x{r:08X}). O driver ViGEmBus foi instalado mas o Windows '
+                        'ainda não ativou ele: REINICIE o PC uma vez e abra o scanner de novo.'); return
         self.ok = True
         time.sleep(1.5)   # o Windows/jogo precisa de um instante pra ver o controle novo
 
