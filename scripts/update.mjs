@@ -262,6 +262,30 @@ async function spbBuilds() {
   const NAME = { detective: 'The Detective', 'chief-inspector-lorin': 'Lorin', 'cynthia-ii': 'Cynthia II', 'captain-kaboom': 'Captain Kaboom', 'red-rose': 'Red Rose' };
   const LB = /(Signature|Best in slot|Alternative|Budget|Free|Our pick|[A-Z][a-z]+ teams)$/;
   const out = { updated: today, src: base, chars: {} };
+  // artes dos cards (alta resolução) da lista de personagens
+  try {
+    const auto = await readJSON(D('auto', 'sp.json'), { chars: [] }), seen = {};
+    idx('a[href^="/characters/"]').each((_, a) => {
+      const slug = (idx(a).attr('href') || '').split('/')[2]; const im = idx(a).find('img').first();
+      let src = im.attr('src') || im.attr('data-src') || ''; const ss = im.attr('srcset') || '';
+      if (ss) src = ss.split(',').map((x) => x.trim().split(' ')[0]).pop() || src;
+      if (slug && src && !seen[slug]) seen[slug] = src;
+    });
+    await writeJSON(D('auto', 'spb-imgs.json'), seen);
+    let n = 0;
+    await pool(Object.entries(seen), 4, async ([slug, src]) => {
+      let u = src.startsWith('http') ? src : base + src;
+      const m = u.match(/[?&]url=([^&]+)/); if (m) u = (decodeURIComponent(m[1]).startsWith('http') ? '' : base) + decodeURIComponent(m[1]);
+      const name = NAME[slug] || slug.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+      const c = auto.chars.find((x) => x.n.toLowerCase() === name.toLowerCase()); if (!c) return;
+      const f = path.join(ROOT, 'img', 'card', 'sp', `${c.id}.webp`);
+      if (await exists(f)) { const md = await sharp(f).metadata(); if (md.width >= 300) return; }
+      await fs.mkdir(path.dirname(f), { recursive: true });
+      const r = await fetch(u, { headers: UA }); if (!r.ok) throw new Error(u + ' ' + r.status);
+      await sharp(Buffer.from(await r.arrayBuffer())).resize({ width: 480, height: 640, fit: 'cover', position: 'top', withoutEnlargement: true }).webp({ quality: 84 }).toFile(f); n++;
+    });
+    log('SPB cards HD', n);
+  } catch (e) { log('SPB cards', e.message); }
   await pool(slugs, 4, async (slug) => {
     const $ = cheerio.load(await getText(`${base}/characters/${slug}/build`));
     const toks = [];
