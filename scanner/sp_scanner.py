@@ -517,7 +517,7 @@ try: LEARNED.update(json.load(open(ALIAS_FILE, encoding='utf-8')))
 except Exception: pass
 DEBUG_DIR = os.path.join(HERE, 'sp_debug'); _dumps = [0]
 
-def _ocr_img(im): return ocr_text(im, 1)
+def _ocr_img(im, sc=1): return ocr_text(im, sc)
 
 def learn_alias(raw, name):
     """Na aba Identidade o cabeçalho é 'Nome real | Título' (ex.: 'Alice | Detetive'). Guarda o nome real
@@ -590,21 +590,26 @@ def settle(max_wait=4.0):
 def run_characters():
     if not OCR:
         print('OCR do Windows não disponível. Rode iniciar.bat de novo pra instalar o pacote winrt.'); return
-    print('Escaneando personagens... (F10 cancela)')
-    print('  Lê a ABA ABERTA de todos os personagens (passa com a tecla E). Rode 3 vezes: uma na aba Identidade (nível), uma em Métodos e uma em Motivo.')
-    print('  Se algo não for lido, a tela é salva em sp_debug (ao lado do .exe): me mande essa pasta.')
-    time.sleep(1.0)
-    chars = {}; first = None
-    for i in range(30):
-        if stop_requested(): print('Cancelado.'); break
-        a_before, _m = grab()
-        chars, name = read_current_char(chars)
-        if name and name == first: break
-        if first is None: first = name or '?'
-        key('E'); time.sleep(0.8)
-        a_after = settle()
-        if not screen_changed(a_before, a_after):
-            print('  A tela não mudou depois do E (último personagem, ou o jogo ignorou a tecla). Parando.'); break
+    print('Escaneando personagens... (modo manual: o jogo ignora tecla simulada)')
+    print('  >>> Abra a tela do personagem numa aba (Identidade, Métodos ou Motivo) e troque de personagem VOCÊ MESMO (tecla E ou clique).')
+    print('  >>> Pare ~1 s em cada personagem: eu leio sozinho cada tela nova. Quando acabar, aperte F9 de novo. (F10 cancela)')
+    print('  >>> Repita 3 vezes, uma por aba. Se algo não for lido, a tela é salva em sp_debug: me mande a pasta.')
+    while pressed(0x78): time.sleep(0.05)
+    chars = {}; t0 = time.time(); prev = None; last = None; stable = 0; tries = 0
+    while time.time() - t0 < 900:
+        if pressed(0x79):
+            while pressed(0x79): time.sleep(0.05)
+            print('Cancelado.'); return
+        if pressed(0x78) and time.time() - t0 > 1.5: break
+        a, _m = grab()
+        stable = stable + 1 if prev is not None and not screen_changed(prev, a) else 0
+        prev = a
+        if stable >= 2 and (last is None or screen_changed(last, a)):
+            last = a
+            chars, name = read_current_char(chars)
+        time.sleep(0.35)
+    while pressed(0x78): time.sleep(0.05)
+    print(f'{len(chars)} personagens lidos.')
     emit({'chars': chars})
 
 def main():

@@ -34,6 +34,21 @@ def _render(mask, pad=28, target_h=44):
     return ImageOps.expand(im, pad, 255).convert('RGB')
 
 
+def _lumbin(img, pct=92):
+    g = np.asarray(img.convert('L')).astype(float)
+    t = max(np.percentile(g, pct) * .8, 120)
+    return Image.fromarray(np.where(g >= t, 0, 255).astype('uint8')).convert('RGB')
+
+
+def _first_num(text, lo=1, hi=80, expect=None):
+    toks = re.findall(r'\d+', str(text or ''))
+    for i, t in enumerate(toks):
+        if len(t) == 1 and expect == 2 and i + 1 < len(toks) and len(toks[i + 1]) == 1:
+            t = t + toks[i + 1]                      # "4 0" -> 40
+        if lo <= int(t) <= hi: return int(t)
+    return None
+
+
 def _digits(text):
     return [int(x) for x in re.findall(r'\d{1,3}', str(text or ''))]
 
@@ -64,14 +79,18 @@ def level_box(a):
         for i in range(len(raw)):
             for j in range(i + 1, len(raw)):
                 p, q = raw[i], raw[j]
-                if min(p[2], q[2]) - max(p[0], q[0]) > 0 and abs((p[1] + p[3]) / 2 - (q[1] + q[3]) / 2) < .1 * H:
+                if min(p[2], q[2]) - max(p[0], q[0]) > 0 and abs((p[1] + p[3]) / 2 - (q[1] + q[3]) / 2) < .1 * H and max(p[3], q[3]) - min(p[1], q[1]) <= .098 * H:
                     raw[i] = [min(p[0], q[0]), min(p[1], q[1]), max(p[2], q[2]), max(p[3], q[3])]; del raw[j]; merged = True; break
             if merged: break
-    comps = [tuple(c) for c in raw if (c[3] - c[1]) >= .04 * H and (c[2] - c[0]) <= .9 * (c[3] - c[1])]
+    # só o que tem cara de dígito do nível: altura ~7,5% da tela e posição perto do canto esquerdo (~15% x, ~27% y)
+    def ok(c):
+        h = c[3] - c[1]; w = c[2] - c[0]
+        cx = (c[0] + c[2]) / 2 + X0; cy = (c[1] + c[3]) / 2 + Y0
+        return .058 * H <= h <= .098 * H and w <= .9 * h and .07 * W <= cx <= .27 * W and .16 * H <= cy <= .39 * H
+    comps = [tuple(c) for c in raw if ok(c)]
     if not comps: return None
-    # o dígito mais alto; em empate, o mais perto de onde o nível costuma ficar (~15% da largura, 27% da altura)
     ex, ey = .15 * W - X0, .27 * H - Y0
-    big = max(comps, key=lambda c: ((c[3] - c[1]) // 6, -abs((c[0] + c[2]) / 2 - ex) - abs((c[1] + c[3]) / 2 - ey)))
+    big = min(comps, key=lambda c: abs((c[0] + c[2]) / 2 - ex) + abs((c[1] + c[3]) / 2 - ey))
     h0 = big[3] - big[1]
     # dígitos do mesmo número: altura parecida, base alinhada, vizinhos horizontais
     band = [c for c in comps if .5 * h0 <= (c[3] - c[1]) <= 1.15 * h0 and abs(c[3] - big[3]) <= .2 * h0]
@@ -98,18 +117,30 @@ def read_level(a, ocr, dbg=None):
     m = ndimage.binary_closing(m, iterations=1)
     m = ndimage.binary_dilation(m, iterations=1)
     expect = 2 if w > .8 * h else 1
-    votes = [1, 1] if w < .45 * h else []   # glifo bem estreito = nível 1 (OCR costuma falhar num '1' sozinho)
+    votes = []
 
     for th in (36, 48, 60, 30):
         im = _render(m, 30, th)
         if im is None: continue
-        t = str(ocr(im)).replace(' ', ''); nums = [n for n in _digits(t) if 1 <= n <= 80]
+        t = str(ocr(im, 1)).replace(' ', ''); nums = [n for n in _digits(t) if 1 <= n <= 80]
         if dbg is not None: dbg.append(f'altura {th}: "{str(t).strip()[:20]}"')
         if nums:
             n = nums[0]
             if len(str(n)) == expect: votes.extend([n, n])
             else: votes.append(n)
+    # B) recorte com contexto (NÍVEL, /40) binarizado por luminância, em várias escalas: é o que o OCR do Windows já lia
+    ctx = a[max(0, y0 - int(.25 * h)):y1 + int(.25 * h), max(0, x0 - int(.9 * h)):x1 + int(1.1 * h)]
+    for pct in ((92, 88) if not votes else ()):
+        b = _lumbin(Image.fromarray(ctx.astype('uint8')), pct)
+        b = ImageOps.expand(b, 20, 'white')
+        for sc in (0.5, 0.4, 0.6, 0.7, 1.0):
+            t = ocr(b, sc)
+            n = _first_num(t, 1, 80, expect)
+            if dbg is not None: dbg.append(f'contexto {pct}%/{sc}: "{str(t).strip()[:20]}"')
+            if n: votes.append(n)
+        if votes: break
     lv = _vote(votes)
+    if not lv and w < .45 * h: lv = 1      # glifo bem estreito e nenhum OCR leu: é o nível 1
     if not lv: return None
     # teto: "/40" pequeno e cinza, logo à direita embaixo dos dígitos
     cap = None
@@ -124,7 +155,7 @@ def read_level(a, ocr, dbg=None):
             if mm.sum() < 20: continue
             im = _render(mm, 24, 40)
             if im is None: continue
-            nums = [n for n in _digits(ocr(im)) if 20 <= n <= 80 and n >= lv]
+            nums = [n for n in _digits(ocr(im, 1)) if 20 <= n <= 80 and n >= lv]
             if nums: cap = nums[0]; break
     return lv, cap
 
@@ -134,27 +165,31 @@ def read_motive(a, ocr, dbg=None):
     """'Nv. 40/Nv. 40' no painel da direita. Retorna (nível, teto|None) ou None."""
     H, W, _ = a.shape
     best = None
-    for (fx0, fy0, fx1, fy1) in ((.70, .215, 1.0, .305), (.68, .20, 1.0, .32), (.72, .225, .97, .295)):
+    for (fx0, fy0, fx1, fy1) in ((.74, .20, .92, .29), (.70, .215, 1.0, .305), (.68, .20, 1.0, .32)):
         reg = a[int(fy0 * H):int(fy1 * H), int(fx0 * W):int(fx1 * W)]
-        for lenient in (False, True):
-            m = gold_mask(reg, lenient)
-            m = ndimage.binary_closing(m, iterations=1)
-            lab, n = ndimage.label(ndimage.binary_dilation(m, iterations=3))
-            # tira manchas pequenas (poeira), mantém o que parece texto
-            keep = np.zeros_like(m)
-            for i, s in enumerate(ndimage.find_objects(lab)):
-                h = s[0].stop - s[0].start
-                if h >= .012 * H: keep |= (lab == i + 1) & m
-            for th in (40, 52, 32):
-                im = _render(keep, 30, th)
-                if im is None: continue
-                t = str(ocr(im)); tt = t.replace(' ', '')
-                if dbg is not None: dbg.append(f'motive altura {th}: "{t.strip()[:24]}"')
-                mm = re.search(r'(\d{1,2})/(?:Nv\.?)?(\d{1,2})', tt, re.I)
-                if mm and 1 <= int(mm.group(1)) <= 80: return int(mm.group(1)), int(mm.group(2))
-                nums = [n for n in _digits(t) if 1 <= n <= 80]
-                if nums and best is None: best = (nums[0], None)
-    return best
+        cands = []; bare = []
+        raw = Image.fromarray(reg.astype('uint8'))
+        for sc in (1, 2, 0.7):
+            cands.append(('cor', sc, raw))
+        cands.append(('lum', 1, ImageOps.expand(_lumbin(raw, 90), 20, 'white')))
+        m = gold_mask(reg, True)
+        lab, n = ndimage.label(ndimage.binary_dilation(m, iterations=3))
+        keep = np.zeros_like(m)
+        for i, s2 in enumerate(ndimage.find_objects(lab)):
+            if (s2[0].stop - s2[0].start) >= .012 * H: keep |= (lab == i + 1) & m
+        for th in (40, 52):
+            im = _render(keep, 30, th)
+            if im is not None: cands.append(('mascara', 1, im))
+        for kind, sc, im in cands:
+            t = str(ocr(im, sc)); tt = t.replace(' ', '')
+            if dbg is not None: dbg.append(f'motive {kind}/{sc}: "{t.strip()[:24]}"')
+            mm = re.search(r'(\d{1,2})/(?:Nv\.?)?(\d{1,2})', tt, re.I)
+            if mm and 1 <= int(mm.group(1)) <= 80: return int(mm.group(1)), int(mm.group(2))
+            n = _first_num(t, 1, 80)
+            if n: bare.append(n)
+        if bare:
+            return (_vote(bare), None)
+    return None
 
 
 # ---------------------------------------------------------------- Métodos (pílulas "5/10")
@@ -193,6 +228,14 @@ def _pill_text(a, p, ocr, dbg=None):
     mm = ndimage.binary_dilation(mm, iterations=2)
     crop[~mm] = 255                                   # fora da pílula vira branco
     im = Image.fromarray(crop); votes = []
+    for rot in (ang, ang - 2, ang + 2):               # A) pílula inteira endireitada: texto real "2/10"
+        full = im.rotate(rot, expand=True, resample=Image.BICUBIC, fillcolor=(255, 255, 255))
+        for sc in (3, 2):
+            t = str(ocr(ImageOps.expand(full, 16, 'white'), sc)).replace(' ', '')
+            if dbg is not None: dbg.append(f'pílula inteira {int(cx)},{int(cy)} x{sc}: "{t[:12]}"')
+            mm = re.match(r'^\D{0,2}(\d{1,2})[/|\\Il1]', t)
+            if mm and 0 <= int(mm.group(1)) <= 10: votes.append(int(mm.group(1)))
+    if votes: return _vote(votes)
     for rot in (ang, ang - 2, ang + 2):               # endireita o texto
         im2 = im.rotate(rot, expand=True, resample=Image.BICUBIC, fillcolor=(255, 255, 255))
         g = np.asarray(im2.convert('L')).astype(float)
@@ -214,7 +257,7 @@ def _pill_text(a, p, ocr, dbg=None):
         for th in (40, 52):
             ri = _render(keep, 30, th)
             if ri is None: continue
-            t = str(ocr(ri)).replace(' ', '').strip()
+            t = str(ocr(ri, 1)).replace(' ', '').strip()
             if dbg is not None: dbg.append(f'pílula {int(cx)},{int(cy)} ang {rot:.0f} alt {th}: "{t[:10]}"')
             nums = [n for n in _digits(t) if 0 <= n <= 10]
             if nums: votes.append(nums[0])
