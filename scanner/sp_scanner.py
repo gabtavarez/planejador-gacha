@@ -538,7 +538,7 @@ def norm_t(s):
 
 def dump_debug(a, name, lines):
     """Salva a tela e o que o OCR leu, pra eu calibrar quando algo não é lido."""
-    if _dumps[0] >= 8: return
+    if _dumps[0] >= 14: return
     _dumps[0] += 1
     try:
         os.makedirs(DEBUG_DIR, exist_ok=True)
@@ -549,7 +549,7 @@ def dump_debug(a, name, lines):
     except Exception as ex:
         print('     não consegui salvar debug:', ex)
 
-def read_current_char(chars):
+def read_current_char(chars, ok=None, fails=None):
     """Lê o que estiver visível (a aba aberta) do personagem atual e junta com o já lido dele."""
     a, m = grab()
     hdr = crop(a, .02, 0, .30, .10)
@@ -557,6 +557,7 @@ def read_current_char(chars):
     if not name:
         print('  não reconheci o nome em:', raw.strip()[:40] or '(vazio)'); dump_debug(a, None, ['cabeçalho: ' + raw]); return chars, None
     if '|' in raw: learn_alias(raw, name)
+    if ok is not None and name in ok: return chars, name        # já lido nesta passada
     e = dict(chars.get(name) or {}); dbg = []; got = []
     # descobre a aba pelo CONTEÚDO da tela (pílulas dos Métodos / dígitos grandes do nível), não só pelo cabeçalho
     sk = sp_chars.read_methods(a, _ocr_img, dbg)
@@ -572,9 +573,17 @@ def read_current_char(chars):
             wp = sp_chars.read_motive(a, _ocr_img, dbg)
             if wp: e['wp'] = wp[0]; got.append(f'Motive {wp[0]}' + (f'/{wp[1]}' if wp[1] else ''))
     chars[name] = e
-    print(f'  {name}: ' + (', '.join(got) if got else 'nada reconhecido nesta aba'))
-    if not got:
-        print('     OCR bruto:', ' || '.join(str(t)[:40] for t in dbg[:5]))
+    if got:
+        print(f'  {name}: ' + ', '.join(got))
+        if ok is not None: ok.add(name)
+    elif fails is not None:
+        fails[name] = fails.get(name, 0) + 1
+        if fails[name] == 3:                                   # só reclama depois de 3 tentativas com a tela parada
+            print(f'  {name}: nada reconhecido nesta aba')
+            print('     OCR bruto:', ' || '.join(str(t)[:40] for t in dbg[:5]))
+            dump_debug(a, name, ['cabeçalho: ' + raw] + dbg)
+    else:
+        print(f'  {name}: nada reconhecido nesta aba')
         dump_debug(a, name, ['cabeçalho: ' + raw] + dbg)
     return chars, name
 
@@ -595,18 +604,17 @@ def run_characters():
     print('  >>> Pare ~1 s em cada personagem: eu leio sozinho cada tela nova. Quando acabar, aperte F9 de novo. (F10 cancela)')
     print('  >>> Repita 3 vezes, uma por aba. Se algo não for lido, a tela é salva em sp_debug: me mande a pasta.')
     while pressed(0x78): time.sleep(0.05)
-    chars = {}; t0 = time.time(); prev = None; last = None; stable = 0; tries = 0
+    chars = {}; t0 = time.time(); prev = None; last = None; stable = 0; ok = set(); fails = {}
     while time.time() - t0 < 900:
         if pressed(0x79):
             while pressed(0x79): time.sleep(0.05)
             print('Cancelado.'); return
         if pressed(0x78) and time.time() - t0 > 1.5: break
         a, _m = grab()
-        stable = stable + 1 if prev is not None and not screen_changed(prev, a) else 0
+        stable = stable + 1 if prev is not None and not np.abs(a[::8, ::8].astype(float) - prev[::8, ::8].astype(float)).mean() > 6 else 0
         prev = a
-        if stable >= 2 and (last is None or screen_changed(last, a)):
-            last = a
-            chars, name = read_current_char(chars)
+        if stable == 3 or (stable > 3 and stable % 6 == 0):           # tela parada ~1 s; relê de tempos em tempos se ainda não leu
+            chars, name = read_current_char(chars, ok, fails)
         time.sleep(0.35)
     while pressed(0x78): time.sleep(0.05)
     print(f'{len(chars)} personagens lidos.')
