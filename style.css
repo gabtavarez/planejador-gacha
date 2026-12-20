@@ -744,3 +744,23 @@ button.gc[aria-pressed=true] .gc-own{display:grid}
 .gc-tier{font-size:12px;min-width:44px}
 @media(max-width:560px){.gc-nm{font-size:calc(var(--fs,22px) - 3px)}}
 .gc-art img[src*='/card/sp/']{object-position:50% 0;image-rendering:auto}
+
+/* ===== Planejador: cartões no estilo galeria ===== */
+.pcards{grid-template-columns:repeat(auto-fill,minmax(min(100%,176px),1fr));gap:12px}
+.pcard.pc{aspect-ratio:3/4.2;display:block;padding:0;cursor:pointer}
+.pc::after{background:linear-gradient(180deg,transparent 28%,rgb(10 10 16/.7) 50%,rgb(10 10 16/.97) 74%)}
+.pc::before{bottom:5px}
+.pc .gc-art img{object-position:50% 0}
+.pc-pct{position:absolute;top:8px;right:8px;padding:3px 9px;border-radius:999px;font:600 13px/1 Oswald,var(--ui);background:rgb(12 12 18/.72);color:#fff;border:1px solid rgb(255 255 255/.2)}
+.pc-pct.ok{background:var(--good);color:#0e1a12;border-color:transparent}
+.pc .pi{position:absolute;left:10px;right:10px;bottom:12px;display:block}
+.pc .pt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-bottom:6px}
+.pc .gc-nm{color:#fff}
+.pc .bar2{grid-template-columns:50px 1fr 38px;gap:6px;font-size:10.5px;color:rgb(255 255 255/.75);padding:1px 0}
+.pc .bar2 em{color:#fff;font-style:normal;text-align:right}
+.pc .trk{height:4px;background:rgb(255 255 255/.16)}
+.pc .trk i{background:var(--ec)}
+/* Tier list: mini cards */
+.tti{width:68px;height:90px;border-radius:9px;box-shadow:inset 0 -3px 0 var(--ec)}
+.tlm.one .tti{width:92px;height:122px}
+.tti img{object-position:50% 0}

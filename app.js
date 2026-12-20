@@ -456,8 +456,10 @@ function viewPlano(g){
   <div class="pmain">
     <div class="tools"><select id="padd" aria-label="Adicionar personagem"><option value="">+ Adicionar personagem da conta</option>${cand.map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('')}</select>
     <button type="button" data-preall="rec">Meta recomendada em todos</button><span class="mut">Clique num personagem pra editar nível, skills e Motive.</span></div>
-    <div class="pcards">${ids.map(id=>{const c=g.chars.find(x=>x.id===id);if(!c)return '';const e=plan[id],p=pct(g,e);return `<button class="pcard" data-sel="${id}" aria-pressed="false" style="--ec:${elCol(g,c)}">
-      ${pic(g,c,elCol(g,c))}<div class="pi"><div class="pt"><b>${esc(c.n)}</b><span class="pp">${p}%</span></div>
+    <div class="pcards">${ids.map(id=>{const c=g.chars.find(x=>x.id===id);if(!c)return '';const e=plan[id],p=pct(g,e);return `<button class="pcard gc pc" data-sel="${id}" aria-pressed="true" style="--ec:${elCol(g,c)}">
+      <span class="gc-art">${CARDIMG(g,c)?`<img src="${CARDIMG(g,c)}" alt="" loading="lazy" decoding="async">`:''}</span>
+      <span class="pc-pct ${p>=100?'ok':''}">${p}%</span>
+      <div class="pi"><div class="pt"><span class="gc-meta">${elIco(g,c.e)}${esc(c.s||'')}</span><b class="gc-nm" style="--fs:${Math.max(...c.n.split(' ').map(w=>w.length))>9?16:19}px">${esc(c.n)}</b></div>
       ${dims(g,e).map(([l,a,t])=>`<div class="bar2"><span>${esc(l)}</span><div class="trk"><i style="width:${t?Math.min(100,100*Math.min(a,t)/t):100}%"></i></div><em>${l===g.bl.core?.[0]?g.bl.core[1][a]+'/'+g.bl.core[1][t]:a+'/'+t}</em></div>`).join('')}</div></button>`}).join('')}</div>
     ${g.id==='sp'&&DB(g)?viewScan(g):''}
     ${DB(g)?(()=>{const tot={};let miss=[];for(const id of ids){const c=g.chars.find(x=>x.id===id);const r=costFor(g,c,plan[id]);if(r&&r.miss)miss.push(c.n);else if(r)addC(tot,Object.entries(r.m))}st.inv=st.inv||{};st.inv[g.id]=st.inv[g.id]||{};return `<h2 class="sec">Materiais pra todas as metas</h2><p class="mut">Digite quanto você tem de cada um pra ver o que falta farmar.</p>${matList(g,tot,st.inv[g.id],true)}${miss.length?`<p class="note">Sem dados de custo: ${miss.map(esc).join(', ')}.</p>`:''}`})():''}
@@ -549,5 +551,5 @@ function importScan(txt){let j;try{j=JSON.parse(txt)}catch(e){return false}if(!j
 document.addEventListener('paste',ev=>{const tx=ev.clipboardData?.getData('text');if(tx&&tx.includes('sp-scanner')&&importScan(tx)){ev.preventDefault();return}
   const g=gameById(st.game);if(!g||st.tab!=='plano'||!DB(g)||g.id!=='sp')return;const fs=[...(ev.clipboardData?.items||[])].filter(x=>x.type.startsWith('image/')).map(x=>x.getAsFile()).filter(Boolean);if(fs.length){ev.preventDefault();scanFiles(fs)}});
 render();
-window.PG={DB,nf,needs:g=>{const plan=planOf(g),tot={};for(const id of planIds(g,plan)){const c=g.chars.find(x=>x.id===id);const r=costFor(g,c,plan[id]);if(r&&!r.miss)addC(tot,Object.entries(r.m))}return tot},esc,elCol,elIco,ICON,TORD,ctier,teamPool,teamRow,resolve,owned,save,render,gameById,skName,loadKits:window.loadKits,closeModal,st:()=>st};
+window.PG={CARDIMG,DB,nf,needs:g=>{const plan=planOf(g),tot={};for(const id of planIds(g,plan)){const c=g.chars.find(x=>x.id===id);const r=costFor(g,c,plan[id]);if(r&&!r.miss)addC(tot,Object.entries(r.m))}return tot},esc,elCol,elIco,ICON,TORD,ctier,teamPool,teamRow,resolve,owned,save,render,gameById,skName,loadKits:window.loadKits,closeModal,st:()=>st};
 }

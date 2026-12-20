@@ -145,7 +145,7 @@ window.spTierView=function(g){
   const cols=trole==='all'?ROLES:ROLES.filter(r=>r[0]===trole);
   const ok=x=>{const c=g.chars.find(y=>y.n===x.n);return c&&(!tmine||owned(g,c.id))};
   const tile=x=>{const c=g.chars.find(y=>y.n===x.n);const has=owned(g,c.id);return `<span class="tlt ${has?'':'no'}" data-info="${c.id}" role="button" tabindex="0" style="--ec:${elCol(g,c)}" title="${esc(c.n)}${c.s?' · '+esc(c.s):''}">
-    <span class="tti">${ICON.sp&&ICON.sp[c.id]?`<img src="${ICON.sp[c.id]}" alt="" loading="lazy">`:''}<span class="tte">${elIco(g,c.e,'')}</span>${has?'<span class="ttk">✓</span>':''}</span>
+    <span class="tti">${PG.CARDIMG(g,c)?`<img src="${PG.CARDIMG(g,c)}" alt="" loading="lazy">`:''}<span class="tte">${elIco(g,c.e,'')}</span>${has?'<span class="ttk">✓</span>':''}</span>
     <span class="ttn">${esc(c.n)}</span>${trole!=='all'&&c.s?`<span class="tts">${esc(c.s)}</span>`:''}</span>`};
   const none=g.chars.filter(c=>!L.some(x=>x.n===c.n)&&(!tmine||owned(g,c.id)));
   return `<div class="tlhead"><p class="lead">Ranking do Prydwen pro conteúdo difícil (Experimento Mental). Personagem que serve em duas funções aparece nas duas.</p>
