@@ -19,9 +19,10 @@ function setAcc(){const g=gameById(st.game);document.documentElement.style.setPr
 const lead3=g=>{const t=g.teams.find(t=>t.now)||g.teams[0];return t.m.map(n=>byName(g,n)).filter(Boolean).slice(0,3)};
 const emb=g=>`<span class="emb" style="--c:${g.acc}" aria-hidden="true">${esc(g.mono)}</span>`;
 const imgOf=(g,c)=>c&&ICON[g.id]&&ICON[g.id][c.id]?`<img src="${ICON[g.id][c.id]}" alt="">`:'';
-const TABS=g=>[['conta','Minha conta'],...(g.id==='sp'?[['meu','Meu plano']]:[]),['plano','Planejador'],...(g.id==='sp'?[['inv','Inventário']]:[]),['builds','Builds'],...(window.GDB&&GDB[g.id]?[['itens','Itens']]:[]),['ascensao','Guia de ascensão'],['pulls','Pulls'],['times','Times'],...(g.id==='sp'?[['tier','Tier list']]:[])];
+const TABS=g=>[['conta','Minha conta'],...(g.id==='sp'?[['meu','Meu plano']]:[]),['plano','Planejador'],...(g.id==='sp'?[['inv','Inventário']]:[]),['builds','Builds'],...(window.GDB&&GDB[g.id]?[['itens','Itens']]:[]),['ascensao','Guia de ascensão'],['pulls','Pulls'],['times','Times'],...(g.id==='sp'?[['tier','Tier list'],['banco','Banco']]:[])];
 function rail(g){
   return `<aside class="rail"><div class="brand">Planejador<small>Contas gacha</small></div>
+  <button class="srch-btn" data-search type="button" aria-label="Buscar (Ctrl+K)"><span>⌕ Buscar</span><kbd>Ctrl K</kbd></button>
   <nav class="rgroup" aria-label="Jogos"><span>Jogos</span>
   <button class="gbtn" data-g="all" aria-current="${!g}" style="--c:var(--line2)">Visão geral<em></em></button>
   ${G.games.map(x=>`<button class="gbtn" data-g="${x.id}" aria-current="${!!g&&x.id===g.id}" style="--c:${accOf(x)}">${esc(x.name)}<em>${st.own[x.id].length}</em></button>`).join('')}</nav>
@@ -108,7 +109,7 @@ function viewAsc(g){
 }
 
 function viewPulls(g){
-  return `<p class="lead">${esc(g.pullLead)}</p>
+  return `${g.id==='sp'&&window.spBannersView?window.spBannersView(g)+'<h2 class="sec">Ordem recomendada</h2>':''}<p class="lead">${esc(g.pullLead)}</p>
   <div class="scroll"><table class="stack"><thead><tr><th>Ordem</th><th>Personagem</th><th>Janela</th><th>Decisão</th><th>Por quê</th></tr></thead><tbody>
   ${g.pulls.map((p,i)=>{const c=byName(g,p.c);const has=c&&owned(g,c.id);const cls=p.dec==='Pular'?'miss':p.dec.startsWith('Grátis')?'free':'ok';
   return `<tr style="${has?'opacity:.5':''}"><td data-l="Ordem">${i+1}</td><td data-l="Personagem"><strong>${esc(p.c)}</strong>${has?' <span class="pill ok">já tem</span>':''}</td><td data-l="Janela">${esc(p.win)}</td><td data-l="Decisão"><span class="pill ${cls}">${esc(p.dec)}</span></td><td data-l="Por quê">${esc(p.why)}</td></tr>`}).join('')}
@@ -155,9 +156,10 @@ function viewTimes(g){
   const pool=teamPool(g),res=pool.map(t=>resolve(g,t)),tl=GTIER[g.id]||{};
   const ready=res.filter(r=>!r.miss.length),near=res.filter(r=>r.miss.length===1),far=res.filter(r=>r.miss.length===2);
   const combo=bestCombo(g),[mode,n]=MODE[g.id];
-  const seg=`<div class="seg tabs2" role="tablist">${[['agora','Agora'],['futuro','Futuro'],['tier','Tier list']].map(([k,v])=>`<button role="tab" data-tt="${k}" aria-pressed="${timesTab===k}">${v}</button>`).join('')}</div>`;
+  const seg=`<div class="seg tabs2" role="tablist">${[['agora','Agora'],['montar','Montar time'],['futuro','Futuro'],['tier','Tier list']].map(([k,v])=>`<button role="tab" data-tt="${k}" aria-pressed="${timesTab===k}">${v}</button>`).join('')}</div>`;
   let body='';
-  if(timesTab==='agora'){
+  if(timesTab==='montar'){body=window.teamBuilderView?window.teamBuilderView(g):''}
+  else if(timesTab==='agora'){
     body=`<h2 class="sec">Melhor combinação pra ${esc(mode)}</h2><p class="mut">${n} times sem repetir personagem, montados com quem você tem. Quando falta alguém, entra o melhor personagem seu da mesma função.</p>
     ${combo.length?`<div class="tlist">${combo.map(r=>teamRow(g,r)).join('')}</div>`:'<p>Nenhum time completo ainda. Veja a aba Futuro.</p>'}
     <h2 class="sec">Todos os times que você já monta</h2>${ready.length?`<div class="tlist">${ready.map(r=>teamRow(g,r)).join('')}</div>`:'<p class="mut">Nenhum.</p>'}`;
@@ -507,7 +509,7 @@ function bindPlano(g){
 function render(){
   setAcc();const app=document.getElementById('app');const g=gameById(st.game);
   if(!g){app.innerHTML=viewAll();return}
-  app.innerHTML=shell(g,({conta:viewConta,plano:viewPlano,builds:viewBuilds,itens:viewItens,ascensao:viewAsc,pulls:viewPulls,times:viewTimes,tier:g=>window.spTierView?window.spTierView(g):'',meu:g=>window.spPlanView?window.spPlanView(g):'',inv:g=>window.spInvView?window.spInvView(g):''}[st.tab]||viewConta)(g));
+  app.innerHTML=shell(g,({conta:viewConta,plano:viewPlano,builds:viewBuilds,itens:viewItens,ascensao:viewAsc,pulls:viewPulls,times:viewTimes,tier:g=>window.spTierView?window.spTierView(g):'',banco:g=>window.spBancoView?window.spBancoView(g):'',meu:g=>window.spPlanView?window.spPlanView(g):'',inv:g=>window.spInvView?window.spInvView(g):''}[st.tab]||viewConta)(g));
   bindPlano(g);
   for(const[id,fn] of [['fel',v=>fel=v],['frar',v=>frar=v],['sort',v=>sortBy=v]]){const el=document.getElementById(id);if(el)el.addEventListener('change',e=>{fn(e.target.value);render()})}
   const qi=document.getElementById('q');if(qi){qi.addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();const pos=e.target.selectionStart;render();const n=document.getElementById('q');n.focus();n.setSelectionRange(pos,pos)})}
@@ -551,5 +553,5 @@ function importScan(txt){let j;try{j=JSON.parse(txt)}catch(e){return false}if(!j
 document.addEventListener('paste',ev=>{const tx=ev.clipboardData?.getData('text');if(tx&&tx.includes('sp-scanner')&&importScan(tx)){ev.preventDefault();return}
   const g=gameById(st.game);if(!g||st.tab!=='plano'||!DB(g)||g.id!=='sp')return;const fs=[...(ev.clipboardData?.items||[])].filter(x=>x.type.startsWith('image/')).map(x=>x.getAsFile()).filter(Boolean);if(fs.length){ev.preventDefault();scanFiles(fs)}});
 render();
-window.PG={CARDIMG,DB,nf,needs:g=>{const plan=planOf(g),tot={};for(const id of planIds(g,plan)){const c=g.chars.find(x=>x.id===id);const r=costFor(g,c,plan[id]);if(r&&!r.miss)addC(tot,Object.entries(r.m))}return tot},esc,elCol,elIco,ICON,TORD,ctier,teamPool,teamRow,resolve,owned,save,render,gameById,skName,loadKits:window.loadKits,closeModal,st:()=>st};
+window.PG={openFicha,goItems:(q)=>{iq=String(q||'').toLowerCase();ity='all';st.tab='itens';save();render()},CARDIMG,DB,nf,needs:g=>{const plan=planOf(g),tot={};for(const id of planIds(g,plan)){const c=g.chars.find(x=>x.id===id);const r=costFor(g,c,plan[id]);if(r&&!r.miss)addC(tot,Object.entries(r.m))}return tot},esc,elCol,elIco,ICON,TORD,ctier,teamPool,teamRow,resolve,owned,save,render,gameById,skName,loadKits:window.loadKits,closeModal,st:()=>st};
 }

@@ -1,0 +1,30 @@
+{
+  "src": "Icy Veins (icy-veins.com/silver-palace/banners)",
+  "checked": "2026-12-20",
+  "tz": "+08:00",
+  "cost": 160,
+  "pity": {
+    "char": { "hard": 100, "note": "O 5★ em destaque vem garantido em 100 Shots. Antes disso um 5★ pode ser do banner padrão. O contador passa de um banner limitado pro outro e só zera quando sai o 5★ em destaque." },
+    "motive": { "hard": 80, "note": "O Motive 5★ em destaque vem garantido em 80 Shots." },
+    "standard": { "hard": 80, "note": "Banner padrão: um 5★ garantido em 80 Shots (pity separado)." }
+  },
+  "banners": [
+    { "name": "The Ant's Revenge", "type": "char", "c": "Cinderella", "start": "2026-12-14", "end": "2027-01-04" },
+    { "name": "Her Heart, the Flames Within", "type": "motive", "m": "The Burning Stone Mystery", "for": "Cinderella", "start": "2026-12-14", "end": "2027-01-04" },
+    { "name": "The Rose Upon the Rood of Blood", "type": "char", "c": "Red Rose", "start": "2027-01-04", "end": "2027-01-25" },
+    { "name": "Wars of the Roses", "type": "motive", "m": "The Bloodbath Mystery", "for": "Red Rose", "start": "2027-01-04", "end": "2027-01-25" },
+    { "name": "Twilight Morningstar", "type": "char", "c": "Bunsen", "start": "2027-01-25", "end": "2027-02-18" },
+    { "name": "Neither Longing nor Belonging", "type": "motive", "m": "The Final Journey Mystery", "for": "Bunsen", "start": "2027-01-25", "end": "2027-02-18" }
+  ],
+  "catalysts": {
+    "Cinderella": ["Blaze Salts", "Galmei"],
+    "The Detective": ["Golden Topaz", "Titanite"],
+    "Cynthia II": ["Wolframite", "Green Vitriol"],
+    "Tinsley": ["Lotus Agate"],
+    "Alf": ["Concentrated Nitric Acid"]
+  },
+  "catSources": {
+    "Titanite": "Mental Breakthrough Advancement Test (a partir do V70)",
+    "Ferroxene": "Missão de exploração \"Hostage Extraction\" (Bridgehead)"
+  }
+}

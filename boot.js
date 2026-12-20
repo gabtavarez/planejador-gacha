@@ -45,7 +45,7 @@
     const ver = (window.PGV || '') + (bust ? '-' + bust : '');
     window.PGBUST = ver ? `?v=${ver}` : '';
     s.src = '/app.js' + window.PGBUST;
-    s.onload = () => { const p = document.createElement('script'); p.src = '/sp-page.js' + window.PGBUST; document.body.appendChild(p); const q = document.createElement('script'); q.src = '/sp-plan.js' + window.PGBUST; document.body.appendChild(q); const r = document.createElement('script'); r.src = '/sp-inv.js' + window.PGBUST; document.body.appendChild(r); };
+    s.onload = () => { const p = document.createElement('script'); p.src = '/sp-page.js' + window.PGBUST; document.body.appendChild(p); const q = document.createElement('script'); q.src = '/sp-plan.js' + window.PGBUST; document.body.appendChild(q); const r = document.createElement('script'); r.src = '/sp-inv.js' + window.PGBUST; document.body.appendChild(r); { const z = document.createElement('script'); z.src = '/search.js' + window.PGBUST; document.body.appendChild(z); const x = document.createElement('script'); x.src = '/extra.js' + window.PGBUST; x.onload = () => window.PG && window.PG.render && (['pulls','banco','times','inv'].includes(window.PG.st().tab)) && window.PG.render(); document.body.appendChild(x); } };
     document.body.appendChild(s);
   } catch (e) {
     el.innerHTML = `<div class="page"><h1>Não consegui carregar os dados</h1><p class="lead">${String(e.message || e)}</p><p><button onclick="location.reload()">Tentar de novo</button></p></div>`;

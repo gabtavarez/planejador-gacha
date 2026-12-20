@@ -1,0 +1,162 @@
+/* Funções extras:
+   1) Banners + calculadora de pulls (Silver Palace)
+   2) Banco: catalisadores, Motivos, Implements, Epifanias (Silver Palace)
+   3) Rota de farm (Silver Palace, aba Inventário)
+   4) Montador de times (todos os jogos, aba Times) */
+(function(){
+const P=window.PG;const {esc}=P;
+const nf=n=>(+n||0).toLocaleString('pt-BR');
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const DB=()=>window.GDB&&GDB.sp;
+let BN=null,SBD=null;
+const loadBN=()=>BN?Promise.resolve(BN):fetch('/data/curated/sp-banners.json'+(window.PGBUST||'')).then(r=>r.json()).then(j=>BN=j).catch(()=>null);
+const rerender=()=>P.render();
+function ensure(){let need=false;if(!BN){need=true;loadBN().then(rerender)}if(!SBD&&window.loadSB){need=true;loadSB().then(d=>{SBD=d||{};rerender()})}return !need}
+const S=()=>{const st=P.st();st.sp=st.sp||{};st.sp.pc=st.sp.pc||{js:0,ds:0,pity:0,dpity:0,daily:0,weekly:0,tgt:''};st.sp.acc=st.sp.acc||{};const pc=st.sp.pc;Object.defineProperty(pc,'cry',{get:()=>+st.sp.acc.crystal||0,set:v=>{st.sp.acc.crystal=v},enumerable:false,configurable:true});return pc};
+const dt=s=>new Date(s+'T04:00:00+08:00');   // reset diário do servidor (UTC+8)
+const fmtD=d=>d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+const left=d=>{const ms=d-Date.now();if(ms<=0)return 'encerrado';const dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5);return dd?`${dd}d ${hh}h`:`${hh}h`};
+
+/* ---------------- 1) Banners + pulls ---------------- */
+window.spBannersView=function(g){
+  ensure();
+  if(!BN){loadBN().then(rerender);return '<p class="mut">Carregando banners…</p>'}
+  const now=Date.now(),pc=S();
+  const bs=BN.banners.map(b=>({...b,s:dt(b.start),e:dt(b.end)})).filter(b=>b.e>now);
+  const cur=bs.filter(b=>b.s<=now),next=bs.filter(b=>b.s>now);
+  const chars=bs.filter(b=>b.type==='char');
+  if(!pc.tgt||!chars.some(b=>b.name===pc.tgt))pc.tgt=(chars[0]||{}).name||'';
+  const card=b=>{const c=b.c?g.chars.find(x=>x.n===b.c):null,has=c&&P.owned(g,c.id),img=c?P.CARDIMG(g,c):'';const live=b.s<=now;
+    return `<article class="bn ${b.type}" style="--ec:${c?P.elCol(g,c):'var(--acc)'}">
+      ${img?`<img src="${img}" alt="" loading="lazy">`:SBD&&SBD.mots&&SBD.mots[b.m]?`<img src="/img/spb/${esc(SBD.mots[b.m].i)}.webp" alt="" loading="lazy">`:`<span class="bn-m">?</span>`}
+      <div class="bn-t"><span class="bn-k">${b.type==='char'?'Personagem':'Motive'}${has?' · <b class="okc">já tem</b>':''}</span><b>${esc(b.c||b.m)}</b><em>${esc(b.name)}</em></div>
+      <div class="bn-d"><span>${fmtD(b.s)} → ${fmtD(b.e)}</span><b class="${live?'live':''}">${live?'termina em '+left(b.e):'começa em '+left(b.s)}</b></div></article>`};
+  // calculadora
+  const tgt=chars.find(b=>b.name===pc.tgt);
+  const days=tgt?Math.max(0,Math.floor((tgt.e-now)/864e5)):0;
+  const fromCry=Math.floor((+pc.cry||0)/BN.cost),income=Math.floor(((+pc.daily||0)*days+(+pc.weekly||0)*Math.floor(days/7))/BN.cost);
+  const total=(+pc.js||0)+fromCry+income,hard=BN.pity.char.hard,toG=Math.max(0,hard-(+pc.pity||0));
+  const ok=total>=toG;
+  const num=(k,v,lab,max,hint)=>`<label class="pcf"><span>${lab}</span><input type="number" min="0" max="${max}" inputmode="numeric" data-pc="${k}" value="${+v||0}">${hint?`<em>${hint}</em>`:''}</label>`;
+  return `<section class="bns"><h2 class="sec">Banners</h2>
+    <div class="bn-grid">${cur.map(card).join('')}</div>
+    ${next.length?`<h3 class="bn-h">Próximos</h3><div class="bn-grid">${next.map(card).join('')}</div>`:''}
+    <p class="note">Datas no horário do servidor (UTC+8), conferidas em ${esc(BN.checked.split('-').reverse().join('/'))}. Fonte: ${esc(BN.src)}.</p></section>
+  <section class="pcalc"><h2 class="sec">Calculadora de pulls</h2>
+    <div class="pc-grid">
+      <div class="pc-in">
+        <label class="pcf wide"><span>Banner alvo</span><select data-pc="tgt">${chars.map(b=>`<option value="${esc(b.name)}" ${b.name===pc.tgt?'selected':''}>${esc(b.c)} (até ${fmtD(b.e)})</option>`).join('')}</select></label>
+        ${num('cry',pc.cry,'Reactor Crystal',9999999,'mesmo valor do Inventário · 1 Shot = 160')}
+        ${num('js',pc.js,'Judgement Shots',9999,'tickets do banner limitado')}
+        ${num('pity',pc.pity,'Shots desde o último 5★ em destaque',99,'o contador passa entre banners')}
+        ${num('daily',pc.daily,'Crystal por dia (diárias)',9999,'confira no jogo')}
+        ${num('weekly',pc.weekly,'Crystal por semana (extras)',99999,'eventos, loja, etc.')}
+      </div>
+      <div class="pc-out ${ok?'ok':'bad'}">
+        <div class="pc-big"><b>${nf(total)}</b><span>Shots até ${tgt?fmtD(tgt.e):'—'}</span></div>
+        <ul><li><span>Tickets</span><b>${nf(+pc.js||0)}</b></li><li><span>Do Crystal atual</span><b>${nf(fromCry)}</b></li><li><span>Renda em ${days} dias</span><b>${nf(income)}</b></li><li><span>Falta pro garantido (${hard})</span><b>${nf(toG)}</b></li></ul>
+        <p class="pc-v">${!tgt?'Escolha um banner.':ok?`✓ Dá pra garantir ${esc(tgt.c)} e sobram ${nf(total-toG)} Shots.`:`Faltam ${nf(toG-total)} Shots (${nf((toG-total)*BN.cost)} Crystal) pro garantido de ${esc(tgt.c)}. Antes disso ainda pode sair, mas não é certo.`}</p>
+      </div>
+    </div>
+    <p class="note">${esc(BN.pity.char.note)} ${esc(BN.pity.motive.note)}</p></section>`;
+};
+document.addEventListener('change',e=>{const i=e.target.closest('[data-pc]');if(!i)return;const pc=S();pc[i.dataset.pc]=i.tagName==='SELECT'?i.value:Math.max(0,+i.value||0);P.save();const y=scrollY,k=i.dataset.pc;rerender();scrollTo(0,y);document.querySelector(`[data-pc="${k}"]`)?.focus({preventScroll:true})});
+
+/* ---------------- 2) Banco ---------------- */
+let bk='cat',bq='',brar='all';
+const clean=s=>String(s||'').replace(/\{\d+\}\|plural\([^)]*\)/g,'').replace(/\{\d+\}/g,'X').replace(/\s+\n/g,'\n').trim();
+function catalysts(){
+  const d=DB();if(!d)return [];
+  const L=d.items.filter(i=>/^215/.test(i[0])&&i[1]).map(i=>({id:i[0],n:i[1],d:clean(i[4]),img:d.icons[i[0]]||(SBD&&SBD.cats&&SBD.cats[i[1]]&&'/img/spb/'+SBD.cats[i[1]][0].i+'.webp')||''}));
+  // pares: "Grants (the holder) X ..." <-> "When equipped alongside X"
+  const gives={};for(const c of L){const m=/Grants? (?:the holder )?([A-Z][A-Za-z]+)/.exec(c.d);if(m)gives[m[1]]=c.n}
+  for(const c of L){const m=/equipped alongside ([A-Z][A-Za-z]+)/.exec(c.d);if(m&&gives[m[1]]){c.pair=gives[m[1]];const o=L.find(x=>x.n===gives[m[1]]);if(o)o.pair2=c.n}}
+  const rec=(BN&&BN.catalysts)||{},src=(BN&&BN.catSources)||{};
+  for(const c of L){c.who=Object.keys(rec).filter(k=>rec[k].includes(c.n));c.src=src[c.n]||''}
+  return L;
+}
+function bancoView(g){
+  ensure();
+  const tabs=[['cat','Catalisadores'],['mot','Motivos'],['imp','Implements'],['ep','Epifanias']];
+  const q=norm(bq);let body='';
+  if(bk==='cat'){
+    const L=catalysts().filter(c=>!q||norm(c.n+' '+c.d+' '+c.who.join(' ')).includes(q));
+    body=`<p class="mut">Catalisadores vão no Reator e disparam ao usar o Tactical Assault. Os que formam par aparecem ligados. Os números do jogo aparecem como X porque a base não traz os valores.</p>
+    <div class="bk-list">${L.map(c=>`<article class="bk-c">${c.img?`<img src="${esc(c.img)}" alt="" loading="lazy">`:'<span class="bk-ph"></span>'}<div><h3>${esc(c.n)}</h3><p>${esc(c.d).replace(/\n/g,'<br>')}</p>
+      <div class="bk-tags">${c.pair?`<span class="tg pair">par de ${esc(c.pair)}</span>`:''}${c.pair2?`<span class="tg pair">combina com ${esc(c.pair2)}</span>`:''}${c.who.map(w=>`<span class="tg who">recomendado: ${esc(w)}</span>`).join('')}${c.src?`<span class="tg src">${esc(c.src)}</span>`:''}</div></div></article>`).join('')||'<p class="mut">Nada encontrado.</p>'}</div>`;
+  }else if(!SBD){body='<p class="mut">Carregando…</p>'}
+  else if(bk==='mot'){
+    const users={};for(const [n,c] of Object.entries((window.GSPB&&GSPB.chars)||{}))for(const m of (c.mot||[]))(users[m.n]=users[m.n]||[]).push(n);
+    const L=Object.entries(SBD.mots||{}).filter(([n,m])=>(brar==='all'||String(m.r)===brar)&&(!q||norm(n+' '+m.d+' '+(m.en||'')).includes(q))).sort((a,b)=>b[1].r-a[1].r||a[0].localeCompare(b[0]));
+    body=`<div class="bk-f"><div class="seg">${['all','5','4','3'].map(r=>`<button data-brar="${r}" aria-pressed="${brar===r}">${r==='all'?'Todas':r+'★'}</button>`).join('')}</div></div>
+    <div class="bk-list">${L.map(([n,m])=>{let d=m.d||'';(m.p||[]).forEach((v,i)=>{d=d.split('{'+i+'}').join(v)});return `<article class="bk-c r${m.r}"><img src="/img/spb/${esc(m.i)}.webp" alt="" loading="lazy"><div><h3>${esc(n)} <small>${m.r}★</small></h3><p>${esc(clean(d))}</p>${users[n]?`<div class="bk-tags">${users[n].map(u=>`<span class="tg who">${esc(u)}</span>`).join('')}</div>`:''}</div></article>`}).join('')}</div>
+    <p class="note">Valores no refinamento 1. Quem usa: builds do SilverPalaceBuild.</p>`;
+  }else if(bk==='imp'){
+    const L=Object.entries(SBD.suits||{}).filter(([n,s])=>!q||norm(n+' '+s.d).includes(q));
+    body=`<div class="bk-list">${L.map(([n,s])=>`<article class="bk-c"><div class="bk-imp">${Object.values(s.i||{}).slice(0,4).map(i=>`<img src="/img/spb/${esc(i)}.webp" alt="" loading="lazy">`).join('')}</div><div><h3>${esc(n)}</h3><p>${esc(clean(s.d))}</p></div></article>`).join('')}</div>`;
+  }else{
+    const L=Object.entries(SBD.eps||{}).filter(([n,s])=>!q||norm(n+' '+s.d).includes(q)).sort((a,b)=>b[1].r-a[1].r);
+    body=`<div class="bk-list">${L.map(([n,s])=>`<article class="bk-c r${s.r}"><img src="/img/spb/${esc(s.i)}.webp" alt="" loading="lazy"><div><h3>${esc(n)} <small>${s.r}★</small></h3><p>${esc(clean(s.d))}</p></div></article>`).join('')}</div>`;
+  }
+  return `<p class="lead">Catálogo do jogo pra consulta rápida. Também dá pra achar qualquer coisa com Ctrl+K.</p>
+  <div class="bk-top"><div class="seg" role="tablist">${tabs.map(([k,v])=>`<button role="tab" data-bk="${k}" aria-pressed="${bk===k}">${v}</button>`).join('')}</div>
+  <input type="search" data-bq placeholder="Filtrar nesta lista" value="${esc(bq)}" aria-label="Filtrar"></div>${body}`;
+}
+window.spBancoView=bancoView;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(b){bk=b.dataset.bk;bq='';rerender();return}const r=e.target.closest('[data-brar]');if(r){brar=r.dataset.brar;rerender()}});
+document.addEventListener('input',e=>{if(e.target.matches('[data-bq]')){bq=e.target.value;const pos=e.target.selectionStart;rerender();const i=document.querySelector('[data-bq]');if(i){i.focus();i.setSelectionRange(pos,pos)}}});
+
+/* ---------------- 3) Rota de farm ---------------- */
+window.spFarmView=function(g){
+  const d=DB();if(!d||!P.needs)return '';
+  const need=P.needs(g),inv=(P.st().inv||{}).sp||{};
+  const src={};for(const i of d.items)src[i[0]]=i[5]||'';
+  const groups={};
+  for(const [id,n] of Object.entries(need)){if(id==='1')continue;const miss=n-(inv[id]||0);if(miss<=0)continue;
+    const where=(src[id]||'Outras fontes').split(',')[0].trim();(groups[where]=groups[where]||[]).push([id,miss,n])}
+  const ozMiss=Math.max(0,(need['1']||0)-(inv['1']!=null?inv['1']:(((window.spAcc&&spAcc())||{}).oz||0)));
+  const G=Object.entries(groups).map(([w,l])=>[w,l,l.reduce((s,[id,m])=>s+m*((d.mat[id]||[0,1])[1]),0)]).sort((a,b)=>b[2]-a[2]);
+  if(!G.length&&!ozMiss)return `<section class="farm"><p class="pm-none">Nada faltando pras metas do Planejador. 🎉</p></section>`;
+  const vit=((window.spAcc&&spAcc())||{}).vit;
+  return `<section class="farm">
+  <p class="mut">O que falta pras metas do Planejador, agrupado por onde farmar. Comece pelo topo: é o grupo que mais destrava.${vit?` Vitalidade atual: <b>${nf(vit)}</b>/240.`:''}</p>
+  <ol class="farm-l">${ozMiss?`<li><div class="farm-h"><b>Ounce</b><span>faltam ${nf(ozMiss)}</span></div></li>`:''}${G.map(([w,l],i)=>`<li${i===0?' class="top"':''}><div class="farm-h"><b>${esc(w)}</b><span>${l.length} ${l.length>1?'materiais':'material'}</span></div>
+    <div class="farm-m">${l.sort((a,b)=>(d.mat[b[0]]||[0,0])[1]-(d.mat[a[0]]||[0,0])[1]).map(([id,m,n])=>{const mm=d.mat[id]||[id,1];return `<span class="pm-c r${mm[1]}" title="${esc(mm[0])}: faltam ${nf(m)} de ${nf(n)}">${d.icons[id]?`<img src="${d.icons[id]}" alt="">`:''}<b>${nf(m)}</b><em>${esc(mm[0])}</em></span>`}).join('')}</div></li>`).join('')}</ol></section>`;
+};
+
+/* ---------------- 4) Montador de times ---------------- */
+const TB={};
+const ROLE_PT={dps:'DPS',stunner:'Stunner',amplifier:'Amplificador',sustain:'Sustain',support:'Suporte',sub:'Sub-DPS'};
+function roleOf(g,n){const t=P.ctier(g,n);const r=t&&t.role?String(t.role).toLowerCase():'';return r.includes('dps')?'dps':r.includes('stun')?'stunner':r.includes('ampl')||r.includes('buff')||r.includes('support')?'amplifier':r.includes('sus')||r.includes('heal')?'sustain':r||''}
+window.teamBuilderView=function(g){
+  const sel=TB[g.id]=TB[g.id]||[null,null,null,null];
+  const mine=g.chars.filter(c=>P.owned(g,c.id)),pool=mine.length>=4?mine:g.chars;
+  const opt=(i)=>`<select data-tb="${i}" aria-label="Vaga ${i+1}"><option value="">— vaga ${i+1} —</option>${pool.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(c=>`<option value="${esc(c.n)}" ${sel[i]===c.n?'selected':''} ${sel.includes(c.n)&&sel[i]!==c.n?'disabled':''}>${esc(c.n)}</option>`).join('')}</select>`;
+  const chosen=sel.filter(Boolean);
+  const slot=(i)=>{const c=sel[i]?g.chars.find(x=>x.n===sel[i]):null;return `<div class="tb-s" style="--ec:${c?P.elCol(g,c):'var(--line2)'}">${c?`<img src="${P.CARDIMG(g,c)}" alt="" loading="lazy"><span class="tb-r">${esc(ROLE_PT[roleOf(g,c.n)]||c.s||'')}</span>`:'<span class="tb-e">+</span>'}${opt(i)}</div>`};
+  let an='';
+  if(chosen.length){
+    const roles=chosen.map(n=>roleOf(g,n));const need=['dps','stunner','amplifier','sustain'].filter(r=>!(g.id==='sp'&&r==='stunner'&&false));
+    const has=r=>roles.includes(r);
+    const teams=P.teamPool(g).map(t=>{const hit=t.slots.filter(s=>s.some(n=>chosen.includes(n))).length;return [hit,t]}).filter(a=>a[0]>=Math.min(2,chosen.length)).sort((a,b)=>b[0]-a[0]||P.TORD(a[1].tier)-P.TORD(b[1].tier)).slice(0,3);
+    // sugestão pra vaga vazia: quem mais aparece nos times parecidos e você tem
+    const cnt={};for(const [,t] of teams)for(const s of t.slots)for(const n of s)if(!chosen.includes(n)&&pool.some(c=>c.n===n))cnt[n]=(cnt[n]||0)+1;
+    const sug=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3).map(a=>a[0]);
+    // sinergia de elemento (SP): suporte cujo kit cita o elemento do DPS
+    let syn=[];const K=window.GKIT&&GKIT[g.id];
+    if(K){for(const n of chosen){const c=g.chars.find(x=>x.n===n);if(!c||roleOf(g,n)!=='dps')continue;const el=c.e;for(const m of chosen){if(m===n)continue;const k=K[m];if(!k)continue;const txt=[...(k.sk||[]).map(s=>s[3]||s[2]),...(k.ps||[]).map(p=>p[1])].join(' ');if(el&&new RegExp('\\b'+el+'\\b','i').test(txt))syn.push(`${m} reforça dano ${el} (${n})`)}}}
+    else if(window.loadKits&&g.id==='sp')loadKits('sp').then(rerender);
+    an=`<div class="tb-an">
+      <div class="tb-roles">${['dps','stunner','amplifier','sustain'].map(r=>`<span class="tg ${has(r)?'who':'miss'}">${has(r)?'✓':'✗'} ${ROLE_PT[r]}</span>`).join('')}</div>
+      ${syn.length?`<ul class="tb-syn">${syn.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}
+      ${sug.length&&chosen.length<4?`<p><b>Sugestão pra completar:</b> ${sug.map(n=>`<button class="tg add" data-tbadd="${esc(n)}">+ ${esc(n)}</button>`).join(' ')}</p>`:''}
+      ${teams.length?`<p class="mut">Times conhecidos mais parecidos:</p><div class="tlist">${teams.map(([h,t])=>P.teamRow(g,P.resolve(g,t))).join('')}</div>`:'<p class="mut">Nenhum time conhecido com esses personagens juntos.</p>'}
+    </div>`;
+  }
+  return `<section class="tb"><p class="mut">Escolha até 4 personagens${mine.length>=4?' da sua conta':''}. Mostro as funções cobertas, quem reforça quem e os times conhecidos mais parecidos.</p>
+    <div class="tb-slots">${[0,1,2,3].map(slot).join('')}</div>${chosen.length?'<button class="ghost tb-clr" data-tbclr>Limpar</button>':''}${an}</section>`;
+};
+document.addEventListener('change',e=>{const s=e.target.closest('[data-tb]');if(!s)return;const g=P.gameById(P.st().game);TB[g.id][+s.dataset.tb]=s.value||null;rerender()});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-tbadd]');if(a){const g=P.gameById(P.st().game);const t=TB[g.id];const i=t.indexOf(null);if(i>=0)t[i]=a.dataset.tbadd;rerender();return}
+  if(e.target.closest('[data-tbclr]')){const g=P.gameById(P.st().game);TB[g.id]=[null,null,null,null];rerender()}});
+})();

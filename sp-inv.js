@@ -9,6 +9,7 @@ const inv=()=>{const st=P.st();st.inv=st.inv||{};st.inv.sp=st.inv.sp||{};return 
 const acc=()=>{const a=window.spAcc&&window.spAcc();return a||{}};
 function qtyOf(id){const i=inv(),a=acc();if(id==='1')return i['1']!=null?i['1']:(a.oz||0);return i[id]||0}
 function setQty(id,v){v=Math.max(0,Math.min(99999999,v|0));inv()[id]=v;if(id==='1'&&window.spAcc)window.spAcc().oz=v;save()}
+window.spInvSearch=q=>{V.q=String(q||'');V.need=false;V.have=false;V.cat='all';V.rar='all'};
 function need(g){return P.needs?P.needs(g):{}}
 
 function tile(id,d,nd){
@@ -51,6 +52,7 @@ window.spInvView=function(g){
   return `<div class="sinv">
   <p class="lead">Seus materiais do Silver Palace. Edite a quantidade direto no card; a linha embaixo mostra o que o seu Planejador ainda pede.</p>
   <div id="sinv-res">${res(g)}</div>
+  ${window.spFarmView?`<details class="farm-d" open><summary>Rota de farm</summary>${window.spFarmView(g)}</details>`:''}
   <div class="tools sinv-tools"><input id="sinv-q" type="search" placeholder="Buscar material" value="${esc(V.q)}" aria-label="Buscar material">
    <select id="sinv-cat" aria-label="Categoria"><option value="all">Todas as categorias</option>${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${V.cat===k?'selected':''}>${v}</option>`).join('')}</select>
    <select id="sinv-rar" aria-label="Raridade"><option value="all">Todas as raridades</option>${rs.map(r=>`<option value="${r}" ${V.rar===String(r)?'selected':''}>${r} estrelas</option>`).join('')}</select>
