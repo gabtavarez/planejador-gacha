@@ -258,6 +258,26 @@ async function spBuild() {
   return { chars: Object.keys(out.chars).length, novasImagens: got };
 }
 
+
+// ---------- ícones oficiais dos jogos (ícone do app na App Store) ----------
+async function gameIcons() {
+  const W = { zzz: 'Zenless Zone Zero', wuwa: 'Wuthering Waves', sp: 'Silver Palace' };
+  const out = {};
+  for (const [id, name] of Object.entries(W)) {
+    const f = path.join(ROOT, 'img', 'game', id + '.webp');
+    if (await exists(f)) { out[id] = 'ok'; continue; }
+    const j = await getJSON('https://itunes.apple.com/search?entity=software&limit=10&term=' + encodeURIComponent(name));
+    const hit = (j.results || []).find((r) => r.trackName && r.trackName.toLowerCase().startsWith(name.toLowerCase()));
+    if (!hit) { out[id] = 'não achei'; continue; }
+    await fs.mkdir(path.dirname(f), { recursive: true });
+    const buf = Buffer.from(await (await fetch(hit.artworkUrl512 || hit.artworkUrl100, { headers: UA })).arrayBuffer());
+    await sharp(buf).resize(96, 96).webp({ quality: 90 }).toFile(f);
+    out[id] = hit.trackName + ' / ' + hit.sellerName;
+  }
+  await writeJSON(D('auto', 'game-icons.json'), out);
+  return out;
+}
+
 // ---------- SilverPalaceBuild: segunda fonte de builds ----------
 async function spbBuilds() {
   const base = 'https://www.silverpalacebuild.com';
@@ -324,6 +344,7 @@ const jobs = [
   ['everness-sp', spEverness],
   ['everness-sp-build', spBuild],
   ['silverpalacebuild', spbBuilds],
+  ['game-icons', gameIcons],
 ];
 let anyOk = false;
 for (const [k, fn] of jobs) {
