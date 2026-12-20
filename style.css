@@ -1210,3 +1210,9 @@ small.en{font-family:inherit;font-weight:400;font-size:.72em;color:var(--mut);ma
 .sbooks h3{margin:0 0 8px;font-size:1rem}
 .sbooks-g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 @media (max-width:760px){.sbooks-g{grid-template-columns:repeat(2,1fr)}}
+.cmode{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 10px}
+.cmode button{background:var(--card2);color:var(--mut);border:0;border-radius:99px;padding:6px 14px;cursor:pointer;font:inherit;font-size:.85rem}
+.cmode button[aria-selected=true]{background:var(--acc);color:#16120f;font-weight:600}
+.cmode-r{margin-left:auto;font-size:.85rem;color:var(--mut)}
+.cmode-r select{background:var(--card3);color:var(--ink);border:0;border-radius:6px;padding:3px 6px;margin-left:4px}
+.cd-miss{font-style:normal;font-size:.7rem;color:#e08a6a;margin-left:2px}
