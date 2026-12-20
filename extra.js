@@ -33,7 +33,8 @@ window.spBannersView=function(g){
       <div class="bn-d"><span>${fmtD(b.s)} → ${fmtD(b.e)}</span><b class="${live?'live':''}">${live?'termina em '+left(b.e):'começa em '+left(b.s)}</b></div></article>`};
   // calculadora
   const tgt=chars.find(b=>b.name===pc.tgt);
-  const days=tgt?Math.max(0,Math.floor((tgt.e-now)/864e5)):0;
+  const when=pc.when==='start'?'start':'end',ref=tgt?(when==='start'?tgt.s:tgt.e):null;
+  const days=ref?Math.max(0,Math.floor((ref-now)/864e5)):0;
   const fromCry=Math.floor((+pc.cry||0)/BN.cost),income=Math.floor(((+pc.daily||0)*days+(+pc.weekly||0)*Math.floor(days/7))/BN.cost);
   const total=(+pc.js||0)+fromCry+income,hard=BN.pity.char.hard,toG=Math.max(0,hard-(+pc.pity||0));
   const ok=total>=toG;
@@ -45,7 +46,8 @@ window.spBannersView=function(g){
   <section class="pcalc"><h2 class="sec">Calculadora de pulls</h2>
     <div class="pc-grid">
       <div class="pc-in">
-        <label class="pcf wide"><span>Banner alvo</span><select data-pc="tgt">${chars.map(b=>`<option value="${esc(b.name)}" ${b.name===pc.tgt?'selected':''}>${esc(b.c)} (até ${fmtD(b.e)})</option>`).join('')}</select></label>
+        <label class="pcf wide"><span>Banner alvo</span><select data-pc="tgt">${chars.map(b=>`<option value="${esc(b.name)}" ${b.name===pc.tgt?'selected':''}>${esc(b.c)} (${fmtD(b.s)} a ${fmtD(b.e)})</option>`).join('')}</select></label>
+        <div class="pcf wide"><span>Contar até</span><div class="seg" role="group"><button type="button" data-pcw="start" aria-pressed="${when==='start'}" ${tgt&&tgt.s<=now?'disabled title="O banner já começou"':''}>1º dia do banner${tgt?' ('+fmtD(tgt.s)+')':''}</button><button type="button" data-pcw="end" aria-pressed="${when==='end'}">Último dia${tgt?' ('+fmtD(tgt.e)+')':''}</button></div></div>
         ${num('cry',pc.cry,'Reactor Crystal',9999999,'mesmo valor do Inventário · 1 Shot = 160')}
         ${num('js',pc.js,'Judgement Shots',9999,'tickets do banner limitado')}
         ${num('pity',pc.pity,'Shots desde o último 5★ em destaque',99,'o contador passa entre banners')}
@@ -53,13 +55,14 @@ window.spBannersView=function(g){
         ${num('weekly',pc.weekly,'Crystal por semana (extras)',99999,'eventos, loja, etc.')}
       </div>
       <div class="pc-out ${ok?'ok':'bad'}">
-        <div class="pc-big"><b>${nf(total)}</b><span>Shots até ${tgt?fmtD(tgt.e):'—'}</span></div>
+        <div class="pc-big"><b>${nf(total)}</b><span>Shots até ${ref?fmtD(ref):'—'}${ref?(when==='start'?' (1º dia)':' (último dia)'):''}</span></div>
         <ul><li><span>Tickets</span><b>${nf(+pc.js||0)}</b></li><li><span>Do Crystal atual</span><b>${nf(fromCry)}</b></li><li><span>Renda em ${days} dias</span><b>${nf(income)}</b></li><li><span>Falta pro garantido (${hard})</span><b>${nf(toG)}</b></li></ul>
         <p class="pc-v">${!tgt?'Escolha um banner.':ok?`✓ Dá pra garantir ${esc(tgt.c)} e sobram ${nf(total-toG)} Shots.`:`Faltam ${nf(toG-total)} Shots (${nf((toG-total)*BN.cost)} Crystal) pro garantido de ${esc(tgt.c)}. Antes disso ainda pode sair, mas não é certo.`}</p>
       </div>
     </div>
     <p class="note">${esc(BN.pity.char.note)} ${esc(BN.pity.motive.note)}</p></section>`;
 };
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pcw]');if(!b)return;S().when=b.dataset.pcw;P.save();const y=scrollY;rerender();scrollTo(0,y)});
 document.addEventListener('change',e=>{const i=e.target.closest('[data-pc]');if(!i)return;const pc=S();pc[i.dataset.pc]=i.tagName==='SELECT'?i.value:Math.max(0,+i.value||0);P.save();const y=scrollY,k=i.dataset.pc;rerender();scrollTo(0,y);document.querySelector(`[data-pc="${k}"]`)?.focus({preventScroll:true})});
 
 /* ---------------- 2) Banco ---------------- */

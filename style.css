@@ -846,3 +846,4 @@ button.tg.add{cursor:pointer;color:var(--acc-ink)}button.tg.add:hover{background
 .spm-row .pk.c button.cur{background:var(--acc);color:var(--on-acc)}
 .spm-s1 .pk button{height:28px}
 .spm-s1 .pk{min-width:240px}
+.pcf .seg{display:flex}.pcf .seg button{flex:1;min-height:38px;font-size:13px}
