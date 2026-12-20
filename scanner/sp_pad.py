@@ -90,6 +90,11 @@ def install_driver():
     return True
 
 _PAD = [None]
+def release():
+    """Desconecta o controle virtual (pra não brigar com o controle de verdade do usuário)."""
+    if _PAD[0] is not None:
+        _PAD[0].close(); _PAD[0] = None
+
 def get_pad():
     if _PAD[0] is None:
         p = Pad()

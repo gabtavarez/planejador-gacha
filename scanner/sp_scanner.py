@@ -803,14 +803,13 @@ def main():
     print('OCR do Windows:', 'ok' if OCR else 'indisponível (só inventário)')
     print('Aguardando F6 (níveis), F7 (conta), F8 (inventário), F9 (personagens) ou F10 (sair)...')
     while True:
-        if pressed(0x75): run_roster(); print('\nAguardando F6 / F7 / F8 / F9 / F10...')
+        if pressed(0x75): run_roster(); sp_pad.release(); print('\nAguardando F6 / F7 / F8 / F9 / F10...')
         elif pressed(0x76): run_account(); print('\nAguardando F6 / F7 / F8 / F9 / F10...')
-        elif pressed(0x77): run_inventory(); print('\nAguardando F6 / F7 / F8 / F9 / F10...')
-        elif pressed(0x78): run_characters(); print('\nAguardando F6 / F7 / F8 / F9 / F10...')
+        elif pressed(0x77): run_inventory(); sp_pad.release(); print('\nAguardando F6 / F7 / F8 / F9 / F10...')
+        elif pressed(0x78): run_characters(); sp_pad.release(); print('\nAguardando F6 / F7 / F8 / F9 / F10...')
         elif pressed(0x79): break
         time.sleep(0.05)
-    p = sp_pad._PAD[0]
-    if p: p.close()
+    sp_pad.release()
 
 if __name__ == '__main__':
     if not getattr(sys, 'frozen', False) and not ctypes.windll.shell32.IsUserAnAdmin():
