@@ -6,7 +6,8 @@
  "pity": {
   "char": {
    "hard": 100,
-   "note": "O 5★ em destaque vem garantido em 100 Shots. Antes disso um 5★ pode ser do banner padrão. O contador passa de um banner limitado pro outro e só zera quando sai o 5★ em destaque."
+   "note": "O 5★ em destaque vem garantido em 100 Shots. Antes disso um 5★ pode ser do banner padrão. O contador passa de um banner limitado pro outro e só zera quando sai o 5★ em destaque. A partir do 66º Shot (soft pity) a chance de 5★ sobe bastante.",
+   "soft": 66
   },
   "motive": {
    "hard": 80,

@@ -268,6 +268,9 @@ function openMotPicker(n){
   el.onkeydown=ev=>{if(ev.key==='Escape'){ev.stopPropagation();el.hidden=true}};
   (box.querySelector('.mp-c.sel')||box.querySelector('.mp-c'))?.focus();
 }
+// usado pelo Planejador: dados atuais do personagem como foram informados no Meu plano
+window.spCharNow=n=>{const sp=P.st().sp;if(!sp||!sp.ch||!sp.ch[n])return null;const c=sp.ch[n];const D=motData();const m=D&&c.mot&&D.mots&&D.mots[c.mot];
+  return {lv:c.lv,s:c.s||{},mot:c.mot||null,wp:c.wp||null,ref:c.ref||null,img:m?'/img/spb/'+m.i+'.webp':null,r:m?m.r:null}};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-spmotpick]');if(b)openMotPicker(b.dataset.spmotpick)});
 
 function charRow(g,c,sp,pcap){
@@ -428,6 +431,6 @@ window.spApplyScan=function(j){
 };
 window.spAcc=()=>S().acc;
 window.spGetChar=n=>{const d=S().ch[n];return d||null};
-window.spSetChar=(n,field,val)=>{const d=chOf(S(),n);if(field==='lv'){d.lv=val;if(val>d.cap)d.cap=Math.min(80,Math.ceil(val/10)*10)}else{d.s=d.s||{};d.s[field]=val}save()};
+window.spSetChar=(n,field,val)=>{const d=chOf(S(),n);if(field==='wp'){d.wp=val}else if(field==='lv'){d.lv=val;if(val>d.cap)d.cap=Math.min(80,Math.ceil(val/10)*10)}else{d.s=d.s||{};d.s[field]=val}save()};
 window.spPlanCalc={plan,repLeft,repCost,REP_CAP,PARTNER_CAP};
 })();

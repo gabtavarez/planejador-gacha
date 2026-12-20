@@ -41,7 +41,7 @@ window.spBannersView=function(g){
   const when=pc.when==='start'?'start':'end',ref=tgt?(when==='start'?tgt.s:tgt.e):null;
   const days=ref?Math.max(0,Math.floor((ref-now)/864e5)):0;
   const fromCry=Math.floor((+pc.cry||0)/BN.cost),income=Math.floor(((+pc.daily||0)*days+(+pc.weekly||0)*Math.floor(days/7))/BN.cost);
-  const total=(+pc.js||0)+fromCry+income,hard=BN.pity.char.hard,toG=Math.max(0,hard-(+pc.pity||0));
+  const total=(+pc.js||0)+fromCry+income,hard=BN.pity.char.hard,toG=Math.max(0,hard-(+pc.pity||0)),soft=BN.pity.char.soft||0,toS=soft?Math.max(0,soft-(+pc.pity||0)):0;
   const ok=total>=toG;
   const num=(k,v,lab,max,hint)=>`<label class="pcf"><span>${lab}</span><input type="number" min="0" max="${max}" inputmode="numeric" data-pc="${k}" value="${+v||0}">${hint?`<em>${hint}</em>`:''}</label>`;
   return `<section class="bns"><h2 class="sec">Banners</h2>
@@ -61,8 +61,8 @@ window.spBannersView=function(g){
       </div>
       <div class="pc-out ${ok?'ok':'bad'}">
         <div class="pc-big"><b>${nf(total)}</b><span>Shots até ${ref?fmtD(ref):'—'}${ref?(when==='start'?' (1º dia)':' (último dia)'):''}</span></div>
-        <ul><li><span>Tickets</span><b>${nf(+pc.js||0)}</b></li><li><span>Do Crystal atual</span><b>${nf(fromCry)}</b></li><li><span>Renda em ${days} dias</span><b>${nf(income)}</b></li><li><span>Falta pro garantido (${hard})</span><b>${nf(toG)}</b></li></ul>
-        <p class="pc-v">${!tgt?'Escolha um banner.':ok?`✓ Dá pra garantir ${esc(tgt.c)} e sobram ${nf(total-toG)} Shots.`:`Faltam ${nf(toG-total)} Shots (${nf((toG-total)*BN.cost)} Crystal) pro garantido de ${esc(tgt.c)}. Antes disso ainda pode sair, mas não é certo.`}</p>
+        <ul><li><span>Tickets</span><b>${nf(+pc.js||0)}</b></li><li><span>Do Crystal atual</span><b>${nf(fromCry)}</b></li><li><span>Renda em ${days} dias</span><b>${nf(income)}</b></li>${soft?`<li><span>Falta pro soft pity (${soft})</span><b>${nf(toS)}</b></li>`:''}<li><span>Falta pro garantido (${hard})</span><b>${nf(toG)}</b></li></ul>
+        <p class="pc-v">${!tgt?'Escolha um banner.':ok?`✓ Dá pra garantir ${esc(tgt.c)} e sobram ${nf(total-toG)} Shots.`:(soft&&total>=toS?`Você chega no soft pity (${soft}º Shot), onde a chance de 5★ sobe bastante, mas faltam ${nf(toG-total)} Shots (${nf((toG-total)*BN.cost)} Crystal) pro garantido de ${esc(tgt.c)}.`:`Faltam ${nf(toG-total)} Shots (${nf((toG-total)*BN.cost)} Crystal) pro garantido de ${esc(tgt.c)}${soft?` e ${nf(toS-total)} (${nf((toS-total)*BN.cost)} Crystal) pro soft pity no ${soft}º Shot, onde a chance sobe bastante`:''}. Antes disso ainda pode sair, mas não é certo.`)}</p>
       </div>
     </div>
     <p class="note">${esc(BN.pity.char.note)} ${esc(BN.pity.motive.note)}</p></section>`;

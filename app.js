@@ -425,6 +425,13 @@ const numIn=(id,v,max,lab)=>`<input type="number" inputmode="numeric" id="${id}"
 let ptab='lv',planOpen=false;
 function editor(g,c,e){
   const L=g.bl,b=g.b[c.n];
+  // Silver Palace: o "atual" vem do Meu plano (nível, skills, Motive equipado e nível dele)
+  const now=g.id==='sp'&&window.spCharNow?window.spCharNow(c.n):null;
+  if(now){let ch=0;const up=(o,k,v)=>{if(v&&o[k]!==v){o[k]=v;ch=1}};
+    up(e.c,'lv',now.lv);if(now.mot)up(e.c,'wp',now.wp||1);for(const k in now.s)if(now.s[k]&&e.c.s[k]!==now.s[k]){e.c.s[k]=now.s[k];ch=1}
+    if(e.t.lv<e.c.lv)e.t.lv=e.c.lv;if(e.t.wp<e.c.wp)e.t.wp=e.c.wp;for(const k in e.c.s)if((e.t.s[k]||1)<e.c.s[k])e.t.s[k]=e.c.s[k];
+    if(ch)save()}
+  const motHead=now?(now.mot?`<div class="pm-mot"><img src="${esc(now.img||'')}" alt="" class="r${now.r||4}"><div><span class="mut small">Equipado agora</span><b>${esc(window.ptn?ptn('mot',now.mot):now.mot)}</b>${now.ref?`<span class="mut small">Sintonia ${now.ref}</span>`:''}</div><button type="button" class="pm-swap" data-spmotpick="${esc(c.n)}">Trocar</button></div>`:`<div class="pm-mot none"><span class="mut">Nenhum Motive marcado no Meu plano.</span><button type="button" class="pm-swap" data-spmotpick="${esc(c.n)}">Escolher Motive</button></div>`):'';
   const stp=(id,v,max,lab)=>`<span class="pst"><button type="button" data-pstep="${id}" data-d="-1" aria-label="${esc(lab)}: diminuir">−</button>${numIn(id,v,max,lab)}<button type="button" data-pstep="${id}" data-d="1" aria-label="${esc(lab)}: aumentar">+</button></span>`;
   const marks=(max,sk)=>sk?Array.from({length:max},(_,i)=>i+1):[...new Set([1,...Array.from({length:Math.floor(max/10)},(_,i)=>(i+1)*10),max])];
   const track=(id,v,max,sk,lab,cls)=>`<div class="pk ${cls}" data-pk="${id}" data-max="${max}" data-sk="${sk?1:0}" role="group" aria-label="${esc(lab)}">${marks(max,sk).map(x=>`<button type="button" data-pset="${id}" data-v="${x}" class="${x<=v?'on':''}${x===v?' cur':''}" aria-pressed="${x===v}" aria-label="${esc(lab)} ${x}">${x}</button>`).join('')}${numIn(id,v,max,lab)}</div>`;
@@ -448,7 +455,7 @@ function editor(g,c,e){
   <div class="pm-body">
     <section data-pp="lv" ${ptab==='lv'?'':'hidden'}>${r('Nível','p-c-lv','p-t-lv',e.c.lv,e.t.lv,L.lvmax,false)}${L.core?`<div class="pm-row"><span class="elab">${L.core[0]}</span><div class="pm-ct">${coreSel('p-c-core',e.c.core,'Core atual')}<i>»</i>${coreSel('p-t-core',e.t.core,'Core meta')}</div></div>`:''}</section>
     <section data-pp="sk" ${ptab==='sk'?'':'hidden'}>${skillOrder(g,c).map(k=>r(skName(g,k),'p-c-s-'+k,'p-t-s-'+k,e.c.s[k]||1,e.t.s[k]||1,L.smax,true)).join('')}<p class="mut small">Na ordem de prioridade da build.</p></section>
-    <section data-pp="wp" ${ptab==='wp'?'':'hidden'}>${r(L.wl,'p-c-wp','p-t-wp',e.c.wp,e.t.wp,L.wmax,false)}</section>
+    <section data-pp="wp" ${ptab==='wp'?'':'hidden'}>${motHead}${r(L.wl,'p-c-wp','p-t-wp',e.c.wp,e.t.wp,L.wmax,false)}</section>
     ${b?`<section data-pp="build" ${ptab==='build'?'':'hidden'} class="pm-build">${buildBody(g,c.n,b,true)}</section>`:''}
   </div>
   <footer class="pm-foot"><span class="pm-fl">Custo até a meta</span>${cost}</footer>
@@ -497,8 +504,8 @@ function bindPlano(g){
     const[,side,k,sk]=id.split('-');const o=side==='c'?e.c:e.t;
     if(k==='s')o.s[sk]=Math.max(1,v);else if(k==='core')o.core=v;else o[k]=Math.max(1,v);
     if(k!=='core'){const gv=x=>k==='s'?(x.s[sk]||1):x[k],sv=(x,val)=>{if(k==='s')x.s[sk]=val;else x[k]=val};
-      if(side==='c'&&gv(e.c)>gv(e.t))sv(e.t,gv(e.c));if(side==='t'&&gv(e.t)<gv(e.c)){sv(e.c,gv(e.t));if(g.id==='sp'&&window.spSetChar){const cc=g.chars.find(x=>x.id===selPlan);if(cc&&k!=='wp')window.spSetChar(cc.n,k==='s'?sk:'lv',gv(e.c))}}}
-    if(side==='c'&&g.id==='sp'&&window.spSetChar){const c=g.chars.find(x=>x.id===selPlan);if(c&&(k==='lv'||k==='s'))window.spSetChar(c.n,k==='s'?sk:'lv',o[k==='s'?'s':'lv'][k==='s'?sk:undefined]??o.lv)}
+      if(side==='c'&&gv(e.c)>gv(e.t))sv(e.t,gv(e.c));if(side==='t'&&gv(e.t)<gv(e.c)){sv(e.c,gv(e.t));if(g.id==='sp'&&window.spSetChar){const cc=g.chars.find(x=>x.id===selPlan);if(cc)window.spSetChar(cc.n,k==='s'?sk:k,gv(e.c))}}}
+    if(side==='c'&&g.id==='sp'&&window.spSetChar){const c=g.chars.find(x=>x.id===selPlan);if(c&&(k==='lv'||k==='s'||k==='wp'))window.spSetChar(c.n,k==='s'?sk:k,k==='s'?o.s[sk]:o[k])}
     save();render();const n=focusSel?document.querySelector(focusSel):document.getElementById(id);if(n)n.focus({preventScroll:true});
   };
   document.querySelectorAll('.side input,.side select').forEach(inp=>inp.addEventListener('change',ev=>setPlan(ev.target.id,parseInt(ev.target.value,10)||0)));
