@@ -1134,3 +1134,23 @@ button.ghost,.ghost{background:transparent;border:1px solid var(--line)}
 [data-spcopy].done{filter:brightness(1.1)}
 .cr-lk svg{display:block}.cr-lk{color:var(--mut)}.cr-lk:has(input:checked){color:var(--acc)}
 .pm-ic svg{display:block}
+/* Onde farmar Implements */
+.bk-h2{font-size:1.05rem;margin:18px 0 6px}
+.impf-l{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.impf-r{background:var(--card);border-radius:10px;padding:10px 12px}
+.impf-r.top{box-shadow:inset 3px 0 0 var(--acc)}
+.impf-r.none{opacity:.55}
+.impf-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.impf-h small{color:var(--mut)}
+.impf-h span{margin-left:auto;color:var(--mut);font-size:.85rem}
+.impf-s{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.impf-set{background:var(--card2);border-radius:8px;padding:8px}
+.impf-set.off .impf-n{color:var(--mut)}
+.impf-n{display:block;font-weight:600;font-size:.88rem;margin-bottom:6px}
+.impf-u{display:flex;flex-wrap:wrap;gap:4px}
+.impf-u em{color:var(--mut);font-size:.8rem;font-style:normal}
+.impf-a{display:inline-flex;align-items:center;gap:5px;background:var(--card3);border-radius:99px;padding:2px 8px 2px 2px;font-size:.8rem}
+.impf-a img{width:22px;height:22px;border-radius:50%;object-fit:cover}
+.impf-a.main{box-shadow:inset 0 0 0 1px var(--acc)}
+.impf-a i{color:var(--mut);font-style:normal}
+@media (max-width:560px){.impf-s{grid-template-columns:1fr}}

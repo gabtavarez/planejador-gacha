@@ -1,0 +1,15 @@
+{
+  "src": "GameTrek (gmtreks.com) — Implement Farming Guide",
+  "checked": "2026-12-20",
+  "cost": 30,
+  "domains": [
+    {"n": "Wolf King's Hunt", "pt": "Caçada do Rei Lobo", "sets": ["Embers and Flame", "Cogs of the City"]},
+    {"n": "Superintendence", "pt": "Superintendência", "sets": ["The Hunter and the Hunted", "Hey, Jack"]},
+    {"n": "Rebels' Turmoil", "pt": "Tumulto dos Rebeldes", "sets": ["Elitism", "To Serve and Protect"]},
+    {"n": "Stonefall Artillery", "pt": "Artilharia de Stonefall", "sets": ["Illusion of Life", "Queen's Divine Right"]},
+    {"n": "Knightly Joust", "pt": "Justa dos Cavaleiros", "sets": ["Hippocratic Oath", "The Pre-Argent Light"]},
+    {"n": "Foreign Challenge", "pt": "Desafio Estrangeiro", "sets": ["City Grime Alliance", "Retainer's Code"]},
+    {"n": "Fleeting Lamplight", "pt": "Luz de Lampião Fugaz", "sets": ["Séance Whispers", "Centuries of Wisdom"]},
+    {"n": "The Fugitive's Ploy", "pt": "O Plano do Fugitivo", "sets": ["Born With a Silver Spoon", "Flora and Fate"]}
+  ]
+}

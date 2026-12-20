@@ -8,7 +8,8 @@ const P=window.PG;const {esc}=P;
 const nf=n=>(+n||0).toLocaleString('pt-BR');
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const DB=()=>window.GDB&&GDB.sp;
-let BN=null,SBD=null,SPBD=null;
+let BN=null,SBD=null,SPBD=null,IMPD=null;
+const loadIMP=()=>IMPD?Promise.resolve(IMPD):fetch('/data/curated/sp-implements.json'+(window.PGBUST||'')).then(r=>r.json()).then(j=>IMPD=j).catch(()=>({domains:[]}));
 const loadBN=()=>BN?Promise.resolve(BN):fetch('/data/curated/sp-banners.json'+(window.PGBUST||'')).then(r=>r.json()).then(j=>BN=j).catch(()=>null);
 const rerender=()=>P.render();
 function ensure(){let need=false;if(!BN){need=true;loadBN().then(rerender)}if(!SBD&&window.loadSB){need=true;loadSB().then(d=>{SBD=d||{};rerender()})}return !need}
@@ -96,8 +97,9 @@ function bancoView(g){
     <div class="bk-list">${L.map(([n,m])=>{let d=m.d||'';(m.p||[]).forEach((v,i)=>{d=d.split('{'+i+'}').join(v)});return `<article class="bk-c r${m.r} clk" data-mot="${esc(n)}" role="button" tabindex="0"><img src="/img/spb/${esc(m.i)}.webp" alt="" loading="lazy"><div><h3>${esc(n)} <small>${m.r}★${m.id?' · '+esc(String(m.id).replace(/<[^>]+>/g,'').trim()):''}</small></h3><p>${esc(clean(d))}</p>${users[n]?`<div class="bk-tags">${users[n].map(u=>`<span class="tg who">${esc(u)}</span>`).join('')}</div>`:''}</div></article>`}).join('')}</div>
     <p class="note">Valores no refinamento 1. Quem usa: builds do SilverPalaceBuild.</p>`;
   }else if(bk==='imp'){
-    const L=Object.entries(SBD.suits||{}).filter(([n,s])=>!q||norm(n+' '+s.d).includes(q));
-    body=`<div class="bk-list">${L.map(([n,s])=>`<article class="bk-c"><div class="bk-imp">${Object.values(s.i||{}).slice(0,4).map(i=>`<img src="/img/spb/${esc(i)}.webp" alt="" loading="lazy">`).join('')}</div><div><h3>${esc(n)}</h3><p>${esc(clean(s.d))}</p></div></article>`).join('')}</div>`;
+    const where={};for(const dm of ((IMPD&&IMPD.domains)||[]))for(const x of dm.sets)where[x]=dm;
+    const L=Object.entries(SBD.suits||{}).filter(([n,s])=>!q||norm(n+' '+s.d+' '+((where[n]||{}).pt||'')).includes(q));
+    body=`${q?'':window.spImpFarmView(g)}<h2 class="bk-h2">Todos os sets</h2><div class="bk-list">${L.map(([n,s])=>`<article class="bk-c"><div class="bk-imp">${Object.values(s.i||{}).slice(0,4).map(i=>`<img src="/img/spb/${esc(i)}.webp" alt="" loading="lazy">`).join('')}</div><div><h3>${esc(n)}</h3><p>${esc(clean(s.d))}</p>${where[n]?`<div class="bk-tags"><span class="tg src">${esc(where[n].pt)} (${esc(where[n].n)})</span></div>`:''}</div></article>`).join('')}</div>`;
   }else{
     const L=Object.entries(SBD.eps||{}).filter(([n,s])=>!q||norm(n+' '+s.d).includes(q)).sort((a,b)=>b[1].r-a[1].r);
     body=`<div class="bk-list">${L.map(([n,s])=>`<article class="bk-c r${s.r}"><img src="/img/spb/${esc(s.i)}.webp" alt="" loading="lazy"><div><h3>${esc(n)} <small>${s.r}★</small></h3><p>${esc(clean(s.d))}</p></div></article>`).join('')}</div>`;
@@ -109,6 +111,33 @@ function bancoView(g){
 window.spBancoView=bancoView;window.spBancoTab=k=>{bk=k};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(b){bk=b.dataset.bk;bq='';rerender();return}const r=e.target.closest('[data-brar]');if(r){brar=r.dataset.brar;rerender()}});
 document.addEventListener('input',e=>{if(e.target.matches('[data-bq]')){bq=e.target.value;const pos=e.target.selectionStart;rerender();const i=document.querySelector('[data-bq]');if(i){i.focus();i.setSelectionRange(pos,pos)}}});
+
+/* ---------------- 3b) Onde farmar Implements ---------------- */
+// Pontua cada domínio pelos personagens da conta que usam um dos 2 sets dele.
+// Set principal da build vale 2, alternativo 1; quem está nos times vale 1,5x.
+window.spImpFarmView=function(g){
+  if(!IMPD){loadIMP().then(rerender);return '<p class="mut">Carregando domínios…</p>'}
+  if(!SPBD&&window.loadSPB){loadSPB().then(d=>{SPBD=d||{};rerender()});return ''}
+  const st=P.st(),sp=st.sp||{},ownIds=new Set((st.own||{}).sp||[]);
+  const gg=g&&g.chars?g:P.gameById('sp');const own=gg.chars.filter(c=>ownIds.has(c.id));
+  const team=new Set([...(sp.team1||[]),...(sp.team2||[])]);
+  const sets=n=>(((SPBD&&SPBD.chars)||{})[n]||{}).set||[];
+  const rows=IMPD.domains.map(dm=>{
+    const users=[];let score=0;
+    for(const c of own){const L=sets(c.n).map(x=>x.n);let best=null;
+      for(const x of dm.sets){const i=L.indexOf(x);if(i>=0&&(best===null||i<best.i))best={i,set:x}}
+      if(!best)continue;const w=(best.i===0?2:1)*(team.has(c.n)?1.5:1);score+=w;users.push({c,set:best.set,main:best.i===0,team:team.has(c.n)})}
+    users.sort((a,b)=>b.team-a.team||b.main-a.main);return {dm,users,score}
+  }).sort((a,b)=>b.score-a.score);
+  if(!own.length)return '<p class="mut">Marque seus personagens em Minha conta pra ver onde farmar.</p>';
+  const ico=c=>(P.ICON.sp&&P.ICON.sp[c.id])||P.CARDIMG(gg,c);
+  return `<section class="impf"><h2 class="bk-h2">Onde farmar</h2>
+  <p class="mut">Cada domínio dá 2 sets e custa ${IMPD.cost||30} de Vitalidade. A ordem considera quem você tem, se o set é o principal da build e se o personagem está nos seus times.</p>
+  <ol class="impf-l">${rows.map((r,i)=>`<li class="impf-r${i===0&&r.score?' top':''}${r.score?'':' none'}">
+    <div class="impf-h"><b>${esc(r.dm.pt)}</b><small>${esc(r.dm.n)}</small><span>${r.users.length?`${r.users.length} ${r.users.length>1?'personagens':'personagem'}`:'ninguém da conta'}</span></div>
+    <div class="impf-s">${r.dm.sets.map(x=>{const u=r.users.filter(y=>y.set===x);return `<div class="impf-set${u.length?'':' off'}"><span class="impf-n">${esc(x)}</span><span class="impf-u">${u.map(y=>`<span class="impf-a${y.main?' main':''}" title="${esc(y.c.n)}: ${y.main?'melhor set':'set alternativo'}${y.team?', no time':''}"><img src="${esc(ico(y.c))}" alt="" loading="lazy">${esc(y.c.n)}${y.main?'':' <i>alt.</i>'}</span>`).join('')||'<em>ninguém</em>'}</span></div>`}).join('')}</div></li>`).join('')}</ol>
+  <p class="note">Domínios: ${esc(IMPD.src)}. Sets recomendados: builds do SilverPalaceBuild.</p></section>`;
+};
 
 /* ---------------- 3) Rota de farm ---------------- */
 window.spFarmView=function(g){

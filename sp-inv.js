@@ -53,6 +53,7 @@ window.spInvView=function(g){
   <p class="lead">Seus materiais do Silver Palace. Edite a quantidade direto no card; a linha embaixo mostra o que o seu Planejador ainda pede.</p>
   <div id="sinv-res">${res(g)}</div>
   ${window.spFarmView?`<details class="farm-d" open><summary>Rota de farm</summary>${window.spFarmView(g)}</details>`:''}
+  ${window.spImpFarmView?`<details class="farm-d"><summary>Onde farmar Implements</summary>${window.spImpFarmView(g)}</details>`:''}
   <div class="tools sinv-tools"><input id="sinv-q" type="search" placeholder="Buscar material" value="${esc(V.q)}" aria-label="Buscar material">
    <select id="sinv-cat" aria-label="Categoria"><option value="all">Todas as categorias</option>${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${V.cat===k?'selected':''}>${v}</option>`).join('')}</select>
    <select id="sinv-rar" aria-label="Raridade"><option value="all">Todas as raridades</option>${rs.map(r=>`<option value="${r}" ${V.rar===String(r)?'selected':''}>${r} estrelas</option>`).join('')}</select>
