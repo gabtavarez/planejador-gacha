@@ -175,7 +175,11 @@ async function spEverness() {
   const db = await readJSON(D('auto', 'sp-db.json'), {});
   const kits = await readJSON(D('auto', 'kits-sp.json'), {});
   const auto = await readJSON(D('auto', 'sp.json'), { chars: [] });
-  try { const t = await q('{__type(name:"Character"){fields{name}}}'); await writeJSON(D('auto', 'sp-fields.json'), t.__type.fields.map((f) => f.name)); } catch (e) { log('SP fields', e.message); }
+  try {
+    const sc = await q('{__schema{queryType{fields{name args{name} type{name kind ofType{name kind ofType{name}}}}} types{name kind fields{name type{name kind ofType{name kind ofType{name}}}}}}}');
+    const types = {}; for (const t of sc.__schema.types) if (t.kind === 'OBJECT' && !t.name.startsWith('__') && t.fields) types[t.name] = t.fields.map((f) => f.name + ':' + (f.type.name || f.type.ofType?.name || f.type.ofType?.ofType?.name));
+    await writeJSON(D('auto', 'sp-schema.json'), { query: sc.__schema.queryType.fields.map((f) => f.name + '(' + f.args.map((a) => a.name).join(',') + ')'), types });
+  } catch (e) { log('SP schema', e.message); }
   db.chars ||= {};
   for (const c of list) {
     const d = (await q(`query($id:ID!){character(id:$id,locale:"en"){id name rarity elementName tagName teamHeadIconUrl breakthrough{level items{${BI}}} abilities{type typeName name briefIntro intro materials{level items{${BI}}} nodes{name materials{${BI}}}} persona{name desc} bio{description}}}`, { id: c.id })).character;
