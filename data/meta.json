@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-20T04:20:30.230Z",
+ "updated": "2026-12-20T15:17:30.317Z",
  "note": "Dados iniciais",
  "sources": {
   "nanoka-zzz": {
    "ok": true,
-   "at": "2026-12-20T04:20:30.230Z",
+   "at": "2026-12-20T15:17:30.317Z",
    "live": "3.4",
-   "latest": "3.5.3+21444591",
+   "latest": "3.5.3+21449960",
    "chars": 67,
    "novos": [
     "Hugie",
@@ -15,7 +15,7 @@
   },
   "nanoka-wuwa": {
    "ok": true,
-   "at": "2026-12-20T04:20:30.230Z",
+   "at": "2026-12-20T15:17:30.317Z",
    "live": "3.8",
    "latest": "4.0.3",
    "chars": 59,
@@ -26,44 +26,44 @@
   },
   "prydwen-zzz": {
    "ok": true,
-   "at": "2026-12-20T04:20:30.230Z",
+   "at": "2026-12-20T15:17:30.317Z",
    "teams": 0,
    "chars": 64
   },
   "prydwen-wuwa": {
    "ok": true,
-   "at": "2026-12-20T04:20:30.230Z",
+   "at": "2026-12-20T15:17:30.317Z",
    "teams": 34,
    "chars": 61
   },
   "prydwen-sp": {
    "ok": true,
-   "at": "2026-12-20T04:20:30.230Z",
+   "at": "2026-12-20T15:17:30.317Z",
    "teams": 6,
    "chars": 19
   },
   "everness-sp": {
    "ok": true,
-   "at": "2026-12-20T04:20:30.230Z",
+   "at": "2026-12-20T15:17:30.317Z",
    "chars": 21
   },
   "everness-sp-build": {
    "ok": true,
-   "at": "2026-12-20T04:20:30.230Z",
+   "at": "2026-12-20T15:17:30.317Z",
    "chars": 21,
    "novasImagens": 0
   },
   "silverpalacebuild": {
    "ok": true,
-   "at": "2026-12-20T04:20:30.230Z",
+   "at": "2026-12-20T15:17:30.317Z",
    "chars": 20
   },
   "game-icons": {
    "ok": true,
-   "at": "2026-12-20T04:20:30.230Z",
-   "zzz": "Zenless Zone Zero / COGNOSPHERE PTE. LTD.",
-   "wuwa": "Wuthering Waves / HK KURO GAMES LIMITED",
-   "sp": "Silver Palace / ELEMENTA GAMES PTE. LTD."
+   "at": "2026-12-20T15:17:30.317Z",
+   "zzz": "ok",
+   "wuwa": "ok",
+   "sp": "ok"
   }
  }
 }
