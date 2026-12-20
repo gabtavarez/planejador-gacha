@@ -1,6 +1,6 @@
-:root{color-scheme:dark;--bg:#161922;--rail:#12151d;--card:#1d212c;--card2:#252a37;--ink:#ebe7df;--mut:#979cab;--line:#2f3443;--line2:#3b4254;--acc:#b7a8ea;--acc-ink:var(--acc);--on-acc:#14161d;--good:#7fc79a;--bad:#e59a84;--disp:"Bodoni Moda",Didot,"Times New Roman",serif;--ui:"Figtree",system-ui,sans-serif}
-@media (prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light;--bg:#f1f2f5;--rail:#e7e9ee;--card:#fff;--card2:#f4f5f8;--ink:#1c202c;--mut:#5c6374;--line:#dadde5;--line2:#c9cdd7;--acc-ink:color-mix(in oklab,var(--acc) 55%,#1c202c);--good:#2f7d4f;--bad:#b4533a}}
-:root[data-theme=light]{color-scheme:light;--bg:#f1f2f5;--rail:#e7e9ee;--card:#fff;--card2:#f4f5f8;--ink:#1c202c;--mut:#5c6374;--line:#dadde5;--line2:#c9cdd7;--acc-ink:color-mix(in oklab,var(--acc) 55%,#1c202c);--good:#2f7d4f;--bad:#b4533a}
+:root{color-scheme:dark;--bg:#16120f;--rail:#110e0b;--card:#1f1a16;--card2:#2a231e;--card3:#332b25;--ink:#f1e8da;--mut:#a3968a;--line:#362d26;--line2:#4a3f36;--acc:#d4b06a;--acc-ink:var(--acc);--on-acc:#1a140d;--good:#93c99c;--bad:#e2826f;--disp:"Bodoni Moda",Didot,"Times New Roman",serif;--ui:"Figtree",system-ui,sans-serif}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light;--bg:#ecebe8;--rail:#e3e1dc;--card:#f8f7f4;--card2:#efede8;--card3:#e6e3dc;--ink:#1f1a16;--mut:#6b6058;--line:#d8d3ca;--line2:#c7c0b4;--acc-ink:color-mix(in oklab,var(--acc) 50%,#1f1a16);--good:#2f7d4f;--bad:#b4533a}}
+:root[data-theme=light]{color-scheme:light;--bg:#ecebe8;--rail:#e3e1dc;--card:#f8f7f4;--card2:#efede8;--card3:#e6e3dc;--ink:#1f1a16;--mut:#6b6058;--line:#d8d3ca;--line2:#c7c0b4;--acc-ink:color-mix(in oklab,var(--acc) 50%,#1f1a16);--good:#2f7d4f;--bad:#b4533a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--ui);font-feature-settings:"tnum" 1;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:var(--disp);font-weight:600;line-height:1.08;margin:0;letter-spacing:-.01em}
@@ -1069,3 +1069,64 @@ button.tg.add{cursor:pointer;color:var(--acc-ink)}button.tg.add:hover{background
 :root[data-game=sp] .cr .pk.c button.on{background:color-mix(in oklab,var(--gold) 24%,var(--card2))}
 :root[data-game=sp] .cr .pk.c button.cur{background:linear-gradient(180deg,#f0d38a,#c9a45c);color:#2a1d08}
 .cr-skr{grid-template-columns:58px 1fr 22px 22px}
+
+
+/* =====================================================================
+   IDENTIDADE v2: "carvalho e latão" — menos caixas, tom no lugar de borda
+   ===================================================================== */
+body{background:var(--bg)!important;background-image:none!important;-webkit-font-smoothing:antialiased}
+::selection{background:color-mix(in oklab,var(--acc) 45%,transparent)}
+/* cards: sem borda, separados por tom */
+.cr,.farm-d,.pc-in,.pc-out,.bk-c,.bn,.tb-s,.spm-acc .spm-grid>*,.ag,.pcard,.sinv-top>*,.sit,.spi,.tlc,.acct,.card,.ebox,.spm-row{border-color:transparent!important;box-shadow:none}
+.cr{background:var(--card);border-radius:16px}
+.cr:hover{background:color-mix(in oklab,var(--card) 85%,var(--card2))}
+.cr::before{top:18px;bottom:18px;width:2px}
+/* controles: borda fina, raio 10 */
+button,select,input:not([type=checkbox]):not([type=radio]){border-radius:10px}
+.pk button,.cr-seg button,.msint button{border-radius:7px}
+.seg{border-radius:12px;background:var(--card2);padding:3px;gap:2px;border:0}
+.seg button{border:0!important;border-radius:9px!important;background:transparent;color:var(--mut)}
+.seg button[aria-pressed=true],.seg button[aria-selected=true]{background:var(--card3);color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)!important}
+input[type=search],input[type=number],input[type=text],select{background:var(--card2);border:1px solid var(--line);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* trilhas */
+.pk button{background:var(--card2);border:0;color:var(--mut)}
+.cr .pk.c button.on,.pk.c button.on,.pk.t button.on,.spm-row .pk.c button.on{background:color-mix(in oklab,var(--acc) 22%,var(--card2))!important;color:var(--ink)!important}
+.cr .pk.c button.cur,.pk.c button.cur,.pk.t button.cur,.spm-row .pk.c button.cur,:root[data-game=sp] .cr .pk.c button.cur,:root[data-game=sp] .pk.t button.cur{background:var(--acc)!important;color:var(--on-acc)!important}
+.cr-seg button{background:var(--card2);box-shadow:none}
+.cr-seg button.on,:root[data-game=sp] .cr-seg button.on{background:var(--acc)!important}
+/* menu lateral mais calmo */
+.rail{background:var(--rail)!important;box-shadow:inset -1px 0 0 var(--line)!important;border:0}
+.rail .nav button{border-radius:10px;color:var(--mut)}
+.rail .nav button[aria-selected=true]{background:var(--card2);color:var(--ink);box-shadow:inset 2px 0 0 var(--acc)!important}
+.gbtn{border-radius:12px;border:0!important}.gbtn[aria-current=true]{background:var(--card2)}
+.srch-btn{background:var(--card2);border:0}
+/* cabeçalho da página: o ponto de destaque */
+.ph h1{font-size:clamp(44px,6vw,84px);letter-spacing:-.025em;line-height:.95}
+:root[data-game=sp] .ph h1{color:var(--ink);font-variant:normal;letter-spacing:-.02em}
+.ph::after{opacity:.55}
+/* títulos de seção: serifa média, sem florões nem filetes duplos */
+h2.sec{font-size:21px;letter-spacing:-.01em;margin:28px 0 10px}
+:root[data-game=sp] h2.sec,:root[data-game=sp] h2.tt{font-variant:normal;letter-spacing:-.01em}
+:root[data-game=sp] h2.sec::before,:root[data-game=sp] h2.tt::before,:root[data-game=sp] h2.tt::after{display:none}
+:root[data-game=sp] h2.sec::after{height:1px;background:var(--line);opacity:1;max-width:none}
+/* tira filigranas espalhadas; ficam só nos diálogos */
+:root[data-game=sp] :is(.farm-d,.pc-in,.pc-out,.spm-row,.bk-c,.cr){background-image:none!important}
+:root[data-game=sp] .rail,:root[data-game=sp] .brand::after{background-image:none}
+:root[data-game=sp] .brand::after{display:none}
+:root[data-game=sp] .brand,:root[data-game=sp] .mono{color:var(--ink)}
+/* cards de personagem da galeria: moldura simples */
+:root[data-game=sp] .gc{box-shadow:none;border-color:color-mix(in oklab,var(--acc) 30%,transparent)}
+:root[data-game=sp] .gc .gc-foot::before{display:none}
+.gc{border-radius:14px}
+/* selos */
+.tg,.mtag,.mv,.pill{border-radius:999px}
+.note{color:var(--mut)}
+/* botões principais */
+button.pri,.pri{background:var(--acc)!important;color:var(--on-acc)!important;border:0!important;font-weight:700}
+button.ghost,.ghost{background:transparent;border:1px solid var(--line)}
+
+.rail .nav button{border:0!important}
+.gc-meta{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;color:rgb(255 255 255/.78)}
+.cr-seg button{height:12px;border-radius:999px}
+.rail .gbtn[aria-current=true]{box-shadow:none!important}

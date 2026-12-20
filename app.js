@@ -14,8 +14,8 @@ const elIco=(g,e,cls='eli')=>{const u=window.GEL&&GEL[g.id]&&GEL[g.id][e];return
 const pic=(g,c,col)=>{const im=c&&ICON[g.id]&&ICON[g.id][c.id];return `<span class="pic" style="background:color-mix(in oklab,${col||'#777'} 34%,var(--card2))">${im?`<img src="${im}" alt="" loading="lazy" decoding="async">`:esc((c?c.n:'?')[0])}${c?`<span class="elb">${elIco(g,c.e,'')}</span>`:''}</span>`};
 const elCol=(g,c)=>(g.el[c.e]||['', '#555'])[1];
 
-const ACC={zzz:'#e0cf5c',wuwa:'#6fbdb1',sp:'#b3a5e8'};const accOf=g=>ACC[g.id]||g.acc;
-function setAcc(){const g=gameById(st.game);document.documentElement.style.setProperty('--acc',g?accOf(g):'#b3a5e8')}
+const ACC={zzz:'#f0c04a',wuwa:'#5fc4b3',sp:'#d4b06a'};const accOf=g=>ACC[g.id]||g.acc;
+function setAcc(){const g=gameById(st.game);document.documentElement.style.setProperty('--acc',g?accOf(g):'#d4b06a')}
 const lead3=g=>{const t=g.teams.find(t=>t.now)||g.teams[0];return t.m.map(n=>byName(g,n)).filter(Boolean).slice(0,3)};
 const emb=g=>`<span class="emb" style="--c:${g.acc}" aria-hidden="true">${esc(g.mono)}</span>`;
 const imgOf=(g,c)=>c&&ICON[g.id]&&ICON[g.id][c.id]?`<img src="${ICON[g.id][c.id]}" alt="">`:'';
