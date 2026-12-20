@@ -939,3 +939,11 @@ button.tg.add{cursor:pointer;color:var(--acc-ink)}button.tg.add:hover{background
 .farm-oz{display:flex;align-items:center;gap:8px;margin:6px 0 8px;padding:6px 10px;border-radius:9px;background:var(--card2);border:1px solid var(--line);width:fit-content}
 .farm-oz img{width:22px;height:22px;object-fit:contain}.farm-oz span{color:var(--bad);font-size:13px}
 @media(max-width:560px){.farm-m{grid-template-columns:repeat(4,1fr)}.fm{width:auto}}
+.spi.m3{display:block}
+.m3l{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.m3l li{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:8px;border-radius:10px;background:var(--card2);border:1px solid var(--line)}
+.m3l li.best{border-color:color-mix(in oklab,var(--acc) 55%,var(--line))}
+.m3l img{width:44px;height:44px;object-fit:contain;border-radius:8px;background:#21405e}
+.m3l b{font-size:14px}.m3l p{margin:3px 0;font-size:13px}.m3l em{font-style:normal;font-size:12px;color:var(--good)}
+.m3l .tag{font-size:10.5px}
+.m3l em.c{color:var(--mut)}

@@ -26,6 +26,7 @@ function hero(g,c,k,E,ct){
     <div class="sph-chips">
       <span class="chip">${elIco(g,c.e,'')}${esc((g.el[c.e]||[c.e])[0])}</span>
       ${c.s?`<span class="chip">${esc(c.s)}</span>`:''}
+      ${E&&E.idn?`<span class="chip" title="Identidade: só Motives desta Identidade ativam a passiva">${esc(IDN(E.idn))}</span>`:''}
       <span class="chip">${esc(g.rlabel[c.r]||c.r)}</span>
       ${ct?`<span class="chip tierc"><span class="tier t${String(TORD(ct.tier)).replace('.','_')}">${esc(ct.tier)}</span>${esc(ct.role)}</span>`:''}
     </div>
@@ -62,10 +63,39 @@ function rankList(items,get,first){
     if(i===0)return first(it,o,lab);
     return `<div class="rk2">${o&&o.img?o.img:'<span class="noimg"></span>'}<span class="rkn">${i+1}</span><b>${esc(it.n)}</b>${lab?`<span class="tag">${esc(lab)}</span>`:''}</div>`}).join('');
 }
+
+/* Motives 3★: só a mesma Identidade (senão a passiva não ativa) e só o elemento do personagem */
+const IDN=s=>String(s||'').replace(/<[^>]+>/g,'').trim();
+const ELS=['Ignis','Glacies','Fulmen','Gravitas','Radiatio','Alba','Ferrugo'];
+function mot3(D,n){
+  const ch=D&&D.chars[n];if(!ch||!ch.idn)return [];
+  const idn=IDN(ch.idn),tag=ch.tag||'',el=ch.el||'';
+  const kind=/Striker/.test(tag)?'dps':/Breaker/.test(tag)?'brk':'sup';
+  const out=[];
+  for(const [mn,m] of Object.entries(D.mots||{})){
+    if(m.r!==3||IDN(m.id)!==idn)continue;
+    const d=m.d||'';const mel=ELS.find(e=>new RegExp('\\b'+e+'\\b').test(d));
+    if(mel&&mel!==el)continue;
+    const uce=/Ultimate Charge Efficiency/.test(d),cond=/Dodge|Parry|full HP|taking damage|defeating an enemy|Charged Attack/i.test(d);
+    let sc,why;
+    if(mel){sc=kind==='sup'?2:3;why=`ATK + dano ${mel}, o mesmo elemento do personagem`}
+    else if(uce){sc=kind==='sup'?3:1;why=kind==='sup'?'Ultimate carrega mais rápido; bom pra suporte':'Só se faltar energia pra Ultimate'}
+    else if(cond){sc=kind==='sup'?0:1;why='Situacional: depende de uma condição em combate'}
+    else{sc=kind==='sup'?1:2;why='ATK + dano após o Tactical Assault'}
+    if(sc>0)out.push({n:mn,m,sc,why,cond});
+  }
+  return out.sort((a,b)=>b.sc-a.sc||a.n.localeCompare(b.n)).slice(0,3);
+}
+function mot3Sec(D,n){
+  const L=mot3(D,n);if(!L.length)return '';const ch=D.chars[n];
+  return `<article class="spi m3"><div style="grid-column:1/-1"><span class="lab">Motives 3★ que funcionam · Identidade ${esc(IDN(ch.idn))}</span>
+  <ul class="m3l">${L.map((x,i)=>`<li${i===0?' class="best"':''}><img class="r3" src="${IMG(x.m.i)}" alt=""><div><b>${esc(x.n)}</b>${i===0?' <span class="tag">melhor 3★</span>':''}${x.cond?' <span class="tag">situacional</span>':''}<p>${fill(x.m.d,x.m.p5||x.m.p)}</p><em class="${x.cond?'c':''}">${esc(x.why)}</em></div></li>`).join('')}</ul>
+  <p class="note">Valores no Attunement 5 (3★ é fácil de duplicar). Só aparecem Motives da mesma Identidade, porque nos outros a passiva não ativa.</p></div></article>`;
+}
 function buildSec(g,c,D){
   const B=pickB(g,c.n);
   const head=`<div class="bsh"><h2>Build</h2>${srcSeg()}</div>`;
-  if(!B)return `<section id="sp-build">${head}<p class="mut">Nenhuma das fontes publicou build pra ${esc(c.n)} ainda.</p></section>`;
+  if(!B)return `<section id="sp-build">${head}<p class="mut">Nenhuma das fontes publicou build pra ${esc(c.n)} ainda.</p>${mot3Sec(D,c.n)}</section>`;
   const motO=n=>{const m=D&&D.mots[n];return m&&{m,img:`<img class="r${m.r}" src="${IMG(m.i)}" alt="">`}};
   const setO=n=>{const S=D&&D.suits[n];return S&&{S,img:`<span class="set4">${['Head','Neck','Secondary Weapon','Accessory'].map(sl=>S.i[sl]?`<img src="${IMG(S.i[sl])}" alt="">`:'').join('')}</span>`}};
   const epO=n=>{const e=D&&D.eps[n];return e&&{e,img:`<img class="r${e.r}" src="${IMG(e.i)}" alt="">`}};
@@ -76,7 +106,7 @@ function buildSec(g,c,D){
   return `<section id="sp-build">${head}
   ${B.fallback?`<p class="fb">${esc(SRC[bsrc])} não tem build pra ${esc(c.n)}. Mostrando a do ${esc(SRC[B.src])}.</p>`:''}
   <div class="spgrid">
-    <div class="col">${mot}${eps}</div>
+    <div class="col">${mot}${mot3Sec(D,c.n)}${eps}</div>
     <div class="col">${sets}${cat}
       ${B.psy?`<article class="spi psyb"><span class="pbig">${esc(B.psy[0])}</span><div><span class="lab">Psyche com melhor custo-benefício</span><h3>${esc(B.psy[1])}</h3></div></article>`:''}</div>
   </div>

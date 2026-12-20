@@ -93,7 +93,7 @@ function bancoView(g){
     const users={};for(const [n,c] of Object.entries((window.GSPB&&GSPB.chars)||{}))for(const m of (c.mot||[]))(users[m.n]=users[m.n]||[]).push(n);
     const L=Object.entries(SBD.mots||{}).filter(([n,m])=>(brar==='all'||String(m.r)===brar)&&(!q||norm(n+' '+m.d+' '+(m.en||'')).includes(q))).sort((a,b)=>b[1].r-a[1].r||a[0].localeCompare(b[0]));
     body=`<div class="bk-f"><div class="seg">${['all','5','4','3'].map(r=>`<button data-brar="${r}" aria-pressed="${brar===r}">${r==='all'?'Todas':r+'★'}</button>`).join('')}</div></div>
-    <div class="bk-list">${L.map(([n,m])=>{let d=m.d||'';(m.p||[]).forEach((v,i)=>{d=d.split('{'+i+'}').join(v)});return `<article class="bk-c r${m.r}"><img src="/img/spb/${esc(m.i)}.webp" alt="" loading="lazy"><div><h3>${esc(n)} <small>${m.r}★</small></h3><p>${esc(clean(d))}</p>${users[n]?`<div class="bk-tags">${users[n].map(u=>`<span class="tg who">${esc(u)}</span>`).join('')}</div>`:''}</div></article>`}).join('')}</div>
+    <div class="bk-list">${L.map(([n,m])=>{let d=m.d||'';(m.p||[]).forEach((v,i)=>{d=d.split('{'+i+'}').join(v)});return `<article class="bk-c r${m.r}"><img src="/img/spb/${esc(m.i)}.webp" alt="" loading="lazy"><div><h3>${esc(n)} <small>${m.r}★${m.id?' · '+esc(String(m.id).replace(/<[^>]+>/g,'').trim()):''}</small></h3><p>${esc(clean(d))}</p>${users[n]?`<div class="bk-tags">${users[n].map(u=>`<span class="tg who">${esc(u)}</span>`).join('')}</div>`:''}</div></article>`}).join('')}</div>
     <p class="note">Valores no refinamento 1. Quem usa: builds do SilverPalaceBuild.</p>`;
   }else if(bk==='imp'){
     const L=Object.entries(SBD.suits||{}).filter(([n,s])=>!q||norm(n+' '+s.d).includes(q));
