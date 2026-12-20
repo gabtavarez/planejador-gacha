@@ -161,12 +161,23 @@ function plan(g){
     }else if(c.cap>=pcap&&cl<7&&w>=3&&c.lv>=c.cap)push(5,'Travado',`${n} está no teto do Nível de Crise ${cl} (${c.cap})`,'Só avança depois do teste da Reputação '+rcap+'. Guarde Ounce pra quebra seguinte.','cap-'+n);
   }
 
-  // 5) Métodos: só DPS (suportes só escalam o próprio dano de skill)
+  // 5) Métodos: ordem de prioridade da build (Prydwen; senão a do ROLE) pra TODO o time.
+  //    DPS: metas 10/8/6/4 na ordem da build. Suporte/Breaker: só a skill do buff (10) e a 2ª (6).
   for(const n of team){
-    const r=ROLE[n];if(!r||r.k!=='dps')continue;const c=chOf(sp,n);c.s=c.s||{};c.lock=c.lock||{};
-    const nxt=r.sk.find(k=>!c.lock[k]&&(c.s[k]||1)<10);
-    if(nxt)push(48,'Método',`${n}: ${SKN[nxt]} ${c.s[nxt]||1} → ${(c.s[nxt]||1)+1}`,
-      `Ordem de ${n}: ${r.sk.map(k=>SKN[k]+(c.lock[k]?' (travada)':'')).join(' > ')}.`+(Object.keys(c.lock).some(k=>c.lock[k])?' A skill travada espera o Avanço de Potencial Nv. 4 (Nível de Crise 4).':''),'sk-'+n,{t:'sk',n,k:nxt},costOf({t:'sk',n,k:nxt}));
+    const r=ROLE[n]||{w:3,k:'sup'};const c=chOf(sp,n);c.s=c.s||{};c.lock=c.lock||{};
+    const gb=(g.b&&g.b[n])||null;const ord=(gb&&gb.sk&&gb.sk.length?gb.sk:r.sk)||null;if(!ord)continue;
+    const dps=r.k==='dps'||/Striker/.test(((g.chars.find(x=>x.n===n))||{}).s||'');
+    const goals=dps?[10,8,6,4]:[10,6,0,0];
+    let best=null;
+    ord.forEach((k,i)=>{if(c.lock[k])return;const cur=c.s[k]||1,goal=goals[i]||0;if(cur>=goal)return;
+      const score=(goal-cur)*(4-i);if(!best||score>best.score)best={k,cur,goal,score,i}});
+    if(!best)continue;
+    const pr=dps?48:Math.round(24+r.w*3);
+    push(pr,'Método',`${n}: ${SKN[best.k]} ${best.cur} → ${best.cur+1}`,
+      `Ordem da build: ${ord.map((k,i)=>SKN[k]+(goals[i]?' (meta '+goals[i]+')':'')+(c.lock[k]?' (travada)':'')).join(' > ')}.`+
+      (dps?'':' Suporte: só a skill que dá o buff precisa subir; as outras podem esperar.')+
+      (Object.keys(c.lock).some(k=>c.lock[k])?' Skill travada espera o Avanço de Potencial Nv. 4 (Nível de Crise 4).':''),
+      'sk-'+n,{t:'sk',n,k:best.k},costOf({t:'sk',n,k:best.k}));
   }
   out.sort((x,y)=>y.pr-x.pr);
   return out;
