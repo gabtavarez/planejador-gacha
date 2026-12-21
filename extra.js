@@ -104,8 +104,10 @@ function catScore(c,ch){                        // valor de um catalisador num p
 }
 const DCACHE=new Map();
 function distribute(team,owned,budget){
-  const key=team.map(c=>c.n).join('|')+'#'+[...owned].sort().join(',')+'#'+budget;if(DCACHE.has(key))return DCACHE.get(key);
-  const r=distribute0(team,owned,budget);DCACHE.set(key,r);if(DCACHE.size>40)DCACHE.delete(DCACHE.keys().next().value);return r}
+  // só guarda quando os dados de builds/catalisadores já carregaram (antes disso a pontuação sai zerada)
+  const ready=!!(BN&&BN.catalysts&&CATD&&CATD.users&&SBD&&SBD.cats);
+  const key=team.map(c=>c.n).join('|')+'#'+[...owned].sort().join(',')+'#'+budget;if(ready&&DCACHE.has(key))return DCACHE.get(key);
+  const r=distribute0(team,owned,budget);if(ready)DCACHE.set(key,r);if(DCACHE.size>40)DCACHE.delete(DCACHE.keys().next().value);return r}
 function distribute0(team,owned,budget){
   // busca exaustiva (com corte por orçamento) entre os melhores candidatos: cada catalisador vai pra um personagem ou fica de fora
   const L=catalysts().filter(c=>owned.has(c.n));const seen=new Set();let uniq=L.filter(c=>!seen.has(c.n)&&seen.add(c.n));
