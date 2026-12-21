@@ -263,31 +263,41 @@ function viewBuilds(g){
 const DB=g=>window.GDB&&GDB[g.id];
 const nf=n=>n.toLocaleString('pt-BR');
 function addC(m,list,k=1){for(const[id,a]of list)m[id]=(m[id]||0)+a*k}
+/* EXP e Ounce por nível de personagem (SP): SPLV[i]=[EXP,Ounce] pra ir do nível i+1 ao i+2. Fonte: spcompanion.com */
+const SPLV=[[1000,240],[1400,340],[1800,440],[2200,520],[2600,620],[3000,720],[3400,820],[3800,920],[4200,1000],[5000,1200],[5450,1300],[5900,1420],[6350,1520],[6800,1640],[7250,1740],[7700,1840],[8150,1960],[8600,2060],[9050,2180],[10000,2400],[10900,2620],[11800,2840],[12700,3040],[13600,3260],[14500,3480],[15400,3700],[16300,3920],[17200,4120],[18100,4340],[20000,4800],[22800,5480],[25600,6140],[28400,6820],[31200,7480],[34000,8160],[36800,8840],[39600,9500],[42400,10180],[45200,10840],[50000,12000],[52000,12480],[54000,12960],[56000,13440],[58000,13920],[60000,14400],[62000,14880],[64000,15360],[66000,15840],[68000,16320],[75000,18000],[76750,18420],[78500,18840],[80250,19260],[82000,19680],[83750,20100],[85500,20520],[87250,20940],[89000,21360],[90750,21780],[100000,24000],[103500,24840],[107000,25680],[110500,26520],[114000,27360],[117500,28200],[121000,29040],[124500,29880],[128000,30720],[131500,31560],[150000,36000],[153000,36720],[156000,37440],[159000,38160],[162000,38880],[165000,39600],[168000,40320],[171000,41040],[174000,41760],[177000,42480]];
+function lvXp(a,b){let x=0,o=0;for(let i=Math.max(1,a)-1;i<Math.min(80,b)-1;i++){x+=SPLV[i][0];o+=SPLV[i][1]}return [x,o]}
+window.spLvXp=lvXp;
 function costFor(g,c,e){
   const d=DB(g);if(!d||!c)return null;const cd=d.chars[c.n];if(!cd)return {miss:true,m:{},p:{lv:{},sk:{},wp:{}}};
   const m={},p={lv:{},sk:{},wp:{}};const add=(k,it)=>{addC(m,it);addC(p[k],it)};
   for(const[L,it]of cd.bt)if(e.c.lv<=L&&L<e.t.lv)add('lv',it);
+  let xp=0;if(g.id==='sp'&&e.t.lv>e.c.lv){const[x,o]=lvXp(e.c.lv,e.t.lv);xp=x;if(o)add('lv',[['1',o]])}
   for(const k in cd.sk){const a=e.c.s[k]||1,b=e.t.s[k]||1;for(const[L,it]of cd.sk[k])if(a<L&&L<=b)add('sk',it)}
   // Motive: o equipado (Meu plano) no Silver Palace; senão o recomendado da build
   let wmiss=false;const b=g.b[c.n];const now=g.id==='sp'&&window.spCharNow?window.spCharNow(c.n):null;
   const mn=(now&&now.mot&&d.mots[now.mot])||(b&&b.w[0]&&d.mots[b.w[0]]);
   if(mn){for(const[L,it]of mn.bt)if(e.c.wp<=L&&L<e.t.wp)add('wp',it)}else if(e.c.wp<e.t.wp)wmiss=true;
-  return {m,p,wmiss};
+  return {m,p,wmiss,xp};
 }
 let ftSel=null;
 function farmBadge(g,c,e){
   if(!DB(g))return '';const r=costFor(g,c,e);if(!r||r.miss)return '';const inv=(st.inv||{})[g.id]||{};
-  const ids=Object.keys(r.m);if(!ids.length)return '<span class="pc-farm ok">✓ na meta</span>';
-  const miss=ids.filter(id=>(inv[id]||0)<r.m[id]).length;
-  return `<span class="pc-farm ${miss?'':'ok'}">${miss?`falta farmar ${miss} de ${ids.length}`:'✓ tem tudo pra meta'}</span>`;
+  const ids=Object.keys(r.m);const xt=r.xp?1:0;if(!ids.length&&!xt)return '<span class="pc-farm ok">✓ na meta</span>';
+  const miss=ids.filter(id=>(inv[id]||0)<r.m[id]).length+(xt&&window.spInsTotal&&spInsTotal()<r.xp?1:0);
+  return `<span class="pc-farm ${miss?'':'ok'}">${miss?`falta farmar ${miss} de ${ids.length+xt}`:'✓ tem tudo pra meta'}</span>`;
 }
 /* Custo em blocos (estilo Seelie): precisa X; embaixo "falta N" em vermelho ou "tem" em verde */
-function farmTiles(g,m){
+function xpTile(d,xp){
+  const h=window.spInsTotal?spInsTotal():0,f=Math.max(0,xp-h),v4=Math.ceil(f/20000);
+  return {miss:f?1:0,html:`<div class="ft r4 xp ${f?'':'ok'}" title="EXP de personagem: precisa ${nf(xp)} INS, você tem ${nf(h)} INS em livros (Inventário)"><span class="xpi">EXP<small>livros</small></span><i>${xp>=1e6?(xp/1e6).toFixed(2).replace('.',',')+' mi':nf(Math.round(xp/1000))+' mil'}</i><b>${f?`falta ${nf(v4)} IV`:'✓ tem'}</b></div>`};
+}
+function farmTiles(g,m,xp){
   const d=DB(g),inv=(st.inv||{})[g.id]||{};
   const ids=Object.keys(m).sort((x,y)=>(x==='1'?-1:y==='1'?1:(d.mat[y]?.[1]||0)-(d.mat[x]?.[1]||0)));
-  if(!ids.length)return '<p class="pm-none">Nada a gastar aqui: já está na meta.</p>';
-  let miss=0;
-  const t=ids.map(id=>{const info=d.mat[id]||[id,1],need=m[id],h=inv[id]||0,f=Math.max(0,need-h);if(f)miss++;
+  const X=xp?xpTile(d,xp):null;
+  if(!ids.length&&!X)return '<p class="pm-none">Nada a gastar aqui: já está na meta.</p>';
+  let miss=X?X.miss:0;const tot=ids.length+(X?1:0);
+  const t=(X?X.html:'')+ids.map(id=>{const info=d.mat[id]||[id,1],need=m[id],h=inv[id]||0,f=Math.max(0,need-h);if(f)miss++;
     return `<button type="button" class="ft r${info[1]} ${f?'':'ok'} ${ftSel===id?'sel':''}" data-ft="${id}" title="${esc(info[0])}: precisa ${nf(need)}, tem ${nf(h)}">${d.icons[id]?`<img src="${d.icons[id]}" alt="">`:''}<i>${nf(need)}</i><b>${f?'falta '+nf(f):'✓ tem'}</b></button>`}).join('');
   const sel=ftSel&&m[ftSel]!=null?ftSel:null;
   const pop=sel?(()=>{const info=d.mat[sel]||[sel,1],h=inv[sel]||0,need=m[sel],all=(window.PG&&PG.needs?PG.needs(g)[sel]:0)||need,f=Math.max(0,need-h),fa=Math.max(0,all-h);
@@ -295,7 +305,7 @@ function farmTiles(g,m){
       <div class="ft-pop-g"><span><b>${nf(need)}</b>pra esta meta</span><span><b>${nf(all)}</b>pra todas as metas</span>
       <label><b><input type="number" min="0" inputmode="numeric" data-ftinv="${sel}" value="${h}" aria-label="Quantos ${esc(info[0])} eu tenho"></b>eu tenho</label></div>
       <p class="${f?'bad':'ok'}">${f?`Faltam ${nf(f)} pra esta meta`:'Você tem o suficiente pra esta meta'}${fa&&fa!==f?` · ${nf(fa)} pra todas`:''}</p></div>`})():'';
-  return `<div class="ft-g">${t}</div>${pop}<p class="ft-s ${miss?'':'ok'}">${miss?`Falta farmar ${miss} de ${ids.length} materiais`:'Você já tem tudo pra essa meta'}</p>`;
+  return `<div class="ft-g">${t}</div>${pop}<p class="ft-s ${miss?'':'ok'}">${miss?`Falta farmar ${miss} de ${tot} materiais`:'Você já tem tudo pra essa meta'}</p>`;
 }
 function matList(g,m,inv,editable){
   const d=DB(g);const ids=Object.keys(m).sort((a,b)=>(a==='1'?-1:b==='1'?1:(d.mat[b]?.[1]||0)-(d.mat[a]?.[1]||0)));
@@ -471,9 +481,9 @@ function editor(g,c,e){
   if(!tabs.some(x=>x[0]===ptab))ptab='lv';
   const cost=(()=>{const rr=costFor(g,c,e);if(!rr)return '';if(rr.miss)return '<p class="mut small">Sem dados de custo pra esse personagem ainda.</p>';
     const lab={lv:'Nível',sk:'Skills',wp:L.wl||'Motive'};
-    return Object.keys(lab).map(k=>`<div data-pcost="${k}" ${(ptab===k||(ptab==='build'&&k==='lv'))?'':'hidden'}><div class="ft-h"><span>Custo de ${esc(lab[k])}</span></div>${farmTiles(g,rr.p[k])}</div>`).join('')
-      +`<details class="ft-tot"><summary>Total do personagem</summary>${farmTiles(g,rr.m)}</details>`
-      +(g.id==='sp'&&window.spInsTotal?`<p class="mut small ft-exp">EXP fica de fora da conta: o jogo não divulga quanto cada nível pede. Seu estoque: <b>${nf(spInsTotal())} INS</b> em livros e <b>${nf(window.spMotExpTotal?spMotExpTotal():0)}</b> de EXP de Motive em marcadores.</p>`:'')})();
+    return Object.keys(lab).map(k=>`<div data-pcost="${k}" ${(ptab===k||(ptab==='build'&&k==='lv'))?'':'hidden'}><div class="ft-h"><span>Custo de ${esc(lab[k])}</span></div>${farmTiles(g,rr.p[k],k==='lv'?rr.xp:0)}</div>`).join('')
+      +`<details class="ft-tot"><summary>Total do personagem</summary>${farmTiles(g,rr.m,rr.xp)}</details>`
+      +(g.id==='sp'&&window.spInsTotal?`<p class="mut small ft-exp">EXP de personagem já entra na conta (o bloco dos livros, em Vol. IV equivalentes; você tem <b>${nf(spInsTotal())} INS</b>). EXP de Motive ainda não: falta a tabela de EXP por nível. Seus marcadores somam <b>${nf(window.spMotExpTotal?spMotExpTotal():0)}</b> de EXP de Motive.</p>`:'')})();
   return `<div class="pm-box" role="dialog" aria-modal="true" aria-label="Metas de ${esc(c.n)}">
   <header class="pm-top" style="--ec:${elCol(g,c)}">${pic(g,c,elCol(g,c))}<div class="pm-tt"><h3>${esc(c.n)}</h3><span>${pct(g,e)}% da meta</span></div>
     <div class="pm-pre">${PRESETS.map(([k,v])=>`<button data-pre="${k}" title="Meta ${esc(v)}">${v}</button>`).join('')}</div>
@@ -506,7 +516,7 @@ function viewPlano(g){
       <div class="pi"><div class="pt"><span class="gc-meta">${elIco(g,c.e)}${esc(c.s||'')}</span><b class="gc-nm" style="--fs:${Math.max(...c.n.split(' ').map(w=>w.length))>9?16:19}px">${esc(c.n)}</b></div>
       ${dims(g,e).map(([l,a,t])=>`<div class="bar2"><span>${esc(l)}</span><div class="trk"><i style="width:${t?Math.min(100,100*Math.min(a,t)/t):100}%"></i></div><em>${l===g.bl.core?.[0]?g.bl.core[1][a]+'/'+g.bl.core[1][t]:a+'/'+t}</em></div>`).join('')}${farmBadge(g,c,e)}</div></button>`}).join('')}</div>
     ${g.id==='sp'&&DB(g)?viewScan(g):''}
-    ${DB(g)?(()=>{const tot={};let miss=[];for(const id of ids){const c=g.chars.find(x=>x.id===id);const r=costFor(g,c,plan[id]);if(r&&r.miss)miss.push(c.n);else if(r)addC(tot,Object.entries(r.m))}st.inv=st.inv||{};st.inv[g.id]=st.inv[g.id]||{};return `<h2 class="sec">Materiais pra todas as metas</h2><p class="mut">Digite quanto você tem de cada um pra ver o que falta farmar.</p>${matList(g,tot,st.inv[g.id],true)}${miss.length?`<p class="note">Sem dados de custo: ${miss.map(esc).join(', ')}.</p>`:''}`})():''}
+    ${DB(g)?(()=>{const tot={};let miss=[],txp=0;for(const id of ids){const c=g.chars.find(x=>x.id===id);const r=costFor(g,c,plan[id]);if(r&&r.miss)miss.push(c.n);else if(r){addC(tot,Object.entries(r.m));txp+=r.xp||0}}st.inv=st.inv||{};st.inv[g.id]=st.inv[g.id]||{};return `<h2 class="sec">Materiais pra todas as metas</h2><p class="mut">Digite quanto você tem de cada um pra ver o que falta farmar.</p>${txp?(()=>{const h=window.spInsTotal?spInsTotal():0,f=Math.max(0,txp-h);return `<p class="xp-sum ${f?'bad':'ok'}">EXP de personagem: precisa <b>${nf(txp)} INS</b>, você tem ${nf(h)} em livros. ${f?`Faltam ${nf(f)} INS (uns ${nf(Math.ceil(f/20000))} Vol. IV).`:'Os livros já cobrem tudo.'}</p>`})():''}${matList(g,tot,st.inv[g.id],true)}${miss.length?`<p class="note">Sem dados de custo: ${miss.map(esc).join(', ')}.</p>`:''}`})():''}
     <h2 class="sec">Próximos upgrades</h2>
     ${tk.length?(()=>{const li=([c,txt])=>`<li>${pic(g,c,elCol(g,c))}<b>${esc(c.n)}</b><span>${esc(txt)}</span></li>`;return `<ol class="tasks">${tk.slice(0,6).map(li).join('')}</ol>${tk.length>6?`<details class="tmore"><summary>Ver mais ${Math.min(tk.length,30)-6} upgrades</summary><ol class="tasks" start="7">${tk.slice(6,30).map(li).join('')}</ol></details>`:''}`})():'<p>Tudo nas metas.</p>'}
     <p class="note">A ordem segue a prioridade do guia de ascensão.${DB(g)?' Os custos incluem quebras de nível (Potential Break), skills e Motive. O EXP pra subir de nível não entra, porque o banco não traz esse dado.':' Este jogo ainda não tem banco de materiais, então o app mostra só o que falta subir.'}</p>
