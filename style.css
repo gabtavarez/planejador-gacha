@@ -1366,3 +1366,9 @@ small.en{font-family:inherit;font-weight:400;font-size:.72em;color:var(--mut);ma
 .ft-s{margin:6px 0 0;font-size:.82rem;color:#e08a6a}.ft-s.ok{color:#8fcf8f}
 .ft-tot{margin-top:10px}.ft-tot summary{cursor:pointer;color:var(--mut);font-size:.85rem;margin-bottom:6px}
 .pc-farm{display:block;margin-top:4px;font-size:.7rem;color:#f0a08a}.pc-farm.ok{color:#9fd09f}
+/* blocos de custo maiores */
+.ft{width:84px}
+.ft img{width:66px;height:66px;margin-top:6px}
+.ft i{font-size:.78rem;top:3px;right:4px;padding:0 5px}
+.ft b{font-size:.78rem;padding:3px 0}
+.ft-g{gap:8px}
