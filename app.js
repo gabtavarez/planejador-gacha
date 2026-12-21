@@ -289,7 +289,8 @@ function farmBadge(g,c,e){
 /* Custo em blocos (estilo Seelie): precisa X; embaixo "falta N" em vermelho ou "tem" em verde */
 function xpTile(d,xp){
   const h=window.spInsTotal?spInsTotal():0,f=Math.max(0,xp-h),v4=Math.ceil(f/20000);
-  return {miss:f?1:0,html:`<div class="ft r4 xp ${f?'':'ok'}" title="EXP de personagem: precisa ${nf(xp)} INS, você tem ${nf(h)} INS em livros (Inventário)"><span class="xpi">EXP<small>livros</small></span><i>${xp>=1e6?(xp/1e6).toFixed(2).replace('.',',')+' mi':nf(Math.round(xp/1000))+' mil'}</i><b>${f?`falta ${nf(v4)} IV`:'✓ tem'}</b></div>`};
+  const ico=(d.icons&&d.icons['11201004'])||'/img/mat/sp/11201004.webp';
+  return {miss:f?1:0,html:`<div class="ft r4 xp ${f?'':'ok'}" title="EXP de personagem: precisa ${nf(xp)} INS, você tem ${nf(h)} INS em livros (Inventário)"><img src="${ico}" alt="Volume IV"><i>${xp>=1e6?(xp/1e6).toFixed(2).replace('.',',')+' mi':nf(Math.round(xp/1000))+' mil'}</i><b>${f?`falta ${nf(v4)} IV`:'✓ tem'}</b></div>`};
 }
 function farmTiles(g,m,xp){
   const d=DB(g),inv=(st.inv||{})[g.id]||{};
