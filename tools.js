@@ -144,4 +144,31 @@ window.spTimelineView=function(BN){
   ${ev.map((e,i)=>`<div class="vtl-ev ${e.k} ${e.t<now?'past':''} ${i%2?'dn':'up'}" style="left:${pos(e.t)}%">${e.img?`<img src="${esc(e.img)}" alt="">`:`<span class="vtl-dot"></span>`}<b>${esc(e.n)}</b><small>${fmt(e.t)} · ${rel(e.t)}</small>${e.sub?`<em>${esc(e.sub)}</em>`:''}</div>`).join('')}</div>
   <p class="note">Datas no seu horário (o servidor vira o dia às 10h de Pequim, 23h de Brasília). Versões: calendário oficial divulgado pela Elementa Games.</p></section>`;
 };
+
+/* ---------- calendário de eventos (estilo Gantt) ---------- */
+let EVD=null;
+window.spEventsView=function(){
+  if(!EVD){EVD={};fetch('/data/curated/sp-events.json'+(window.PGBUST||'')).then(r=>r.json()).then(j=>{EVD=j;rerender()}).catch(()=>{});return ''}
+  if(!EVD.groups)return '';
+  const g=G(),day=864e5,now=Date.now(),T=d=>Date.parse(d+'T10:00:00+08:00');
+  const sp=spS(),ver=sp.evVer||'all';
+  const vr=ver==='all'?EVD.range:[EVD.versions.find(v=>v.v===ver).s,EVD.versions.find(v=>v.v===ver).e];
+  const t0=T(vr[0]),t1=T(vr[1]);const P2=t=>Math.max(0,Math.min(100,(t-t0)/(t1-t0)*100));
+  const fmt=t=>new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+  const ticks=[];for(let t=t0;t<=t1;t+=7*day)ticks.push(t);
+  const stat=(s,e)=>e&&e<now?['end','Encerrado']:s>now?['soon',`em ${Math.ceil((s-now)/day)} d`]:['live',e?`termina em ${Math.ceil((e-now)/day)} d`:'ativo'];
+  const row=it=>{const s=T(it.s),e=it.e?T(it.e):null;if((e||t1)<t0||s>t1)return '';const [k,lab]=stat(s,e);
+    const c=it.c&&g.chars.find(x=>x.n===it.c);const img=c?P.CARDIMG(g,c):'';
+    const L=P2(s),R=e?P2(e):100;
+    return `<li class="ev ${k}"><div class="ev-n">${img?`<img src="${esc(img)}" alt="">`:''}<div><b>${esc(it.c||(it.m?ptn('mot',it.m):it.n))}</b>${it.c||it.m?`<small>${esc(it.n)}</small>`:it.d?`<small>${esc(it.d)}</small>`:''}</div></div>
+      <div class="ev-bar"><span class="${e?'':'open'}" style="left:${L}%;width:${Math.max(1.5,R-L)}%"><em>${fmt(s)}${e?' → '+fmt(e):' →'}</em></span></div><span class="ev-st">${lab}</span></li>`};
+  return `<section class="evc"><h2 class="sec">Calendário de eventos</h2>
+  <div class="cmode" role="tablist">${[['all','Tudo'],...EVD.versions.map(v=>[v.v,'Versão '+v.v])].map(([k,l])=>`<button type="button" role="tab" data-evver="${k}" aria-selected="${ver===k}">${esc(l)}</button>`).join('')}</div>
+  <div class="evc-wrap"><div class="ev-head"><div></div><div class="ev-ticks">${ticks.map(t=>`<span style="left:${P2(t)}%">${fmt(t)}</span>`).join('')}${EVD.versions.map(v=>T(v.s)>t0&&T(v.s)<t1?`<i class="ev-ver" style="left:${P2(T(v.s))}%" title="${esc(v.n)}">${esc(v.v)}</i>`:'').join('')}${now>t0&&now<t1?`<b class="ev-now" style="left:${P2(now)}%">hoje</b>`:''}</div><div></div></div>
+  ${EVD.groups.map(gr=>{const rows=gr.items.map(row).join('');return rows?`<h3 class="ev-g">${esc(gr.g)}</h3><ul class="ev-l" style="--now:${P2(now)}%">${rows}</ul>`:''}).join('')}</div>
+  ${(EVD.codes||[]).length?`<p class="evc-code">Código de resgate: ${EVD.codes.map(c=>`<button type="button" data-copy="${esc(c.c)}" title="Copiar">${esc(c.c)}</button> (${esc(c.r)})`).join(', ')}</p>`:''}
+  <p class="note">${esc(EVD.src.replace(' Datas em UTC+8.',''))} Datas no seu horário. Barras sem fim marcado continuam além do calendário. O servidor vira o dia às 23h de Brasília.</p></section>`;
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-evver]');if(b){spS().evVer=b.dataset.evver;P.save();rerender();return}
+  const c=e.target.closest('[data-copy]');if(c){navigator.clipboard&&navigator.clipboard.writeText(c.dataset.copy);c.textContent='Copiado';setTimeout(()=>c.textContent=c.dataset.copy,1200)}});
 })();

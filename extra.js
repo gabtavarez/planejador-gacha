@@ -44,7 +44,7 @@ window.spBannersView=function(g){
   const total=(+pc.js||0)+fromCry+income,hard=BN.pity.char.hard,toG=Math.max(0,hard-(+pc.pity||0)),soft=BN.pity.char.soft||0,toS=soft?Math.max(0,soft-(+pc.pity||0)):0;
   const ok=total>=toG;
   const num=(k,v,lab,max,hint)=>`<label class="pcf"><span>${lab}</span><input type="number" min="0" max="${max}" inputmode="numeric" data-pc="${k}" value="${+v||0}">${hint?`<em>${hint}</em>`:''}</label>`;
-  return `${window.spTimelineView?spTimelineView(BN):''}<section class="bns"><h2 class="sec">Banners</h2>
+  return `${window.spEventsView?spEventsView():''}<section class="bns"><h2 class="sec">Banners</h2>
     <div class="bn-grid">${cur.map(card).join('')}</div>
     ${next.length?`<h3 class="bn-h">Próximos</h3><div class="bn-grid">${next.map(card).join('')}</div>`:''}
     <p class="note">Datas no horário do servidor (UTC+8), conferidas em ${esc(BN.checked.split('-').reverse().join('/'))}. Fonte: ${esc(BN.src)}.</p></section>
