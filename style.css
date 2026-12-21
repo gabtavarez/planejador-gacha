@@ -1372,3 +1372,13 @@ small.en{font-family:inherit;font-weight:400;font-size:.72em;color:var(--mut);ma
 .ft i{font-size:.78rem;top:3px;right:4px;padding:0 5px}
 .ft b{font-size:.78rem;padding:3px 0}
 .ft-g{gap:8px}
+button.ft{border:0;padding:0;cursor:pointer;font:inherit;color:inherit}
+.ft.sel{box-shadow:0 0 0 2px var(--acc)}
+.ft-pop{margin-top:8px;background:var(--card2);border-radius:10px;padding:10px;max-width:460px}
+.ft-pop-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ft-pop-h img{width:32px;height:32px;object-fit:contain}
+.ft-pop-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ft-pop-g>*{background:var(--card3);border-radius:8px;padding:6px 8px;font-size:.75rem;color:var(--mut);display:flex;flex-direction:column}
+.ft-pop-g b{font-size:1.05rem;color:var(--ink)}
+.ft-pop-g input{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--acc);border-radius:6px;padding:3px 6px;font:inherit;font-weight:700}
+.ft-pop p{margin:8px 0 0;font-size:.82rem}.ft-pop p.bad{color:#f0a08a}.ft-pop p.ok{color:#9fd09f}

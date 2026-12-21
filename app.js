@@ -274,6 +274,7 @@ function costFor(g,c,e){
   if(mn){for(const[L,it]of mn.bt)if(e.c.wp<=L&&L<e.t.wp)add('wp',it)}else if(e.c.wp<e.t.wp)wmiss=true;
   return {m,p,wmiss};
 }
+let ftSel=null;
 function farmBadge(g,c,e){
   if(!DB(g))return '';const r=costFor(g,c,e);if(!r||r.miss)return '';const inv=(st.inv||{})[g.id]||{};
   const ids=Object.keys(r.m);if(!ids.length)return '<span class="pc-farm ok">✓ na meta</span>';
@@ -287,8 +288,14 @@ function farmTiles(g,m){
   if(!ids.length)return '<p class="pm-none">Nada a gastar aqui: já está na meta.</p>';
   let miss=0;
   const t=ids.map(id=>{const info=d.mat[id]||[id,1],need=m[id],h=inv[id]||0,f=Math.max(0,need-h);if(f)miss++;
-    return `<span class="ft r${info[1]} ${f?'':'ok'}" title="${esc(info[0])}: precisa ${nf(need)}, tem ${nf(h)}">${d.icons[id]?`<img src="${d.icons[id]}" alt="">`:''}<i>${nf(need)}</i><b>${f?'falta '+nf(f):'✓ tem'}</b></span>`}).join('');
-  return `<div class="ft-g">${t}</div><p class="ft-s ${miss?'':'ok'}">${miss?`Falta farmar ${miss} de ${ids.length} materiais`:'Você já tem tudo pra essa meta'}</p>`;
+    return `<button type="button" class="ft r${info[1]} ${f?'':'ok'} ${ftSel===id?'sel':''}" data-ft="${id}" title="${esc(info[0])}: precisa ${nf(need)}, tem ${nf(h)}">${d.icons[id]?`<img src="${d.icons[id]}" alt="">`:''}<i>${nf(need)}</i><b>${f?'falta '+nf(f):'✓ tem'}</b></button>`}).join('');
+  const sel=ftSel&&m[ftSel]!=null?ftSel:null;
+  const pop=sel?(()=>{const info=d.mat[sel]||[sel,1],h=inv[sel]||0,need=m[sel],all=(window.PG&&PG.needs?PG.needs(g)[sel]:0)||need,f=Math.max(0,need-h),fa=Math.max(0,all-h);
+    return `<div class="ft-pop"><div class="ft-pop-h">${d.icons[sel]?`<img src="${d.icons[sel]}" alt="">`:''}<b>${esc(info[0])}</b></div>
+      <div class="ft-pop-g"><span><b>${nf(need)}</b>pra esta meta</span><span><b>${nf(all)}</b>pra todas as metas</span>
+      <label><b><input type="number" min="0" inputmode="numeric" data-ftinv="${sel}" value="${h}" aria-label="Quantos ${esc(info[0])} eu tenho"></b>eu tenho</label></div>
+      <p class="${f?'bad':'ok'}">${f?`Faltam ${nf(f)} pra esta meta`:'Você tem o suficiente pra esta meta'}${fa&&fa!==f?` · ${nf(fa)} pra todas`:''}</p></div>`})():'';
+  return `<div class="ft-g">${t}</div>${pop}<p class="ft-s ${miss?'':'ok'}">${miss?`Falta farmar ${miss} de ${ids.length} materiais`:'Você já tem tudo pra essa meta'}</p>`;
 }
 function matList(g,m,inv,editable){
   const d=DB(g);const ids=Object.keys(m).sort((a,b)=>(a==='1'?-1:b==='1'?1:(d.mat[b]?.[1]||0)-(d.mat[a]?.[1]||0)));
@@ -587,6 +594,8 @@ function importScan(txt){let j;try{j=JSON.parse(txt)}catch(e){return false}if(!j
   save();st.game='sp';if(!['inv','meu','plano'].includes(st.tab))st.tab=window.spApplyScan?'meu':'plano';SCAN.msg=`Scanner importado: ${ni} materiais${nc?` e ${nc} personagens`:''}.`;render();return true}
 document.addEventListener('paste',ev=>{const tx=ev.clipboardData?.getData('text');if(tx&&tx.includes('sp-scanner')&&importScan(tx)){ev.preventDefault();return}
   const g=gameById(st.game);if(!g||!['plano','inv'].includes(st.tab)||!DB(g)||g.id!=='sp')return;if(st.tab==='inv'&&tx&&window.spPasteList&&spPasteList(tx)){ev.preventDefault();return}const fs=[...(ev.clipboardData?.items||[])].filter(x=>x.type.startsWith('image/')).map(x=>x.getAsFile()).filter(Boolean);if(fs.length){ev.preventDefault();scanFiles(fs)}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-ft]');if(!t)return;ftSel=ftSel===t.dataset.ft?null:t.dataset.ft;render();const i=document.querySelector('[data-ftinv]:not([hidden])');if(i)i.focus({preventScroll:true})});
+document.addEventListener('change',e=>{const i=e.target.closest('[data-ftinv]');if(!i)return;st.inv=st.inv||{};st.inv[st.game]=st.inv[st.game]||{};st.inv[st.game][i.dataset.ftinv]=Math.max(0,parseInt(i.value,10)||0);if(i.dataset.ftinv==='1'&&window.spAcc)spAcc().oz=st.inv[st.game]['1'];save();setTimeout(render,0)});
 // roda do mouse nunca muda valor: campo numérico em foco perde o foco ao rolar
 document.addEventListener('wheel',e=>{const a=document.activeElement;if(a&&a.type==='number'&&a.contains(e.target))a.blur()},{passive:true});
 render();
