@@ -163,9 +163,11 @@ function viewTimes(g){
   const pool=teamPool(g),res=pool.map(t=>resolve(g,t)),tl=GTIER[g.id]||{};
   const ready=res.filter(r=>!r.miss.length),near=res.filter(r=>r.miss.length===1),far=res.filter(r=>r.miss.length===2);
   const combo=bestCombo(g),[mode,n]=MODE[g.id];
-  const seg=`<div class="seg tabs2" role="tablist">${[['agora','Agora'],['montar','Montar time'],['futuro','Futuro'],['tier','Tier list']].map(([k,v])=>`<button role="tab" data-tt="${k}" aria-pressed="${timesTab===k}">${v}</button>`).join('')}</div>`;
+  const seg=`<div class="seg tabs2" role="tablist">${[['agora','Agora'],['montar','Montar time'],...(g.id==='sp'?[['rot','Rotação e checagem'],['dano','Calculadora de dano']]:[]),['futuro','Futuro'],['tier','Tier list']].map(([k,v])=>`<button role="tab" data-tt="${k}" aria-pressed="${timesTab===k}">${v}</button>`).join('')}</div>`;
   let body='';
   if(timesTab==='montar'){body=window.teamBuilderView?window.teamBuilderView(g):''}
+  else if(timesTab==='rot'&&g.id==='sp'){body=window.spRotView?window.spRotView(g):''}
+  else if(timesTab==='dano'&&g.id==='sp'){body=window.spDmgView?window.spDmgView(g):''}
   else if(timesTab==='agora'){
     body=`<h2 class="sec">Melhor combinação pra ${esc(mode)}</h2><p class="mut">${n} times sem repetir personagem, montados com quem você tem. Quando falta alguém, entra o melhor personagem seu da mesma função.</p>
     ${combo.length?`<div class="tlist">${combo.map(r=>teamRow(g,r)).join('')}</div>`:'<p>Nenhum time completo ainda. Veja a aba Futuro.</p>'}

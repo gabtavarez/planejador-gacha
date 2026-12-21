@@ -303,6 +303,24 @@ function charRow(g,c,sp,pcap){
   </article>`;
 }
 
+/* Linha do tempo até o próximo Nível de Crise: data estimada, o que libera e quanto custa o time */
+function nextNC(g,sp,a,cl,left,own){
+  const perDay=DAILY_XP+DAY_VIT/CT3_VIT*CT3_XP;          // Agenda + Vitalidade natural do dia
+  const stabXp=(a.stab||0)*STAB_VIT/CT3_VIT*CT3_XP;
+  const days=left<=0?0:Math.max(1,Math.ceil((left-stabXp)/perDay));
+  const when=new Date(Date.now()+days*864e5).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+  const pc=PARTNER_CAP[cl-1],nc=PARTNER_CAP[cl];
+  const team=[...new Set([...(sp.team1||[]),...(sp.team2||[])])].filter(n=>own.has(n));
+  const tot={};let n=0;for(const x of team){const c=chOf(sp,x);if(Math.min(c.cap||1,pc)<pc)continue;const cost=costOf({t:'br',n:x});if(cost){n++;for(const [id,q] of cost)tot[id]=(tot[id]||0)+q}}
+  const cost=Object.entries(tot);
+  const lib=[`Teto de nível dos personagens e Motives: ${pc} → ${nc}`,cl===3?'Limite de Potência do Reator: 7 → 14':'',cl===3?'Skills travadas destravam (Avanço de Potencial 4)':'',cl===3?'Hotel Hilbert Glória IV (evento do Plano de Fases)':''].filter(Boolean);
+  return `<div class="ncl"><ol class="ncl-s">
+    <li class="${left<=0?'done':'cur'}"><b>Reputação ${REP_CAP[cl-1]}</b><span>${left<=0?'atingida':`faltam ${fmt(left)} EXP · ~${days} dia${days>1?'s':''} (${when})`}</span></li>
+    <li><b>Teste de Avanço ${['','I','II','III','IV','V','VI'][cl]||''}${TEST_NAME[cl]?` (${esc(TEST_NAME[cl])})`:''}</b><span>espelho no sótão do escritório</span></li>
+    <li><b>Nível de Crise ${cl+1}</b><span>${lib.map(esc).join(' · ')}</span></li></ol>
+    ${cost.length?`<p class="mut small">Avanço de Potencial ${pc}→${nc} dos ${n} personagens dos seus times:</p>${costHtml(cost)}`:''}
+    <p class="note">Estimativa: ${fmt(perDay)} EXP por dia (Agenda + 240 de Vitalidade)${a.stab?`, mais ${fmt(stabXp)} dos ${a.stab} Estabilizadores`:''}. Os livros de EXP pra subir do ${pc} ao ${nc} saem do seu estoque.</p></div>`;
+}
 window.spPlanView=function(g){
   const sp=S(),a=sp.acc,cl=Math.min(7,Math.max(1,a.cl|0)),rcap=REP_CAP[cl-1];
   const own=new Set(rosterOf(g).map(c=>c.n));
@@ -327,6 +345,7 @@ window.spPlanView=function(g){
     </div>
     <div class="spm-bar" role="img" aria-label="Progresso até a Reputação ${rcap}"><i style="width:${pctRep}%"></i></div>
     <p class="mut">${cl>=7?'Nível de Crise máximo.':left>0?`Faltam ${fmt(left)} EXP pra Reputação ${rcap}; depois vem o teste que abre o Nível de Crise ${cl+1}.`:`Reputação ${rcap} atingida: faça o teste e suba o Nível de Crise aqui.`}</p>
+    ${cl<7?nextNC(g,sp,a,cl,left,own):''}
   </section>
 
   <section><h2 class="sec">O que fazer, em ordem</h2>

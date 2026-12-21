@@ -44,7 +44,7 @@ window.spBannersView=function(g){
   const total=(+pc.js||0)+fromCry+income,hard=BN.pity.char.hard,toG=Math.max(0,hard-(+pc.pity||0)),soft=BN.pity.char.soft||0,toS=soft?Math.max(0,soft-(+pc.pity||0)):0;
   const ok=total>=toG;
   const num=(k,v,lab,max,hint)=>`<label class="pcf"><span>${lab}</span><input type="number" min="0" max="${max}" inputmode="numeric" data-pc="${k}" value="${+v||0}">${hint?`<em>${hint}</em>`:''}</label>`;
-  return `<section class="bns"><h2 class="sec">Banners</h2>
+  return `${window.spTimelineView?spTimelineView(BN):''}<section class="bns"><h2 class="sec">Banners</h2>
     <div class="bn-grid">${cur.map(card).join('')}</div>
     ${next.length?`<h3 class="bn-h">Próximos</h3><div class="bn-grid">${next.map(card).join('')}</div>`:''}
     <p class="note">Datas no horário do servidor (UTC+8), conferidas em ${esc(BN.checked.split('-').reverse().join('/'))}. Fonte: ${esc(BN.src)}.</p></section>
@@ -119,6 +119,7 @@ function distribute(team,owned,budget){
   })(0);
   return {slot:team.map((ch,ci)=>({ch,cats:best.sets[ci].map(x=>x.c)})),spent:best.spent};
 }
+window.spDistFor=names=>{const g=P.gameById('sp'),sp=spS(),cl=Math.min(7,Math.max(1,(sp.acc&&sp.acc.cl)|0||3));const chs=names.map(n=>g.chars.find(c=>c.n===n)).filter(Boolean);if(!BN||!CATD){Promise.all([loadBN(),loadCAT()]).then(()=>P.render());return null}if(!chs.length||!(sp.cats||[]).length)return null;return distribute(chs,myCats(),REACT[cl-1])};
 function catDistView(g){
   const sp=spS(),own=myCats(),cl=Math.min(7,Math.max(1,(sp.acc&&sp.acc.cl)|0||3));
   const all=sp.catMode==='all';const R=all&&sp.catR?sp.catR:REACT[cl-1];

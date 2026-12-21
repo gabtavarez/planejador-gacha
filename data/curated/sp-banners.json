@@ -90,5 +90,17 @@
   "Ferroxene": "Missão de exploração \"Hostage Extraction\" (Bridgehead)",
   "Tiger's Eye": "Poderoso Adversário de Riverside (Morgue Street), 1x, recompensa única",
   "Nightshine Pearl": "Poderoso Adversário de Felix (Street Ace), 1x, recompensa única"
- }
+ },
+ "versions": [
+  {
+   "d": "2026-12-14",
+   "n": "Lançamento: Burned to Cinders",
+   "what": "Caso da Cinderella"
+  },
+  {
+   "d": "2027-01-25",
+   "n": "Of Bygone Dreams and First Snow",
+   "what": "História nova, modo Möbius Strip e 3º Brainstorm; mais conteúdo até o começo de fevereiro"
+  }
+ ]
 }
