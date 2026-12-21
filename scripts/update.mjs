@@ -274,6 +274,20 @@ async function eventImgs() {
     } catch (e) { log('evento', k, e.message); }
   }
 }
+async function matIcons() {
+  // ícones dos livros de EXP e marcadores de Motive (não vêm na lista de materiais): img/mat/sp/<id>.webp
+  for (const id of ['11201001', '11201002', '11201003', '11201004', '12220001', '12230001', '12240001', '12250001']) {
+    const out = `img/mat/sp/${id}.webp`;
+    try { await fs.access(out); continue; } catch {}
+    try {
+      const r = await fetch('https://sp.everness.info/api/graphql', { method: 'POST', headers: { ...UA, 'content-type': 'application/json' }, body: JSON.stringify({ query: `{item(id:"${id}",locale:"en"){iconUrl}}` }) });
+      const url = (await r.json()).data.item.iconUrl;
+      const buf = Buffer.from(await (await fetch(url, { headers: UA })).arrayBuffer());
+      await sharp(buf).resize({ width: 128, withoutEnlargement: true }).webp({ quality: 85 }).toFile(out);
+      log('mat-icon', id, 'ok');
+    } catch (e) { log('mat-icon', id, e.message); }
+  }
+}
 async function gameIcons() {
   const W = { zzz: 'Zenless Zone Zero', wuwa: 'Wuthering Waves', sp: 'Silver Palace' };
   const out = {};
@@ -360,6 +374,7 @@ const jobs = [
   ['silverpalacebuild', spbBuilds],
   ['game-icons', gameIcons],
   ['event-imgs', eventImgs],
+  ['mat-icons', matIcons],
 ];
 let anyOk = false;
 for (const [k, fn] of jobs) {

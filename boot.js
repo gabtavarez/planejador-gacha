@@ -32,7 +32,7 @@
     window.loadSPDB = async () => {
       if (window.GDB.sp) return window.GDB.sp;
       const d = await spdbP;
-      d.icons = Object.fromEntries(d.icons.map((id) => [id, `/img/mat/sp/${id}.webp`]));
+      d.icons = Object.fromEntries([...d.icons, '11201001', '11201002', '11201003', '11201004', '12220001', '12230001', '12240001', '12250001'].map((id) => [id, `/img/mat/sp/${id}.webp`]));
       return (window.GDB.sp = d);
     };
     window.loadKits = async (gid) => {
