@@ -472,7 +472,8 @@ function editor(g,c,e){
   const cost=(()=>{const rr=costFor(g,c,e);if(!rr)return '';if(rr.miss)return '<p class="mut small">Sem dados de custo pra esse personagem ainda.</p>';
     const lab={lv:'Nível',sk:'Skills',wp:L.wl||'Motive'};
     return Object.keys(lab).map(k=>`<div data-pcost="${k}" ${(ptab===k||(ptab==='build'&&k==='lv'))?'':'hidden'}><div class="ft-h"><span>Custo de ${esc(lab[k])}</span></div>${farmTiles(g,rr.p[k])}</div>`).join('')
-      +`<details class="ft-tot"><summary>Total do personagem</summary>${farmTiles(g,rr.m)}</details>`})();
+      +`<details class="ft-tot"><summary>Total do personagem</summary>${farmTiles(g,rr.m)}</details>`
+      +(g.id==='sp'&&window.spInsTotal?`<p class="mut small ft-exp">EXP fica de fora da conta: o jogo não divulga quanto cada nível pede. Seu estoque: <b>${nf(spInsTotal())} INS</b> em livros e <b>${nf(window.spMotExpTotal?spMotExpTotal():0)}</b> de EXP de Motive em marcadores.</p>`:'')})();
   return `<div class="pm-box" role="dialog" aria-modal="true" aria-label="Metas de ${esc(c.n)}">
   <header class="pm-top" style="--ec:${elCol(g,c)}">${pic(g,c,elCol(g,c))}<div class="pm-tt"><h3>${esc(c.n)}</h3><span>${pct(g,e)}% da meta</span></div>
     <div class="pm-pre">${PRESETS.map(([k,v])=>`<button data-pre="${k}" title="Meta ${esc(v)}">${v}</button>`).join('')}</div>

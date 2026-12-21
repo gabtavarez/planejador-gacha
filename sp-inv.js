@@ -49,11 +49,17 @@ function res(g){
 /* Livros de EXP (INS por cópia: I 2.000, II 5.000, III 10.000, IV 20.000) */
 const BOOKS=[['11201001','Volume I',2000],['11201002','Volume II',5000],['11201003','Volume III',10000],['11201004','Volume IV',20000]];
 const insTotal=()=>BOOKS.reduce((s,[id,,v])=>s+qtyOf(id)*v,0);
+/* Marcadores (EXP de Motive): Papel 1.600, Aço 4.000, Ouro 8.000, Cristal 16.000 */
+const MARKS=[['12220001','Papel',1600],['12230001','Aço',4000],['12240001','Ouro',8000],['12250001','Cristal',16000]];
+const motExpTotal=()=>MARKS.reduce((s,[id,,v])=>s+qtyOf(id)*v,0);
+window.spMotExpTotal=motExpTotal;
 window.spInsTotal=insTotal;
 function books(){
   const d=DB();
   return `<div class="sbooks"><h3>Livros de EXP <small class="mut">A Ciência de Todas as Coisas</small></h3><div class="sbooks-g">${BOOKS.map(([id,n,v])=>`<label class="sres2"><span class="sres-i">${d.icons[id]?`<img src="${d.icons[id]}" alt="">`:''}${n} <small class="mut">${nf(v)} INS</small></span><input type="number" min="0" inputmode="numeric" data-isq="${id}" value="${qtyOf(id)}" aria-label="Livros ${n}"></label>`).join('')}</div>
-  <p class="mut small" id="sbooks-t">Total: <b>${nf(insTotal())} INS</b>. O Meu plano usa isso pra saber se ainda vale farmar Combat Training.</p></div>`;
+  <p class="mut small" id="sbooks-t">Total: <b>${nf(insTotal())} INS</b>. O Meu plano usa isso pra saber se ainda vale farmar Combat Training.</p>
+  <h3 style="margin-top:12px">Marcadores (EXP de Motive)</h3><div class="sbooks-g">${MARKS.map(([id,n,v])=>`<label class="sres2"><span class="sres-i">${d.icons[id]?`<img src="${d.icons[id]}" alt="">`:''}${n} <small class="mut">${nf(v)} EXP</small></span><input type="number" min="0" inputmode="numeric" data-isq="${id}" value="${qtyOf(id)}" aria-label="Marcadores ${n}"></label>`).join('')}</div>
+  <p class="mut small" id="smarks-t">Total: <b>${nf(motExpTotal())} EXP de Motive</b>.</p></div>`;
 }
 /* Colar lista de texto ("Nome 30; Outro 12" ou uma por linha) no Inventário */
 window.spPasteList=function(tx){
@@ -102,7 +108,7 @@ function tileUpd(id){ // atualiza só o card editado (mantém o foco)
 }
 document.addEventListener('change',e=>{
   const t=e.target;if(!t.closest||!t.closest('.sinv'))return;
-  if(t.dataset.isq){setQty(t.dataset.isq,parseInt(t.value,10)||0);if(t.dataset.isq==='1')ozUpd();else if(/^112010/.test(t.dataset.isq)){const e=document.getElementById('sbooks-t');if(e)e.querySelector('b').textContent=nf(insTotal())+' INS'}else tileUpd(t.dataset.isq);return}
+  if(t.dataset.isq){setQty(t.dataset.isq,parseInt(t.value,10)||0);if(t.dataset.isq==='1')ozUpd();else if(/^112010/.test(t.dataset.isq)){const e=document.getElementById('sbooks-t');if(e)e.querySelector('b').textContent=nf(insTotal())+' INS'}else if(/^122[2-5]0001$/.test(t.dataset.isq)){const e=document.getElementById('smarks-t');if(e)e.querySelector('b').textContent=nf(motExpTotal())+' EXP de Motive'}else tileUpd(t.dataset.isq);return}
   if(t.dataset.isr){const a=window.spAcc();a[t.dataset.isr]=Math.max(0,parseInt(t.value,10)||0);save();return}
   if(t.id==='sinv-cat')V.cat=t.value;else if(t.id==='sinv-rar')V.rar=t.value;else if(t.id==='sinv-sort')V.sort=t.value;else if(t.id==='sinv-need')V.need=t.checked;else if(t.id==='sinv-have')V.have=t.checked;else return;
   setTimeout(upd,0);
