@@ -260,6 +260,20 @@ async function spBuild() {
 
 
 // ---------- ícones oficiais dos jogos (ícone do app na App Store) ----------
+async function eventImgs() {
+  // imagens dos eventos do Silver Palace (calendário): baixa uma vez e guarda em img/ev/<nome>.webp
+  const map = JSON.parse(await fs.readFile('data/curated/sp-remote-imgs.json', 'utf8'));   // chave = pasta/nome (ev/…, ene/…)
+  for (const [k, url] of Object.entries(map)) {
+    const out = `img/${k}.webp`;
+    await fs.mkdir(out.slice(0, out.lastIndexOf('/')), { recursive: true });
+    try { await fs.access(out); continue; } catch {}
+    try {
+      const buf = Buffer.from(await (await fetch(url, { headers: UA })).arrayBuffer());
+      await sharp(buf).resize({ width: 640, withoutEnlargement: true }).webp({ quality: 80 }).toFile(out);
+      log('evento', k, 'ok');
+    } catch (e) { log('evento', k, e.message); }
+  }
+}
 async function gameIcons() {
   const W = { zzz: 'Zenless Zone Zero', wuwa: 'Wuthering Waves', sp: 'Silver Palace' };
   const out = {};
@@ -345,6 +359,7 @@ const jobs = [
   ['everness-sp-build', spBuild],
   ['silverpalacebuild', spbBuilds],
   ['game-icons', gameIcons],
+  ['event-imgs', eventImgs],
 ];
 let anyOk = false;
 for (const [k, fn] of jobs) {

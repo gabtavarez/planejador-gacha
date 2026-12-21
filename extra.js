@@ -102,13 +102,17 @@ function catScore(c,ch){                        // valor de um catalisador num p
   if(!TEAMBUFF.has(c.n)&&dps)v*=1.5;           // dano pessoal rende mais no DPS
   return v;
 }
+const DCACHE=new Map();
 function distribute(team,owned,budget){
+  const key=team.map(c=>c.n).join('|')+'#'+[...owned].sort().join(',')+'#'+budget;if(DCACHE.has(key))return DCACHE.get(key);
+  const r=distribute0(team,owned,budget);DCACHE.set(key,r);if(DCACHE.size>40)DCACHE.delete(DCACHE.keys().next().value);return r}
+function distribute0(team,owned,budget){
   // busca exaustiva (com corte por orçamento) entre os melhores candidatos: cada catalisador vai pra um personagem ou fica de fora
   const L=catalysts().filter(c=>owned.has(c.n));const seen=new Set();let uniq=L.filter(c=>!seen.has(c.n)&&seen.add(c.n));
   const needs=c=>/equipped alongside/i.test(c.d);          // só funciona junto do par (ex.: Urânio com Trauma)
   const paired=(a,b)=>a.pair===b.n||a.pair2===b.n||b.pair===a.n||b.pair2===a.n;
   const base=uniq.map(c=>team.map(ch=>catScore(c,ch)));
-  uniq=uniq.map((c,k)=>({c,b:base[k]})).filter(x=>Math.max(...x.b)>0||needs(x.c)).sort((a,b)=>Math.max(...b.b)-Math.max(...a.b)).slice(0,budget>7?11:9);
+  uniq=uniq.map((c,k)=>({c,b:base[k]})).filter(x=>Math.max(...x.b)>0||needs(x.c)).sort((a,b)=>Math.max(...b.b)-Math.max(...a.b)).slice(0,8);
   const val=sets=>{let v=0;sets.forEach((L,ci)=>{for(const x of L){const hasP=L.some(y=>y!==x&&paired(x.c,y.c));if(needs(x.c)&&!hasP)continue;v+=x.b[ci]+(hasP?3:0)}});return v};
   const sets=team.map(()=>[]);let best={v:0,sets:team.map(()=>[]),spent:0};
   const cost=()=>sets.reduce((s,L)=>s+L.reduce((a,_,k)=>a+SLOTC[k],0),0);
@@ -153,7 +157,7 @@ function enemiesView(g,q){
   const dpsOf=t=>t.filter(c=>/Striker/.test(c.s||''));
   const L=ENED.list.filter(e=>(ecat==='all'||e.cat===ecat)&&(!q||norm(e.n+' '+(e.res||'')).includes(q)));
   const card=e=>{const warn=[0,1].map(i=>{const d=dpsOf(teams[i]);if(!d.length||!e.res)return '';const hit=d.filter(c=>c.e===e.res);return hit.length?`<span class="tg bad">Time ${i+1}: ${esc(hit.map(c=>c.n).join(', '))} perde dano (${esc(e.res)} resistente)</span>`:`<span class="tg ok">Time ${i+1} sem penalidade</span>`}).join('');
-    return `<article class="bk-c ene"><span class="ene-el" style="--ec:${e.res?P.elCol(g,{e:e.res}):'var(--line2)'}">${e.res?(P.elIco(g,e.res)||esc(e.res[0])):'—'}</span><div><h3>${esc(e.n)} <small>${esc(e.cat)}</small></h3>
+    return `<article class="bk-c ene"><span class="ene-pic"><img src="${esc(e.img||'')}" alt="" loading="lazy" onerror="this.remove()"><span class="ene-el" style="--ec:${e.res?P.elCol(g,{e:e.res}):'var(--line2)'}">${e.res?(P.elIco(g,e.res)||esc(e.res[0])):'—'}</span></span><div><h3>${esc(e.n)} <small>${esc(e.cat)}</small></h3>
       <p>${e.res?`Resistência alta: <b>${esc(e.res)}</b> (40%)`:'Sem resistência elevada'}${e.hp?` · HP ${P.nf(e.hp)} (Nv. 100)`:''}${e.stun?` · barra de atordoamento ${P.nf(e.stun)}`:''}</p><div class="bk-tags">${warn}</div></div></article>`};
   return `<div class="bk-f"><div class="seg">${[['Boss','Chefes'],['Elite','Elites'],['Comum','Comuns'],['all','Todos']].map(([k,l])=>`<button data-ecat="${k}" aria-pressed="${ecat===k}">${l}</button>`).join('')}</div></div>
   <p class="mut">${esc(ENED.note)} Os selos dizem se o DPS dos seus times é do elemento que o inimigo resiste.</p>

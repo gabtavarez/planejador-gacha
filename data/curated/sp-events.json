@@ -1,41 +1,223 @@
 {
  "src": "SilverPalaceBuild (silverpalacebuild.com/events), conferido em 21/12/2026. Datas em UTC+8.",
- "range": ["2026-12-14", "2027-02-17"],
- "versions": [{"v": "1.0", "n": "Burned to Cinders", "s": "2026-12-14", "e": "2027-01-25"}, {"v": "1.1", "n": "Of Bygone Dreams and First Snow", "s": "2027-01-25", "e": "2027-02-17"}],
- "groups": [
-  {"g": "Banners de personagem", "items": [
-   {"n": "The Ant's Revenge", "c": "Cinderella", "s": "2026-12-14", "e": "2027-01-04"},
-   {"n": "The Rose Upon the Rood of Blood", "c": "Red Rose", "s": "2027-01-04", "e": "2027-01-25"},
-   {"n": "Twilight Morningstar", "c": "Bunsen", "s": "2027-01-25"}]},
-  {"g": "Banners de Motive", "items": [
-   {"n": "Her Heart, the Flames Within", "m": "The Burning Stone Mystery", "s": "2026-12-14", "e": "2027-01-04"},
-   {"n": "Wars of the Roses", "m": "The Bloodbath Mystery", "s": "2027-01-04", "e": "2027-01-25"},
-   {"n": "Neither Longing nor Belonging", "m": "The Final Journey Mystery", "s": "2027-01-25"}]},
-  {"g": "História", "items": [
-   {"n": "Burned to Cinders", "d": "História principal", "s": "2026-12-14"},
-   {"n": "The Resurrection Mystery", "s": "2026-12-14"},
-   {"n": "Where Love Withers", "d": "História da Red Rose", "s": "2027-01-04"},
-   {"n": "The Séance Mystery", "d": "Versão 1.1", "s": "2027-01-25"}]},
-  {"g": "Eventos limitados", "items": [
-   {"n": "Opening Sign In", "d": "Login de 7 dias: 10 Judgement Shots", "s": "2026-12-14", "e": "2027-01-25"},
-   {"n": "Twitch Drops", "d": "Assistir lives: 25.000 Ounce, 5 livros Vol. III, 50 Crystal…", "s": "2026-12-14", "e": "2027-01-04"},
-   {"n": "Starlight Gleaning", "d": "Sorteio pago de visuais (1ª tiragem grátis)", "s": "2026-12-14", "e": "2027-01-25"},
-   {"n": "Handbook to Short Jaunts", "s": "2026-12-31"},
-   {"n": "Daily Procurement", "d": "Propriedade em destaque: Jim's Pizza", "s": "2027-01-17", "e": "2027-01-25"},
-   {"n": "A Night in Full Bloom", "s": "2027-01-25"},
-   {"n": "Anipop's Adventures Between the Pages", "s": "2027-01-30"},
-   {"n": "Daily Procurement (1.1)", "s": "2027-02-10"},
-   {"n": "Mandado do Desvendador da Verdade", "d": "Passe: grátis dá 5 Simulation Shots", "s": "2026-12-14", "e": "2027-02-17"}]},
-  {"g": "Modos rotativos", "items": [
-   {"n": "Brainstorm: fase 1", "s": "2026-12-14", "e": "2027-01-11"},
-   {"n": "Brainstorm: fase 2", "s": "2027-01-11", "e": "2027-01-25"},
-   {"n": "Cognitive Cleansing", "s": "2027-01-25", "e": "2027-02-08"},
-   {"n": "Tidal Effect", "s": "2027-02-08"}]},
-  {"g": "Permanentes", "items": [
-   {"n": "Fortnight of Deduction", "d": "Login: Cynthia II, Motive e Shots", "s": "2026-12-14"},
-   {"n": "A Tale of Growth", "d": "Marcos de Reputação 10/20/30/35/40: 10 Shots cada", "s": "2026-12-14"},
-   {"n": "Hotel Hilbert", "s": "2026-12-14"},
-   {"n": "Möbius Strip", "d": "Modo novo da 1.1", "s": "2027-01-25"}]}
+ "range": [
+  "2026-12-14",
+  "2027-02-17"
  ],
- "codes": [{"c": "SILVERPALACE1214", "r": "1.600 Reactor Crystal"}]
+ "versions": [
+  {
+   "v": "1.0",
+   "n": "Burned to Cinders",
+   "s": "2026-12-14",
+   "e": "2027-01-25"
+  },
+  {
+   "v": "1.1",
+   "n": "Of Bygone Dreams and First Snow",
+   "s": "2027-01-25",
+   "e": "2027-02-17"
+  }
+ ],
+ "groups": [
+  {
+   "g": "Banners de personagem",
+   "items": [
+    {
+     "n": "The Ant's Revenge",
+     "c": "Cinderella",
+     "s": "2026-12-14",
+     "e": "2027-01-04",
+     "img": "ev:cinderella"
+    },
+    {
+     "n": "The Rose Upon the Rood of Blood",
+     "c": "Red Rose",
+     "s": "2027-01-04",
+     "e": "2027-01-25",
+     "img": "ev:red-rose"
+    },
+    {
+     "n": "Twilight Morningstar",
+     "c": "Bunsen",
+     "s": "2027-01-25",
+     "img": "ev:bunsen"
+    }
+   ]
+  },
+  {
+   "g": "Banners de Motive",
+   "items": [
+    {
+     "n": "Her Heart, the Flames Within",
+     "m": "The Burning Stone Mystery",
+     "s": "2026-12-14",
+     "e": "2027-01-04",
+     "img": "mot:The Burning Stone Mystery"
+    },
+    {
+     "n": "Wars of the Roses",
+     "m": "The Bloodbath Mystery",
+     "s": "2027-01-04",
+     "e": "2027-01-25",
+     "img": "mot:The Bloodbath Mystery"
+    },
+    {
+     "n": "Neither Longing nor Belonging",
+     "m": "The Final Journey Mystery",
+     "s": "2027-01-25",
+     "img": "ev:bunsen"
+    }
+   ]
+  },
+  {
+   "g": "História",
+   "items": [
+    {
+     "n": "Burned to Cinders",
+     "d": "História principal",
+     "s": "2026-12-14",
+     "img": "ev:burned"
+    },
+    {
+     "n": "The Resurrection Mystery",
+     "s": "2026-12-14",
+     "img": "mot:The Resurrection Mystery"
+    },
+    {
+     "n": "Where Love Withers",
+     "d": "História da Red Rose",
+     "s": "2027-01-04",
+     "img": "ev:love-withers"
+    },
+    {
+     "n": "The Séance Mystery",
+     "d": "Versão 1.1",
+     "s": "2027-01-25",
+     "img": "ev:jaunts"
+    }
+   ]
+  },
+  {
+   "g": "Eventos limitados",
+   "items": [
+    {
+     "n": "Opening Sign In",
+     "d": "Login de 7 dias: 10 Judgement Shots",
+     "s": "2026-12-14",
+     "e": "2027-01-25",
+     "img": "ev:signin"
+    },
+    {
+     "n": "Twitch Drops",
+     "d": "Assistir lives: 25.000 Ounce, 5 livros Vol. III, 50 Crystal…",
+     "s": "2026-12-14",
+     "e": "2027-01-04",
+     "img": "ev:twitch"
+    },
+    {
+     "n": "Starlight Gleaning",
+     "d": "Sorteio pago de visuais (1ª tiragem grátis)",
+     "s": "2026-12-14",
+     "e": "2027-01-25",
+     "img": "ev:starlight"
+    },
+    {
+     "n": "Handbook to Short Jaunts",
+     "s": "2026-12-31",
+     "img": "ev:jaunts"
+    },
+    {
+     "n": "Daily Procurement",
+     "d": "Propriedade em destaque: Jim's Pizza",
+     "s": "2027-01-17",
+     "e": "2027-01-25",
+     "img": "ev:procurement"
+    },
+    {
+     "n": "A Night in Full Bloom",
+     "s": "2027-01-25",
+     "img": "ev:love-withers"
+    },
+    {
+     "n": "Anipop's Adventures Between the Pages",
+     "s": "2027-01-30",
+     "img": "ev:town"
+    },
+    {
+     "n": "Daily Procurement (1.1)",
+     "s": "2027-02-10",
+     "img": "ev:procurement"
+    },
+    {
+     "n": "Mandado do Desvendador da Verdade",
+     "d": "Passe: grátis dá 5 Simulation Shots",
+     "s": "2026-12-14",
+     "e": "2027-02-17",
+     "img": "mot:The Undying Flesh Mystery"
+    }
+   ]
+  },
+  {
+   "g": "Modos rotativos",
+   "items": [
+    {
+     "n": "Brainstorm: fase 1",
+     "s": "2026-12-14",
+     "e": "2027-01-11",
+     "img": "ev:brainstorm"
+    },
+    {
+     "n": "Brainstorm: fase 2",
+     "s": "2027-01-11",
+     "e": "2027-01-25",
+     "img": "ev:brainstorm"
+    },
+    {
+     "n": "Cognitive Cleansing",
+     "s": "2027-01-25",
+     "e": "2027-02-08",
+     "img": "ev:brainstorm"
+    },
+    {
+     "n": "Tidal Effect",
+     "s": "2027-02-08",
+     "img": "ev:brainstorm"
+    }
+   ]
+  },
+  {
+   "g": "Permanentes",
+   "items": [
+    {
+     "n": "Fortnight of Deduction",
+     "d": "Login: Cynthia II, Motive e Shots",
+     "s": "2026-12-14",
+     "img": "ev:fortnight"
+    },
+    {
+     "n": "A Tale of Growth",
+     "d": "Marcos de Reputação 10/20/30/35/40: 10 Shots cada",
+     "s": "2026-12-14",
+     "img": "ev:growth"
+    },
+    {
+     "n": "Hotel Hilbert",
+     "s": "2026-12-14",
+     "img": "ev:town"
+    },
+    {
+     "n": "Möbius Strip",
+     "d": "Modo novo da 1.1",
+     "s": "2027-01-25",
+     "img": "ev:jaunts"
+    }
+   ]
+  }
+ ],
+ "codes": [
+  {
+   "c": "SILVERPALACE1214",
+   "r": "1.600 Reactor Crystal"
+  }
+ ]
 }

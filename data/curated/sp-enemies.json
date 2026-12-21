@@ -7,245 +7,280 @@
    "cat": "Boss",
    "res": "Fulmen",
    "hp": 770874,
-   "stun": 8000
+   "stun": 8000,
+   "img": "/img/ene/academic-rebels-the-unruly-trio.webp"
   },
   {
    "n": "Banshee \"Bloodweeper Vulture\"",
    "cat": "Boss",
    "res": "Glacies",
    "hp": 1040680,
-   "stun": null
+   "stun": null,
+   "img": "/img/ene/banshee-bloodweeper-vulture.webp"
   },
   {
    "n": "Cinderella",
    "cat": "Boss",
    "res": "Ignis",
    "hp": 1734467,
-   "stun": null
+   "stun": null,
+   "img": "/img/ene/cinderella-ba243620be.webp"
   },
   {
    "n": "Manager & Supervisor",
    "cat": "Boss",
    "res": "Fulmen",
    "hp": 867233,
-   "stun": 8000
+   "stun": 8000,
+   "img": "/img/ene/manager-supervisor.webp"
   },
   {
    "n": "Medallion Knight",
    "cat": "Boss",
    "res": "Alba",
    "hp": 1156311,
-   "stun": 8000
+   "stun": 8000,
+   "img": "/img/ene/medallion-knight.webp"
   },
   {
    "n": "Rex the Superintendent",
    "cat": "Boss",
    "res": "Fulmen",
    "hp": 1156311,
-   "stun": null
+   "stun": null,
+   "img": "/img/ene/rex-the-superintendent.webp"
   },
   {
    "n": "Security Captain \"Redback Spider\"",
    "cat": "Boss",
    "res": "Radiatio",
    "hp": 1156311,
-   "stun": 8000
+   "stun": 8000,
+   "img": "/img/ene/security-captain-redback-spider.webp"
   },
   {
    "n": "Soulless Lord",
    "cat": "Boss",
    "res": "Alba",
    "hp": 1156311,
-   "stun": null
+   "stun": null,
+   "img": "/img/ene/soulless-lord.webp"
   },
   {
    "n": "Street Tyrant \"Quarterback\"",
    "cat": "Boss",
    "res": "Ignis",
    "hp": 1156311,
-   "stun": null
+   "stun": null,
+   "img": "/img/ene/street-tyrant-quarterback.webp"
   },
   {
    "n": "Vita et Mors",
    "cat": "Boss",
    "res": "Alba",
    "hp": 1734467,
-   "stun": null
+   "stun": null,
+   "img": "/img/ene/vita-et-mors.webp"
   },
   {
    "n": "Arms Specialist",
    "cat": "Elite",
    "res": null,
    "hp": null,
-   "stun": null
+   "stun": null,
+   "img": "/img/ene/arms-specialist.webp"
   },
   {
    "n": "Defence Expert",
    "cat": "Elite",
    "res": null,
    "hp": 433617,
-   "stun": null
+   "stun": null,
+   "img": "/img/ene/defence-expert.webp"
   },
   {
    "n": "Factory Castigator \"Jaws\"",
    "cat": "Elite",
    "res": "Glacies",
    "hp": null,
-   "stun": null
+   "stun": null,
+   "img": "/img/ene/factory-castigator-jaws.webp"
   },
   {
    "n": "Garrison Knight (Female)",
    "cat": "Elite",
    "res": "Alba",
    "hp": null,
-   "stun": null
+   "stun": null,
+   "img": "/img/ene/garrison-knight-female.webp"
   },
   {
    "n": "Harpy",
    "cat": "Elite",
    "res": "Glacies",
    "hp": 578156,
-   "stun": null
+   "stun": null,
+   "img": "/img/ene/harpy.webp"
   },
   {
    "n": "Savage Enforcer",
    "cat": "Elite",
    "res": "Ignis",
    "hp": 578156,
-   "stun": 3400
+   "stun": 3400,
+   "img": "/img/ene/savage-enforcer.webp"
   },
   {
    "n": "Security Elite \"Scorpion Tail\"",
    "cat": "Elite",
    "res": "Glacies",
    "hp": null,
-   "stun": null
+   "stun": null,
+   "img": "/img/ene/security-elite-scorpion-tail.webp"
   },
   {
    "n": "Street Ace",
    "cat": "Elite",
    "res": "Ferrugo",
    "hp": null,
-   "stun": null
+   "stun": null,
+   "img": "/img/ene/street-ace.webp"
   },
   {
    "n": "The Devourer \"Glutton\"",
    "cat": "Elite",
    "res": "Fulmen",
    "hp": null,
-   "stun": null
+   "stun": null,
+   "img": "/img/ene/the-devourer-glutton.webp"
   },
   {
    "n": "Werewolf",
    "cat": "Elite",
    "res": "Gravitas",
    "hp": null,
-   "stun": null
+   "stun": null,
+   "img": "/img/ene/werewolf.webp"
   },
   {
    "n": "Butler: Numberless",
    "cat": "Comum",
    "res": "Glacies",
    "hp": null,
-   "stun": null
+   "stun": null,
+   "img": "/img/ene/butler-numberless.webp"
   },
   {
    "n": "Gang Enforcer",
    "cat": "Comum",
    "res": "Gravitas",
    "hp": null,
-   "stun": null
+   "stun": null,
+   "img": "/img/ene/gang-enforcer.webp"
   },
   {
    "n": "Gang Muscle",
    "cat": "Comum",
    "res": "Ferrugo",
    "hp": null,
-   "stun": null
+   "stun": null,
+   "img": "/img/ene/gang-muscle.webp"
   },
   {
    "n": "Goods Guardian \"Clam-Class\"",
    "cat": "Comum",
    "res": "Radiatio",
    "hp": null,
-   "stun": null
+   "stun": null,
+   "img": "/img/ene/goods-guardian-clam-class.webp"
   },
   {
    "n": "Punk Boss",
    "cat": "Comum",
    "res": "Ferrugo",
    "hp": null,
-   "stun": null
+   "stun": null,
+   "img": "/img/ene/punk-boss.webp"
   },
   {
    "n": "Security Captain",
    "cat": "Comum",
    "res": "Fulmen",
    "hp": null,
-   "stun": null
+   "stun": null,
+   "img": "/img/ene/security-captain.webp"
   },
   {
    "n": "Security Hatch",
    "cat": "Comum",
    "res": "Ignis",
    "hp": null,
-   "stun": null
+   "stun": null,
+   "img": "/img/ene/security-hatch.webp"
   },
   {
    "n": "Security Personnel",
    "cat": "Comum",
    "res": "Fulmen",
    "hp": null,
-   "stun": null
+   "stun": null,
+   "img": "/img/ene/security-personnel.webp"
   },
   {
    "n": "Squire",
    "cat": "Comum",
    "res": "Alba",
    "hp": null,
-   "stun": null
+   "stun": null,
+   "img": "/img/ene/squire.webp"
   },
   {
    "n": "Street Punkster",
    "cat": "Comum",
    "res": "Ferrugo",
    "hp": null,
-   "stun": null
+   "stun": null,
+   "img": "/img/ene/street-punkster.webp"
   },
   {
    "n": "Surveillance Unit \"Spider Eye\"",
    "cat": "Comum",
    "res": "Ignis",
    "hp": null,
-   "stun": null
+   "stun": null,
+   "img": "/img/ene/surveillance-unit-spider-eye.webp"
   },
   {
    "n": "Theriomania Afflicted",
    "cat": "Comum",
    "res": "Gravitas",
    "hp": null,
-   "stun": null
+   "stun": null,
+   "img": "/img/ene/theriomania-afflicted-female.webp"
   },
   {
    "n": "Waxbound",
    "cat": "Comum",
    "res": "Alba",
    "hp": null,
-   "stun": null
+   "stun": null,
+   "img": "/img/ene/waxbound-f.webp"
   },
   {
    "n": "Waxdrip",
    "cat": "Comum",
    "res": "Alba",
    "hp": 173447,
-   "stun": 800
+   "stun": 800,
+   "img": "/img/ene/waxdrip.webp"
   },
   {
    "n": "Waxghoul",
    "cat": "Comum",
    "res": "Radiatio",
    "hp": null,
-   "stun": null
+   "stun": null,
+   "img": "/img/ene/waxghoul.webp"
   }
  ]
 }

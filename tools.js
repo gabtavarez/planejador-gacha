@@ -145,30 +145,72 @@ window.spTimelineView=function(BN){
   <p class="note">Datas no seu horário (o servidor vira o dia às 10h de Pequim, 23h de Brasília). Versões: calendário oficial divulgado pela Elementa Games.</p></section>`;
 };
 
-/* ---------- calendário de eventos (estilo Gantt) ---------- */
-let EVD=null;
+/* ---------- Eventos: destaques ao vivo, próximos e calendário ---------- */
+let EVD=null,evOpen=null;
+const DAY=864e5,T=d=>Date.parse(d+'T10:00:00+08:00');
+function evImg(it){
+  const g=G();if(it.c){const c=g.chars.find(x=>x.n===it.c);if(c&&!/bunsen/i.test(it.c))return P.CARDIMG(g,c)}
+  const k=it.img||'';
+  if(k.startsWith('ev:'))return '/img/ev/'+k.slice(3)+'.webp';
+  if(k.startsWith('mot:')){const m=SB&&SB.mots&&SB.mots[k.slice(4)];if(m)return '/img/spb/'+m.i+'.webp'}
+  return '/img/game/sp.webp';
+}
+const evTitle=it=>it.c||(it.m?ptn('mot',it.m):it.n);
+const evSub=it=>it.c||it.m?it.n:(it.d||'');
+function cdText(ms){if(ms<=0)return 'agora';const d=Math.floor(ms/DAY),h=Math.floor(ms%DAY/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);return d?`${d}d ${h}h ${String(m).padStart(2,'0')}m`:`${h}h ${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}s`}
+setInterval(()=>{const now=Date.now();document.querySelectorAll('[data-cd]').forEach(el=>{el.textContent=cdText(+el.dataset.cd-now)})},1000);
 window.spEventsView=function(){
-  if(!EVD){EVD={};fetch('/data/curated/sp-events.json'+(window.PGBUST||'')).then(r=>r.json()).then(j=>{EVD=j;rerender()}).catch(()=>{});return ''}
+  ensure();
+  if(!EVD){EVD={};fetch('/data/curated/sp-events.json'+(window.PGBUST||'')).then(r=>r.json()).then(j=>{EVD=j;rerender()}).catch(()=>{});return '<p class="mut">Carregando…</p>'}
   if(!EVD.groups)return '';
-  const g=G(),day=864e5,now=Date.now(),T=d=>Date.parse(d+'T10:00:00+08:00');
-  const sp=spS(),ver=sp.evVer||'all';
-  const vr=ver==='all'?EVD.range:[EVD.versions.find(v=>v.v===ver).s,EVD.versions.find(v=>v.v===ver).e];
-  const t0=T(vr[0]),t1=T(vr[1]);const P2=t=>Math.max(0,Math.min(100,(t-t0)/(t1-t0)*100));
+  const now=Date.now(),sp=spS(),ver=sp.evVer||'all',grp=sp.evGrp||'all';
+  const all=[];EVD.groups.forEach((gr,gi)=>gr.items.forEach((it,ii)=>all.push({...it,g:gr.g,id:gi+'-'+ii,ts:T(it.s),te:it.e?T(it.e):null})));
+  const live=all.filter(e=>e.ts<=now&&(!e.te||e.te>now)&&e.te).sort((a,b)=>a.te-b.te);
+  const perm=all.filter(e=>e.ts<=now&&!e.te);
+  const soon=all.filter(e=>e.ts>now).sort((a,b)=>a.ts-b.ts).slice(0,6);
   const fmt=t=>new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
-  const ticks=[];for(let t=t0;t<=t1;t+=7*day)ticks.push(t);
-  const stat=(s,e)=>e&&e<now?['end','Encerrado']:s>now?['soon',`em ${Math.ceil((s-now)/day)} d`]:['live',e?`termina em ${Math.ceil((e-now)/day)} d`:'ativo'];
-  const row=it=>{const s=T(it.s),e=it.e?T(it.e):null;if((e||t1)<t0||s>t1)return '';const [k,lab]=stat(s,e);
-    const c=it.c&&g.chars.find(x=>x.n===it.c);const img=c?P.CARDIMG(g,c):'';
-    const L=P2(s),R=e?P2(e):100;
-    return `<li class="ev ${k}"><div class="ev-n">${img?`<img src="${esc(img)}" alt="">`:''}<div><b>${esc(it.c||(it.m?ptn('mot',it.m):it.n))}</b>${it.c||it.m?`<small>${esc(it.n)}</small>`:it.d?`<small>${esc(it.d)}</small>`:''}</div></div>
-      <div class="ev-bar"><span class="${e?'':'open'}" style="left:${L}%;width:${Math.max(1.5,R-L)}%"><em>${fmt(s)}${e?' → '+fmt(e):' →'}</em></span></div><span class="ev-st">${lab}</span></li>`};
-  return `<section class="evc"><h2 class="sec">Calendário de eventos</h2>
-  <div class="cmode" role="tablist">${[['all','Tudo'],...EVD.versions.map(v=>[v.v,'Versão '+v.v])].map(([k,l])=>`<button type="button" role="tab" data-evver="${k}" aria-selected="${ver===k}">${esc(l)}</button>`).join('')}</div>
-  <div class="evc-wrap"><div class="ev-head"><div></div><div class="ev-ticks">${ticks.map(t=>`<span style="left:${P2(t)}%">${fmt(t)}</span>`).join('')}${EVD.versions.map(v=>T(v.s)>t0&&T(v.s)<t1?`<i class="ev-ver" style="left:${P2(T(v.s))}%" title="${esc(v.n)}">${esc(v.v)}</i>`:'').join('')}${now>t0&&now<t1?`<b class="ev-now" style="left:${P2(now)}%">hoje</b>`:''}</div><div></div></div>
-  ${EVD.groups.map(gr=>{const rows=gr.items.map(row).join('');return rows?`<h3 class="ev-g">${esc(gr.g)}</h3><ul class="ev-l" style="--now:${P2(now)}%">${rows}</ul>`:''}).join('')}</div>
-  ${(EVD.codes||[]).length?`<p class="evc-code">Código de resgate: ${EVD.codes.map(c=>`<button type="button" data-copy="${esc(c.c)}" title="Copiar">${esc(c.c)}</button> (${esc(c.r)})`).join(', ')}</p>`:''}
-  <p class="note">${esc(EVD.src.replace(' Datas em UTC+8.',''))} Datas no seu horário. Barras sem fim marcado continuam além do calendário. O servidor vira o dia às 23h de Brasília.</p></section>`;
+  const hero=e=>{const pct=e.te?Math.min(100,(now-e.ts)/(e.te-e.ts)*100):0;return `<button type="button" class="evh" data-evopen="${e.id}" style="--img:url('${esc(evImg(e))}')"><span class="evh-g">${esc(e.g)}</span><b>${esc(evTitle(e))}</b><small>${esc(evSub(e))}</small>
+    <span class="evh-cd">termina em <strong data-cd="${e.te}">${cdText(e.te-now)}</strong></span><span class="evh-p"><i style="width:${pct.toFixed(1)}%"></i></span></button>`};
+  const next=e=>`<button type="button" class="evn" data-evopen="${e.id}"><img src="${esc(evImg(e))}" alt="" loading="lazy"><span><b>${esc(evTitle(e))}</b><small>${fmt(e.ts)} · começa em <strong data-cd="${e.ts}">${cdText(e.ts-now)}</strong></small></span></button>`;
+  // calendário
+  const vr=ver==='all'?EVD.range:(v=>[v.s,v.e])(EVD.versions.find(v=>v.v===ver));
+  const t0=T(vr[0]),t1=T(vr[1]),X=t=>Math.max(0,Math.min(100,(t-t0)/(t1-t0)*100));
+  const ticks=[];for(let t=t0;t<=t1;t+=7*DAY)ticks.push(t);
+  const groups=EVD.groups.filter(gr=>grp==='all'||gr.g===grp);
+  const row=(e,k)=>{if((e.te||t1)<t0||e.ts>t1)return '';const st=e.te&&e.te<now?'end':e.ts>now?'soon':'live';const L=X(e.ts),R=e.te?X(e.te):100;
+    return `<li class="ev ${st}" style="--d:${k*35}ms"><button type="button" class="ev-n" data-evopen="${e.id}"><img src="${esc(evImg(e))}" alt="" loading="lazy"><span><b>${esc(evTitle(e))}</b><small>${esc(evSub(e))}</small></span></button>
+      <div class="ev-bar"><span class="${e.te?'':'open'}" style="left:${L}%;width:${Math.max(1.5,R-L)}%" data-evopen="${e.id}" title="${fmt(e.ts)}${e.te?' → '+fmt(e.te):''}"><em>${fmt(e.ts)}${e.te?' → '+fmt(e.te):' →'}</em></span></div>
+      <span class="ev-st">${st==='end'?'Encerrado':st==='soon'?'em '+Math.ceil((e.ts-now)/DAY)+' d':e.te?'termina em '+Math.ceil((e.te-now)/DAY)+' d':'ativo'}</span></li>`};
+  let k=0;
+  const cal=groups.map(gr=>{const items=all.filter(e=>e.g===gr.g);const rows=items.map(e=>row(e,k++)).join('');return rows?`<h3 class="ev-g">${esc(gr.g)}</h3><ul class="ev-l">${rows}</ul>`:''}).join('');
+  const det=evOpen&&all.find(e=>e.id===evOpen);
+  const anim=!window.__evAnim;window.__evAnim=1;
+  return `<section class="evx${anim?' anim':''}">
+    <h2 class="sec">Rolando agora</h2>
+    <div class="evh-row">${live.map(hero).join('')||'<p class="mut">Nada com data de fim agora.</p>'}</div>
+    ${perm.length?`<p class="evp">Sempre disponíveis: ${perm.map(e=>`<button type="button" data-evopen="${e.id}">${esc(evTitle(e))}</button>`).join('')}</p>`:''}
+    <h2 class="sec">Em breve</h2>
+    <div class="evn-row">${soon.map(next).join('')}</div>
+    <h2 class="sec">Calendário</h2>
+    <div class="evc-f"><div class="cmode" role="tablist">${[['all','Tudo'],...EVD.versions.map(v=>[v.v,'Versão '+v.v])].map(([k,l])=>`<button type="button" role="tab" data-evver="${k}" aria-selected="${ver===k}">${esc(l)}</button>`).join('')}</div>
+      <div class="cmode">${[['all','Todos'],...EVD.groups.map(g=>[g.g,g.g])].map(([k,l])=>`<button type="button" data-evgrp="${esc(k)}" aria-selected="${grp===k}">${esc(l)}</button>`).join('')}</div></div>
+    <div class="evc-wrap"><div class="ev-head"><div></div><div class="ev-ticks">${ticks.map(t=>`<span style="left:${X(t)}%">${fmt(t)}</span>`).join('')}${EVD.versions.map(v=>T(v.s)>t0&&T(v.s)<t1?`<i class="ev-ver" style="left:${X(T(v.s))}%" title="${esc(v.n)}">${esc(v.v)}</i>`:'').join('')}${now>t0&&now<t1?`<b class="ev-now" style="left:${X(now)}%">hoje</b>`:''}</div><div></div></div>
+      <div class="ev-body" style="--now:${X(now)}%">${cal}</div></div>
+    ${(EVD.codes||[]).length?`<p class="evc-code">Código de resgate: ${EVD.codes.map(c=>`<button type="button" data-copy="${esc(c.c)}" title="Copiar">${esc(c.c)}</button> (${esc(c.r)})`).join(', ')}</p>`:''}
+    <p class="note">${esc(EVD.src.replace(' Datas em UTC+8.',''))} Datas no seu horário (o servidor vira o dia às 23h de Brasília). Clique em qualquer evento pra ver os detalhes.</p>
+    ${det?`<div class="pmodal evd" data-evclose><div class="pm-box evd-b" role="dialog" aria-modal="true" aria-label="${esc(evTitle(det))}"><div class="evd-img" style="--img:url('${esc(evImg(det))}')"><button type="button" class="pm-ic" data-evclose title="Fechar (Esc)">✕</button></div>
+      <div class="evd-t"><span class="evh-g">${esc(det.g)}</span><h3>${esc(evTitle(det))}</h3>${evSub(det)?`<p class="mut">${esc(evSub(det))}</p>`:''}
+      <p>${fmt(det.ts)}${det.te?' → '+fmt(det.te):' em diante'} · ${det.te&&det.te<now?'encerrado':det.ts>now?`começa em <strong data-cd="${det.ts}">${cdText(det.ts-now)}</strong>`:det.te?`termina em <strong data-cd="${det.te}">${cdText(det.te-now)}</strong>`:'ativo'}</p>
+      ${det.d&&(det.c||det.m)?`<p>${esc(det.d)}</p>`:''}${det.c?`<button type="button" class="pm-swap" data-evchar="${esc(det.c)}">Ver ${esc(det.c)}</button>`:''}${det.m?`<button type="button" class="pm-swap" data-mot="${esc(det.m)}">Ver Motive</button>`:''}</div></div></div>`:''}
+  </section>`;
 };
-document.addEventListener('click',e=>{const b=e.target.closest('[data-evver]');if(b){spS().evVer=b.dataset.evver;P.save();rerender();return}
-  const c=e.target.closest('[data-copy]');if(c){navigator.clipboard&&navigator.clipboard.writeText(c.dataset.copy);c.textContent='Copiado';setTimeout(()=>c.textContent=c.dataset.copy,1200)}});
+document.addEventListener('click',e=>{
+  const o=e.target.closest('[data-evopen]');if(o){evOpen=o.dataset.evopen;rerender();return}
+  const c=e.target.closest('[data-evclose]');if(c&&(e.target===c||e.target.closest('button[data-evclose]'))){evOpen=null;rerender();return}
+  const ch=e.target.closest('[data-evchar]');if(ch){const g=G(),x=g.chars.find(y=>y.n===ch.dataset.evchar);evOpen=null;rerender();if(x)P.openFicha('sp',x.id);return}
+  const b=e.target.closest('[data-evver]');if(b){spS().evVer=b.dataset.evver;P.save();rerender();return}
+  const gg=e.target.closest('[data-evgrp]');if(gg){spS().evGrp=gg.dataset.evgrp;P.save();rerender();return}
+  const cp=e.target.closest('[data-copy]');if(cp){navigator.clipboard&&navigator.clipboard.writeText(cp.dataset.copy);cp.textContent='Copiado';setTimeout(()=>cp.textContent=cp.dataset.copy,1200)}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&evOpen){evOpen=null;rerender()}});
 })();
