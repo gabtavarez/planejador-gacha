@@ -55,11 +55,29 @@ function books(){
   return `<div class="sbooks"><h3>Livros de EXP <small class="mut">A Ciência de Todas as Coisas</small></h3><div class="sbooks-g">${BOOKS.map(([id,n,v])=>`<label class="sres2"><span class="sres-i">${d.icons[id]?`<img src="${d.icons[id]}" alt="">`:''}${n} <small class="mut">${nf(v)} INS</small></span><input type="number" min="0" inputmode="numeric" data-isq="${id}" value="${qtyOf(id)}" aria-label="Livros ${n}"></label>`).join('')}</div>
   <p class="mut small" id="sbooks-t">Total: <b>${nf(insTotal())} INS</b>. O Meu plano usa isso pra saber se ainda vale farmar Combat Training.</p></div>`;
 }
+/* Colar lista de texto ("Nome 30; Outro 12" ou uma por linha) no Inventário */
+window.spPasteList=function(tx){
+  const d=DB();if(!d)return false;
+  const byName={};for(const i of d.items){if(i[1])byName[i[1].toLowerCase()]=i[0]}
+  for(const [en,pt] of Object.entries((window.PTN&&PTN.cat)||{})){const id=byName[en.toLowerCase()];if(id)byName[pt.toLowerCase()]=id}
+  byName['ounce']='1';
+  const parts=tx.replace(/^.*?:\s*(?=[^:]*\d)/s,m=>/invent/i.test(m)?'':m).split(/[;\n]+/).map(x=>x.trim()).filter(Boolean);
+  let ok=0,miss=[];
+  for(const p of parts){const m=p.match(/^(.+?)[\s:x×]*([\d.,]+)\s*$/i);if(!m)continue;
+    const name=m[1].replace(/[:\-–]+$/,'').trim().toLowerCase(),q=parseInt(m[2].replace(/[.,]/g,''),10);
+    const id=byName[name];if(id&&!isNaN(q)){setQty(id,q);ok++}else miss.push(m[1].trim())}
+  if(!ok)return false;
+  P.render();const el=document.getElementById('sinv-msg');
+  setTimeout(()=>{const box=document.querySelector('.sinv-paste');if(box)box.textContent=`${ok} itens atualizados${miss.length?`; não reconheci: ${miss.slice(0,6).join(', ')}${miss.length>6?'…':''}`:''}.`},50);
+  return true;
+};
 window.spInvView=function(g){
   const d=DB();if(!d)return '<p class="mut">Banco de itens indisponível.</p>';
   const rs=[...new Set(Object.values(d.mat).map(m=>m[1]))].sort((a,b)=>b-a);
   return `<div class="sinv">
   <p class="lead">Seus materiais do Silver Palace. Edite a quantidade direto no card; a linha embaixo mostra o que o seu Planejador ainda pede.</p>
+  ${P.viewScan?P.viewScan(g):''}
+  <p class="sinv-paste mut small">Ctrl+V aqui também aceita uma lista de texto, como "Embryo in a Bottle 4; Can Conch 59" (um por linha ou separado por ponto e vírgula).</p>
   <div id="sinv-res">${res(g)}</div>
   ${books()}
   ${window.spFarmView?`<details class="farm-d" open><summary>Rota de farm</summary>${window.spFarmView(g)}</details>`:''}
