@@ -530,9 +530,7 @@ function bindPlano(g){
   document.querySelectorAll('.side input,.side select').forEach(inp=>inp.addEventListener('change',ev=>setPlan(ev.target.id,parseInt(ev.target.value,10)||0)));
   document.querySelectorAll('.side [data-pstep]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.pstep,inp=document.getElementById(id);setPlan(id,(parseInt(inp.value,10)||0)+(+b.dataset.d),`[data-pstep="${id}"][data-d="${b.dataset.d}"]`)}));
   document.querySelectorAll('.side [data-pset]').forEach(b=>b.addEventListener('click',()=>setPlan(b.dataset.pset,+b.dataset.v,`[data-pset="${b.dataset.pset}"][data-v="${b.dataset.v}"]`)));
-  document.querySelectorAll('.side [data-pk]').forEach(pk=>pk.addEventListener('wheel',ev=>{ev.preventDefault();const id=pk.dataset.pk,cur=parseInt(document.getElementById(id).value,10)||1,up=ev.deltaY<0;
-    let nv;if(pk.dataset.sk==='1')nv=cur+(up?1:-1);else{const m=[...pk.querySelectorAll('[data-v]')].map(x=>+x.dataset.v);nv=up?(m.find(x=>x>cur)??cur):([...m].reverse().find(x=>x<cur)??1)}
-    setPlan(id,nv,`[data-pk="${id}"] input`)},{passive:false}));
+
   document.querySelectorAll('.side [data-pdone]').forEach(b=>b.addEventListener('click',()=>{const[kc,kt]=b.dataset.pdone.split('|');setPlan(kc,parseInt(document.getElementById(kt).value,10)||0)}));
   document.querySelectorAll('.side [data-pfin]').forEach(b=>b.addEventListener('click',()=>{
     const c=g.chars.find(x=>x.id===b.dataset.pfin);e.c.lv=e.t.lv;e.c.wp=e.t.wp;e.c.core=e.t.core;g.bl.skills.forEach(([k])=>e.c.s[k]=e.t.s[k]||1);
@@ -589,6 +587,8 @@ function importScan(txt){let j;try{j=JSON.parse(txt)}catch(e){return false}if(!j
   save();st.game='sp';if(!['inv','meu','plano'].includes(st.tab))st.tab=window.spApplyScan?'meu':'plano';SCAN.msg=`Scanner importado: ${ni} materiais${nc?` e ${nc} personagens`:''}.`;render();return true}
 document.addEventListener('paste',ev=>{const tx=ev.clipboardData?.getData('text');if(tx&&tx.includes('sp-scanner')&&importScan(tx)){ev.preventDefault();return}
   const g=gameById(st.game);if(!g||!['plano','inv'].includes(st.tab)||!DB(g)||g.id!=='sp')return;if(st.tab==='inv'&&tx&&window.spPasteList&&spPasteList(tx)){ev.preventDefault();return}const fs=[...(ev.clipboardData?.items||[])].filter(x=>x.type.startsWith('image/')).map(x=>x.getAsFile()).filter(Boolean);if(fs.length){ev.preventDefault();scanFiles(fs)}});
+// roda do mouse nunca muda valor: campo numérico em foco perde o foco ao rolar
+document.addEventListener('wheel',e=>{const a=document.activeElement;if(a&&a.type==='number'&&a.contains(e.target))a.blur()},{passive:true});
 render();
 window.PG={viewScan:g=>DB(g)?viewScan(g):'',openFicha,goItems:(q)=>{iq=String(q||'').toLowerCase();ity='all';if(st.game==='sp'){st.tab='banco';window.spBancoTab&&spBancoTab('all')}else st.tab='itens';save();render()},viewItens:g=>viewItens(g),CARDIMG,DB,nf,needs:g=>{const plan=planOf(g),tot={};for(const id of planIds(g,plan)){const c=g.chars.find(x=>x.id===id);const r=costFor(g,c,plan[id]);if(r&&!r.miss)addC(tot,Object.entries(r.m))}return tot},esc,elCol,elIco,ICON,TORD,ctier,teamPool,teamRow,resolve,owned,save,render,gameById,skName,loadKits:window.loadKits,closeModal,st:()=>st};
 }
