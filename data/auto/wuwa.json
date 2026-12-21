@@ -1,8 +1,8 @@
 {
  "game": "wuwa",
- "updated": "2026-12-20T15:17:30.317Z",
- "version": "3.8",
- "latest": "4.0.3",
+ "updated": "2026-12-21T06:00:04.919Z",
+ "version": "4.0",
+ "latest": "4.0",
  "chars": [
   {
    "id": "1513",
@@ -11,8 +11,7 @@
    "e": "Spectro",
    "s": "Pistolas",
    "o": 79,
-   "img": true,
-   "new": true
+   "img": true
   },
   {
    "id": "1213",
@@ -21,8 +20,7 @@
    "e": "Fusion",
    "s": "Retificador",
    "o": 78,
-   "img": true,
-   "new": true
+   "img": true
   },
   {
    "id": "1512",
