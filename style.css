@@ -1297,3 +1297,8 @@ small.en{font-family:inherit;font-weight:400;font-size:.72em;color:var(--mut);ma
 .evc-code button{background:var(--card2);color:var(--acc);border:0;border-radius:6px;padding:3px 8px;font:inherit;font-weight:700;cursor:pointer}
 .ev-now{bottom:-16px;border-bottom:0;border-top:2px solid var(--acc)}
 .ev-head{margin-bottom:14px}
+.bk-c.ene{grid-template-columns:44px 1fr}
+.ene-el{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--ec) 30%,var(--card2));font-weight:700}
+.ene-el img{width:26px;height:26px}
+.tg.bad{background:color-mix(in srgb,#b5503c 30%,transparent);color:#f0a08a}
+.tg.ok{background:color-mix(in srgb,#5a8f5a 25%,transparent);color:#9fd09f}

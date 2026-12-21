@@ -44,7 +44,7 @@ window.spBannersView=function(g){
   const total=(+pc.js||0)+fromCry+income,hard=BN.pity.char.hard,toG=Math.max(0,hard-(+pc.pity||0)),soft=BN.pity.char.soft||0,toS=soft?Math.max(0,soft-(+pc.pity||0)):0;
   const ok=total>=toG;
   const num=(k,v,lab,max,hint)=>`<label class="pcf"><span>${lab}</span><input type="number" min="0" max="${max}" inputmode="numeric" data-pc="${k}" value="${+v||0}">${hint?`<em>${hint}</em>`:''}</label>`;
-  return `${window.spEventsView?spEventsView():''}<section class="bns"><h2 class="sec">Banners</h2>
+  return `<section class="bns"><h2 class="sec">Banners</h2>
     <div class="bn-grid">${cur.map(card).join('')}</div>
     ${next.length?`<h3 class="bn-h">Próximos</h3><div class="bn-grid">${next.map(card).join('')}</div>`:''}
     <p class="note">Datas no horário do servidor (UTC+8), conferidas em ${esc(BN.checked.split('-').reverse().join('/'))}. Fonte: ${esc(BN.src)}.</p></section>
@@ -145,11 +145,27 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cown]');if
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cmode]');if(!b)return;const sp=spS();sp.catMode=b.dataset.cmode;P.save();const y=scrollY;rerender();scrollTo(0,y)});
 document.addEventListener('change',e=>{const i=e.target.closest('[data-catr]');if(!i)return;spS().catR=+i.value;P.save();const y=scrollY;rerender();scrollTo(0,y)});
 document.addEventListener('change',e=>{const i=e.target.closest('[data-cteam]');if(!i)return;const [t,k]=i.dataset.cteam.split('-').map(Number);const sp=spS();const key=t?'team2':'team1';const arr=(sp[key]||[]).slice();while(arr.length<4)arr.push('');arr[k]=i.value;sp[key]=arr.filter(Boolean);P.save();const y=scrollY;rerender();scrollTo(0,y)});
+let ENED=null,ecat='Boss';
+function enemiesView(g,q){
+  if(!ENED){ENED={};fetch('/data/curated/sp-enemies.json'+(window.PGBUST||'')).then(r=>r.json()).then(j=>{ENED=j;rerender()});return '<p class="mut">Carregando…</p>'}
+  if(!ENED.list)return '';
+  const sp=spS();const teams=[sp.team1||[],sp.team2||[]].map(t=>t.map(n=>g.chars.find(c=>c.n===n)).filter(Boolean));
+  const dpsOf=t=>t.filter(c=>/Striker/.test(c.s||''));
+  const L=ENED.list.filter(e=>(ecat==='all'||e.cat===ecat)&&(!q||norm(e.n+' '+(e.res||'')).includes(q)));
+  const card=e=>{const warn=[0,1].map(i=>{const d=dpsOf(teams[i]);if(!d.length||!e.res)return '';const hit=d.filter(c=>c.e===e.res);return hit.length?`<span class="tg bad">Time ${i+1}: ${esc(hit.map(c=>c.n).join(', '))} perde dano (${esc(e.res)} resistente)</span>`:`<span class="tg ok">Time ${i+1} sem penalidade</span>`}).join('');
+    return `<article class="bk-c ene"><span class="ene-el" style="--ec:${e.res?P.elCol(g,{e:e.res}):'var(--line2)'}">${e.res?(P.elIco(g,e.res)||esc(e.res[0])):'—'}</span><div><h3>${esc(e.n)} <small>${esc(e.cat)}</small></h3>
+      <p>${e.res?`Resistência alta: <b>${esc(e.res)}</b> (40%)`:'Sem resistência elevada'}${e.hp?` · HP ${P.nf(e.hp)} (Nv. 100)`:''}${e.stun?` · barra de atordoamento ${P.nf(e.stun)}`:''}</p><div class="bk-tags">${warn}</div></div></article>`};
+  return `<div class="bk-f"><div class="seg">${[['Boss','Chefes'],['Elite','Elites'],['Comum','Comuns'],['all','Todos']].map(([k,l])=>`<button data-ecat="${k}" aria-pressed="${ecat===k}">${l}</button>`).join('')}</div></div>
+  <p class="mut">${esc(ENED.note)} Os selos dizem se o DPS dos seus times é do elemento que o inimigo resiste.</p>
+  <div class="bk-list">${L.map(card).join('')}</div><p class="note">Fonte: ${esc(ENED.src)}.</p>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ecat]');if(b){ecat=b.dataset.ecat;rerender()}});
 function bancoView(g){
   ensure();
-  const tabs=[['cat','Catalisadores'],['mot','Motivos'],['imp','Implements'],['ep','Epifanias'],['all','Todos os itens']];
+  const tabs=[['cat','Catalisadores'],['mot','Motivos'],['imp','Implements'],['ep','Epifanias'],['ene','Inimigos'],['all','Todos os itens']];
   const q=norm(bq);let body='';
   if(bk==='all'){body=P.viewItens?P.viewItens(g):''}
+  else if(bk==='ene'){body=enemiesView(g,q)}
   else if(bk==='cat'){
     const L=catalysts().filter(c=>!q||norm(c.n+' '+ptn('cat',c.n)+' '+c.d+' '+c.who.join(' ')).includes(q));
     body=`<p class="mut">Catalisadores vão no Reator e disparam ao usar o Tactical Assault. Os que formam par aparecem ligados. Cada distrito tem um Poderoso Adversário (ícone de hexágono com lobo no mapa) que dá 1 catalisador uma vez só, junto com 30 Reactor Crystal e 16.000 Ounce. Os números do jogo aparecem como X porque a base não traz os valores.</p>

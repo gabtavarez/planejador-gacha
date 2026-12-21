@@ -1,0 +1,251 @@
+{
+ "src": "SilverPalaceBuild (silverpalacebuild.com/enemies), conferido em 21/12/2026",
+ "note": "Todo inimigo tem 10% de resistência a todos os elementos e 40% no elemento indicado. HP no nível 100.",
+ "list": [
+  {
+   "n": "Academic Rebels \"The Unruly Trio\"",
+   "cat": "Boss",
+   "res": "Fulmen",
+   "hp": 770874,
+   "stun": 8000
+  },
+  {
+   "n": "Banshee \"Bloodweeper Vulture\"",
+   "cat": "Boss",
+   "res": "Glacies",
+   "hp": 1040680,
+   "stun": null
+  },
+  {
+   "n": "Cinderella",
+   "cat": "Boss",
+   "res": "Ignis",
+   "hp": 1734467,
+   "stun": null
+  },
+  {
+   "n": "Manager & Supervisor",
+   "cat": "Boss",
+   "res": "Fulmen",
+   "hp": 867233,
+   "stun": 8000
+  },
+  {
+   "n": "Medallion Knight",
+   "cat": "Boss",
+   "res": "Alba",
+   "hp": 1156311,
+   "stun": 8000
+  },
+  {
+   "n": "Rex the Superintendent",
+   "cat": "Boss",
+   "res": "Fulmen",
+   "hp": 1156311,
+   "stun": null
+  },
+  {
+   "n": "Security Captain \"Redback Spider\"",
+   "cat": "Boss",
+   "res": "Radiatio",
+   "hp": 1156311,
+   "stun": 8000
+  },
+  {
+   "n": "Soulless Lord",
+   "cat": "Boss",
+   "res": "Alba",
+   "hp": 1156311,
+   "stun": null
+  },
+  {
+   "n": "Street Tyrant \"Quarterback\"",
+   "cat": "Boss",
+   "res": "Ignis",
+   "hp": 1156311,
+   "stun": null
+  },
+  {
+   "n": "Vita et Mors",
+   "cat": "Boss",
+   "res": "Alba",
+   "hp": 1734467,
+   "stun": null
+  },
+  {
+   "n": "Arms Specialist",
+   "cat": "Elite",
+   "res": null,
+   "hp": null,
+   "stun": null
+  },
+  {
+   "n": "Defence Expert",
+   "cat": "Elite",
+   "res": null,
+   "hp": 433617,
+   "stun": null
+  },
+  {
+   "n": "Factory Castigator \"Jaws\"",
+   "cat": "Elite",
+   "res": "Glacies",
+   "hp": null,
+   "stun": null
+  },
+  {
+   "n": "Garrison Knight (Female)",
+   "cat": "Elite",
+   "res": "Alba",
+   "hp": null,
+   "stun": null
+  },
+  {
+   "n": "Harpy",
+   "cat": "Elite",
+   "res": "Glacies",
+   "hp": 578156,
+   "stun": null
+  },
+  {
+   "n": "Savage Enforcer",
+   "cat": "Elite",
+   "res": "Ignis",
+   "hp": 578156,
+   "stun": 3400
+  },
+  {
+   "n": "Security Elite \"Scorpion Tail\"",
+   "cat": "Elite",
+   "res": "Glacies",
+   "hp": null,
+   "stun": null
+  },
+  {
+   "n": "Street Ace",
+   "cat": "Elite",
+   "res": "Ferrugo",
+   "hp": null,
+   "stun": null
+  },
+  {
+   "n": "The Devourer \"Glutton\"",
+   "cat": "Elite",
+   "res": "Fulmen",
+   "hp": null,
+   "stun": null
+  },
+  {
+   "n": "Werewolf",
+   "cat": "Elite",
+   "res": "Gravitas",
+   "hp": null,
+   "stun": null
+  },
+  {
+   "n": "Butler: Numberless",
+   "cat": "Comum",
+   "res": "Glacies",
+   "hp": null,
+   "stun": null
+  },
+  {
+   "n": "Gang Enforcer",
+   "cat": "Comum",
+   "res": "Gravitas",
+   "hp": null,
+   "stun": null
+  },
+  {
+   "n": "Gang Muscle",
+   "cat": "Comum",
+   "res": "Ferrugo",
+   "hp": null,
+   "stun": null
+  },
+  {
+   "n": "Goods Guardian \"Clam-Class\"",
+   "cat": "Comum",
+   "res": "Radiatio",
+   "hp": null,
+   "stun": null
+  },
+  {
+   "n": "Punk Boss",
+   "cat": "Comum",
+   "res": "Ferrugo",
+   "hp": null,
+   "stun": null
+  },
+  {
+   "n": "Security Captain",
+   "cat": "Comum",
+   "res": "Fulmen",
+   "hp": null,
+   "stun": null
+  },
+  {
+   "n": "Security Hatch",
+   "cat": "Comum",
+   "res": "Ignis",
+   "hp": null,
+   "stun": null
+  },
+  {
+   "n": "Security Personnel",
+   "cat": "Comum",
+   "res": "Fulmen",
+   "hp": null,
+   "stun": null
+  },
+  {
+   "n": "Squire",
+   "cat": "Comum",
+   "res": "Alba",
+   "hp": null,
+   "stun": null
+  },
+  {
+   "n": "Street Punkster",
+   "cat": "Comum",
+   "res": "Ferrugo",
+   "hp": null,
+   "stun": null
+  },
+  {
+   "n": "Surveillance Unit \"Spider Eye\"",
+   "cat": "Comum",
+   "res": "Ignis",
+   "hp": null,
+   "stun": null
+  },
+  {
+   "n": "Theriomania Afflicted",
+   "cat": "Comum",
+   "res": "Gravitas",
+   "hp": null,
+   "stun": null
+  },
+  {
+   "n": "Waxbound",
+   "cat": "Comum",
+   "res": "Alba",
+   "hp": null,
+   "stun": null
+  },
+  {
+   "n": "Waxdrip",
+   "cat": "Comum",
+   "res": "Alba",
+   "hp": 173447,
+   "stun": 800
+  },
+  {
+   "n": "Waxghoul",
+   "cat": "Comum",
+   "res": "Radiatio",
+   "hp": null,
+   "stun": null
+  }
+ ]
+}
