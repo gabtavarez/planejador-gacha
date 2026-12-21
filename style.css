@@ -1354,3 +1354,15 @@ small.en{font-family:inherit;font-weight:400;font-size:.72em;color:var(--mut);ma
 .evd-t p{margin:0}
 .evd-t strong{color:var(--acc);font-variant-numeric:tabular-nums}
 .evd-t .pm-swap{align-self:flex-start;margin-top:6px}
+/* Custo por personagem (estilo Seelie) */
+.ft-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:600;font-size:.9rem}
+.ft-g{display:flex;flex-wrap:wrap;gap:6px}
+.ft{position:relative;width:64px;border-radius:8px;overflow:hidden;background:var(--card2);display:flex;flex-direction:column;align-items:center}
+.ft.r2{background:linear-gradient(180deg,#3d5a4a,var(--card2))}.ft.r3{background:linear-gradient(180deg,#3b5274,var(--card2))}.ft.r4{background:linear-gradient(180deg,#5a4278,var(--card2))}.ft.r5{background:linear-gradient(180deg,#7a5a2c,var(--card2))}
+.ft img{width:48px;height:48px;object-fit:contain;margin-top:4px}
+.ft i{position:absolute;top:2px;right:3px;font-style:normal;font-size:.68rem;font-weight:700;background:rgba(0,0,0,.55);color:#fff;border-radius:4px;padding:0 4px}
+.ft b{width:100%;text-align:center;font-size:.68rem;padding:2px 0;background:#9b3a32;color:#fff}
+.ft.ok b{background:#3f7a4c}
+.ft-s{margin:6px 0 0;font-size:.82rem;color:#e08a6a}.ft-s.ok{color:#8fcf8f}
+.ft-tot{margin-top:10px}.ft-tot summary{cursor:pointer;color:var(--mut);font-size:.85rem;margin-bottom:6px}
+.pc-farm{display:block;margin-top:4px;font-size:.7rem;color:#f0a08a}.pc-farm.ok{color:#9fd09f}

@@ -264,13 +264,31 @@ const DB=g=>window.GDB&&GDB[g.id];
 const nf=n=>n.toLocaleString('pt-BR');
 function addC(m,list,k=1){for(const[id,a]of list)m[id]=(m[id]||0)+a*k}
 function costFor(g,c,e){
-  const d=DB(g);if(!d||!c)return null;const cd=d.chars[c.n];if(!cd)return {miss:true,m:{}};
-  const m={};
-  for(const[L,it]of cd.bt)if(e.c.lv<=L&&L<e.t.lv)addC(m,it);
-  for(const k in cd.sk){const a=e.c.s[k]||1,b=e.t.s[k]||1;for(const[L,it]of cd.sk[k])if(a<L&&L<=b)addC(m,it)}
-  let wmiss=false;const b=g.b[c.n];const mn=b&&b.w[0]&&d.mots[b.w[0]];
-  if(mn){for(const[L,it]of mn.bt)if(e.c.wp<=L&&L<e.t.wp)addC(m,it)}else if(e.c.wp<e.t.wp)wmiss=true;
-  return {m,wmiss};
+  const d=DB(g);if(!d||!c)return null;const cd=d.chars[c.n];if(!cd)return {miss:true,m:{},p:{lv:{},sk:{},wp:{}}};
+  const m={},p={lv:{},sk:{},wp:{}};const add=(k,it)=>{addC(m,it);addC(p[k],it)};
+  for(const[L,it]of cd.bt)if(e.c.lv<=L&&L<e.t.lv)add('lv',it);
+  for(const k in cd.sk){const a=e.c.s[k]||1,b=e.t.s[k]||1;for(const[L,it]of cd.sk[k])if(a<L&&L<=b)add('sk',it)}
+  // Motive: o equipado (Meu plano) no Silver Palace; senão o recomendado da build
+  let wmiss=false;const b=g.b[c.n];const now=g.id==='sp'&&window.spCharNow?window.spCharNow(c.n):null;
+  const mn=(now&&now.mot&&d.mots[now.mot])||(b&&b.w[0]&&d.mots[b.w[0]]);
+  if(mn){for(const[L,it]of mn.bt)if(e.c.wp<=L&&L<e.t.wp)add('wp',it)}else if(e.c.wp<e.t.wp)wmiss=true;
+  return {m,p,wmiss};
+}
+function farmBadge(g,c,e){
+  if(!DB(g))return '';const r=costFor(g,c,e);if(!r||r.miss)return '';const inv=(st.inv||{})[g.id]||{};
+  const ids=Object.keys(r.m);if(!ids.length)return '<span class="pc-farm ok">✓ na meta</span>';
+  const miss=ids.filter(id=>(inv[id]||0)<r.m[id]).length;
+  return `<span class="pc-farm ${miss?'':'ok'}">${miss?`falta farmar ${miss} de ${ids.length}`:'✓ tem tudo pra meta'}</span>`;
+}
+/* Custo em blocos (estilo Seelie): precisa X; embaixo "falta N" em vermelho ou "tem" em verde */
+function farmTiles(g,m){
+  const d=DB(g),inv=(st.inv||{})[g.id]||{};
+  const ids=Object.keys(m).sort((x,y)=>(x==='1'?-1:y==='1'?1:(d.mat[y]?.[1]||0)-(d.mat[x]?.[1]||0)));
+  if(!ids.length)return '<p class="pm-none">Nada a gastar aqui: já está na meta.</p>';
+  let miss=0;
+  const t=ids.map(id=>{const info=d.mat[id]||[id,1],need=m[id],h=inv[id]||0,f=Math.max(0,need-h);if(f)miss++;
+    return `<span class="ft r${info[1]} ${f?'':'ok'}" title="${esc(info[0])}: precisa ${nf(need)}, tem ${nf(h)}">${d.icons[id]?`<img src="${d.icons[id]}" alt="">`:''}<i>${nf(need)}</i><b>${f?'falta '+nf(f):'✓ tem'}</b></span>`}).join('');
+  return `<div class="ft-g">${t}</div><p class="ft-s ${miss?'':'ok'}">${miss?`Falta farmar ${miss} de ${ids.length} materiais`:'Você já tem tudo pra essa meta'}</p>`;
 }
 function matList(g,m,inv,editable){
   const d=DB(g);const ids=Object.keys(m).sort((a,b)=>(a==='1'?-1:b==='1'?1:(d.mat[b]?.[1]||0)-(d.mat[a]?.[1]||0)));
@@ -445,10 +463,9 @@ function editor(g,c,e){
   const tabs=[['lv','Nível'],['sk','Skills'],['wp',L.wl],...(b?[['build','Build']]:[])];
   if(!tabs.some(x=>x[0]===ptab))ptab='lv';
   const cost=(()=>{const rr=costFor(g,c,e);if(!rr)return '';if(rr.miss)return '<p class="mut small">Sem dados de custo pra esse personagem ainda.</p>';
-    const d=DB(g),ids=Object.keys(rr.m).sort((x,y)=>(x==='1'?-1:y==='1'?1:(d.mat[y]?.[1]||0)-(d.mat[x]?.[1]||0)));
-    if(!ids.length)return '<p class="pm-none">Nada a gastar: já está na meta.</p>';
-    const inv=(st.inv||{})[g.id]||{};
-    return `<div class="pm-cost">${ids.map(id=>{const m=d.mat[id]||[id,1],h=inv[id]||0,ok=h>=rr.m[id];return `<span class="pm-c r${m[1]} ${ok?'ok':''}" title="${esc(m[0])}: precisa ${nf(rr.m[id])}${h?', tem '+nf(h):''}">${d.icons[id]?`<img src="${d.icons[id]}" alt="">`:''}<b>${nf(rr.m[id])}</b></span>`}).join('')}</div>`})();
+    const lab={lv:'Nível',sk:'Skills',wp:L.wl||'Motive'};
+    return Object.keys(lab).map(k=>`<div data-pcost="${k}" ${(ptab===k||(ptab==='build'&&k==='lv'))?'':'hidden'}><div class="ft-h"><span>Custo de ${esc(lab[k])}</span></div>${farmTiles(g,rr.p[k])}</div>`).join('')
+      +`<details class="ft-tot"><summary>Total do personagem</summary>${farmTiles(g,rr.m)}</details>`})();
   return `<div class="pm-box" role="dialog" aria-modal="true" aria-label="Metas de ${esc(c.n)}">
   <header class="pm-top" style="--ec:${elCol(g,c)}">${pic(g,c,elCol(g,c))}<div class="pm-tt"><h3>${esc(c.n)}</h3><span>${pct(g,e)}% da meta</span></div>
     <div class="pm-pre">${PRESETS.map(([k,v])=>`<button data-pre="${k}" title="Meta ${esc(v)}">${v}</button>`).join('')}</div>
@@ -460,7 +477,7 @@ function editor(g,c,e){
     <section data-pp="wp" ${ptab==='wp'?'':'hidden'}>${motHead}${r(L.wl,'p-c-wp','p-t-wp',e.c.wp,e.t.wp,L.wmax,false)}</section>
     ${b?`<section data-pp="build" ${ptab==='build'?'':'hidden'} class="pm-build">${buildBody(g,c.n,b,true)}</section>`:''}
   </div>
-  <footer class="pm-foot"><span class="pm-fl">Custo até a meta</span>${cost}</footer>
+  <footer class="pm-foot">${cost}</footer>
   </div>`;
 }
 function viewPlano(g){
@@ -479,7 +496,7 @@ function viewPlano(g){
       <span class="gc-art">${CARDIMG(g,c)?`<img src="${CARDIMG(g,c)}" alt="" loading="lazy" decoding="async">`:''}</span>
       <span class="pc-pct ${p>=100?'ok':''}">${p}%</span>
       <div class="pi"><div class="pt"><span class="gc-meta">${elIco(g,c.e)}${esc(c.s||'')}</span><b class="gc-nm" style="--fs:${Math.max(...c.n.split(' ').map(w=>w.length))>9?16:19}px">${esc(c.n)}</b></div>
-      ${dims(g,e).map(([l,a,t])=>`<div class="bar2"><span>${esc(l)}</span><div class="trk"><i style="width:${t?Math.min(100,100*Math.min(a,t)/t):100}%"></i></div><em>${l===g.bl.core?.[0]?g.bl.core[1][a]+'/'+g.bl.core[1][t]:a+'/'+t}</em></div>`).join('')}</div></button>`}).join('')}</div>
+      ${dims(g,e).map(([l,a,t])=>`<div class="bar2"><span>${esc(l)}</span><div class="trk"><i style="width:${t?Math.min(100,100*Math.min(a,t)/t):100}%"></i></div><em>${l===g.bl.core?.[0]?g.bl.core[1][a]+'/'+g.bl.core[1][t]:a+'/'+t}</em></div>`).join('')}${farmBadge(g,c,e)}</div></button>`}).join('')}</div>
     ${g.id==='sp'&&DB(g)?viewScan(g):''}
     ${DB(g)?(()=>{const tot={};let miss=[];for(const id of ids){const c=g.chars.find(x=>x.id===id);const r=costFor(g,c,plan[id]);if(r&&r.miss)miss.push(c.n);else if(r)addC(tot,Object.entries(r.m))}st.inv=st.inv||{};st.inv[g.id]=st.inv[g.id]||{};return `<h2 class="sec">Materiais pra todas as metas</h2><p class="mut">Digite quanto você tem de cada um pra ver o que falta farmar.</p>${matList(g,tot,st.inv[g.id],true)}${miss.length?`<p class="note">Sem dados de custo: ${miss.map(esc).join(', ')}.</p>`:''}`})():''}
     <h2 class="sec">Próximos upgrades</h2>
@@ -554,7 +571,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-sclear]')){SCAN.res=[];SCAN.msg='';render();return}
   if(e.target.closest('[data-more]')){ilim+=200;render();return}
   const sp=e.target.closest('[data-sel]');if(sp){selPlan=sp.dataset.sel;planOpen=true;render();document.querySelector('.pm-box [data-ptab][aria-selected=true]')?.focus();return}
-  const pt=e.target.closest('[data-ptab]');if(pt){ptab=pt.dataset.ptab;document.querySelectorAll('[data-ptab]').forEach(x=>x.setAttribute('aria-selected',x===pt));document.querySelectorAll('[data-pp]').forEach(x=>x.hidden=x.dataset.pp!==ptab);return}
+  const pt=e.target.closest('[data-ptab]');if(pt){ptab=pt.dataset.ptab;document.querySelectorAll('[data-ptab]').forEach(x=>x.setAttribute('aria-selected',x===pt));document.querySelectorAll('[data-pp]').forEach(x=>x.hidden=x.dataset.pp!==ptab);document.querySelectorAll('[data-pcost]').forEach(x=>x.hidden=x.dataset.pcost!==(ptab==='build'?'lv':ptab));return}
   if(e.target.closest('[data-pclose]')||e.target.matches('[data-pbg]')){planOpen=false;render();return}
   const pr=e.target.closest('[data-pre]');if(pr){const g=gameById(st.game),c=g.chars.find(x=>x.id===selPlan);planOf(g)[selPlan].t=makePreset(g,c,pr.dataset.pre);save();render();return}
   const pa=e.target.closest('[data-preall]');if(pa){const g=gameById(st.game),plan=planOf(g);for(const id in plan){const c=g.chars.find(x=>x.id===id);plan[id].t=makePreset(g,c,pa.dataset.preall)}save();render();return}
