@@ -75,7 +75,10 @@ let bk='cat',bq='',brar='all';
 const clean=s=>String(s||'').replace(/\{\d+\}\|plural\([^)]*\)/g,'').replace(/\{\d+\}/g,'X').replace(/\s+\n/g,'\n').trim();
 function catalysts(){
   const d=DB();if(!d)return [];if(!CATD)loadCAT().then(rerender);
-  const L=d.items.filter(i=>/^215/.test(i[0])&&i[1]).map(i=>({id:i[0],n:i[1],d:clean(i[4]),img:d.icons[i[0]]||(SBD&&SBD.cats&&SBD.cats[i[1]]&&'/img/spb/'+SBD.cats[i[1]][0].i+'.webp')||''}));
+  if(!SBD&&window.loadSB)loadSB().then(x=>{SBD=x||{};rerender()});
+  // alguns catalisadores foram refeitos no lançamento (Hexogênio, Galena, Wolframita, Asfaltânio): a versão atual é a última da lista
+  const cur=n=>{const v=SBD&&SBD.cats&&SBD.cats[n];return v&&v.length>1?v[v.length-1]:null};
+  const L=d.items.filter(i=>/^215/.test(i[0])&&i[1]).map(i=>{const v=cur(i[1]);return {id:i[0],n:i[1],d:v?clean(v.d):clean(i[4]),img:v?'/img/spb/'+v.i+'.webp':(d.icons[i[0]]||(SBD&&SBD.cats&&SBD.cats[i[1]]&&'/img/spb/'+SBD.cats[i[1]][0].i+'.webp')||'')}});
   // pares: "Grants (the holder) X ..." <-> "When equipped alongside X"
   const gives={};for(const c of L){const m=/Grants? (?:the holder )?([A-Z][A-Za-z]+)/.exec(c.d);if(m)gives[m[1]]=c.n}
   for(const c of L){const m=/equipped alongside ([A-Z][A-Za-z]+)/.exec(c.d);if(m&&gives[m[1]]){c.pair=gives[m[1]];const o=L.find(x=>x.n===gives[m[1]]);if(o)o.pair2=c.n}}
