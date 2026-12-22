@@ -67,6 +67,7 @@ function viewAll(){
   <div class="strip">${lead3(g).map(c=>`<span>${imgOf(g,c)}</span>`).join('')}</div>
   <dl><dt>Próximo pull</dt><dd>${np?esc(np.c)+' <span class="mut">'+esc(np.win)+'</span>':'Nenhum pendente'}</dd><dt>Time principal</dt><dd>${miss.length?'Falta '+miss.map(esc).join(', '):'Completo'}</dd></dl>
   <span class="open">Abrir</span></button>`}).join('')}</div>
+  ${window.pgAllResets?window.pgAllResets():''}
   <p class="note">As marcações ficam salvas só neste navegador.</p></main></div>`;
 }
 
