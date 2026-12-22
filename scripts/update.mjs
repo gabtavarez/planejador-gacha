@@ -212,6 +212,25 @@ async function spEverness() {
   return { chars: list.length };
 }
 
+
+// ---------- Abismo / Experimento Mental (sp.encore.moe): guarda o texto cru das páginas pra eu montar o parser depois ----------
+async function abyssRaw() {
+  const out = { updated: today, pages: {}, index: null };
+  const txt = (h) => h.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, '\n').replace(/&amp;/g, '&').replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
+  const get = async (u) => { const r = await fetch(u, { headers: UA }); log('abismo', u, r.status); return r.ok ? await r.text() : null; };
+  try {
+    const idx = await get('https://sp.encore.moe/abyss?lang=en');
+    if (idx) out.index = { text: txt(idx).slice(0, 6000), links: [...new Set([...idx.matchAll(/href="(\/abyss\/[^"?]+)/g)].map((m) => m[1]))] };
+    const ids = new Set(['2000', '2001', '2002', '2003', '1000', '1001', '1002', '3000', '3001']);
+    for (const l of out.index?.links || []) ids.add(l.split('/').pop());
+    for (const id of ids) {
+      const h = await get(`https://sp.encore.moe/abyss/${id}?lang=en`).catch(() => null);
+      if (h) out.pages[id] = { text: txt(h).slice(0, 14000), enemies: [...new Set([...h.matchAll(/\/enemy\/(\d+)/g)].map((m) => m[1]))] };
+    }
+  } catch (e) { log('abismo erro', String(e).slice(0, 160)); }
+  return out;
+}
+
 // ---------- SP Everness: imagens e dados da página de build ----------
 async function spBuild() {
   const q = async (query) => {
@@ -443,6 +462,7 @@ const jobs = [
   ['prydwen-sp', () => tiers('sp', 'https://www.prydwen.gg/silver-palace/team-tier-list', 'https://www.prydwen.gg/silver-palace/tier-list', '.custom-tier-list-sp', 'Experimento Mental')],
   ['everness-sp', spEverness],
   ['everness-sp-build', spBuild],
+  ['encore-abismo', async () => { const o = await abyssRaw(); await writeJSON(D('auto', 'abyss-raw.json'), o); return { paginas: Object.keys(o.pages).length }; }],
   ['silverpalacebuild', spbBuilds],
   ['game-icons', gameIcons],
   ['event-imgs', eventImgs],
