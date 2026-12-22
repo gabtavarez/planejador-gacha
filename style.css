@@ -1474,3 +1474,5 @@ button.ft{border:0;padding:0;cursor:pointer;font:inherit;color:inherit}
 .aby-fl{margin-top:8px}
 .aby-e{display:flex;gap:10px;align-items:center;flex:none}.aby-e .ene-pic{flex:none;width:46px;height:46px}.aby-e small{display:block;color:var(--mut);font-size:12px}
 .aby-en{flex-direction:column}
+
+.bc-w{color:#d9534f;font-weight:600}
