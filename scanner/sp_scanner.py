@@ -694,7 +694,8 @@ def full_pass(chars):
     for _ in range(60):
         if stop_requested(): print('Cancelado.'); return chars
         if 'identidade' not in hdr_raw() and not pad_until('UP', lambda: 'identidade' in hdr_raw()):
-            print('  Não consegui voltar pra aba Identidade; parando.'); break
+            _a, _m = grab(); dump_debug(_a, 'sem_identidade', ['cabeçalho: ' + hdr_raw()])
+            print('  Não consegui voltar pra aba Identidade (provável fim da lista); parando. Cabeçalho:', hdr_raw()[:40]); break
         chars, name = read_current_char(chars)                    # Identidade: nível
         if not name:
             bad += 1

@@ -293,6 +293,8 @@ def _lv_text(im, ocr, dbg, tag, digit=False):
             if inv: b = ImageOps.invert(b)
             t = str(ocr(ImageOps.expand(b.resize((b.width * 3, b.height * 3)), 20, 'white'), 1)).replace(' ', '')
             if dbg is not None: dbg.append(f'{tag} inv={inv} th={th}: "{t[:12]}"')
+            t = re.sub(r'(?i)(l\s*v\s*[.,:_]?)\s*[Il|!]\s*$', r'\g<1>1', t); t = re.sub(r'(?i)(l\s*v\s*[.,:_]?)\s*[Oo]\s*$', r'\g<1>0', t)   # serifa: o '1' sai como I/l e o '0' como O
+            if digit and re.fullmatch(r'[Il|!]', t.strip('.,:_- ')): t = '1'
             m = re.search(r'^\D{0,3}(\d{1,2})\D{0,2}$', t) if digit else (re.search(r'[LlI1][A-Za-z]{0,2}[.,:]?(\d{1,2})', t) or re.search(r'^\D{0,3}(\d{1,2})\D{0,2}$', t))
             if m and 0 <= int(m.group(1)) <= 10: votes.append(int(m.group(1)))
     return votes
