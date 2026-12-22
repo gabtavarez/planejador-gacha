@@ -605,6 +605,12 @@ def read_current_char(chars, ok=None, fails=None, force=None):
         else:
             wp = sp_chars.read_motive(a, _ocr_img, dbg)
             if wp: e['wp'] = wp[0]; LAST_KIND[0] = 'wp'; got.append(f'Motive {wp[0]}' + (f'/{wp[1]}' if wp[1] else ''))
+            else:
+                try:                                              # Motive ainda não ativado: o painel mostra 'Inativo'
+                    H_, W_, _c = a.shape
+                    ina = norm_t(ocr_text(crop(a, .78, .565, .97, .625), 3))
+                    if 'inativ' in ina or 'inatlv' in ina: e['wp'] = 0; LAST_KIND[0] = 'wp'; got.append('Motive inativo (0)')
+                except Exception: pass
     chars[name] = e
     if got:
         print(f'  {name}: ' + ', '.join(got))

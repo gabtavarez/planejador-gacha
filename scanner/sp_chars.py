@@ -283,19 +283,19 @@ def read_methods(a, ocr, dbg=None):
 # ---------------------------------------------------------------- Métodos (tela "Ver Métodos": lista à esquerda com "Lv.N")
 ROWS_M = (.19, .316, .439, .562, .685)       # centro vertical de cada método (Básico, Skill, Ultimate, Tactical, Passiva)
 
-def _lv_text(im, ocr, dbg, tag, digit=False):
+def _lv_text(im, ocr, dbg, tag, digit=False, ths=(60, 85, 110)):
     """OCR de um recorte com 'Lv.N' claro sobre fundo escuro. Retorna int ou None."""
     g = im.convert('L')
     votes = []
     for inv in (True,):
-        for th in (60, 85, 110):
+        for th in ths:
             b = g.point(lambda v, th=th: 255 if v > th else 0)
             if inv: b = ImageOps.invert(b)
             t = str(ocr(ImageOps.expand(b.resize((b.width * 3, b.height * 3)), 20, 'white'), 1)).replace(' ', '')
             if dbg is not None: dbg.append(f'{tag} inv={inv} th={th}: "{t[:12]}"')
-            t = re.sub(r'(?i)(l\s*v\s*[.,:_]?)\s*[Il|!]\s*$', r'\g<1>1', t); t = re.sub(r'(?i)(l\s*v\s*[.,:_]?)\s*[Oo]\s*$', r'\g<1>0', t)   # serifa: o '1' sai como I/l e o '0' como O
+            t = re.sub(r'(?i)(l\s*v\s*[.,:_-]?)\s*[Il|!]\s*$', r'\g<1>1', t); t = re.sub(r'(?i)(l\s*v\s*[.,:_-]?)\s*[Oo]\s*$', r'\g<1>0', t)   # serifa: o '1' sai como I/l e o '0' como O
             if digit and re.fullmatch(r'[Il|!]', t.strip('.,:_- ')): t = '1'
-            m = re.search(r'^\D{0,3}(\d{1,2})\D{0,2}$', t) if digit else (re.search(r'[LlI1][A-Za-z]{0,2}[.,:]?(\d{1,2})', t) or re.search(r'^\D{0,3}(\d{1,2})\D{0,2}$', t))
+            m = re.search(r'^\D{0,3}(\d{1,2})\D{0,2}$', t) if digit else (re.search(r'[LlI1][A-Za-z]{0,2}[.,:_-]?(\d{1,2})', t) or re.search(r'^\D{0,3}(\d{1,2})\D{0,2}$', t))
             if m and 0 <= int(m.group(1)) <= 10: votes.append(int(m.group(1)))
     return votes
 
@@ -339,6 +339,14 @@ def read_methods_list(a, ocr, dbg=None):
         dg = Image.fromarray(a[y0:y1, int(.088 * W):int(.115 * W)].astype('uint8'))
         vs = _lv_text(row, ocr, dbg, f'método {i + 1}') + _lv_text(dg, ocr, dbg, f'método {i + 1} dígito', True)
         v = _vote(vs) if vs else None
+        if v is None and i < 4:       # leitura falhou: tenta mais limiares e pequenas variações de altura
+            for dy in (0, -.006, .006):
+                ya, yb = int((top - .006 + dy) * H), int((top + .032 + dy) * H)
+                r2 = Image.fromarray(a[ya:yb, int(.062 * W):int(.115 * W)].astype('uint8'))
+                d2 = Image.fromarray(a[ya:yb, int(.088 * W):int(.115 * W)].astype('uint8'))
+                ex = (45, 70, 100, 130, 150)
+                vs = _lv_text(r2, ocr, dbg, f'método {i + 1} (retry)', False, ex) + _lv_text(d2, ocr, dbg, f'método {i + 1} dígito (retry)', True, ex)
+                if vs: v = _vote(vs); break
         if i == 0:   # o selecionado (1º) tem fundo claro: confere pelo "Lv.N" grande do canto superior direito
             tr = Image.fromarray(a[int(.095 * H):int(.17 * H), int(.94 * W):int(.995 * W)].astype('uint8'))
             tg = Image.fromarray(a[int(.095 * H):int(.17 * H), int(.965 * W):int(.995 * W)].astype('uint8'))
