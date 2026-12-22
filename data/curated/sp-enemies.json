@@ -281,6 +281,24 @@
    "hp": null,
    "stun": null,
    "img": "/img/ene/waxghoul.webp"
+  },
+  {
+   "n": "Secret Society Steward",
+   "cat": "Elite",
+   "res": null,
+   "img": "/img/ene/secret-society-steward.webp"
+  },
+  {
+   "n": "Longblade Specialist",
+   "cat": "Elite",
+   "res": null,
+   "img": "/img/ene/longblade-specialist.webp"
+  },
+  {
+   "n": "Small Vault \"Heavy-Clam Class\"",
+   "cat": "Comum",
+   "res": "Radiatio",
+   "img": "/img/ene/goods-guardian-clam-class.webp"
   }
  ]
 }
