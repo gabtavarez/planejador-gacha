@@ -284,3 +284,20 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&evOpen){evOpen=null;rerender()}});
 if(!P.gameById(P.st().game))setTimeout(()=>P.render(),0);
 })();
+
+// Tier list genérica (IC:Re)
+let tlMine=false;
+window.pgTierView=function(g){const P=window.PG;
+  const T=(window.GTIER&&GTIER[g.id]&&GTIER[g.id].chars)||{},E=P.esc;
+  const by={};g.chars.forEach(c=>{const t=(T[c.n]||{}).tier;if(!t)return;if(tlMine&&!P.owned(g,c.id))return;(by[t]=by[t]||[]).push(c)});
+  const tiers=Object.keys(by).sort((a,b)=>P.TORD(a)-P.TORD(b));
+  const nm={T0:'S',T1:'A',T2:'B',T3:'C',T4:'D'};
+  const tile=c=>{const has=P.owned(g,c.id),im=P.CARDIMG&&P.CARDIMG(g,c),ic=window.GICONS&&GICONS[g.id]&&GICONS[g.id][c.id];const u=im||ic;
+    return `<span class="tlt ${has?'':'no'}" data-info="${c.id}" role="button" tabindex="0" title="${E(c.n)}${c.s?' · '+E(c.s):''}"><span class="tti">${u?`<img src="${u}" alt="" loading="lazy" onerror="this.outerHTML='<b>${E(c.n.slice(0,2))}</b>'">`:`<b>${E(c.n.slice(0,2))}</b>`}${has?'<span class="ttk">✓</span>':''}</span><span class="ttn">${E(c.n)}</span></span>`};
+  const src=(GTIER[g.id]||{}).charsSrc||'';
+  return `<div class="tlhead"><p class="lead">Ranking geral dos parceiros, conforme o gacha.gg. A função vem de allthings.how e progameguides.com e só existe para parte da lista.</p>
+  <div class="seg" role="group"><button data-tlmine="0" aria-pressed="${!tlMine}">Todos</button><button data-tlmine="1" aria-pressed="${tlMine}">Só os meus</button></div></div>
+  ${tiers.map(t=>`<div class="tlg"><span class="tier t${String(P.TORD(t)).replace('.','_')}">${E(nm[t]||t)}</span><div class="tlgs">${by[t].map(tile).join('')}</div></div>`).join('')||'<p class="mut">Marque os parceiros que você tem para ver aqui.</p>'}
+  <p class="note">Fonte: <a href="https://www.gacha.gg/illusion-connect-re/tier-list" target="_blank" rel="noopener">gacha.gg</a>. Parceiro com foto marcada ✓ é o que você tem.</p>`;
+};
+document.addEventListener('click',e=>{const m=e.target.closest('[data-tlmine]');if(m){tlMine=m.dataset.tlmine==='1';window.PG.render()}});

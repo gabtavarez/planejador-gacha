@@ -1401,3 +1401,6 @@ button.ft{border:0;padding:0;cursor:pointer;font:inherit;color:inherit}
 /* celular: o menu tinha 4 linhas fixas e cobria o conteúdo; agora rola junto com a página */
 @media(max-width:900px){.rail{position:static!important}.rail .nav,.rail .rgroup{scrollbar-width:none}.page{padding-top:18px}.ra-l li{grid-template-columns:1fr auto}.ra-l .ra-g{grid-column:1/-1}.ra-l small{display:none}.ra-r{grid-template-columns:96px 1fr}}
 @media(max-width:800px){.acct .strip{grid-column:2}.acct .strip span{width:56px;height:70px}}
+.tlg{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}.tlg>.tier{flex:none;width:44px;height:44px;display:grid;place-items:center;font-weight:700}.tlgs{display:flex;flex-wrap:wrap;gap:10px;min-width:0}.tlgs .tlt{width:64px}.tti b{display:grid;place-items:center;height:100%;font-size:15px;color:var(--mut)}
+.tier.t3{background:#5d6b86;color:#fff;border-color:transparent}.tier.t4{background:#3d3d4a;color:#ddd;border-color:transparent}
+.tlgs .tti{width:56px;height:56px;border-radius:8px;overflow:hidden;position:relative;background:var(--card2);display:block}.tlgs .tti img{width:100%;height:100%;object-fit:cover}
