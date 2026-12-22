@@ -1469,3 +1469,8 @@ button.ft{border:0;padding:0;cursor:pointer;font:inherit;color:inherit}
 .aby-f{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card,#fff)}
 .aby-fh{display:flex;justify-content:space-between;margin-bottom:8px}.aby-fx p{margin:4px 0;font-size:13.5px;line-height:1.45}
 .aby-en{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+
+.aby-bf{margin:12px 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card,#fff)}.aby-bf p{margin:5px 0;font-size:13.5px}
+.aby-fl{margin-top:8px}
+.aby-e{display:flex;gap:10px;align-items:center;flex:none}.aby-e .ene-pic{flex:none;width:46px;height:46px}.aby-e small{display:block;color:var(--mut);font-size:12px}
+.aby-en{flex-direction:column}
