@@ -85,7 +85,36 @@ function checks(team){
   return out;
 }
 
+
+/* Melhor comp pro andar do Abismo: o jogador escolhe os 2 inimigos (lista com fotos) e o site monta os 2 times */
+let ENE=null,pick=-1;
+function ene(){if(!ENE){ENE={};fetch('/data/curated/sp-enemies.json'+(window.PGBUST||'')).then(r=>r.json()).then(j=>{ENE=j;rerender()}).catch(()=>{})}return ENE.list||[]}
+function bestComp(g,A,B){
+  const own=g.chars.filter(c=>P.owned(g,c.id));if(own.length<8)return null;
+  const pts=c=>{const t=P.ctier(g,c);return t?Math.max(0,11-P.TORD(t.tier)):2};
+  const strk=c=>/Striker/.test(c.s||'');
+  const v=(c,e)=>pts(c)-(strk(c)&&e&&e.res&&c.e===e.res?8:0)+(strk(c)&&e&&e.res&&c.e!==e.res?1:0);
+  const teams=e=>{const out=[],n=own.length;for(let a=0;a<n;a++)for(let b=a+1;b<n;b++)for(let c=b+1;c<n;c++)for(let d=c+1;d<n;d++){const t=[own[a],own[b],own[c],own[d]];const k=t.filter(strk).length;if(!k||k>2||k===4)continue;let sc=t.reduce((s,x)=>s+v(x,e),0);if(k===2)sc-=3;out.push([sc,t])}return out.sort((x,y)=>y[0]-x[0]).slice(0,2500)};
+  const ta=teams(A),tb=teams(B);let best=null;
+  for(const [sa,x] of ta)for(const [sb,y] of tb){if(x.some(c=>y.includes(c)))continue;if(!best||sa+sb>best[0])best=[sa+sb,x,y];break}
+  return best;
+}
+function bestView(g){
+  const sp=spS();const L=ene();const ab=sp.abyss||['',''];const E=ab.map(n=>L.find(e=>e.n===n));
+  const slot=i=>{const e=E[i];return `<button type="button" class="bc-s" data-bcpick="${i}">${e?`<span class="ene-pic"><img src="${esc(e.img||'')}" alt="" onerror="this.remove()"></span><b>${esc(e.n)}</b><small>${e.res?'Resiste '+esc(e.res):'Sem resistência'}</small>`:'<b>+ Escolher inimigo</b>'}</button>`};
+  let out='';
+  if(E[0]&&E[1]){const r=bestComp(g,E[0],E[1]);out=r?[1,2].map(k=>`<section class="rot-t"><h3>Time pro ${esc(E[k-1].n)}</h3><div class="bc-t">${r[k].map(c=>`<span class="bc-c"><img src="${P.CARDIMG(g,c)}" alt=""><b>${esc(c.n)}</b><small>${esc(c.e)}</small></span>`).join('')}</div></section>`).join('')+`<div class="bc-b"><button type="button" class="btn" data-bcuse>Usar como Time 1 e Time 2</button></div>`:'<p class="mut">Você precisa de pelo menos 8 personagens marcados como jogáveis.</p>'}
+  const picker=pick>=0?`<div class="bc-p"><div class="bc-ph"><b>Escolha o inimigo ${pick+1}</b><button type="button" data-bcpick="-1">Fechar</button></div><div class="bc-pg">${L.map(e=>`<button type="button" data-bcsel="${esc(e.n)}"><span class="ene-pic"><img src="${esc(e.img||'')}" alt="" loading="lazy" onerror="this.remove()"></span><b>${esc(e.n)}</b><small>${esc(e.cat)}${e.res?' · '+esc(e.res):''}</small></button>`).join('')}</div></div>`:'';
+  return `<section class="bcv"><h2 class="bk-h2">Melhor comp pro andar do Abismo</h2><p class="mut">Escolha os 2 inimigos do andar. O site monta os 2 times sem repetir personagem, evitando DPS do elemento que o inimigo resiste.</p><div class="bc-sl">${slot(0)}${slot(1)}</div>${picker}${out}</section>`;
+}
+document.addEventListener('click',e=>{
+  let b=e.target.closest('[data-bcpick]');if(b){pick=+b.dataset.bcpick;rerender();return}
+  b=e.target.closest('[data-bcsel]');if(b&&pick>=0){const sp=spS();sp.abyss=(sp.abyss||['','']).slice();sp.abyss[pick]=b.dataset.bcsel;pick=-1;P.save();rerender();return}
+  b=e.target.closest('[data-bcuse]');if(b){const sp=spS(),g=P.gameById('sp'),L=ene(),E=(sp.abyss||[]).map(n=>L.find(x=>x.n===n));const r=bestComp(g,E[0],E[1]);if(r){sp.team1=r[1].map(c=>c.n);sp.team2=r[2].map(c=>c.n);P.save();rerender()}}
+});
 window.spRotView=function(g){
+  return bestView(g)+spRotView0(g)};
+function spRotView0(g){
   ensure();const sp=spS();
   const roster=g.chars.filter(c=>P.owned(g,c.id));
   const teams=[sp.team1||[],sp.team2||[]];
@@ -98,7 +127,7 @@ window.spRotView=function(g){
     <ul class="tchk">${ck.map(([k,m])=>`<li class="${k}"><i>${ico[k]}</i>${esc(m)}</li>`).join('')}</ul>
     ${steps.length?`<ol class="rot-l">${steps.map(s=>`<li><img src="${P.CARDIMG(g,s.who)}" alt=""><div><b>${esc(s.who.n)}</b> <small class="mut">${esc(s.entry)}</small><p>${esc(s.txt)}</p></div></li>`).join('')}</ol>`:''}</section>`}).join('')}</div>
   <p class="note">Ordem gerada por regra; ajuste ao andar. Buffs de 50 s duram a rotação inteira, os de 20 s (catalisadores, Trauma) precisam cair logo antes do DPS. Repita a sequência quando os buffs de 50 s acabarem.</p>`;
-};
+}
 
 /* ---------- calculadora de dano ---------- */
 const DF={atk:1500,mult:100,cr:30,cd:100,dmg:0,amp:0,vuln:0,res:10,atkp:0};
