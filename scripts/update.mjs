@@ -233,6 +233,37 @@ function parseAbyss(id, text) {
   return out;
 }
 
+async function eneImgs() {
+  // imagens dos inimigos que faltam (abismo): pega /enemy/<id> do encore.moe, casa pelo título e salva em img/ene/<slug>.webp
+  const raw = JSON.parse(await fs.readFile(D('auto', 'abyss-raw.json'), 'utf8'));
+  const cur = JSON.parse(await fs.readFile('data/curated/sp-enemies.json', 'utf8'));
+  const falta = []; for (const e of cur.list) { try { await fs.access(e.img.slice(1)); } catch { falta.push(e); } }
+  const dbg = { falta: falta.map((e) => e.n), tent: [] };
+  if (falta.length) {
+    const ids = [...new Set(Object.values(raw.pages).flatMap((p) => p.enemies || []))];
+    const norm = (x) => x.toLowerCase().replace(/[^a-z0-9]/g, '');
+    for (const id of ids) {
+      try {
+        const r = await fetch(`https://sp.encore.moe/enemy/${id}?lang=en`, { headers: UA }); if (!r.ok) { dbg.tent.push([id, r.status]); continue; }
+        const h = await r.text();
+        const title = (/<title>([^<|]+)/.exec(h)?.[1] || '').trim();
+        const e = falta.find((x) => norm(title).startsWith(norm(x.n)) || norm(x.n) === norm(title));
+        const imgs = [...h.matchAll(/(?:src|content)="([^"]+\.(?:png|webp|jpg)[^"]*)"/g)].map((m) => m[1]);
+        dbg.tent.push([id, title, imgs.slice(0, 4)]);
+        if (!e) continue;
+        const u = imgs.find((x) => /enemy|monster|boss|icon|head/i.test(x)) || imgs[0]; if (!u) continue;
+        const url = u.startsWith('http') ? u : 'https://sp.encore.moe' + (u.startsWith('/') ? '' : '/') + u;
+        const buf = Buffer.from(await (await fetch(url, { headers: UA })).arrayBuffer());
+        await fs.mkdir('img/ene', { recursive: true });
+        await sharp(buf).resize({ width: 640, withoutEnlargement: true }).webp({ quality: 80 }).toFile(e.img.slice(1));
+        log('ene-img', e.n, 'ok');
+      } catch (err) { dbg.tent.push([id, String(err).slice(0, 80)]); }
+    }
+  }
+  await writeJSON(D('auto', 'ene-dbg.json'), dbg);
+  return { falta: falta.length };
+}
+
 async function abyssRaw() {
   const out = { updated: today, pages: {}, index: null };
   const txt = (h) => h.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, '\n').replace(/&amp;/g, '&').replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
@@ -481,6 +512,7 @@ const jobs = [
   ['prydwen-sp', () => tiers('sp', 'https://www.prydwen.gg/silver-palace/team-tier-list', 'https://www.prydwen.gg/silver-palace/tier-list', '.custom-tier-list-sp', 'Experimento Mental')],
   ['everness-sp', spEverness],
   ['everness-sp-build', spBuild],
+  ['encore-inimigos', async () => eneImgs()],
   ['encore-abismo', async () => { const o = await abyssRaw(); await writeJSON(D('auto', 'abyss-raw.json'), o); await writeJSON(D('auto', 'abyss.json'), { updated: today, list: Object.entries(o.pages).map(([id, p]) => parseAbyss(id, p.text)).filter((a) => a.floors.length) }); return { paginas: Object.keys(o.pages).length }; }],
   ['silverpalacebuild', spbBuilds],
   ['game-icons', gameIcons],
