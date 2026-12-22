@@ -523,6 +523,20 @@ document.addEventListener('click',e=>{
   const m=e.target.closest('[data-mpl]');if(m){const g=gameById('sp'),c=g.chars.find(x=>x.id===m.dataset.mpl),plan=planOf(g);if(plan[c.id]){delete plan[c.id];if(selPlan===c.id){selPlan=null;planOpen=false}}else addToPlan(g,c);save();render();return}
   if(e.target.closest('[data-pclear]')){const g=gameById(st.game);if(confirm('Tirar todos os personagens do planejador? Seus dados em Meus personagens ficam guardados.')){st.plan[g.id]={};selPlan=null;planOpen=false;save();render()}}
 });
+/* gastar de verdade: ao subir o nível atual (nível, skill, Motive) o site tira do inventário o custo do passo; ao descer, devolve */
+function toast(msg){let d=document.getElementById('pg-toast');if(!d){d=document.createElement('div');d.id='pg-toast';d.setAttribute('role','status');d.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:99;max-width:min(92vw,560px);background:#1b1713;color:#fff;border:1px solid #c9a24a;border-radius:10px;padding:10px 14px;font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.35)';document.body.appendChild(d)}d.textContent=msg;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(()=>d.style.display='none',5000)}
+function spendDelta(g,c,old,now,tgt){
+  if(!DB(g)||!c)return;
+  const T={lv:Math.max(tgt.lv,old.lv,now.lv),wp:Math.max(tgt.wp,old.wp,now.wp),core:tgt.core||0,s:{}};
+  for(const k in Object.assign({},tgt.s,old.s,now.s))T.s[k]=Math.max(tgt.s[k]||1,old.s[k]||1,now.s[k]||1);
+  const a=costFor(g,c,{c:old,t:T}),b=costFor(g,c,{c:now,t:T});if(!a||!b||a.miss||b.miss)return;
+  st.inv=st.inv||{};const inv=(st.inv[g.id]=st.inv[g.id]||{});const parts=[];
+  for(const id of new Set([...Object.keys(a.m),...Object.keys(b.m)])){const d=(a.m[id]||0)-(b.m[id]||0);if(!d)continue;
+    inv[id]=Math.max(0,(inv[id]||0)-d);
+    if(id==='1'&&g.id==='sp'&&window.spAcc)window.spAcc().oz=inv[id];
+    const nm=(DB(g).mat&&DB(g).mat[id]&&DB(g).mat[id][0])||('item '+id);parts.push(`${d>0?'−':'+'}${nf(Math.abs(d))} ${nm}`)}
+  if(parts.length)toast((parts[0][0]==='−'?'Descontado do inventário: ':'Devolvido ao inventário: ')+parts.slice(0,5).join(', ')+(parts.length>5?` e mais ${parts.length-5}`:''));
+}
 function viewPlano(g){
   const plan=planOf(g),ids=planIds(g,plan);
   if(g.id==='sp'&&window.spGetChar)for(const id of ids){const c=g.chars.find(x=>x.id===id),d=c&&window.spGetChar(c.n);if(!d)continue;const e=plan[id].c;if(d.lv)e.lv=d.lv;if(d.wp)e.wp=d.wp;for(const k in d.s||{})if(d.s[k])e.s[k]=d.s[k]}
@@ -564,10 +578,12 @@ function bindPlano(g){
   const setPlan=(id,val,focusSel)=>{
     const el=document.getElementById(id);const max=el&&+el.max||999;const v=Math.max(0,Math.min(max,val));
     const[,side,k,sk]=id.split('-');const o=side==='c'?e.c:e.t;
+    const _old=side==='c'?JSON.parse(JSON.stringify(e.c)):null;
     if(k==='s')o.s[sk]=Math.max(1,v);else if(k==='core')o.core=v;else o[k]=Math.max(1,v);
     if(k!=='core'){const gv=x=>k==='s'?(x.s[sk]||1):x[k],sv=(x,val)=>{if(k==='s')x.s[sk]=val;else x[k]=val};
       if(side==='c'&&gv(e.c)>gv(e.t))sv(e.t,gv(e.c));if(side==='t'&&gv(e.t)<gv(e.c)){sv(e.c,gv(e.t));if(g.id==='sp'&&window.spSetChar){const cc=g.chars.find(x=>x.id===selPlan);if(cc)window.spSetChar(cc.n,k==='s'?sk:k,gv(e.c))}}}
     if(side==='c'&&g.id==='sp'&&window.spSetChar){const c=g.chars.find(x=>x.id===selPlan);if(c&&(k==='lv'||k==='s'||k==='wp'))window.spSetChar(c.n,k==='s'?sk:k,k==='s'?o.s[sk]:o[k])}
+    if(_old){const _c=g.chars.find(x=>x.id===selPlan);spendDelta(g,_c,_old,e.c,e.t)}
     save();render();const n=focusSel?document.querySelector(focusSel):document.getElementById(id);if(n)n.focus({preventScroll:true});
   };
   document.querySelectorAll('.side input,.side select').forEach(inp=>inp.addEventListener('change',ev=>setPlan(ev.target.id,parseInt(ev.target.value,10)||0)));
@@ -576,9 +592,9 @@ function bindPlano(g){
 
   document.querySelectorAll('.side [data-pdone]').forEach(b=>b.addEventListener('click',()=>{const[kc,kt]=b.dataset.pdone.split('|');setPlan(kc,parseInt(document.getElementById(kt).value,10)||0)}));
   document.querySelectorAll('.side [data-pfin]').forEach(b=>b.addEventListener('click',()=>{
-    const c=g.chars.find(x=>x.id===b.dataset.pfin);e.c.lv=e.t.lv;e.c.wp=e.t.wp;e.c.core=e.t.core;g.bl.skills.forEach(([k])=>e.c.s[k]=e.t.s[k]||1);
+    const c=g.chars.find(x=>x.id===b.dataset.pfin);const _o=JSON.parse(JSON.stringify(e.c));e.c.lv=e.t.lv;e.c.wp=e.t.wp;e.c.core=e.t.core;g.bl.skills.forEach(([k])=>e.c.s[k]=e.t.s[k]||1);
     if(g.id==='sp'&&window.spSetChar&&c){window.spSetChar(c.n,'lv',e.c.lv);for(const k in e.c.s)window.spSetChar(c.n,k,e.c.s[k])}
-    save();render()}));
+    spendDelta(g,c,_o,e.c,e.t);save();render()}));
 }
 
 function render(){
@@ -625,7 +641,7 @@ document.addEventListener('click',e=>{
 window.pgFresh=function(path,val){const s=(st.scanSeen=st.scanSeen||{});const k=path.join('|');const nv=JSON.stringify(val);const ch=s[k]!==nv;s[k]=nv;return ch};
 function importScan(txt){let j;try{j=JSON.parse(txt)}catch(e){return false}if(!j||j.app!=='sp-scanner')return false;if(window.spApplyScan)window.spApplyScan(j);
   const g=GDATA.games.find(x=>x.id==='sp');st.inv=st.inv||{};st.inv.sp=st.inv.sp||{};const plan=planOf(g);let ni=0,nc=0;
-  if(j.inv){for(const k in j.inv){if(!pgFresh(['inv',k],j.inv[k]))continue;st.inv.sp[k]=j.inv[k];ni++}if(j.inv['1']!=null&&window.spAcc&&pgFresh(['acc','oz'],j.inv['1']))window.spAcc().oz=j.inv['1']}
+  if(j.inv){for(const k in j.inv){st.inv.sp[k]=j.inv[k];ni++}if(j.inv['1']!=null&&window.spAcc)window.spAcc().oz=j.inv['1']}
   if(j.chars){for(const n in j.chars){const c=byName(g,n);if(!c)continue;const v=j.chars[n];if(!owned(g,c.id))st.own.sp.push(c.id);
     const pe=plan[c.id];if(pe){const d=window.spGetChar&&spGetChar(n);if(d){if(d.lv)pe.c.lv=d.lv;if(d.wp)pe.c.wp=d.wp;for(const k in d.s||{})if(d.s[k])pe.c.s[k]=d.s[k]}}nc++}}   /* os dados ficam em Meus personagens; só quem já está no planejador é atualizado */
   save();st.game='sp';if(!['inv','meu','plano','conta'].includes(st.tab))st.tab='conta';SCAN.msg=`Scanner importado: ${ni} materiais${nc?` e ${nc} personagens`:''}.`;render();return true}
