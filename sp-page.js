@@ -3,7 +3,7 @@
 const {esc,elCol,elIco,ICON,TORD,ctier,teamPool,teamRow,resolve,owned,save,render,gameById,skName}=window.PG;
 const SB={data:null,p:null};
 const IMG=k=>k?`/img/spb/${k}.webp`:'';
-async function loadSB(){if(SB.data)return SB.data;if(!SB.p)SB.p=fetch('/data/auto/sp-build.json'+(window.PGBUST||'')).then(r=>r.ok?r.json():null).catch(()=>null);SB.data=await SB.p;try{const P=SB.data&&SB.data.pt;if(P&&P.loc){const N=window.PTN=window.PTN||{};N.ep={};N.epd={};N.set={};N.setd={};for(const k in P.eps){N.ep[k]=P.eps[k].n;N.epd[k]=P.eps[k].d}for(const k in P.suits){N.set[k]=P.suits[k].n;N.setd[k]=P.suits[k].d}N.mot=Object.assign({},P.mots,N.mot||{})}}catch(e){}return SB.data}
+async function loadSB(){if(SB.data)return SB.data;if(!SB.p)SB.p=fetch('/data/auto/sp-build.json'+(window.PGBUST||'')).then(r=>r.ok?r.json():null).catch(()=>null);SB.data=await SB.p;try{const P=SB.data&&SB.data.pt;if(P&&P.loc&&window.LANG!=='en'){const N=window.PTN=window.PTN||{};N.ep={};N.epd={};N.set={};N.setd={};for(const k in P.eps){N.ep[k]=P.eps[k].n;N.epd[k]=P.eps[k].d}for(const k in P.suits){N.set[k]=P.suits[k].n;N.setd[k]=P.suits[k].d}N.mot=Object.assign({},P.mots,N.mot||{})}}catch(e){}return SB.data}
 window.loadSB=loadSB;
 
 const clean=s=>String(s||'').replace(/<[^>]+>/g,'').replace(/\{\d+\}\|plural\(one=([^,]*),other=([^)]*)\)/g,'$2').replace(/(\d+(?:\.\d+)?)\s*\|plural\(one=([^,]*),other=([^)]*)\)/g,(m,n,a,b)=>n+' '+(+n===1?a:b));

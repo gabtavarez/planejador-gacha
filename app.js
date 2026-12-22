@@ -33,7 +33,7 @@ function rail(g){
   <nav class="rgroup" aria-label="Jogo"><button class="gbtn back" data-g="all" type="button" title="Voltar à tela inicial"><i class="gi">${SVG('<path d="m15 6-6 6 6 6"/>')}</i><span class="rl">Todos os jogos</span><em></em></button>
   ${g?`<div class="gcur" style="--c:${accOf(g)}"><i class="gi gt gimg"><img src="/img/game/${g.id}.webp?v=1" alt="" onerror="this.parentNode.classList.remove('gimg');this.replaceWith(document.createTextNode('${GINI[g.id]||''}'))"></i><span class="rl">${esc(g.name)}</span></div>`:''}</nav>
   ${g?NAVG.map(([gn,ks])=>{const L=ks.filter(has);return L.length?`<nav class="nav rgroup" role="tablist" aria-label="${gn}"><span>${gn}</span>${L.map(k=>`<button role="tab" data-t="${k}" aria-selected="${st.tab===k}" title="${esc(lab(k))}">${SVG(NICO[k]||NICO.itens)}<span class="rl">${esc(lab(k))}</span></button>`).join('')}</nav>`:''}).join(''):''}
-  <div class="rfoot"><p>Dados de ${fmtDate(G.meta.updated)}. Atualizam sozinhos todo dia.</p><p>Fontes: Prydwen, SilverPalaceBuild, nanoka.cc, SP Everness.</p><p><button class="lnk" data-export>Exportar</button> · <button class="lnk" data-import>Importar</button></p></div></aside>`;
+  <div class="rfoot"><p>Dados de ${fmtDate(G.meta.updated)}. Atualizam sozinhos todo dia.</p><p>Fontes: Prydwen, SilverPalaceBuild, nanoka.cc, SP Everness.</p><p><button class="lnk" data-export>Exportar</button> · <button class="lnk" data-import>Importar</button> · <button class="lnk" data-lang title="PT / EN">${window.LANG==='en'?'PT':'EN'}</button></p></div></aside>`;
 }
 function pageHead(g){
   const t=g.teams.find(t=>t.now)||g.teams[0],miss=teamStatus(g,t),np=nextPull(g);
@@ -59,7 +59,7 @@ function nextPull(g){return g.pulls.find(p=>p.dec!=='Pular'&&!(byName(g,p.c)&&ow
 
 function viewAll(){
   return `<div class="app home"><main class="page">
-  <header class="ph hometop" style="grid-template-columns:1fr auto"><div><h1>Planejador gacha</h1><p class="facts"><span>Escolha um jogo pra marcar o elenco, planejar upgrades e decidir os próximos pulls.</span></p></div><button class="srch-btn" data-search type="button" aria-label="Buscar (Ctrl+K)">${SVG(NICO.search)}<span class="rl">Buscar</span><kbd>Ctrl K</kbd></button></header>
+  <header class="ph hometop" style="grid-template-columns:1fr auto"><div><h1>Planejador gacha</h1><p class="facts"><span>Escolha um jogo pra marcar o elenco, planejar upgrades e decidir os próximos pulls.</span></p></div><button class="srch-btn" data-search type="button" aria-label="Buscar (Ctrl+K)">${SVG(NICO.search)}<span class="rl">Buscar</span><kbd>Ctrl K</kbd></button><button class="lnk" data-lang title="PT / EN" style="margin-left:10px">${window.LANG==='en'?'PT':'EN'}</button></header>
   <div class="accts">${G.games.map(g=>{const np=nextPull(g);const t=g.teams.find(t=>t.now)||g.teams[0];const miss=teamStatus(g,t);
   return `<button class="acct" data-g="${g.id}" style="--c:${accOf(g)}">
   <div><h2>${esc(g.name)}</h2><div class="sub">${st.own[g.id].length} de ${g.chars.length} personagens na conta</div></div>
