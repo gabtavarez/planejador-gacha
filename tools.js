@@ -96,14 +96,16 @@ function buffInfo(txt){
   return {cut,up};
 }
 function bestComp(g,A,B,fa,fb){
-  const own=g.chars.filter(c=>P.owned(g,c.id));if(own.length<8)return null;
+  const own0=g.chars.filter(c=>P.owned(g,c.id));if(own0.length<8)return null;
+  const rdy0=c=>{const d=(window.spGetChar&&spGetChar(c.n))||{};if(!d.lv)return .7;return .6*Math.min(1,d.lv/60)+.4*Math.min(1,(d.wp||1)/60)};
+  const ok=own0.filter(c=>rdy0(c)>=.45);const own=ok.length>=8?ok:own0;
   const pts=c=>{const t=P.ctier(g,c);return t?Math.max(0,11-P.TORD(t.tier)):2};
   const strk=c=>/Striker/.test(c.s||''),supp=c=>/Support|Healer/.test(c.s||'');
   const pair=new Set();for(const t of (g.teams||[]))for(const x of t.m)for(const y of t.m)if(x!==y)pair.add(x+'|'+y);
   const bi=[buffInfo(fa||''),buffInfo(fb||'')];
-  const rdy=c=>{const d=(window.spGetChar&&spGetChar(c.n))||{};if(!d.lv)return .7;return .7*Math.min(1,d.lv/60)+.3*Math.min(1,(d.wp||1)/60)};
+  const rdy=c=>{const d=(window.spGetChar&&spGetChar(c.n))||{};if(!d.lv)return .7;return .6*Math.min(1,d.lv/60)+.4*Math.min(1,(d.wp||1)/60)};
   const v=(c,e,bf)=>{const rd=rdy(c);let r=pts(c)*(.25+.75*rd);if(strk(c)){if(e&&e.res&&c.e===e.res&&!bf.cut.includes(c.e))r-=8;else if(e&&e.res&&c.e!==e.res)r+=1;if(bf.cut.includes(c.e))r+=3*rd}if(bf.up.includes(c.e))r+=3*rd;return r};
-  const teams=(e,bf)=>{const out=[],n=own.length;for(let a=0;a<n;a++)for(let b=a+1;b<n;b++)for(let c=b+1;c<n;c++)for(let d=c+1;d<n;d++){const t=[own[a],own[b],own[c],own[d]];const k=t.filter(strk).length;if(!k||k>2)continue;let sc=t.reduce((s,x)=>s+v(x,e,bf),0);if(k===2)sc-=3;if(!t.some(supp))sc-=4;let pr=0;for(let i=0;i<4;i++)for(let j=i+1;j<4;j++)if(pair.has(t[i].n+'|'+t[j].n))pr++;sc+=Math.min(pr,4)*1.5;out.push([sc,t])}return out.sort((x,y)=>y[0]-x[0]).slice(0,2500)};
+  const teams=(e,bf)=>{const out=[],n=own.length;for(let a=0;a<n;a++)for(let b=a+1;b<n;b++)for(let c=b+1;c<n;c++)for(let d=c+1;d<n;d++){const t=[own[a],own[b],own[c],own[d]];const k=t.filter(strk).length;if(!k||k>2)continue;let sc=t.reduce((s,x)=>s+v(x,e,bf),0);if(k===2)sc-=3;if(!t.some(supp))sc-=4;let pr=0;for(let i=0;i<4;i++)for(let j=i+1;j<4;j++)if(pair.has(t[i].n+'|'+t[j].n))pr+=Math.min(rdy(t[i]),rdy(t[j]));sc+=Math.min(pr,4)*1.5;out.push([sc,t])}return out.sort((x,y)=>y[0]-x[0]).slice(0,2500)};
   const ta=teams(A,bi[0]),tb=teams(B,bi[1]);let best=null;
   for(const [sa,x] of ta)for(const [sb,y] of tb){if(x.some(c=>y.includes(c)))continue;if(!best||sa+sb>best[0])best=[sa+sb,x,y];break}
   return best;
