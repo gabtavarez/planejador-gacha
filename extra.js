@@ -14,6 +14,42 @@ window.spLoadCat=loadCAT;
 const loadIMP=()=>IMPD?Promise.resolve(IMPD):fetch('/data/curated/sp-implements.json'+(window.PGBUST||'')).then(r=>r.json()).then(j=>IMPD=j).catch(()=>({domains:[]}));
 const loadBN=()=>BN?Promise.resolve(BN):fetch('/data/curated/sp-banners.json'+(window.PGBUST||'')).then(r=>r.json()).then(j=>BN=j).catch(()=>null);
 const rerender=()=>P.render();
+const IMPCAT=[['all','Todos'],['dps','DPS'],['break','Breakers'],['sup','Supports'],['heal','Healers'],['res','Resonance'],['team','Equipe']];
+const IMPMAP={"Queen's Divine Right":['dps'],"Embers and Flame":['dps'],"The Hunter and the Hunted":['dps'],"Illusion of Life":['dps','res'],"To Serve and Protect":['dps','res'],"Séance Whispers":['sup','res','team'],
+"Cogs of the City":['break'],"Elitism":['break'],"Centuries of Wisdom":['break'],"Hey, Jack":['break'],
+"Retainer's Code":['sup','heal','team'],"The Pre-Argent Light":['sup','team'],"Born With a Silver Spoon":['sup','team'],"Flora and Fate":['sup','team'],"Hippocratic Oath":['heal','team'],"City Grime Alliance":['heal','team']};
+const SLOTS=[['Head','Cabeça'],['Neck','Pescoço'],['Secondary Weapon','Arma secundária'],['Accessory','Acessório']];
+const LVI={'20':0,'40':1,'60':2,'70':3};
+const fmtv=(v,pct)=>{const x=Math.floor(v+1e-6);return pct?(Math.round(v*10)/10)+'%':String(x)};
+function impSetView(n,s,eq){
+  const E=(eq&&eq[n])||{items:{}};
+  const li=LVI[impLv];
+  const cards=SLOTS.map(([sl,lab])=>{
+    const it=(E.items[sl]||[]).find(x=>String(x.r)===impRar);if(!it)return '';
+    const m=(it.m||[])[0],sb=(it.s||[])[0];
+    const mv=m&&m.values?(m.values[li]??m.values[m.values.length-1]):null;
+    const sv=sb&&sb.values?sb.values[0]:null;
+    const up=sv==null?'':[0,1,2,3,4,5].map(k=>`<span><i>+${k}</i><b>${fmtv(sv*(1+.2*k),sb.bShowPercent)}</b></span>`).join('');
+    return `<article class="ip-c"><div class="ip-h"><img src="/img/spb/${esc((s.i||{})[sl]||'')}.webp" alt="" loading="lazy"><div><span class="mut small">${lab}</span><h3>${esc(it.n)}</h3></div></div>
+    ${m?`<div class="ip-main"><span>${esc(m.name)}</span><b>${mv==null?'–':fmtv(mv,m.bShowPercent)}</b></div>`:''}
+    ${sb?`<div class="ip-up"><div class="ip-uh">Upgrade · ${esc(sb.name)}</div><div class="ip-ur">${up}</div></div>`:''}</article>`}).join('');
+  const bon=((E.bonuses||[]).find(b=>b.pieceCount===4)||{}).attributes||[];
+  return `<p><button class="lnk" data-impback type="button">← Todos os sets</button></p>
+  <h2 class="bk-h2">${esc(ptn('set',n))}</h2><p class="ip-eff"><span class="lab">Efeito de 4 peças</span> ${esc(clean((PTN.setd&&PTN.setd[n])||s.d))}</p>
+  ${bon.length?`<div class="bk-tags">${bon.map(a=>`<span class="tg">${esc(a.name)} +${a.value}${a.bShowPercent?'%':''}</span>`).join('')}</div>`:''}
+  <div class="bk-f"><div class="seg">${['5','4','3','2','1'].map(r=>`<button data-imprar="${r}" aria-pressed="${impRar===r}">${r}★</button>`).join('')}</div>
+  <div class="seg">${['70','60','40','20'].map(l=>`<button data-implv="${l}" aria-pressed="${impLv===l}">Nv ${l}</button>`).join('')}</div></div>
+  <div class="ip-grid">${cards||'<p class="mut">Sem dados dessa peça ainda.</p>'}</div>
+  <p class="note">Stat principal por nível da peça. O upgrade soma +20% do valor base a cada +1, até +5. Esses +20% por passo são uma regra que bate com os valores do 5★ (162 vira 324), mas conferi só nele.</p>`;
+}
+function impSetsList(s0,where,q){
+  const L=Object.entries(s0.suits||{}).filter(([n,s])=>(impCat==='all'||(IMPMAP[n]||[]).includes(impCat))&&(!q||norm(n+' '+ptn('set',n)+' '+s.d+' '+((where[n]||{}).pt||'')).includes(q)));
+  return `<div class="bk-f"><div class="seg">${IMPCAT.map(([k,v])=>`<button data-impcat="${k}" aria-pressed="${impCat===k}">${v}</button>`).join('')}</div></div>
+  <div class="ip-sets">${L.map(([n,s])=>`<article class="ip-s clk" data-impset="${esc(n)}" role="button" tabindex="0"><div class="ip-ic">${SLOTS.map(([sl])=>s.i&&s.i[sl]?`<img src="/img/spb/${esc(s.i[sl])}.webp" alt="" loading="lazy">`:'').join('')}</div>
+  <h3>${esc(ptn('set',n))} <span class="arr">→</span></h3><div class="bk-tags">${(IMPMAP[n]||[]).map(c=>`<span class="tg">${(IMPCAT.find(x=>x[0]===c)||[])[1]}</span>`).join('')}${where[n]?`<span class="tg src">${esc(where[n].pt)}</span>`:''}</div>
+  <p><span class="lab">Efeito de 4 peças</span> ${esc(clean((PTN.setd&&PTN.setd[n])||s.d))}</p></article>`).join('')||'<p class="mut">Nenhum set nessa categoria.</p>'}</div>`;
+}
+
 function ensure(){let need=false;if(!BN){need=true;loadBN().then(rerender)}if(!SBD&&window.loadSB){need=true;loadSB().then(d=>{SBD=d||{};rerender()})}return !need}
 const S=()=>{const st=P.st();st.sp=st.sp||{};st.sp.pc=st.sp.pc||{js:0,ds:0,pity:0,dpity:0,daily:0,weekly:0,tgt:''};st.sp.acc=st.sp.acc||{};const pc=st.sp.pc;Object.defineProperty(pc,'cry',{get:()=>+st.sp.acc.crystal||0,set:v=>{st.sp.acc.crystal=v},enumerable:false,configurable:true});return pc};
 const dt=s=>new Date(s+'T04:00:00+08:00');   // reset diário do servidor (UTC+8)
@@ -71,7 +107,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pcw]');if(
 document.addEventListener('change',e=>{const i=e.target.closest('[data-pc]');if(!i)return;const pc=S();pc[i.dataset.pc]=i.tagName==='SELECT'?i.value:Math.max(0,+i.value||0);P.save();const y=scrollY,k=i.dataset.pc;rerender();scrollTo(0,y);document.querySelector(`[data-pc="${k}"]`)?.focus({preventScroll:true})});
 
 /* ---------------- 2) Banco ---------------- */
-let bk='cat',bq='',brar='all';
+let bk='cat',bq='',brar='all',impCat='all',impSet=null,impRar='5',impLv='70';
 const clean=s=>String(s||'').replace(/\{\d+\}\|plural\([^)]*\)/g,'').replace(/\{\d+\}/g,'X').replace(/\s+\n/g,'\n').trim();
 function catalysts(){
   const d=DB();if(!d)return [];if(!CATD)loadCAT().then(rerender);
@@ -203,7 +239,7 @@ function bancoView(g){
   }else if(bk==='imp'){
     const where={};for(const dm of ((IMPD&&IMPD.domains)||[]))for(const x of dm.sets)where[x]=dm;
     const L=Object.entries(SBD.suits||{}).filter(([n,s])=>!q||norm(n+' '+s.d+' '+((where[n]||{}).pt||'')).includes(q));
-    body=`${q?'':window.spImpFarmView(g)}<h2 class="bk-h2">Todos os sets</h2><div class="bk-list">${L.map(([n,s])=>`<article class="bk-c"><div class="bk-imp">${Object.values(s.i||{}).slice(0,4).map(i=>`<img src="/img/spb/${esc(i)}.webp" alt="" loading="lazy">`).join('')}</div><div><h3>${esc(ptn('set',n))}</h3><p>${esc(clean((PTN.setd&&PTN.setd[n])||s.d))}</p>${where[n]?`<div class="bk-tags"><span class="tg src">${esc(where[n].pt)} (${esc(where[n].n)})</span></div>`:''}</div></article>`).join('')}</div>`;
+    body=impSet&&SBD.suits&&SBD.suits[impSet]?impSetView(impSet,SBD.suits[impSet],SBD.eq):`${q||impCat!=='all'?'':window.spImpFarmView(g)}<h2 class="bk-h2">Todos os sets</h2>${impSetsList(SBD,where,q)}`;
   }else{
     const L=Object.entries(SBD.eps||{}).filter(([n,s])=>!q||norm(n+' '+s.d).includes(q)).sort((a,b)=>b[1].r-a[1].r);
     body=`<div class="bk-list">${L.map(([n,s])=>`<article class="bk-c r${s.r}"><img src="/img/spb/${esc(s.i)}.webp" alt="" loading="lazy"><div><h3>${esc(ptn('ep',n))} <small>1★–5★</small></h3><p>${esc(clean((PTN.epd&&PTN.epd[n])||s.d))}</p></div></article>`).join('')}</div>`;
@@ -214,6 +250,13 @@ function bancoView(g){
 }
 window.spBancoView=bancoView;window.spBancoTab=k=>{bk=k};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(b){bk=b.dataset.bk;bq='';rerender();return}const r=e.target.closest('[data-brar]');if(r){brar=r.dataset.brar;rerender()}});
+document.addEventListener('click',e=>{const t=e.target;let x;
+  if(x=t.closest('[data-impset]')){impSet=x.dataset.impset;rerender();window.scrollTo(0,0);return}
+  if(t.closest('[data-impback]')){impSet=null;rerender();return}
+  if(x=t.closest('[data-impcat]')){impCat=x.dataset.impcat;rerender();return}
+  if(x=t.closest('[data-imprar]')){impRar=x.dataset.imprar;rerender();return}
+  if(x=t.closest('[data-implv]')){impLv=x.dataset.implv;rerender();return}
+});
 document.addEventListener('input',e=>{if(e.target.matches('[data-bq]')){bq=e.target.value;const pos=e.target.selectionStart;rerender();const i=document.querySelector('[data-bq]');if(i){i.focus();i.setSelectionRange(pos,pos)}}});
 
 /* ---------------- 3b) Onde farmar Implements ---------------- */

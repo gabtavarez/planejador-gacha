@@ -1447,3 +1447,19 @@ button.ft{border:0;padding:0;cursor:pointer;font:inherit;color:inherit}
 @media(hover:none){.mp-more{display:none}}
 @media(max-width:560px){.mp-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}}
 .mp.na .mp-art img{filter:grayscale(.85) brightness(.55)}.mp.na .mp-lv{opacity:.7}
+
+/* Implementos: sets e peças */
+.ip-sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.ip-s{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card,#fff);cursor:pointer;display:flex;flex-direction:column;gap:10px}
+.ip-s:hover,.ip-s:focus-visible{border-color:var(--acc);outline:0}
+.ip-s h3{margin:0;font-size:18px}.ip-s h3 .arr{opacity:.5}
+.ip-s p{margin:0;font-size:13.5px;line-height:1.45;color:var(--mut)}.ip-s p .lab,.ip-eff .lab{display:block;font-weight:600;color:var(--acc);font-size:12.5px;margin-bottom:2px}
+.ip-ic{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:rgba(0,0,0,.05);border-radius:10px;padding:8px}
+.ip-ic img{width:100%;aspect-ratio:1;object-fit:contain}
+.ip-eff{max-width:760px;line-height:1.5}
+.ip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;margin-top:14px}
+.ip-c{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card,#fff)}
+.ip-h{display:flex;gap:14px;align-items:center}.ip-h img{width:76px;height:76px;object-fit:contain}.ip-h h3{margin:2px 0 0;font-size:17px}
+.ip-main{display:flex;justify-content:space-between;margin:14px 0 10px;padding:9px 12px;border-radius:8px;background:rgba(0,0,0,.05)}
+.ip-uh{font-size:12.5px;font-weight:600;color:var(--acc);margin-bottom:6px}
+.ip-ur{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center;font-size:13px}.ip-ur span{display:flex;flex-direction:column;gap:2px;padding:6px 0;border-radius:8px;background:rgba(0,0,0,.04)}.ip-ur i{font-style:normal;opacity:.6;font-size:11.5px}
