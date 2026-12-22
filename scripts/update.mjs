@@ -240,9 +240,17 @@ async function spBuild() {
   for (const e of (await q('{equipments(locale:"en",limit:1000){id name rarity slotName iconUrl desc suit{name desc}}}')).equipments) {
     const id = e.id.split('_')[0];
     if (e.suit && e.rarity === 5) { out.suits[e.suit.name] ||= { d: e.suit.desc, i: {} }; out.suits[e.suit.name].i[e.slotName] = want('eq/' + id, e.iconUrl, 128); }
-    if (e.slotName === 'Epiphanies') { const cur = out.eps[e.name]; if (!cur || e.rarity > cur.r) out.eps[e.name] = { r: e.rarity, d: e.desc, i: want('ep/' + id, e.iconUrl, 128) }; if (/^725/.test(e.id)) epFull[e.name] = e.desc; }
+    if (e.slotName === 'Epiphanies') {
+      const cur = out.eps[e.name], canon = /^725/.test(e.id);
+      // raridade real: a da entrada canônica (id 725…); sem ela, a da primeira entrada. Guarda todas as vistas em rs.
+      if (!cur) out.eps[e.name] = { r: e.rarity, d: e.desc, i: want('ep/' + id, e.iconUrl, 128), rs: [e.rarity], _c: canon };
+      else { if (!cur.rs.includes(e.rarity)) cur.rs.push(e.rarity); if (canon && !cur._c) { cur.r = e.rarity; cur._c = true; cur.i = want('ep/' + id, e.iconUrl, 128); } }
+      if (canon) epFull[e.name] = e.desc;
+      console.log('EP', e.id, e.name, 'r' + e.rarity);
+    }
   }
   for (const [n, d] of Object.entries(epFull)) if (out.eps[n]) out.eps[n].d = d;
+  for (const v of Object.values(out.eps)) { v.rs.sort((a, b) => a - b); delete v._c; }
   for (const x of (await q('{items(locale:"en",limit:5000){id name iconUrl desc}}')).items.filter((x) => /^215/.test(x.id)))
     (out.cats[x.name] ||= []).push({ d: x.desc, i: want('cat/' + x.iconUrl.split('/').pop().replace('.webp', ''), x.iconUrl, 96) });
   let got = 0;
