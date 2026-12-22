@@ -664,9 +664,21 @@ def find_tab_buttons(chars, name, adv):
                 print(f'  (abas: {btn}/{other})'); return chars, (btn, other)
     return chars, None
 
+def hdr_raw():
+    a, _m = grab()
+    return norm_t(ocr_text(crop(a, .02, 0, .30, .10), 2))
+
+def pad_until(btn, cond, tries=3):
+    """Aperta o botão e confere (pelo cabeçalho) se a tela mudou como esperado; repete se o jogo ignorou o toque."""
+    for k in range(tries):
+        pad_step(btn); settle(2.0)
+        if cond(): return True
+    return False
+
 def full_pass(chars):
     """Roteiro por personagem (começa na aba Identidade do 1º):
-    lê Identidade > LS abre 'Ver Métodos' (lê) > B volta > DOWN vai pro Motive (lê) > RB próximo personagem > UP volta pra Identidade."""
+    lê Identidade > LS abre 'Ver Métodos' (lê) > B volta > DOWN vai pro Motive (lê) > RB próximo personagem > UP volta pra Identidade.
+    Cada passo confere o cabeçalho da tela e repete o botão se o jogo ignorou."""
     pad = sp_pad.get_pad()
     if not pad: return None
     settle(3.0)
@@ -675,23 +687,26 @@ def full_pass(chars):
     seen = []; bad = 0
     for _ in range(60):
         if stop_requested(): print('Cancelado.'); return chars
+        if 'identidade' not in hdr_raw() and not pad_until('UP', lambda: 'identidade' in hdr_raw()):
+            print('  Não consegui voltar pra aba Identidade; parando.'); break
         chars, name = read_current_char(chars)                    # Identidade: nível
         if not name:
             bad += 1
             if bad >= 3: print('  Perdi o personagem na tela; parando.'); break
-            pad_step('UP'); continue
+            continue
         bad = 0
         if name in seen: print('  Voltou a um personagem já lido: fim da lista.'); break
         seen.append(name)
-        pad_step('LS'); settle(2.5)                               # Ver Métodos
-        chars, n2 = read_current_char(chars, None, None, name)
-        if not n2: print(f'  {name}: a tela de Métodos não abriu com o LS.')
-        pad_step('B'); settle(2.0)                                # volta pra Identidade
-        pad_step('DOWN'); settle(2.0)                             # Motive
-        chars, _n = read_current_char(chars, None, None, name)
-        pad_step('RB'); n3 = header_name()                        # próximo personagem (continua na aba Motive)
-        if n3 == name: print('  Último personagem lido: fim da lista.'); break
-        pad_step('UP'); settle(2.0)                               # Identidade do próximo
+        if pad_until('LS', lambda: 'todo' in hdr_raw()):          # Ver Métodos
+            chars, n2 = read_current_char(chars, None, None, name)
+            if not pad_until('B', lambda: 'todo' not in hdr_raw()): print(f'  {name}: não consegui sair da tela de Métodos; parando.'); break
+        else: print(f'  {name}: a tela de Métodos não abriu com o LS (pulei os Métodos).')
+        if pad_until('DOWN', lambda: 'motivo' in hdr_raw()):      # Motive
+            chars, _n = read_current_char(chars, None, None, name)
+        else: print(f'  {name}: não cheguei na aba Motive com o botão pra baixo.')
+        before = hdr_raw()
+        if not pad_until('RB', lambda: hdr_raw() != before):      # próximo personagem (continua na aba Motive)
+            print('  Último personagem lido: fim da lista.'); break
     return chars
 
 # ---------------- Lista de Personagens: nível de todos numa captura ----------------
