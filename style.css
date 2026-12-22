@@ -1400,3 +1400,4 @@ button.ft{border:0;padding:0;cursor:pointer;font:inherit;color:inherit}
 @media(max-width:640px){.ra-l li{grid-template-columns:1fr auto}.ra-l .ra-g{grid-column:1/-1}.ra-l small{display:none}}
 /* celular: o menu tinha 4 linhas fixas e cobria o conteúdo; agora rola junto com a página */
 @media(max-width:900px){.rail{position:static!important}.rail .nav,.rail .rgroup{scrollbar-width:none}.page{padding-top:18px}.ra-l li{grid-template-columns:1fr auto}.ra-l .ra-g{grid-column:1/-1}.ra-l small{display:none}.ra-r{grid-template-columns:96px 1fr}}
+@media(max-width:800px){.acct .strip{grid-column:2}.acct .strip span{width:56px;height:70px}}
