@@ -214,6 +214,25 @@ async function spEverness() {
 
 
 // ---------- Abismo / Experimento Mental (sp.encore.moe): guarda o texto cru das páginas pra eu montar o parser depois ----------
+function parseAbyss(id, text) {
+  const dec = (x) => x.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+  const L = text.split('\n').map((l) => dec(l.trim())).filter(Boolean);
+  const out = { id, name: L[0].split(' | ')[0], floors: [] };
+  let f = null;
+  for (let i = 0; i < L.length; i++) {
+    const l = L[i], m = /^Floor (\d+)$/.exec(l);
+    if (m) { f = { n: +m[1], dur: null, fx: [], en: [] }; out.floors.push(f); continue; }
+    if (!f) continue;
+    if (l === 'Duration') { f.dur = parseInt(L[i + 1]) || null; i++; continue; }
+    const lv = /^Level (\d+)$/.exec(l);
+    if (lv) { const sc = /HP ×([\d.]+) · ATK ×([\d.]+)/.exec(L[i + 3] || ''); f.en.push({ lv: +lv[1], n: L[i + 1], hp: sc ? +sc[1] : null, atk: sc ? +sc[2] : null }); i += 3; continue; }
+    if (/^Complete the challenge|^Enemy scale|^Floor|^Level|^HP ×/.test(l)) continue;
+    const t = /^Team (\d+) gains the following effects: (.+)$/.exec(l);
+    if (t) f.fx.push({ team: +t[1], t: t[2] }); else if (f.en.length === 0 && f.dur && l.length > 25) f.fx.push({ team: 0, t: l });
+  }
+  return out;
+}
+
 async function abyssRaw() {
   const out = { updated: today, pages: {}, index: null };
   const txt = (h) => h.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, '\n').replace(/&amp;/g, '&').replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
@@ -462,7 +481,7 @@ const jobs = [
   ['prydwen-sp', () => tiers('sp', 'https://www.prydwen.gg/silver-palace/team-tier-list', 'https://www.prydwen.gg/silver-palace/tier-list', '.custom-tier-list-sp', 'Experimento Mental')],
   ['everness-sp', spEverness],
   ['everness-sp-build', spBuild],
-  ['encore-abismo', async () => { const o = await abyssRaw(); await writeJSON(D('auto', 'abyss-raw.json'), o); return { paginas: Object.keys(o.pages).length }; }],
+  ['encore-abismo', async () => { const o = await abyssRaw(); await writeJSON(D('auto', 'abyss-raw.json'), o); await writeJSON(D('auto', 'abyss.json'), { updated: today, list: Object.entries(o.pages).map(([id, p]) => parseAbyss(id, p.text)).filter((a) => a.floors.length) }); return { paginas: Object.keys(o.pages).length }; }],
   ['silverpalacebuild', spbBuilds],
   ['game-icons', gameIcons],
   ['event-imgs', eventImgs],

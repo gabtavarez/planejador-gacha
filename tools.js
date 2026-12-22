@@ -112,8 +112,28 @@ document.addEventListener('click',e=>{
   b=e.target.closest('[data-bcsel]');if(b&&pick>=0){const sp=spS();sp.abyss=(sp.abyss||['','']).slice();sp.abyss[pick]=b.dataset.bcsel;pick=-1;P.save();rerender();return}
   b=e.target.closest('[data-bcuse]');if(b){const sp=spS(),g=P.gameById('sp'),L=ene(),E=(sp.abyss||[]).map(n=>L.find(x=>x.n===n));const r=bestComp(g,E[0],E[1]);if(r){sp.team1=r[1].map(c=>c.n);sp.team2=r[2].map(c=>c.n);P.save();rerender()}}
 });
+
+/* Andares do Abismo e do Brainstorm (dados do sp.encore.moe): buffs por andar, inimigos e quem da sua conta aproveita */
+let ABY=null,abyId=null;
+const ELS=['Ignis','Glacies','Fulmen','Gravitas','Alba','Ferrugo','Radiatio'];
+function abyView(g){
+  if(!ABY){ABY={};fetch('/data/auto/abyss.json'+(window.PGBUST||'')).then(r=>r.json()).then(j=>{ABY=j;rerender()}).catch(()=>{ABY={list:[]}});return ''}
+  const L=(ABY.list||[]);if(!L.length)return '';
+  const A=L.find(a=>a.id===abyId)||L[0];
+  const lab=a=>a.name==='Brainstorm'?'Brainstorm '+a.id:'Abismo normal';
+  const own=n=>g.chars.filter(c=>P.owned(g,c.id)&&c.e===n).map(c=>c.n);
+  const fxAll=A.floors.flatMap(f=>f.fx);
+  const els=[...new Set(fxAll.flatMap(x=>ELS.filter(e=>x.t.includes(e)).map(e=>[x.team,e].join(':'))))];
+  const hint=els.length?`<ul class="aby-h">${els.map(k=>{const [t,e]=k.split(':');const w=own(e);return `<li>${+t?`Time ${t}`:'Os dois times'}: o buff do andar gira em torno de <b>${e}</b>. ${w.length?`Na sua conta: ${w.map(esc).join(', ')}.`:'Você não tem ninguém desse elemento.'}</li>`}).join('')}</ul>`:'';
+  const rows=A.floors.map(f=>`<article class="aby-f"><div class="aby-fh"><b>Andar ${f.n}</b><span class="mut">${f.dur?f.dur+'s':''}</span></div>
+    <div class="aby-fx">${f.fx.map(x=>`<p><span class="tg">${x.team?'Time '+x.team:'Todos'}</span> ${esc(x.t)}</p>`).join('')}</div>
+    <div class="aby-en">${f.en.map(e=>`<span class="tg" title="Multiplicador sobre o inimigo normal">Nv ${e.lv} ${esc(e.n)} · HP ×${e.hp} · ATK ×${e.atk}</span>`).join('')}</div></article>`).join('');
+  return `<h2 class="bk-h2">Andares e buffs</h2><p class="mut">Os buffs mudam por temporada. Use pra decidir quem vai em qual time.</p>
+  <div class="seg">${L.map(a=>`<button data-abyid="${a.id}" aria-pressed="${a.id===A.id}">${lab(a)}</button>`).join('')}</div>${hint}<div class="aby-list">${rows}</div>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-abyid]');if(b){abyId=b.dataset.abyid;rerender()}});
 window.spRotView=function(g){
-  return bestView(g)+spRotView0(g)};
+  return bestView(g)+abyView(g)+spRotView0(g)};
 function spRotView0(g){
   ensure();const sp=spS();
   const roster=g.chars.filter(c=>P.owned(g,c.id));
