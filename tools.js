@@ -361,3 +361,5 @@ document.addEventListener('click',e=>{const m=e.target.closest('[data-tlmine]');
   new MutationObserver(sched).observe(document.body,{childList:true,subtree:true});
   window.addEventListener('resize',sched);sched();
 })();
+
+;(function(){const s=document.createElement('script');s.src='/gear.js'+(window.PGBUST||'');document.body.appendChild(s)})();

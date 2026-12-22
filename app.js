@@ -513,7 +513,8 @@ function viewMeus(g){
       <span class="mp-el">${elIco(g,c.e)}</span>
       <div class="mp-b"><b class="mp-nm">${esc(c.n)}</b><span class="mp-lv">${has?`Nv ${d.lv||1}<i>/${cap}</i>${done?' ✓':''}`:'sem dados'}</span></div>
       ${has?`<div class="mp-more"><span>Motive<b>${d.wp??1}</b></span>${sk}</div>`:''}</div>
-    <button type="button" class="mp-tg" data-mpl="${c.id}" aria-pressed="${on}" aria-label="${on?'Tirar '+esc(c.n)+' do planejador':'Colocar '+esc(c.n)+' no planejador'}" title="${on?'No planejador (clique pra tirar)':'Colocar no planejador'}">${on?'✓':'+'}</button></div>`};
+    <button type="button" class="mp-tg" data-mpl="${c.id}" aria-pressed="${on}" aria-label="${on?'Tirar '+esc(c.n)+' do planejador':'Colocar '+esc(c.n)+' no planejador'}" title="${on?'No planejador (clique pra tirar)':'Colocar no planejador'}">${on?'✓':'+'}</button>
+    <button type="button" class="mp-ps ${d.psy?'on':''}" data-mpps="${esc(c.n)}" title="Psyche: clique pra subir, Shift+clique pra descer" aria-label="Psyche de ${esc(c.n)}: P${d.psy|0}">P${d.psy|0}</button></div>`};
   const miss=g.chars.filter(c=>!owned(g,c.id));
   const cardNo=c=>`<div class="mp nd na"><div class="mp-art" data-info="${c.id}" role="button" tabindex="0" aria-label="Abrir ficha de ${esc(c.n)}">${CARDIMG(g,c)?`<img src="${CARDIMG(g,c)}" alt="" loading="lazy" decoding="async">`:''}<span class="mp-el">${elIco(g,c.e)}</span><div class="mp-b"><b class="mp-nm">${esc(c.n)}</b><span class="mp-lv">não obtido</span></div></div></div>`;
   const a=own.filter(c=>plan[c.id]),b=own.filter(c=>!plan[c.id]);

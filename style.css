@@ -1476,3 +1476,26 @@ button.ft{border:0;padding:0;cursor:pointer;font:inherit;color:inherit}
 .aby-en{flex-direction:column}
 
 .bc-w{color:#d9534f;font-weight:600}
+
+/* Psyche e Equipamento (SP) */
+.mp-ps{position:absolute;right:8px;bottom:8px;z-index:4;min-width:34px;height:24px;padding:0 8px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(10,8,14,.7);color:#fff;font:700 12px var(--ui);cursor:pointer}
+.mp-ps.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc,#1a1408)}
+.mp-ps:hover{filter:brightness(1.15)}
+.mp-b{padding-right:54px}
+.psy-pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 14px}
+.psy-pick button,.gr-r button{min-width:38px;height:32px;border-radius:8px;border:1px solid var(--line2);background:var(--card);font-weight:600;font-size:13px}
+.psy-pick button.on,.gr-r button.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc,#1a1408)}
+.sppsy li.got summary b{color:var(--acc-ink,var(--acc))}
+.tag.got{background:color-mix(in oklab,var(--good) 22%,transparent);color:var(--good)}
+.gr-rec{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.gr-fill{height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--line2);background:var(--card2);font-weight:600}
+.gr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.gr-s,.gr-ep{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);display:flex;flex-direction:column;gap:8px}
+.gr-s.on{border-color:var(--acc)}
+.gr-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gr-h img{width:46px;height:46px;object-fit:contain}.gr-h img.dim{opacity:.35;filter:grayscale(1)}
+.gr-s select,.gr-ep select{width:100%;min-height:36px;border-radius:8px;border:1px solid var(--line2);background:var(--card2);padding:0 8px}
+.gr-r{display:flex;flex-wrap:wrap;gap:4px}
+.gr-st{margin:10px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gr-ep{margin-top:12px;max-width:520px}
+.spm-tag.t-Equipamento{background:color-mix(in oklab,#5aa9e6 25%,transparent);color:#5aa9e6}

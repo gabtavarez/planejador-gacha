@@ -156,6 +156,7 @@ function plan(g){
   }
   if(late.length)push(41,'Passiva',`Depois, libere as passivas de ${late.join(', ')}`,'Todas baratas e com buff fixo. Se alguma já está liberada no jogo, marque na lista de personagens e ela sai daqui.','pas-late',{t:'paslate',names:pas.slice(4).map(x=>x[0])});
 
+  if(window.spGearSteps)try{window.spGearSteps(g,sp,team,push,ROLE)}catch(e){}
   // 4) níveis e quebras de potencial
   const cands=team.map(n=>({n,c:chOf(sp,n),w:(ROLE[n]||{w:1}).w}));
   for(const {n,c,w} of cands){
@@ -457,6 +458,7 @@ window.spApplyScan=function(j){
   save();
 };
 window.spAcc=()=>S().acc;
+window.spChar=n=>chOf(S(),n);
 window.spGetChar=n=>{const d=S().ch[n];return d||null};
 window.spSetChar=(n,field,val)=>{const d=chOf(S(),n);if(field==='wp'){d.wp=val}else if(field==='lv'){d.lv=val;if(val>d.cap)d.cap=Math.min(80,Math.ceil(val/10)*10)}else{d.s=d.s||{};d.s[field]=val}save()};
 window.spPlanCalc={plan,repLeft,repCost,REP_CAP,PARTNER_CAP};
