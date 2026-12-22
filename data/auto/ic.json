@@ -1,107 +1,17 @@
 {
  "game": "ic",
- "updated": "2026-12-22T06:35:18.763144Z",
+ "updated": "2026-12-22T06:41:38.873077+00:00",
  "version": "1.0",
  "latest": "1.0",
  "chars": [
-  {
-   "id": "miyuki",
-   "n": "Miyuki",
-   "r": "SSR",
-   "e": "DPS",
-   "s": "DPS em área e debuff",
-   "o": 100,
-   "img": false
-  },
-  {
-   "id": "phoebe",
-   "n": "Phoebe",
-   "r": "SSR",
-   "e": "Suporte",
-   "s": "Suporte PvP/PvE",
-   "o": 99,
-   "img": false
-  },
   {
    "id": "anna",
    "n": "Anna",
    "r": "SSR",
    "e": "Suporte",
    "s": "Suporte e cura",
-   "o": 98,
-   "img": false
-  },
-  {
-   "id": "fenebeth",
-   "n": "Fenebeth",
-   "r": "SSR",
-   "e": "Debuff",
-   "s": "Anti-cura, PvP",
-   "o": 97,
-   "img": false
-  },
-  {
-   "id": "yume",
-   "n": "Yume",
-   "r": "SSR",
-   "e": "DPS",
-   "s": "Burst DPS e tanque",
-   "o": 96,
-   "img": false
-  },
-  {
-   "id": "nicola",
-   "n": "Nicola",
-   "r": "SSR",
-   "e": "Debuff",
-   "s": "Debuff e burst",
-   "o": 95,
-   "img": false
-  },
-  {
-   "id": "chaturaji",
-   "n": "Chaturaji",
-   "r": "SSR",
-   "e": "DPS",
-   "s": "Burst e suporte",
-   "o": 94,
-   "img": false
-  },
-  {
-   "id": "kiraya",
-   "n": "Kiraya",
-   "r": "SSR",
-   "e": "Tanque",
-   "s": "Suporte e linha de frente",
-   "o": 93,
-   "img": false
-  },
-  {
-   "id": "angela",
-   "n": "Angela",
-   "r": "SSR",
-   "e": "Suporte",
-   "s": "Late game",
-   "o": 92,
-   "img": false
-  },
-  {
-   "id": "selena",
-   "n": "Selena",
-   "r": "SSR",
-   "e": "Tanque",
-   "s": "Tanque e DPS secundário",
-   "o": 91,
-   "img": false
-  },
-  {
-   "id": "rotania",
-   "n": "Rotania",
-   "r": "SSR",
-   "e": "DPS",
-   "s": "DPS em área (PvE)",
-   "o": 90,
-   "img": false
+   "o": 999,
+   "img": true
   },
   {
    "id": "kasumi",
@@ -109,53 +19,35 @@
    "r": "SSR",
    "e": "Debuff",
    "s": "Debuff e DPS secundário",
-   "o": 89,
-   "img": false
+   "o": 998,
+   "img": true
   },
   {
-   "id": "charlotte",
-   "n": "Charlotte",
+   "id": "miyuki",
+   "n": "Miyuki",
    "r": "SSR",
    "e": "DPS",
-   "s": "Times de invocação",
-   "o": 88,
-   "img": false
+   "s": "DPS em área e debuff",
+   "o": 997,
+   "img": true
   },
   {
-   "id": "gagaku",
-   "n": "Gagaku",
+   "id": "phoebe",
+   "n": "Phoebe",
    "r": "SSR",
-   "e": "DPS",
-   "s": "DPS principal, PvP",
-   "o": 87,
-   "img": false
+   "e": "Suporte",
+   "s": "Suporte PvP/PvE",
+   "o": 996,
+   "img": true
   },
   {
-   "id": "hotaru",
-   "n": "Hotaru",
-   "r": "SSR",
-   "e": "Debuff",
-   "s": "Controle e DPS secundário",
-   "o": 86,
-   "img": false
-  },
-  {
-   "id": "lunar",
-   "n": "Lunar",
-   "r": "SSR",
-   "e": "DPS",
-   "s": "Burst em área",
-   "o": 85,
-   "img": false
-  },
-  {
-   "id": "frantiva",
-   "n": "Frantiva",
-   "r": "SSR",
-   "e": "DPS",
-   "s": "Burst single-target",
-   "o": 84,
-   "img": false
+   "id": "elena",
+   "n": "Elena",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 995,
+   "img": true
   },
   {
    "id": "gemmy",
@@ -163,80 +55,8 @@
    "r": "SSR",
    "e": "Tanque",
    "s": "Tanque e DPS secundário",
-   "o": 83,
-   "img": false
-  },
-  {
-   "id": "diana",
-   "n": "Diana",
-   "r": "SSR",
-   "e": "Suporte",
-   "s": "Cura",
-   "o": 82,
-   "img": false
-  },
-  {
-   "id": "barinas",
-   "n": "Barinas",
-   "r": "SSR",
-   "e": "DPS",
-   "s": "Late game e burst",
-   "o": 81,
-   "img": false
-  },
-  {
-   "id": "yuffie",
-   "n": "Yuffie",
-   "r": "SSR",
-   "e": "DPS",
-   "s": "DPS em área (Sorcerers)",
-   "o": 80,
-   "img": false
-  },
-  {
-   "id": "eileen",
-   "n": "Eileen",
-   "r": "SSR",
-   "e": "Tanque",
-   "s": "Tanque e controle",
-   "o": 79,
-   "img": false
-  },
-  {
-   "id": "astaroth",
-   "n": "Astaroth",
-   "r": "SSR",
-   "e": "Suporte",
-   "s": "Suporte",
-   "o": 78,
-   "img": false
-  },
-  {
-   "id": "maki",
-   "n": "Maki",
-   "r": "SSR",
-   "e": "DPS",
-   "s": "Burst single-target",
-   "o": 77,
-   "img": false
-  },
-  {
-   "id": "vivian",
-   "n": "Vivian",
-   "r": "SSR",
-   "e": "Suporte",
-   "s": "Suporte de timing",
-   "o": 76,
-   "img": false
-  },
-  {
-   "id": "ashwaya",
-   "n": "Ashwaya",
-   "r": "SSR",
-   "e": "DPS",
-   "s": "Times de invocação",
-   "o": 75,
-   "img": false
+   "o": 994,
+   "img": true
   },
   {
    "id": "hachi-shiki",
@@ -244,17 +64,233 @@
    "r": "SSR",
    "e": "Debuff",
    "s": "Debuff",
-   "o": 74,
-   "img": false
+   "o": 993,
+   "img": true
   },
   {
-   "id": "camille",
-   "n": "Camille",
+   "id": "jason",
+   "n": "Jason",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 992,
+   "img": true
+  },
+  {
+   "id": "kichou",
+   "n": "Kichou",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 991,
+   "img": true
+  },
+  {
+   "id": "silver-dragon-rie",
+   "n": "Silver Dragon Rie",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 990,
+   "img": true
+  },
+  {
+   "id": "twin-flora",
+   "n": "Twin Flora",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 989,
+   "img": true
+  },
+  {
+   "id": "yuffie",
+   "n": "Yuffie",
+   "r": "SSR",
+   "e": "DPS",
+   "s": "DPS em área (Sorcerers)",
+   "o": 988,
+   "img": true
+  },
+  {
+   "id": "maki",
+   "n": "Maki",
+   "r": "SSR",
+   "e": "DPS",
+   "s": "Burst single-target",
+   "o": 987,
+   "img": true
+  },
+  {
+   "id": "gagaku",
+   "n": "Gagaku",
+   "r": "SSR",
+   "e": "DPS",
+   "s": "DPS principal, PvP",
+   "o": 986,
+   "img": true
+  },
+  {
+   "id": "rikia",
+   "n": "Rikia",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 985,
+   "img": true
+  },
+  {
+   "id": "annis-dora",
+   "n": "Annis Dora",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 984,
+   "img": true
+  },
+  {
+   "id": "seeger",
+   "n": "Seeger",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 983,
+   "img": true
+  },
+  {
+   "id": "silhouette-hersey",
+   "n": "Silhouette Hersey",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 982,
+   "img": true
+  },
+  {
+   "id": "nicola",
+   "n": "Nicola",
+   "r": "SSR",
+   "e": "Debuff",
+   "s": "Debuff e burst",
+   "o": 981,
+   "img": true
+  },
+  {
+   "id": "selena",
+   "n": "Selena",
    "r": "SSR",
    "e": "Tanque",
-   "s": "Tanque em lutas longas",
-   "o": 73,
-   "img": false
+   "s": "Tanque e DPS secundário",
+   "o": 980,
+   "img": true
+  },
+  {
+   "id": "kiraya",
+   "n": "Kiraya",
+   "r": "SSR",
+   "e": "Tanque",
+   "s": "Suporte e linha de frente",
+   "o": 979,
+   "img": true
+  },
+  {
+   "id": "ming",
+   "n": "Ming",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 978,
+   "img": true
+  },
+  {
+   "id": "vivian",
+   "n": "Vivian",
+   "r": "SSR",
+   "e": "Suporte",
+   "s": "Suporte de timing",
+   "o": 977,
+   "img": true
+  },
+  {
+   "id": "diana",
+   "n": "Diana",
+   "r": "SSR",
+   "e": "Suporte",
+   "s": "Cura",
+   "o": 976,
+   "img": true
+  },
+  {
+   "id": "fenebeth",
+   "n": "Fenebeth",
+   "r": "SSR",
+   "e": "Debuff",
+   "s": "Anti-cura, PvP",
+   "o": 975,
+   "img": true
+  },
+  {
+   "id": "hersey",
+   "n": "Hersey",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 974,
+   "img": true
+  },
+  {
+   "id": "natata",
+   "n": "Natata",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 973,
+   "img": true
+  },
+  {
+   "id": "kanata",
+   "n": "Kanata",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 972,
+   "img": true
+  },
+  {
+   "id": "angela",
+   "n": "Angela",
+   "r": "SSR",
+   "e": "Suporte",
+   "s": "Late game",
+   "o": 971,
+   "img": true
+  },
+  {
+   "id": "astaroth",
+   "n": "Astaroth",
+   "r": "SSR",
+   "e": "Suporte",
+   "s": "Suporte",
+   "o": 970,
+   "img": true
+  },
+  {
+   "id": "pan",
+   "n": "Pan",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 969,
+   "img": true
+  },
+  {
+   "id": "rotania",
+   "n": "Rotania",
+   "r": "SSR",
+   "e": "DPS",
+   "s": "DPS em área (PvE)",
+   "o": 968,
+   "img": true
   },
   {
    "id": "the-enforcers",
@@ -262,8 +298,494 @@
    "r": "SSR",
    "e": "Suporte",
    "s": "Times de invocação",
-   "o": 72,
-   "img": false
+   "o": 967,
+   "img": true
+  },
+  {
+   "id": "saya",
+   "n": "Saya",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 966,
+   "img": true
+  },
+  {
+   "id": "hotaru",
+   "n": "Hotaru",
+   "r": "SSR",
+   "e": "Debuff",
+   "s": "Controle e DPS secundário",
+   "o": 965,
+   "img": true
+  },
+  {
+   "id": "chaturaji",
+   "n": "Chaturaji",
+   "r": "SSR",
+   "e": "DPS",
+   "s": "Burst e suporte",
+   "o": 964,
+   "img": true
+  },
+  {
+   "id": "sakai",
+   "n": "Sakai",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 963,
+   "img": true
+  },
+  {
+   "id": "rie",
+   "n": "Rie",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 962,
+   "img": true
+  },
+  {
+   "id": "yume",
+   "n": "Yume",
+   "r": "SSR",
+   "e": "DPS",
+   "s": "Burst DPS e tanque",
+   "o": 961,
+   "img": true
+  },
+  {
+   "id": "haruka",
+   "n": "Haruka",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 960,
+   "img": true
+  },
+  {
+   "id": "brooke",
+   "n": "Brooke",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 959,
+   "img": true
+  },
+  {
+   "id": "camille",
+   "n": "Camille",
+   "r": "SSR",
+   "e": "Tanque",
+   "s": "Tanque em lutas longas",
+   "o": 958,
+   "img": true
+  },
+  {
+   "id": "nina",
+   "n": "Nina",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 957,
+   "img": true
+  },
+  {
+   "id": "victoria",
+   "n": "Victoria",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 956,
+   "img": true
+  },
+  {
+   "id": "gigi",
+   "n": "Gigi",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 955,
+   "img": true
+  },
+  {
+   "id": "annie",
+   "n": "Annie",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 954,
+   "img": true
+  },
+  {
+   "id": "frantiva",
+   "n": "Frantiva",
+   "r": "SSR",
+   "e": "DPS",
+   "s": "Burst single-target",
+   "o": 953,
+   "img": true
+  },
+  {
+   "id": "grant",
+   "n": "Grant",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 952,
+   "img": true
+  },
+  {
+   "id": "muneharu",
+   "n": "Muneharu",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 951,
+   "img": true
+  },
+  {
+   "id": "nefir",
+   "n": "Nefir",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 950,
+   "img": true
+  },
+  {
+   "id": "domessa",
+   "n": "Domessa",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 949,
+   "img": true
+  },
+  {
+   "id": "barinas",
+   "n": "Barinas",
+   "r": "SSR",
+   "e": "DPS",
+   "s": "Late game e burst",
+   "o": 948,
+   "img": true
+  },
+  {
+   "id": "diamond",
+   "n": "Diamond",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 947,
+   "img": true
+  },
+  {
+   "id": "amon",
+   "n": "Amon",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 946,
+   "img": true
+  },
+  {
+   "id": "alice",
+   "n": "Alice",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 945,
+   "img": true
+  },
+  {
+   "id": "ann",
+   "n": "Ann",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 944,
+   "img": true
+  },
+  {
+   "id": "mad-hatter",
+   "n": "Mad Hatter",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 943,
+   "img": true
+  },
+  {
+   "id": "charlotte",
+   "n": "Charlotte",
+   "r": "SSR",
+   "e": "DPS",
+   "s": "Times de invocação",
+   "o": 942,
+   "img": true
+  },
+  {
+   "id": "berial",
+   "n": "Berial",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 941,
+   "img": true
+  },
+  {
+   "id": "eileen",
+   "n": "Eileen",
+   "r": "SSR",
+   "e": "Tanque",
+   "s": "Tanque e controle",
+   "o": 940,
+   "img": true
+  },
+  {
+   "id": "lunar",
+   "n": "Lunar",
+   "r": "SSR",
+   "e": "DPS",
+   "s": "Burst em área",
+   "o": 939,
+   "img": true
+  },
+  {
+   "id": "chiyo",
+   "n": "Chiyo",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 938,
+   "img": true
+  },
+  {
+   "id": "shanti",
+   "n": "Shanti",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 937,
+   "img": true
+  },
+  {
+   "id": "cubie",
+   "n": "Cubie",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 936,
+   "img": true
+  },
+  {
+   "id": "kristine",
+   "n": "Kristine",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 935,
+   "img": true
+  },
+  {
+   "id": "jasmine",
+   "n": "Jasmine",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 934,
+   "img": true
+  },
+  {
+   "id": "mei",
+   "n": "Mei",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 933,
+   "img": true
+  },
+  {
+   "id": "sachiko",
+   "n": "Sachiko",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 932,
+   "img": true
+  },
+  {
+   "id": "okuni",
+   "n": "Okuni",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 931,
+   "img": true
+  },
+  {
+   "id": "rynda",
+   "n": "Rynda",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 930,
+   "img": true
+  },
+  {
+   "id": "harto",
+   "n": "Harto",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 929,
+   "img": true
+  },
+  {
+   "id": "beatrice",
+   "n": "Beatrice",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 928,
+   "img": true
+  },
+  {
+   "id": "ashwaya",
+   "n": "Ashwaya",
+   "r": "SSR",
+   "e": "DPS",
+   "s": "Times de invocação",
+   "o": 927,
+   "img": true
+  },
+  {
+   "id": "emma",
+   "n": "Emma",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 926,
+   "img": true
+  },
+  {
+   "id": "mary",
+   "n": "Mary",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 925,
+   "img": true
+  },
+  {
+   "id": "carol",
+   "n": "Carol",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 924,
+   "img": true
+  },
+  {
+   "id": "abby",
+   "n": "Abby",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 923,
+   "img": true
+  },
+  {
+   "id": "ludwig",
+   "n": "Ludwig",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 922,
+   "img": true
+  },
+  {
+   "id": "mia",
+   "n": "Mia",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 921,
+   "img": true
+  },
+  {
+   "id": "nanalie",
+   "n": "Nanalie",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 920,
+   "img": true
+  },
+  {
+   "id": "flora",
+   "n": "Flora",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 919,
+   "img": true
+  },
+  {
+   "id": "polly",
+   "n": "Polly",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 918,
+   "img": true
+  },
+  {
+   "id": "tiffany",
+   "n": "Tiffany",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 917,
+   "img": true
+  },
+  {
+   "id": "loro",
+   "n": "Loro",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 916,
+   "img": true
+  },
+  {
+   "id": "yasmine",
+   "n": "Yasmine",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 915,
+   "img": true
+  },
+  {
+   "id": "bontenmaru",
+   "n": "Bontenmaru",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 914,
+   "img": true
+  },
+  {
+   "id": "penny",
+   "n": "Penny",
+   "r": "Outros",
+   "e": "Outros",
+   "s": "",
+   "o": 913,
+   "img": true
   }
  ]
 }

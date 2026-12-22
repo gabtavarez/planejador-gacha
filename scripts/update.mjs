@@ -288,6 +288,23 @@ async function matIcons() {
     } catch (e) { log('mat-icon', id, e.message); }
   }
 }
+async function icImgs() {
+  // fotos dos parceiros do Illusion Connect: Re (gacha.gg) -> img/ic/<id>.webp
+  const d = await readJSON(D('auto', 'ic.json'), { chars: [] });
+  await fs.mkdir('img/ic', { recursive: true });
+  let ok = 0;
+  for (const c of d.chars) {
+    const out = `img/ic/${c.id}.webp`;
+    try { await fs.access(out); continue; } catch {}
+    try {
+      const r = await fetch(`https://www.gacha.gg/img/illusion-connect-re/dm/chars/${c.id}-face.webp`, { headers: UA });
+      if (!r.ok) throw new Error(String(r.status));
+      await sharp(Buffer.from(await r.arrayBuffer())).resize({ width: 160, withoutEnlargement: true }).webp({ quality: 85 }).toFile(out);
+      ok++;
+    } catch (e) { log('ic-img', c.id, e.message); }
+  }
+  return { novas: ok };
+}
 async function gameIcons() {
   const W = { zzz: 'Zenless Zone Zero', wuwa: 'Wuthering Waves', sp: 'Silver Palace' };
   const out = {};
@@ -375,6 +392,7 @@ const jobs = [
   ['game-icons', gameIcons],
   ['event-imgs', eventImgs],
   ['mat-icons', matIcons],
+  ['ic-imgs', icImgs],
 ];
 let anyOk = false;
 for (const [k, fn] of jobs) {

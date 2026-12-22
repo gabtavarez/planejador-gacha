@@ -1,4 +1,16 @@
 {
+ "anna": {
+  "tags": [
+   "Suporte e cura"
+  ],
+  "bio": "Buffs de dano e resistência para todos os aliados em campo e cura do time."
+ },
+ "kasumi": {
+  "tags": [
+   "Debuff e DPS secundário"
+  ],
+  "bio": "Rouba escudos e invencibilidade ao entrar, mas gasta o próprio HP e é frágil."
+ },
  "miyuki": {
   "tags": [
    "DPS em área e debuff"
@@ -11,149 +23,11 @@
   ],
   "bio": "Revive sozinha; a redução de DEF em todos os inimigos aumenta o dano do time."
  },
- "anna": {
-  "tags": [
-   "Suporte e cura"
-  ],
-  "bio": "Buffs de dano e resistência para todos os aliados em campo e cura do time."
- },
- "fenebeth": {
-  "tags": [
-   "Anti-cura, PvP"
-  ],
-  "bio": "Maldição que converte a cura inimiga em dano e reduz o ATK; reaplica mesmo depois de morrer."
- },
- "yume": {
-  "tags": [
-   "Burst DPS e tanque"
-  ],
-  "bio": "Reduz a regeneração de Rage inimiga, dá penetração de DEF e atordoa a Rage zerada."
- },
- "nicola": {
-  "tags": [
-   "Debuff e burst"
-  ],
-  "bio": "Reduz a resistência a dano dos inimigos para amplificar o time; sem defesa própria."
- },
- "chaturaji": {
-  "tags": [
-   "Burst e suporte"
-  ],
-  "bio": "Invoca peças de xadrez que aumentam o dano em área sofrido pelos inimigos; kit estreito."
- },
- "kiraya": {
-  "tags": [
-   "Suporte e linha de frente"
-  ],
-  "bio": "Abre com escudo grande e reduz a recuperação de Rage inimiga; pouco dano."
- },
- "angela": {
-  "tags": [
-   "Late game"
-  ],
-  "bio": "Revive um aliado, se protege com escudo e provoca; alta resistência e dano baixo."
- },
- "selena": {
-  "tags": [
-   "Tanque e DPS secundário"
-  ],
-  "bio": "Muita sobrevivência com proteção contra dano fatal; pouco controle e buff."
- },
- "rotania": {
-  "tags": [
-   "DPS em área (PvE)"
-  ],
-  "bio": "O dano cresce com a quantidade de inimigos em campo e cai quando eles acabam."
- },
- "kasumi": {
-  "tags": [
-   "Debuff e DPS secundário"
-  ],
-  "bio": "Rouba escudos e invencibilidade ao entrar, mas gasta o próprio HP e é frágil."
- },
- "charlotte": {
-  "tags": [
-   "Times de invocação"
-  ],
-  "bio": "Ganha Rage quando Espíritos aliados morrem e causa dano em área; cai fora de invocação."
- },
- "gagaku": {
-  "tags": [
-   "DPS principal, PvP"
-  ],
-  "bio": "Invoca Raposas Espirituais cuja morte dá ATK contra alvos com pouco HP; morrem fácil em área."
- },
- "hotaru": {
-  "tags": [
-   "Controle e DPS secundário"
-  ],
-  "bio": "Stun e combos situacionais quando os inimigos se alinham; depende de RNG e posição."
- },
- "lunar": {
-  "tags": [
-   "Burst em área"
-  ],
-  "bio": "Burst forte na coluna do meio quando as condições batem; uso estreito."
- },
- "frantiva": {
-  "tags": [
-   "Burst single-target"
-  ],
-  "bio": "Invoca Sombras ao morrer e causa muito dano em alvo único; precisa morrer primeiro."
- },
  "gemmy": {
   "tags": [
    "Tanque e DPS secundário"
   ],
   "bio": "Revive duas vezes e escala dano com HP; mais fraca depois da segunda."
- },
- "diana": {
-  "tags": [
-   "Cura"
-  ],
-  "bio": "Recupera o HP do líder e cura aliados; anti-cura a anula e o dano é baixo."
- },
- "barinas": {
-  "tags": [
-   "Late game e burst"
-  ],
-  "bio": "Revive uma vez e ganha ATK e DEF dos inimigos atingidos pela ultimate; demora a escalar."
- },
- "yuffie": {
-  "tags": [
-   "DPS em área (Sorcerers)"
-  ],
-  "bio": "Aumenta o dano em área dos aliados, mas perde valor fora de times de Sorcerer."
- },
- "eileen": {
-  "tags": [
-   "Tanque e controle"
-  ],
-  "bio": "Dá resistência a dano aos aliados e prepara stun em área, que dispara só 20% das vezes."
- },
- "astaroth": {
-  "tags": [
-   "Suporte"
-  ],
-  "bio": "Restaura Rage e cura o líder ao morrer; o impacto vem depois de cair e pede o Barinas."
- },
- "maki": {
-  "tags": [
-   "Burst single-target"
-  ],
-  "bio": "Muito dano em alvo único, quase sem controle ou suporte, e sofre contra grupos."
- },
- "vivian": {
-  "tags": [
-   "Suporte de timing"
-  ],
-  "bio": "Reduz o custo do próximo parceiro; dano baixo e valor some rápido."
- },
- "ashwaya": {
-  "tags": [
-   "Times de invocação"
-  ],
-  "bio": "Ganha ATK por invocação ativa; precisa delas vivas e sofre contra área."
  },
  "hachi-shiki": {
   "tags": [
@@ -161,16 +35,142 @@
   ],
   "bio": "Reduz a resistência a dano dos inimigos para sempre, mas pode se atordoar e depende de RNG."
  },
- "camille": {
+ "yuffie": {
   "tags": [
-   "Tanque em lutas longas"
+   "DPS em área (Sorcerers)"
   ],
-  "bio": "Sobrevive com escudos, provocação e autocura; dano abaixo da média."
+  "bio": "Aumenta o dano em área dos aliados, mas perde valor fora de times de Sorcerer."
+ },
+ "maki": {
+  "tags": [
+   "Burst single-target"
+  ],
+  "bio": "Muito dano em alvo único, quase sem controle ou suporte, e sofre contra grupos."
+ },
+ "gagaku": {
+  "tags": [
+   "DPS principal, PvP"
+  ],
+  "bio": "Invoca Raposas Espirituais cuja morte dá ATK contra alvos com pouco HP; morrem fácil em área."
+ },
+ "nicola": {
+  "tags": [
+   "Debuff e burst"
+  ],
+  "bio": "Reduz a resistência a dano dos inimigos para amplificar o time; sem defesa própria."
+ },
+ "selena": {
+  "tags": [
+   "Tanque e DPS secundário"
+  ],
+  "bio": "Muita sobrevivência com proteção contra dano fatal; pouco controle e buff."
+ },
+ "kiraya": {
+  "tags": [
+   "Suporte e linha de frente"
+  ],
+  "bio": "Abre com escudo grande e reduz a recuperação de Rage inimiga; pouco dano."
+ },
+ "vivian": {
+  "tags": [
+   "Suporte de timing"
+  ],
+  "bio": "Reduz o custo do próximo parceiro; dano baixo e valor some rápido."
+ },
+ "diana": {
+  "tags": [
+   "Cura"
+  ],
+  "bio": "Recupera o HP do líder e cura aliados; anti-cura a anula e o dano é baixo."
+ },
+ "fenebeth": {
+  "tags": [
+   "Anti-cura, PvP"
+  ],
+  "bio": "Maldição que converte a cura inimiga em dano e reduz o ATK; reaplica mesmo depois de morrer."
+ },
+ "angela": {
+  "tags": [
+   "Late game"
+  ],
+  "bio": "Revive um aliado, se protege com escudo e provoca; alta resistência e dano baixo."
+ },
+ "astaroth": {
+  "tags": [
+   "Suporte"
+  ],
+  "bio": "Restaura Rage e cura o líder ao morrer; o impacto vem depois de cair e pede o Barinas."
+ },
+ "rotania": {
+  "tags": [
+   "DPS em área (PvE)"
+  ],
+  "bio": "O dano cresce com a quantidade de inimigos em campo e cai quando eles acabam."
  },
  "the-enforcers": {
   "tags": [
    "Times de invocação"
   ],
   "bio": "Reduzem o custo de invocações e reforçam seus status; só valem com foco em invocação"
+ },
+ "hotaru": {
+  "tags": [
+   "Controle e DPS secundário"
+  ],
+  "bio": "Stun e combos situacionais quando os inimigos se alinham; depende de RNG e posição."
+ },
+ "chaturaji": {
+  "tags": [
+   "Burst e suporte"
+  ],
+  "bio": "Invoca peças de xadrez que aumentam o dano em área sofrido pelos inimigos; kit estreito."
+ },
+ "yume": {
+  "tags": [
+   "Burst DPS e tanque"
+  ],
+  "bio": "Reduz a regeneração de Rage inimiga, dá penetração de DEF e atordoa a Rage zerada."
+ },
+ "camille": {
+  "tags": [
+   "Tanque em lutas longas"
+  ],
+  "bio": "Sobrevive com escudos, provocação e autocura; dano abaixo da média."
+ },
+ "frantiva": {
+  "tags": [
+   "Burst single-target"
+  ],
+  "bio": "Invoca Sombras ao morrer e causa muito dano em alvo único; precisa morrer primeiro."
+ },
+ "barinas": {
+  "tags": [
+   "Late game e burst"
+  ],
+  "bio": "Revive uma vez e ganha ATK e DEF dos inimigos atingidos pela ultimate; demora a escalar."
+ },
+ "charlotte": {
+  "tags": [
+   "Times de invocação"
+  ],
+  "bio": "Ganha Rage quando Espíritos aliados morrem e causa dano em área; cai fora de invocação."
+ },
+ "eileen": {
+  "tags": [
+   "Tanque e controle"
+  ],
+  "bio": "Dá resistência a dano aos aliados e prepara stun em área, que dispara só 20% das vezes."
+ },
+ "lunar": {
+  "tags": [
+   "Burst em área"
+  ],
+  "bio": "Burst forte na coluna do meio quando as condições batem; uso estreito."
+ },
+ "ashwaya": {
+  "tags": [
+   "Times de invocação"
+  ],
+  "bio": "Ganha ATK por invocação ativa; precisa delas vivas e sofre contra área."
  }
 }

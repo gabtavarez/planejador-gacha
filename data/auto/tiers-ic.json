@@ -1,9 +1,17 @@
 {
- "updated": "2026-12-22T06:35:18.763144Z",
- "src": "allthings.how e progameguides.com (junho de 2026)",
+ "updated": "2026-12-22T06:41:38.873077+00:00",
+ "src": "gacha.gg (tiers e fotos); allthings.how e progameguides.com (funções)",
  "mode": "Geral",
  "teams": [],
  "chars": {
+  "Anna": {
+   "tier": "T0",
+   "role": "Suporte"
+  },
+  "Kasumi": {
+   "tier": "T0",
+   "role": "Debuff"
+  },
   "Miyuki": {
    "tier": "T0",
    "role": "DPS"
@@ -12,116 +20,340 @@
    "tier": "T0",
    "role": "Suporte"
   },
-  "Anna": {
+  "Elena": {
    "tier": "T0",
-   "role": "Suporte"
+   "role": ""
   },
-  "Fenebeth": {
+  "Gemmy": {
+   "tier": "T0",
+   "role": "Tanque"
+  },
+  "Hachi Shiki": {
    "tier": "T0",
    "role": "Debuff"
   },
-  "Yume": {
+  "Jason": {
+   "tier": "T0",
+   "role": ""
+  },
+  "Kichou": {
+   "tier": "T0",
+   "role": ""
+  },
+  "Silver Dragon Rie": {
+   "tier": "T0",
+   "role": ""
+  },
+  "Twin Flora": {
+   "tier": "T0",
+   "role": ""
+  },
+  "Yuffie": {
    "tier": "T0",
    "role": "DPS"
+  },
+  "Maki": {
+   "tier": "T0",
+   "role": "DPS"
+  },
+  "Gagaku": {
+   "tier": "T0",
+   "role": "DPS"
+  },
+  "Rikia": {
+   "tier": "T0",
+   "role": ""
+  },
+  "Annis Dora": {
+   "tier": "T0",
+   "role": ""
+  },
+  "Seeger": {
+   "tier": "T0",
+   "role": ""
+  },
+  "Silhouette Hersey": {
+   "tier": "T0",
+   "role": ""
   },
   "Nicola": {
    "tier": "T1",
    "role": "Debuff"
   },
-  "Chaturaji": {
+  "Selena": {
    "tier": "T1",
-   "role": "DPS"
+   "role": "Tanque"
   },
   "Kiraya": {
    "tier": "T1",
    "role": "Tanque"
   },
+  "Ming": {
+   "tier": "T1",
+   "role": ""
+  },
+  "Vivian": {
+   "tier": "T1",
+   "role": "Suporte"
+  },
+  "Diana": {
+   "tier": "T1",
+   "role": "Suporte"
+  },
+  "Fenebeth": {
+   "tier": "T1",
+   "role": "Debuff"
+  },
+  "Hersey": {
+   "tier": "T1",
+   "role": ""
+  },
+  "Natata": {
+   "tier": "T1",
+   "role": ""
+  },
+  "Kanata": {
+   "tier": "T1",
+   "role": ""
+  },
   "Angela": {
    "tier": "T1",
    "role": "Suporte"
   },
-  "Selena": {
+  "Astaroth": {
    "tier": "T1",
-   "role": "Tanque"
+   "role": "Suporte"
+  },
+  "Pan": {
+   "tier": "T2",
+   "role": ""
   },
   "Rotania": {
-   "tier": "T1",
+   "tier": "T2",
    "role": "DPS"
   },
-  "Kasumi": {
-   "tier": "T1",
-   "role": "Debuff"
+  "The Enforcers": {
+   "tier": "T2",
+   "role": "Suporte"
   },
-  "Charlotte": {
-   "tier": "T1",
-   "role": "DPS"
-  },
-  "Gagaku": {
-   "tier": "T1",
-   "role": "DPS"
+  "Saya": {
+   "tier": "T2",
+   "role": ""
   },
   "Hotaru": {
    "tier": "T2",
    "role": "Debuff"
   },
-  "Lunar": {
+  "Chaturaji": {
    "tier": "T2",
    "role": "DPS"
+  },
+  "Sakai": {
+   "tier": "T2",
+   "role": ""
+  },
+  "Rie": {
+   "tier": "T2",
+   "role": ""
+  },
+  "Yume": {
+   "tier": "T2",
+   "role": "DPS"
+  },
+  "Haruka": {
+   "tier": "T2",
+   "role": ""
+  },
+  "Brooke": {
+   "tier": "T2",
+   "role": ""
+  },
+  "Camille": {
+   "tier": "T2",
+   "role": "Tanque"
+  },
+  "Nina": {
+   "tier": "T2",
+   "role": ""
+  },
+  "Victoria": {
+   "tier": "T2",
+   "role": ""
+  },
+  "Gigi": {
+   "tier": "T2",
+   "role": ""
+  },
+  "Annie": {
+   "tier": "T2",
+   "role": ""
   },
   "Frantiva": {
    "tier": "T2",
    "role": "DPS"
   },
-  "Gemmy": {
+  "Grant": {
    "tier": "T2",
-   "role": "Tanque"
+   "role": ""
   },
-  "Diana": {
+  "Muneharu": {
    "tier": "T2",
-   "role": "Suporte"
+   "role": ""
+  },
+  "Nefir": {
+   "tier": "T2",
+   "role": ""
+  },
+  "Domessa": {
+   "tier": "T2",
+   "role": ""
   },
   "Barinas": {
    "tier": "T2",
    "role": "DPS"
   },
-  "Yuffie": {
+  "Diamond": {
    "tier": "T2",
+   "role": ""
+  },
+  "Amon": {
+   "tier": "T2",
+   "role": ""
+  },
+  "Alice": {
+   "tier": "T3",
+   "role": ""
+  },
+  "Ann": {
+   "tier": "T3",
+   "role": ""
+  },
+  "Mad Hatter": {
+   "tier": "T3",
+   "role": ""
+  },
+  "Charlotte": {
+   "tier": "T3",
    "role": "DPS"
+  },
+  "Berial": {
+   "tier": "T3",
+   "role": ""
   },
   "Eileen": {
-   "tier": "T2",
+   "tier": "T3",
    "role": "Tanque"
   },
-  "Astaroth": {
-   "tier": "T3",
-   "role": "Suporte"
-  },
-  "Maki": {
+  "Lunar": {
    "tier": "T3",
    "role": "DPS"
   },
-  "Vivian": {
+  "Chiyo": {
    "tier": "T3",
-   "role": "Suporte"
+   "role": ""
+  },
+  "Shanti": {
+   "tier": "T3",
+   "role": ""
+  },
+  "Cubie": {
+   "tier": "T3",
+   "role": ""
+  },
+  "Kristine": {
+   "tier": "T3",
+   "role": ""
+  },
+  "Jasmine": {
+   "tier": "T3",
+   "role": ""
+  },
+  "Mei": {
+   "tier": "T3",
+   "role": ""
+  },
+  "Sachiko": {
+   "tier": "T3",
+   "role": ""
+  },
+  "Okuni": {
+   "tier": "T3",
+   "role": ""
+  },
+  "Rynda": {
+   "tier": "T3",
+   "role": ""
+  },
+  "Harto": {
+   "tier": "T3",
+   "role": ""
+  },
+  "Beatrice": {
+   "tier": "T3",
+   "role": ""
   },
   "Ashwaya": {
-   "tier": "T3",
+   "tier": "T4",
    "role": "DPS"
   },
-  "Hachi Shiki": {
-   "tier": "T3",
-   "role": "Debuff"
+  "Emma": {
+   "tier": "T4",
+   "role": ""
   },
-  "Camille": {
-   "tier": "T3",
-   "role": "Tanque"
+  "Mary": {
+   "tier": "T4",
+   "role": ""
   },
-  "The Enforcers": {
-   "tier": "T3",
-   "role": "Suporte"
+  "Carol": {
+   "tier": "T4",
+   "role": ""
+  },
+  "Abby": {
+   "tier": "T4",
+   "role": ""
+  },
+  "Ludwig": {
+   "tier": "T4",
+   "role": ""
+  },
+  "Mia": {
+   "tier": "T4",
+   "role": ""
+  },
+  "Nanalie": {
+   "tier": "T4",
+   "role": ""
+  },
+  "Flora": {
+   "tier": "T4",
+   "role": ""
+  },
+  "Polly": {
+   "tier": "T4",
+   "role": ""
+  },
+  "Tiffany": {
+   "tier": "T4",
+   "role": ""
+  },
+  "Loro": {
+   "tier": "T4",
+   "role": ""
+  },
+  "Yasmine": {
+   "tier": "T4",
+   "role": ""
+  },
+  "Bontenmaru": {
+   "tier": "T4",
+   "role": ""
+  },
+  "Penny": {
+   "tier": "T4",
+   "role": ""
   }
  },
  "list": [],
- "charsUpdated": "2026-12-22T06:35:18.763144Z",
- "charsSrc": "allthings.how / progameguides.com"
+ "charsUpdated": "2026-12-22T06:41:38.873077+00:00",
+ "charsSrc": "gacha.gg/illusion-connect-re/tier-list"
 }
