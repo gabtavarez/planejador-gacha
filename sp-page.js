@@ -159,10 +159,7 @@ function kitSec(k,E){
 
 function psySec(k,E,B,n){
   const ps=k&&k.ps||[];if(!ps.length)return '';const best=B&&B.psy?B.psy[1]:null;
-  const cur=Math.min(ps.length,((window.spGetChar&&spGetChar(n))||{}).psy|0);
-  return `<section id="sp-psy"><h2>Psyche</h2>
-  <div class="psy-pick" role="group" aria-label="Psyche de ${esc(n)}"><span class="lab">Sua Psyche</span>${Array.from({length:ps.length+1},(_,i)=>`<button type="button" data-psyset="${esc(n)}" data-v="${i}" class="${i===cur?'on':''}" aria-pressed="${i===cur}">P${i}</button>`).join('')}<span class="mut small">${cur?`P1 a P${cur} ativas`:'nenhuma ativa'}</span></div>
-  <ol class="sppsy">${ps.map(([nm,d],i)=>`<li class="${i<cur?'got':''}"><details><summary>${E&&E.psi?`<img src="${IMG(E.psi)}" alt="">`:''}<span class="pn">P${i+1}</span><b>${esc(nm)}</b>${i<cur?'<span class="tag got">ativa</span>':''}${best&&best.toLowerCase()===nm.toLowerCase()?'<span class="tag best">Melhor custo-benefício</span>':''}</summary><p>${esc(clean(d))}</p></details></li>`).join('')}</ol></section>`;
+  return `<section id="sp-psy"><h2>Psyche</h2><p class="mut small">Guia geral. Pra marcar a sua Psyche e o seu equipamento, use o card do personagem em Meu plano.</p><ol class="sppsy">${ps.map(([nm,d],i)=>`<li><details><summary>${E&&E.psi?`<img src="${IMG(E.psi)}" alt="">`:''}<span class="pn">P${i+1}</span><b>${esc(nm)}</b>${best&&best.toLowerCase()===nm.toLowerCase()?'<span class="tag best">Melhor custo-benefício</span>':''}</summary><p>${esc(clean(d))}</p></details></li>`).join('')}</ol></section>`;
 }
 
 /* ---------- Aba Builds (Silver Palace) ---------- */
@@ -233,9 +230,9 @@ window.openSPPage=async function(g,c){
   let el=document.getElementById('spp');
   if(!el){el=document.createElement('div');el.id='spp';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
   el.innerHTML=`<div class="spp-bar"><button class="back" data-spclose>‹ Voltar</button>
-    <nav><a href="#sp-build">Build</a><a href="#sp-kit">Habilidades</a>${window.spGearSec?'<a href="#sp-gear">Equipamento</a>':''}${k&&k.ps&&k.ps.length?'<a href="#sp-psy">Psyche</a>':''}${teams.length||generic.length?'<a href="#sp-times">Times</a>':''}</nav>
+    <nav><a href="#sp-build">Build</a><a href="#sp-kit">Habilidades</a>${k&&k.ps&&k.ps.length?'<a href="#sp-psy">Psyche</a>':''}${teams.length||generic.length?'<a href="#sp-times">Times</a>':''}</nav>
     <button class="own ${has?'on':''}" data-spown="${c.id}">${has?'Na sua conta':'Marcar como meu'}</button></div>
-  <div class="spp-in">${hero(g,c,k,E,ct)}${prio(B,E)}${buildSec(g,c,D)}${kitSec(k,E)}${window.spGearSec?spGearSec(g,c,D,B):''}${psySec(k,E,B,c.n)}
+  <div class="spp-in">${hero(g,c,k,E,ct)}${prio(B,E)}${buildSec(g,c,D)}${kitSec(k,E)}${psySec(k,E,B,c.n)}
   ${teams.length||generic.length?`<section id="sp-times"><h2>Times</h2>${generic.length?`<p class="note">Entra como suporte intercambiável (Gratia, Firtho ou Feys) nos times de ${generic.map(t=>esc(t.name.replace(/ DPS.*/,''))).join(', ')}.</p>`:''}<div class="tlist">${teams.map(t=>teamRow(g,resolve(g,t,new Set(),false,c.n))).join('')}</div></section>`:''}
   <p class="note">Textos do jogo em inglês · dados do SP Everness e Prydwen.</p></div>`;
   el._cur=[g,c];el.hidden=false;el.scrollTop=0;document.body.style.overflow='hidden';el.querySelector('.back').focus();

@@ -478,7 +478,7 @@ function editor(g,c,e){
     <div class="pm-line"><span>Meta</span>${track(kt,vt,max,sk,lab+' meta','t')}</div></div>`;
   const coreSel=(id,v,lab)=>`<select id="${id}" aria-label="${lab}">${L.core[1].map((x,i)=>`<option value="${i}" ${v===i?'selected':''}>${x}</option>`).join('')}</select>`;
   const head=`<div class="pm-hd2"><span>Atual</span><span></span><span>Meta</span></div>`;
-  const tabs=[['lv','Nível'],['sk','Skills'],['wp',L.wl],...(b?[['build','Build']]:[])];
+  const tabs=[['lv','Nível'],['sk','Skills'],['wp',L.wl],...(g.id==='sp'?[['psy','Psyche'],['gear','Equipamento']]:[]),...(b?[['build','Build']]:[])];
   if(!tabs.some(x=>x[0]===ptab))ptab='lv';
   const cost=(()=>{const rr=costFor(g,c,e);if(!rr)return '';if(rr.miss)return '<p class="mut small">Sem dados de custo pra esse personagem ainda.</p>';
     const lab={lv:'Nível',sk:'Skills',wp:L.wl||'Motive'};
@@ -494,6 +494,7 @@ function editor(g,c,e){
     <section data-pp="lv" ${ptab==='lv'?'':'hidden'}>${r('Nível','p-c-lv','p-t-lv',e.c.lv,e.t.lv,L.lvmax,false)}${L.core?`<div class="pm-row"><span class="elab">${L.core[0]}</span><div class="pm-ct">${coreSel('p-c-core',e.c.core,'Core atual')}<i>»</i>${coreSel('p-t-core',e.t.core,'Core meta')}</div></div>`:''}</section>
     <section data-pp="sk" ${ptab==='sk'?'':'hidden'}>${skillOrder(g,c).map(k=>r(skName(g,k),'p-c-s-'+k,'p-t-s-'+k,e.c.s[k]||1,e.t.s[k]||1,L.smax,true)).join('')}<p class="mut small">Na ordem de prioridade da build.</p></section>
     <section data-pp="wp" ${ptab==='wp'?'':'hidden'}>${motHead}${r(L.wl,'p-c-wp','p-t-wp',e.c.wp,e.t.wp,L.wmax,false)}</section>
+    ${g.id==='sp'&&window.spPsyBlock?`<section data-pp="psy" ${ptab==='psy'?'':'hidden'}>${spPsyBlock(c.n)}</section><section data-pp="gear" ${ptab==='gear'?'':'hidden'}>${spGearBlock(c.n)}</section>`:''}
     ${b?`<section data-pp="build" ${ptab==='build'?'':'hidden'} class="pm-build">${buildBody(g,c.n,b,true)}</section>`:''}
   </div>
   <footer class="pm-foot">${cost}</footer>
@@ -513,8 +514,7 @@ function viewMeus(g){
       <span class="mp-el">${elIco(g,c.e)}</span>
       <div class="mp-b"><b class="mp-nm">${esc(c.n)}</b><span class="mp-lv">${has?`Nv ${d.lv||1}<i>/${cap}</i>${done?' ✓':''}`:'sem dados'}</span></div>
       ${has?`<div class="mp-more"><span>Motive<b>${d.wp??1}</b></span>${sk}</div>`:''}</div>
-    <button type="button" class="mp-tg" data-mpl="${c.id}" aria-pressed="${on}" aria-label="${on?'Tirar '+esc(c.n)+' do planejador':'Colocar '+esc(c.n)+' no planejador'}" title="${on?'No planejador (clique pra tirar)':'Colocar no planejador'}">${on?'✓':'+'}</button>
-    <button type="button" class="mp-ps ${d.psy?'on':''}" data-mpps="${esc(c.n)}" title="Psyche: clique pra subir, Shift+clique pra descer" aria-label="Psyche de ${esc(c.n)}: P${d.psy|0}">P${d.psy|0}</button></div>`};
+    <button type="button" class="mp-tg" data-mpl="${c.id}" aria-pressed="${on}" aria-label="${on?'Tirar '+esc(c.n)+' do planejador':'Colocar '+esc(c.n)+' no planejador'}" title="${on?'No planejador (clique pra tirar)':'Colocar no planejador'}">${on?'✓':'+'}</button>${d.psy?`<span class="mp-ps on" title="Psyche ${d.psy|0}">P${d.psy|0}</span>`:''}</div>`};
   const miss=g.chars.filter(c=>!owned(g,c.id));
   const cardNo=c=>`<div class="mp nd na"><div class="mp-art" data-info="${c.id}" role="button" tabindex="0" aria-label="Abrir ficha de ${esc(c.n)}">${CARDIMG(g,c)?`<img src="${CARDIMG(g,c)}" alt="" loading="lazy" decoding="async">`:''}<span class="mp-el">${elIco(g,c.e)}</span><div class="mp-b"><b class="mp-nm">${esc(c.n)}</b><span class="mp-lv">não obtido</span></div></div></div>`;
   const a=own.filter(c=>plan[c.id]),b=own.filter(c=>!plan[c.id]);

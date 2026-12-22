@@ -459,6 +459,7 @@ window.spApplyScan=function(j){
 };
 window.spAcc=()=>S().acc;
 window.spChar=n=>chOf(S(),n);
+window.spPlanRefresh=()=>refresh();
 window.spGetChar=n=>{const d=S().ch[n];return d||null};
 window.spSetChar=(n,field,val)=>{const d=chOf(S(),n);if(field==='wp'){d.wp=val}else if(field==='lv'){d.lv=val;if(val>d.cap)d.cap=Math.min(80,Math.ceil(val/10)*10)}else{d.s=d.s||{};d.s[field]=val}save()};
 window.spPlanCalc={plan,repLeft,repCost,REP_CAP,PARTNER_CAP};
