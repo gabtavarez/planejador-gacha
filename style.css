@@ -1415,3 +1415,4 @@ button.ft{border:0;padding:0;cursor:pointer;font:inherit;color:inherit}
 .mc-add.on{border-color:var(--acc);color:#fff}
 
 .bc-c[data-info]{cursor:pointer;border-radius:10px}.bc-c[data-info]:hover img,.bc-c[data-info]:focus-visible img{outline:2px solid var(--acc,#c9a24a);outline-offset:2px}
+.gc .gc-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}

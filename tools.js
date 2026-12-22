@@ -301,3 +301,21 @@ window.pgTierView=function(g){const P=window.PG;
   <p class="note">Fonte: <a href="https://www.gacha.gg/illusion-connect-re/tier-list" target="_blank" rel="noopener">gacha.gg</a>. Parceiro com foto marcada ✓ é o que você tem.</p>`;
 };
 document.addEventListener('click',e=>{const m=e.target.closest('[data-tlmine]');if(m){tlMine=m.dataset.tlmine==='1';window.PG.render()}});
+
+/* alinhamento das artes dos cards: cada arte tem o rosto numa altura; ajusta o enquadramento pra todos os olhos ficarem na mesma linha */
+(function(){
+  const EYE={'01':.13,'02':.19,'03':.24,'04':.22,'05':.27,'06':.46,'07':.24,'08':.42,'09':.31,'10':.42,'11':.36,'12':.40,'13':.13,'14':.22,'15':.27,'16':.15,'17':.40,'18':.32,'19':.22,'20':.27,'1002':.42};
+  const T=.28;
+  function fix(img){
+    if(!img||img.tagName!=='IMG'||img.classList.contains('bust'))return;
+    const m=/\/img\/card\/sp\/(\w+)\.webp/.exec(img.currentSrc||img.src||'');if(!m||EYE[m[1]]==null)return;
+    const bw=img.clientWidth,bh=img.clientHeight,nw=img.naturalWidth,nh=img.naturalHeight;if(!bw||!bh||!nw||!nh)return;
+    const dispH=nh*Math.max(bw/nw,bh/nh),over=dispH-bh;if(over<=1){img.style.objectPosition='50% 0%';return}
+    const p=Math.max(0,Math.min(1,(EYE[m[1]]*dispH-T*bh)/over));img.style.objectPosition='50% '+(p*100).toFixed(1)+'%';
+  }
+  const all=()=>document.querySelectorAll('.gc-art img,.pic img').forEach(fix);
+  document.addEventListener('load',e=>{if(e.target&&e.target.tagName==='IMG')fix(e.target)},true);
+  let t=0;const sched=()=>{clearTimeout(t);t=setTimeout(all,60)};
+  new MutationObserver(sched).observe(document.body,{childList:true,subtree:true});
+  window.addEventListener('resize',sched);sched();
+})();
