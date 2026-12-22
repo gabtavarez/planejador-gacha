@@ -278,3 +278,45 @@ def read_methods(a, ocr, dbg=None):
     out = {k: v for k, v in zip(('bas', 'ski', 'ult', 'tac'), vals[:4])}
     if vals[4] is not None: out['pas'] = min(1, vals[4])
     return out
+
+
+# ---------------------------------------------------------------- Métodos (tela "Ver Métodos": lista à esquerda com "Lv.N")
+ROWS_M = (.19, .316, .439, .562, .685)       # centro vertical de cada método (Básico, Skill, Ultimate, Tactical, Passiva)
+
+def _lv_text(im, ocr, dbg, tag, digit=False):
+    """OCR de um recorte com 'Lv.N' claro sobre fundo escuro. Retorna int ou None."""
+    g = im.convert('L')
+    votes = []
+    for inv in (True,):
+        for th in (60, 85, 110):
+            b = g.point(lambda v, th=th: 255 if v > th else 0)
+            if inv: b = ImageOps.invert(b)
+            t = str(ocr(ImageOps.expand(b.resize((b.width * 3, b.height * 3)), 20, 'white'), 1)).replace(' ', '')
+            if dbg is not None: dbg.append(f'{tag} inv={inv} th={th}: "{t[:12]}"')
+            m = re.search(r'^\D{0,3}(\d{1,2})\D{0,2}$', t) if digit else (re.search(r'[LlI1][A-Za-z]{0,2}[.,:]?(\d{1,2})', t) or re.search(r'^\D{0,3}(\d{1,2})\D{0,2}$', t))
+            if m and 0 <= int(m.group(1)) <= 10: votes.append(int(m.group(1)))
+    return votes
+
+
+def read_methods_list(a, ocr, dbg=None):
+    """Lê os 5 níveis da tela de Métodos (Lv.N de cada item da lista à esquerda; o 1º também no canto superior direito).
+    Retorna {'bas','ski','ult','tac','pas'} ou None."""
+    H, W, _ = a.shape
+    vals = []
+    for i, cy in enumerate(ROWS_M):
+        y0, y1 = int((cy - .010) * H), int((cy + .028) * H)
+        row = Image.fromarray(a[y0:y1, int(.062 * W):int(.115 * W)].astype('uint8'))
+        dg = Image.fromarray(a[y0:y1, int(.088 * W):int(.115 * W)].astype('uint8'))
+        vs = _lv_text(row, ocr, dbg, f'método {i + 1}') + _lv_text(dg, ocr, dbg, f'método {i + 1} dígito', True)
+        v = _vote(vs) if vs else None
+        if i == 0:   # o selecionado (1º) tem fundo claro: confere pelo "Lv.N" grande do canto superior direito
+            tr = Image.fromarray(a[int(.095 * H):int(.17 * H), int(.94 * W):int(.995 * W)].astype('uint8'))
+            tg = Image.fromarray(a[int(.095 * H):int(.17 * H), int(.965 * W):int(.995 * W)].astype('uint8'))
+            vs2 = _lv_text(tr, ocr, dbg, 'método 1 (canto)') + _lv_text(tg, ocr, dbg, 'método 1 (canto) dígito', True)
+            if vs2: v = _vote(vs2)
+        vals.append(v)
+    if dbg is not None: dbg.append(f'métodos (lista): {vals}')
+    if sum(v is not None for v in vals[:4]) < 4: return None
+    out = {k: v for k, v in zip(('bas', 'ski', 'ult', 'tac'), vals[:4])}
+    if vals[4] is not None: out['pas'] = min(1, vals[4])
+    return out

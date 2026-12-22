@@ -581,7 +581,9 @@ def read_current_char(chars, ok=None, fails=None):
     if ok is not None and name in ok: return chars, name        # já lido nesta passada
     e = dict(chars.get(name) or {}); dbg = []; got = []; LAST_KIND[0] = None
     # descobre a aba pelo CONTEÚDO da tela (pílulas dos Métodos / dígitos grandes do nível), não só pelo cabeçalho
-    sk = sp_chars.read_methods(a, _ocr_img, dbg)
+    sk = None
+    if 'todo' in norm_t(raw): sk = sp_chars.read_methods_list(a, _ocr_img, dbg)       # tela 'Ver Métodos' (lista com Lv.N)
+    if not sk: sk = sp_chars.read_methods(a, _ocr_img, dbg)
     if sk and len(sk) >= 4:
         e['s'] = sk; LAST_KIND[0] = 's'; got.append('métodos ' + ' '.join(f'{k}={v}' for k, v in sk.items()))
     else:
