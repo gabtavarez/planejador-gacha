@@ -444,14 +444,15 @@ document.addEventListener('click',e=>{
 /* importação do scanner */
 window.spApplyScan=function(j){
   const sp=S();
-  if(j.acc){for(const k of ['cl','rep','xp','vit','stab','oz'])if(Number.isFinite(+j.acc[k])&&j.acc[k]!==null)sp.acc[k]=+j.acc[k]}
+  if(j.acc){for(const k of ['cl','rep','xp','vit','stab','oz'])if(Number.isFinite(+j.acc[k])&&j.acc[k]!==null&&pgFresh(['acc',k],+j.acc[k]))sp.acc[k]=+j.acc[k]}
   const g=gameById('sp');
   for(const n in (j.chars||{})){
     const v=j.chars[n],d=chOf(sp,n),c=g.chars.find(x=>x.n===n);
     if(c&&!P.owned(g,c.id))P.st().own.sp.push(c.id);
-    if(v.wp)d.wp=v.wp;if(v.lv)d.lv=v.lv;if(v.cap)d.cap=v.cap;else if(v.lv&&d.cap<v.lv)d.cap=Math.ceil(v.lv/10)*10;
-    d.s=d.s||{};for(const k of ['bas','ski','ult','tac'])if(v.s&&v.s[k])d.s[k]=v.s[k];
-    if(v.s&&v.s.pas!=null)d.pas=!!v.s.pas;
+    if(v.wp&&pgFresh(['ch',n,'wp'],v.wp))d.wp=v.wp;
+    if(v.lv&&pgFresh(['ch',n,'lv'],v.lv)){d.lv=v.lv;if(v.cap)d.cap=v.cap;else if(d.cap<v.lv)d.cap=Math.ceil(v.lv/10)*10}
+    d.s=d.s||{};for(const k of ['bas','ski','ult','tac'])if(v.s&&v.s[k]&&pgFresh(['ch',n,'s',k],v.s[k]))d.s[k]=v.s[k];
+    if(v.s&&v.s.pas!=null&&pgFresh(['ch',n,'s','pas'],v.s.pas))d.pas=!!v.s.pas;
   }
   save();
 };

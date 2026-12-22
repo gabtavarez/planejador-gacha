@@ -599,11 +599,12 @@ document.addEventListener('click',e=>{
   const ag=e.target.closest('button.gc,button.ag');if(ag){const g=gameById(st.game);const id=ag.dataset.id;const a=st.own[g.id];const i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);save();ag.setAttribute('aria-pressed',i<0);const m=document.querySelector('main .mut:not(.nm)');render();return}
   if(e.target.id==='copy'){const g=gameById(st.game);const txt=`Meus personagens ${g.short} (${st.own[g.id].length}): `+g.chars.filter(c=>owned(g,c.id)).map(c=>c.n).join(', ');const m=document.getElementById('msg');navigator.clipboard.writeText(txt).then(()=>m.textContent='Lista copiada.').catch(()=>m.textContent=txt)}
 });
+window.pgFresh=function(path,val){const s=(st.scanSeen=st.scanSeen||{});const k=path.join('|');const nv=JSON.stringify(val);const ch=s[k]!==nv;s[k]=nv;return ch};
 function importScan(txt){let j;try{j=JSON.parse(txt)}catch(e){return false}if(!j||j.app!=='sp-scanner')return false;if(window.spApplyScan)window.spApplyScan(j);
   const g=GDATA.games.find(x=>x.id==='sp');st.inv=st.inv||{};st.inv.sp=st.inv.sp||{};const plan=planOf(g);let ni=0,nc=0;
-  if(j.inv){for(const k in j.inv){st.inv.sp[k]=j.inv[k];ni++}if(j.inv['1']!=null&&window.spAcc)window.spAcc().oz=j.inv['1']}
+  if(j.inv){for(const k in j.inv){if(!pgFresh(['inv',k],j.inv[k]))continue;st.inv.sp[k]=j.inv[k];ni++}if(j.inv['1']!=null&&window.spAcc&&pgFresh(['acc','oz'],j.inv['1']))window.spAcc().oz=j.inv['1']}
   if(j.chars){for(const n in j.chars){const c=byName(g,n);if(!c)continue;const v=j.chars[n];if(!owned(g,c.id))st.own.sp.push(c.id);
-    if(!plan[c.id])plan[c.id]={c:blank(g),t:makePreset(g,c,'rec')};const e=plan[c.id].c;if(v.lv)e.lv=v.lv;if(v.wp)e.wp=v.wp;for(const k in v.s||{})if(v.s[k])e.s[k]=v.s[k];nc++}}
+    if(!plan[c.id])plan[c.id]={c:blank(g),t:makePreset(g,c,'rec')};const e=plan[c.id].c;if(v.lv&&pgFresh(['ch',n,'lv'],v.lv))e.lv=v.lv;if(v.wp&&pgFresh(['ch',n,'wp'],v.wp))e.wp=v.wp;for(const k in v.s||{})if(v.s[k]&&pgFresh(['ch',n,'s',k],v.s[k]))e.s[k]=v.s[k];nc++}}
   save();st.game='sp';if(!['inv','meu','plano'].includes(st.tab))st.tab=window.spApplyScan?'meu':'plano';SCAN.msg=`Scanner importado: ${ni} materiais${nc?` e ${nc} personagens`:''}.`;render();return true}
 document.addEventListener('paste',ev=>{const tx=ev.clipboardData?.getData('text');if(tx&&tx.includes('sp-scanner')&&importScan(tx)){ev.preventDefault();return}
   const g=gameById(st.game);if(!g||!['plano','inv'].includes(st.tab)||!DB(g)||g.id!=='sp')return;if(st.tab==='inv'&&tx&&window.spPasteList&&spPasteList(tx)){ev.preventDefault();return}const fs=[...(ev.clipboardData?.items||[])].filter(x=>x.type.startsWith('image/')).map(x=>x.getAsFile()).filter(Boolean);if(fs.length){ev.preventDefault();scanFiles(fs)}});

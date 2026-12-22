@@ -418,10 +418,11 @@ def emit(payload):
                     if vv in (None, {}, []): continue
                     if isinstance(vv, dict) and isinstance(cur.get(kk), dict): cur[kk].update(vv)
                     else: cur[kk] = vv
+        elif k == 'inv': old[k] = v                       # novo escaneamento do inventário SUBSTITUI o antigo
         elif isinstance(v, dict) and isinstance(old.get(k), dict): old[k].update(v)
         else: old[k] = v
-    txt = json.dumps(old, ensure_ascii=False)
-    open(OUT_FILE, 'w', encoding='utf-8').write(txt)
+    open(OUT_FILE, 'w', encoding='utf-8').write(json.dumps(old, ensure_ascii=False))
+    txt = json.dumps(payload, ensure_ascii=False)       # o que vai pro Ctrl+V é só o que foi lido AGORA
     to_clipboard(txt)
     print('\nPronto! JSON copiado. Cole (Ctrl+V) no Planejador (Silver Palace > Meu plano).')
     print('Também salvo em', OUT_FILE)
