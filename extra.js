@@ -111,6 +111,7 @@ function distribute(team,owned,budget){
 function distribute0(team,owned,budget){
   // busca exaustiva (com corte por orçamento) entre os melhores candidatos: cada catalisador vai pra um personagem ou fica de fora
   const L=catalysts().filter(c=>owned.has(c.n));const seen=new Set();let uniq=L.filter(c=>!seen.has(c.n)&&seen.add(c.n));
+  const full=uniq.slice();
   const needs=c=>/equipped alongside/i.test(c.d);          // só funciona junto do par (ex.: Urânio com Trauma)
   const paired=(a,b)=>a.pair===b.n||a.pair2===b.n||b.pair===a.n||b.pair2===a.n;
   const base=uniq.map(c=>team.map(ch=>catScore(c,ch)));
@@ -123,6 +124,21 @@ function distribute0(team,owned,budget){
     go(k+1);
     for(let ci=0;ci<team.length;ci++){const L=sets[ci];if(L.length>=3)continue;if(cost()+SLOTC[L.length]>budget)continue;L.push(uniq[k]);go(k+1);L.pop()}
   })(0);
+  // usa o Reator inteiro: testa todas as formas de dividir (0 a 3 catalisadores por personagem) que gastam o máximo da Potência e preenche cada uma pelos de maior valor
+  const CUM=[0,1,3,7],n=team.length,sc=(c,ci)=>catScore(c,team[ci]);
+  const order=full.slice().sort((a,b)=>Math.max(...team.map((_,i)=>sc(b,i)))-Math.max(...team.map((_,i)=>sc(a,i))));
+  const build=caps=>{const S=team.map(()=>[]);
+    for(const pass of [0,1])for(const c of order){if(S.some(L=>L.includes(c)))continue;const nd=needs(c);if((pass===0)===nd)continue;
+      let bi=-1,bs=-1;for(let ci=0;ci<n;ci++){const L=S[ci];if(L.length>=caps[ci])continue;const hasP=L.some(y=>paired(c,y));if(nd&&!hasP)continue;const s=sc(c,ci)+(hasP?3:0);if(s>bs){bs=s;bi=ci}}
+      if(bi>=0)S[bi].push(c)}
+    let cost=0,v=0;S.forEach((L,ci)=>{L.forEach((c,k)=>{cost+=SLOTC[k];v+=sc(c,ci)+(L.some(y=>y!==c&&paired(c,y))?3:0)})});
+    return {S,cost,v}};
+  let fill=null;const caps=new Array(n).fill(0);
+  (function en(k,cs){
+    if(k===n){if(cs>budget)return;const r=build(caps);if(!fill||r.cost>fill.cost||(r.cost===fill.cost&&r.v>fill.v))fill=r;return}
+    for(let m=0;m<=3;m++){caps[k]=m;if(cs+CUM[m]<=budget)en(k+1,cs+CUM[m])}
+  })(0,0);
+  if(fill&&(fill.cost>best.spent||(fill.cost===best.spent&&fill.v>best.v)))return {slot:team.map((ch,ci)=>({ch,cats:fill.S[ci]})),spent:fill.cost};
   return {slot:team.map((ch,ci)=>({ch,cats:best.sets[ci].map(x=>x.c)})),spent:best.spent};
 }
 window.spDistFor=names=>{const g=P.gameById('sp'),sp=spS(),cl=Math.min(7,Math.max(1,(sp.acc&&sp.acc.cl)|0||3));const chs=names.map(n=>g.chars.find(c=>c.n===n)).filter(Boolean);if(!BN||!CATD){Promise.all([loadBN(),loadCAT()]).then(()=>P.render());return null}if(!chs.length||!(sp.cats||[]).length)return null;return distribute(chs,myCats(),REACT[cl-1])};

@@ -1413,3 +1413,5 @@ button.ft{border:0;padding:0;cursor:pointer;font:inherit;color:inherit}
 .mc-sk b{color:#fff}
 .mc-add{color:#fff;width:100%;margin-top:auto;padding:7px 8px;border-radius:8px;border:1px solid var(--line2,#555);background:rgba(0,0,0,.35);font-size:13px;cursor:pointer}
 .mc-add.on{border-color:var(--acc);color:#fff}
+
+.bc-c[data-info]{cursor:pointer;border-radius:10px}.bc-c[data-info]:hover img,.bc-c[data-info]:focus-visible img{outline:2px solid var(--acc,#c9a24a);outline-offset:2px}
