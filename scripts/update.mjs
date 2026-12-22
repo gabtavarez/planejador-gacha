@@ -252,13 +252,27 @@ async function spBuild() {
   for (const [n, d] of Object.entries(epFull)) if (out.eps[n]) out.eps[n].d = d;
   // ---- tradução PT-BR (mesmos ids, outro locale). Testa variações de locale e usa a 1ª que traduz de fato.
   // ---- peças de implemento: stats principais e de upgrade por raridade/nível (formato cru da API, pra montar a tela de sets)
-  out.eq = {};
-  try {
-    const F = 'id originalId level rarity name slotName equipType suit{name desc bonuses} mainStats{id name bShowPercent values} subStats{id name bShowPercent values}';
-    const raw = (await q(`{equipments(locale:"en",limit:1000){${F}}}`)).equipments.filter((e) => e.slotName !== 'Epiphanies' && e.suit);
-    for (const e of raw) { const st = (out.eq[e.suit.name] ||= { bonuses: e.suit.bonuses || null, items: {} }); (st.items[e.slotName] ||= []).push({ id: e.id, n: e.name, r: e.rarity, lv: e.level, m: e.mainStats, s: e.subStats }); }
-    log('eq sets', Object.keys(out.eq).length, 'exemplo', JSON.stringify(raw[0]).slice(0, 400));
-  } catch (e) { log('eq erro', String(e).slice(0, 200)); }
+  out.eq = {}; out.eqDbg = [];
+  {
+    const tries = [
+      'mainStats{id name bShowPercent values} subStats{id name bShowPercent values}',
+      'mainStats{id name values} subStats{id name values}',
+      'mainStats{name values} subStats{name values}',
+      'affix{name desc attributeType attributeValue}',
+    ];
+    let raw = null, used = '';
+    for (const t of tries) {
+      try {
+        raw = (await q(`{equipments(locale:"en",limit:1000){id originalId level rarity name slotName equipType suit{name desc bonuses} ${t}}}`)).equipments; used = t; out.eqDbg.push('ok: ' + t); break;
+      } catch (e) { out.eqDbg.push('erro: ' + t + ' -> ' + String(e).slice(0, 300)); }
+    }
+    if (raw) {
+      raw = raw.filter((e) => e.slotName !== 'Epiphanies' && e.suit);
+      out.eqDbg.push('total com suit: ' + raw.length + ' amostra: ' + JSON.stringify(raw[0]).slice(0, 700));
+      for (const e of raw) { const st = (out.eq[e.suit.name] ||= { bonuses: e.suit.bonuses || null, items: {} }); (st.items[e.slotName] ||= []).push({ id: e.id, n: e.name, r: e.rarity, lv: e.level, m: e.mainStats, s: e.subStats, a: e.affix }); }
+    }
+    log('eq', JSON.stringify(out.eqDbg).slice(0, 600));
+  }
   out.pt = { eps: {}, suits: {}, mots: {}, loc: null };
   try {
     const enEq = (await q('{equipments(locale:"en",limit:1000){id name slotName desc suit{name desc}}}')).equipments;
