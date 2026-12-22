@@ -546,8 +546,11 @@ def learn_alias(raw, name):
     if '|' not in raw: return
     left = norm_t(raw.split('|')[0])
     left = re.sub(r'^(identidade|motivo|metodos)\s*', '', left).strip()
-    if 3 <= len(left) <= 20 and left not in LEARNED and name:
-        LEARNED[left] = name
+    right = re.sub(r'^(identidade|motivo|metodos)\s*', '', norm_t(raw.split('|', 1)[1])).strip() if name else ''
+    for key in (left, right):   # a aba Métodos mostra a 2ª linha do cabeçalho (nome ou título): aprende as duas
+        if 3 <= len(key) <= 30 and key not in LEARNED and name and key != norm_t(name):
+            LEARNED[key] = name
+    if True:
         try: json.dump(LEARNED, open(ALIAS_FILE, 'w', encoding='utf-8'), ensure_ascii=False)
         except Exception: pass
 
