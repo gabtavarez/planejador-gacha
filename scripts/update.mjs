@@ -246,7 +246,7 @@ async function eneImgs() {
       try {
         const r = await fetch(`https://sp.encore.moe/enemy/${id}?lang=en`, { headers: UA }); if (!r.ok) { dbg.tent.push([id, r.status]); continue; }
         const h = await r.text();
-        const title = (/<title>([^<|]+)/.exec(h)?.[1] || '').trim();
+        const title = (/<title>([^<|]+)/.exec(h)?.[1] || '').replace(/&quot;/g, '"').replace(/&amp;/g, '&').trim();
         const e = falta.find((x) => norm(title).startsWith(norm(x.n)) || norm(x.n) === norm(title));
         const imgs = [...h.matchAll(/(?:src|content)="([^"]+\.(?:png|webp|jpg)[^"]*)"/g)].map((m) => m[1]);
         dbg.tent.push([id, title, imgs.slice(0, 4)]);
