@@ -3,7 +3,7 @@
 const {esc,elCol,elIco,ICON,TORD,ctier,teamPool,teamRow,resolve,owned,save,render,gameById,skName}=window.PG;
 const SB={data:null,p:null};
 const IMG=k=>k?`/img/spb/${k}.webp`:'';
-async function loadSB(){if(SB.data)return SB.data;if(!SB.p)SB.p=fetch('/data/auto/sp-build.json'+(window.PGBUST||'')).then(r=>r.ok?r.json():null).catch(()=>null);SB.data=await SB.p;return SB.data}
+async function loadSB(){if(SB.data)return SB.data;if(!SB.p)SB.p=fetch('/data/auto/sp-build.json'+(window.PGBUST||'')).then(r=>r.ok?r.json():null).catch(()=>null);SB.data=await SB.p;try{const P=SB.data&&SB.data.pt;if(P&&P.loc){const N=window.PTN=window.PTN||{};N.ep={};N.epd={};N.set={};N.setd={};for(const k in P.eps){N.ep[k]=P.eps[k].n;N.epd[k]=P.eps[k].d}for(const k in P.suits){N.set[k]=P.suits[k].n;N.setd[k]=P.suits[k].d}N.mot=Object.assign({},P.mots,N.mot||{})}}catch(e){}return SB.data}
 window.loadSB=loadSB;
 
 const clean=s=>String(s||'').replace(/<[^>]+>/g,'').replace(/\{\d+\}\|plural\(one=([^,]*),other=([^)]*)\)/g,'$2').replace(/(\d+(?:\.\d+)?)\s*\|plural\(one=([^,]*),other=([^)]*)\)/g,(m,n,a,b)=>n+' '+(+n===1?a:b));
@@ -130,8 +130,8 @@ function buildSec(g,c,D){
   const setO=n=>{const S=D&&D.suits[n];return S&&{S,img:`<span class="set4">${['Head','Neck','Secondary Weapon','Accessory'].map(sl=>S.i[sl]?`<img src="${IMG(S.i[sl])}" alt="">`:'').join('')}</span>`}};
   const epO=n=>{const e=D&&D.eps[n];return e&&{e,img:`<img class="r${e.r}" src="${IMG(e.i)}" alt="">`}};
   const mot=rankList(B.mot,motO,(it,o,lab)=>`<article class="spi clk" data-mot="${esc(it.n)}" role="button" tabindex="0">${o?`<img class="ico r${o.m.r}" src="${IMG(o.m.i)}" alt="">`:'<span class="ico"></span>'}<div><span class="lab">Motive${lab?' · '+esc(lab):''}</span><h3>${esc(ptn('mot',it.n))} ${passTag(it.n)}</h3>${o&&o.m.d?`<p>${fill(o.m.d,o.m.p)}</p>`:''}</div></article>`,true);
-  const sets=rankList(B.set,setO,(it,o,lab)=>`<article class="spi set">${o?`<div class="slots">${o.img.replace(/^<span class="set4">|<\/span>$/g,'')}</div>`:'<span class="ico"></span>'}<div><span class="lab">Implements · 4 peças${lab?' · '+esc(lab):''}</span><h3>${esc(it.n)}</h3>${it.note?`<span class="tag">${esc(it.note)}</span>`:''}${o?`<p>${esc(clean(o.S.d))}</p>`:''}</div></article>`);
-  const eps=B.ep.length?rankList(B.ep,epO,(it,o,lab)=>`<article class="spi">${o?`<img class="ico r${o.e.r}" src="${IMG(o.e.i)}" alt="">`:'<span class="ico"></span>'}<div><span class="lab">Epiphany${lab?' · '+esc(lab):''}</span><h3>${esc(it.n)}</h3>${o?`<p>${fill(o.e.d)}</p>`:''}</div></article>`):'';
+  const sets=rankList(B.set,setO,(it,o,lab)=>`<article class="spi set">${o?`<div class="slots">${o.img.replace(/^<span class="set4">|<\/span>$/g,'')}</div>`:'<span class="ico"></span>'}<div><span class="lab">Implements · 4 peças${lab?' · '+esc(lab):''}</span><h3>${esc(ptn('set',it.n))}</h3>${it.note?`<span class="tag">${esc(it.note)}</span>`:''}${o?`<p>${esc(clean(o.S.d))}</p>`:''}</div></article>`);
+  const eps=B.ep.length?rankList(B.ep,epO,(it,o,lab)=>`<article class="spi">${o?`<img class="ico r${o.e.r}" src="${IMG(o.e.i)}" alt="">`:'<span class="ico"></span>'}<div><span class="lab">Epiphany${lab?' · '+esc(lab):''}</span><h3>${esc(ptn('ep',it.n))}</h3>${o?`<p>${fill(o.e.d)}</p>`:''}</div></article>`):'';
   const cat=B.cat.length?`<article class="spi cats"><div class="catl">${B.cat.map(n=>{const cs=D&&D.cats[n];return `<figure class="clk" data-cat="${esc(n)}" role="button" tabindex="0">${cs?`<img src="${IMG(cs[0].i)}" alt="">`:'<span class="noimg"></span>'}<figcaption>${esc(ptn('cat',n))}</figcaption></figure>`}).join('')}</div><div><span class="lab">Catalisadores</span>${B.cat.map(n=>{const cs=D&&D.cats[n];return cs?`<p><b>${esc(ptn('cat',n))}</b> ${fill(cs[0].d)}</p>`:''}).join('')}</div></article>`:'';
   return `<section id="sp-build">${head}
   ${B.fallback?`<p class="fb">${esc(SRC[bsrc])} não tem build pra ${esc(c.n)}. Mostrando a do ${esc(SRC[B.src])}.</p>`:''}

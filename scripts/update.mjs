@@ -250,6 +250,31 @@ async function spBuild() {
     }
   }
   for (const [n, d] of Object.entries(epFull)) if (out.eps[n]) out.eps[n].d = d;
+  // ---- tradução PT-BR (mesmos ids, outro locale). Testa variações de locale e usa a 1ª que traduz de fato.
+  out.pt = { eps: {}, suits: {}, mots: {}, loc: null };
+  try {
+    const enEq = (await q('{equipments(locale:"en",limit:1000){id name slotName desc suit{name desc}}}')).equipments;
+    for (const loc of ['pt-BR', 'pt', 'pt_BR', 'pt-br']) {
+      let list; try { list = (await q(`{equipments(locale:"${loc}",limit:1000){id name slotName desc suit{name desc}}}`)).equipments; } catch (e) { log('pt', loc, 'falhou'); continue; }
+      const byId = new Map(list.map((x) => [x.id, x])); let diff = 0;
+      for (const e of enEq) { const t = byId.get(e.id); if (t && t.name && t.name !== e.name) diff++; }
+      log('pt', loc, 'nomes diferentes:', diff);
+      if (diff < 3) continue;
+      out.pt.loc = loc;
+      for (const e of enEq) {
+        const t = byId.get(e.id); if (!t) continue;
+        if (e.slotName === 'Epiphanies' && out.eps[e.name] && t.name) { const cur = out.pt.eps[e.name]; if (!cur || /^725/.test(e.id)) out.pt.eps[e.name] = { n: t.name, d: t.desc }; }
+        if (e.suit && t.suit && t.suit.name) out.pt.suits[e.suit.name] ||= { n: t.suit.name, d: t.suit.desc };
+      }
+      try {
+        const ml = (await q(`{motives(locale:"${loc}",limit:300){id name}}`)).motives, mi = new Map(ml.map((m) => [m.id, m.name]));
+        const en = (await q('{motives(locale:"en",limit:300){id name}}')).motives;
+        for (const m of en) if (mi.get(m.id) && mi.get(m.id) !== m.name) out.pt.mots[m.name] = mi.get(m.id);
+      } catch (e) { log('pt mot falhou'); }
+      log('pt ok', loc, Object.keys(out.pt.eps).length, 'epifanias', Object.keys(out.pt.suits).length, 'sets', Object.keys(out.pt.mots).length, 'motives');
+      break;
+    }
+  } catch (e) { log('pt erro', String(e).slice(0, 160)); }
   for (const v of Object.values(out.eps)) { v.rs.sort((a, b) => a - b); delete v._c; }
   for (const x of (await q('{items(locale:"en",limit:5000){id name iconUrl desc}}')).items.filter((x) => /^215/.test(x.id)))
     (out.cats[x.name] ||= []).push({ d: x.desc, i: want('cat/' + x.iconUrl.split('/').pop().replace('.webp', ''), x.iconUrl, 96) });
