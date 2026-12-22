@@ -1,0 +1,128 @@
+{
+ "id": "ic",
+ "name": "Illusion Connect: Re",
+ "short": "IC",
+ "def": [],
+ "el": {
+  "DPS": [
+   "DPS",
+   "#e4572e"
+  ],
+  "Suporte": [
+   "Suporte",
+   "#2bb673"
+  ],
+  "Tanque": [
+   "Tanque",
+   "#3fa7d6"
+  ],
+  "Debuff": [
+   "Debuff",
+   "#9b6bff"
+  ]
+ },
+ "always": [],
+ "rlabel": {
+  "SSR": "SSR"
+ },
+ "rshort": {
+  "SSR": "SSR"
+ },
+ "asc": {
+  "lead": "Marque os parceiros que você tem para ver o que priorizar.",
+  "prio": []
+ },
+ "pullLead": "Sem banners cadastrados ainda.",
+ "pulls": [],
+ "teamLead": "Times montados pelos parceiros de tier mais alto. Marque o que você tem.",
+ "teams": [
+  {
+   "name": "Time de pressão (Miyuki)",
+   "m": [
+    "Miyuki",
+    "Anna",
+    "Phoebe",
+    "Yume"
+   ],
+   "now": true,
+   "note": "Miyuki tira Rage, Anna cura e amplifica, Phoebe baixa a DEF, Yume dá burst.",
+   "src": [
+    "allthings.how",
+    "progameguides.com"
+   ]
+  },
+  {
+   "name": "Anti-cura (PvP)",
+   "m": [
+    "Fenebeth",
+    "Phoebe",
+    "Anna",
+    "Miyuki"
+   ],
+   "now": false,
+   "note": "Fenebeth corta a cura inimiga; o resto mantém o ritmo.",
+   "src": [
+    "allthings.how"
+   ]
+  },
+  {
+   "name": "Linha de frente",
+   "m": [
+    "Kiraya",
+    "Selena",
+    "Anna",
+    "Rotania"
+   ],
+   "now": false,
+   "note": "Kiraya e Selena seguram, Rotania causa dano em área.",
+   "src": [
+    "allthings.how"
+   ]
+  }
+ ],
+ "b": {},
+ "bl": {
+  "w": "Equipamento",
+  "set": "Conjunto",
+  "main": "Atributo principal",
+  "x": "Extra",
+  "skills": [],
+  "smax": 10,
+  "core": null,
+  "lvmax": 100,
+  "wmax": 100,
+  "wl": "Equipamento"
+ },
+ "bmiss": [
+  "Miyuki",
+  "Phoebe",
+  "Anna",
+  "Fenebeth",
+  "Yume",
+  "Nicola",
+  "Chaturaji",
+  "Kiraya",
+  "Angela",
+  "Selena",
+  "Rotania",
+  "Kasumi",
+  "Charlotte",
+  "Gagaku",
+  "Hotaru",
+  "Lunar",
+  "Frantiva",
+  "Gemmy",
+  "Diana",
+  "Barinas",
+  "Yuffie",
+  "Eileen",
+  "Astaroth",
+  "Maki",
+  "Vivian",
+  "Ashwaya",
+  "Hachi Shiki",
+  "Camille",
+  "The Enforcers"
+ ],
+ "elimg": {}
+}

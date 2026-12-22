@@ -1,7 +1,7 @@
 // Carrega os dados (JSON) e depois inicia o app.
 (async () => {
-  const GAMES = ['zzz', 'wuwa', 'sp'];
-  const ACC = { zzz: '#f0c04a', wuwa: '#5fc4b3', sp: '#d4b06a' };
+  const GAMES = ['zzz', 'wuwa', 'sp', 'ic'];
+  const ACC = { zzz: '#f0c04a', wuwa: '#5fc4b3', sp: '#d4b06a', ic: '#b58cf0' };
   const bust = sessionStorage.getItem('pg-bust') || '';
   const get = (p) => fetch(p + (bust ? `?v=${bust}` : ''), bust ? { cache: 'reload' } : {}).then((r) => {
     if (!r.ok) throw new Error(p + ' ' + r.status);

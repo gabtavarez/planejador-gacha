@@ -1,0 +1,127 @@
+{
+ "updated": "2026-12-22T06:35:18.763144Z",
+ "src": "allthings.how e progameguides.com (junho de 2026)",
+ "mode": "Geral",
+ "teams": [],
+ "chars": {
+  "Miyuki": {
+   "tier": "T0",
+   "role": "DPS"
+  },
+  "Phoebe": {
+   "tier": "T0",
+   "role": "Suporte"
+  },
+  "Anna": {
+   "tier": "T0",
+   "role": "Suporte"
+  },
+  "Fenebeth": {
+   "tier": "T0",
+   "role": "Debuff"
+  },
+  "Yume": {
+   "tier": "T0",
+   "role": "DPS"
+  },
+  "Nicola": {
+   "tier": "T1",
+   "role": "Debuff"
+  },
+  "Chaturaji": {
+   "tier": "T1",
+   "role": "DPS"
+  },
+  "Kiraya": {
+   "tier": "T1",
+   "role": "Tanque"
+  },
+  "Angela": {
+   "tier": "T1",
+   "role": "Suporte"
+  },
+  "Selena": {
+   "tier": "T1",
+   "role": "Tanque"
+  },
+  "Rotania": {
+   "tier": "T1",
+   "role": "DPS"
+  },
+  "Kasumi": {
+   "tier": "T1",
+   "role": "Debuff"
+  },
+  "Charlotte": {
+   "tier": "T1",
+   "role": "DPS"
+  },
+  "Gagaku": {
+   "tier": "T1",
+   "role": "DPS"
+  },
+  "Hotaru": {
+   "tier": "T2",
+   "role": "Debuff"
+  },
+  "Lunar": {
+   "tier": "T2",
+   "role": "DPS"
+  },
+  "Frantiva": {
+   "tier": "T2",
+   "role": "DPS"
+  },
+  "Gemmy": {
+   "tier": "T2",
+   "role": "Tanque"
+  },
+  "Diana": {
+   "tier": "T2",
+   "role": "Suporte"
+  },
+  "Barinas": {
+   "tier": "T2",
+   "role": "DPS"
+  },
+  "Yuffie": {
+   "tier": "T2",
+   "role": "DPS"
+  },
+  "Eileen": {
+   "tier": "T2",
+   "role": "Tanque"
+  },
+  "Astaroth": {
+   "tier": "T3",
+   "role": "Suporte"
+  },
+  "Maki": {
+   "tier": "T3",
+   "role": "DPS"
+  },
+  "Vivian": {
+   "tier": "T3",
+   "role": "Suporte"
+  },
+  "Ashwaya": {
+   "tier": "T3",
+   "role": "DPS"
+  },
+  "Hachi Shiki": {
+   "tier": "T3",
+   "role": "Debuff"
+  },
+  "Camille": {
+   "tier": "T3",
+   "role": "Tanque"
+  },
+  "The Enforcers": {
+   "tier": "T3",
+   "role": "Suporte"
+  }
+ },
+ "list": [],
+ "charsUpdated": "2026-12-22T06:35:18.763144Z",
+ "charsSrc": "allthings.how / progameguides.com"
+}

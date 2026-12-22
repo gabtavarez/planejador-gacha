@@ -193,6 +193,7 @@ setInterval(()=>{const now=Date.now();document.querySelectorAll('[data-cd]').for
 const RCFG={
   sp:{dh:9,wd:1,src:'allthings.how e o seu jogo',srv:'O reset é às 06:00 de Brasília (confirmado por você no jogo) e o semanal na segunda às 06:00. Os horários dos eventos seguem a hora do servidor (UTC+8).',daily:'Tarefas diárias, check-in e City Roaming. Faça antes do horário.',weekly:'Méritos semanais do Hotel de Hilbert (teto 3.000) e recompensas semanais.',cyc:[{n:'Experimento Mental: nova rotação',a:Date.UTC(2026,11,13,20),p:28,x:'Brainstorm muda e o progresso dessa rotação zera. Gaste as tentativas antes.',note:'ciclo de 4 semanas contado a partir de 13/12/2026 20:00 UTC; o ciclo é inferido, confira no jogo'}]},
   zzz:{dh:9,wd:1,src:'gfinityesports.com, icy-veins.com, game8.co',srv:'Considera o servidor Américas (04:00 UTC-5): o reset é às 06:00 de Brasília, e o semanal na segunda às 06:00. Em outro servidor o horário muda.',daily:'Errands (missões diárias) renovam. Gaste a energia e faça as Errands antes.',weekly:'Novas missões semanais do passe e recompensas semanais renovam.',cyc:[{n:'Shiyu Defense: Nós Críticos',a:Date.UTC(2026,11,11,9),p:14,x:'Reseta o progresso dos Nós Críticos, e as recompensas podem ser pegas de novo.',note:'a cada 2 semanas, sexta, contado a partir de 11/12/2026; ciclo inferido, confira no jogo'}]},
+  ic:{dh:9,wd:1,src:'confirmado por você (diário)',srv:'O reset diário é às 06:00 de Brasília (confirmado por você). O semanal na segunda é uma suposição; confira no jogo.',daily:'Missões diárias e recursos renovam.',weekly:'Missões e limites semanais renovam (suposição: segunda).',cyc:[]},
   wuwa:{dh:9,wd:1,src:'game8.co, dexerto.com, pcinvasion.com',srv:'Considera o servidor Américas: o reset é às 06:00 de Brasília, e o semanal na segunda às 06:00. Em outro servidor o horário muda.',daily:'Missões diárias renovam e o respawn de recursos conta a partir daqui.',weekly:'Missões semanais, chefes semanais e desafios do passe renovam.',cyc:[{n:'Whimpering Wastes: nova rotação',a:Date.UTC(2026,11,21,9),p:28,x:'Muda a rotação e as recompensas resetam. Faça os estágios de Respawning Waters antes.',note:'ciclo de 4 semanas contado a partir de 19/01/2026; inferido, confira no jogo'}]}
 };
 function resetsView(now,gid){
@@ -210,7 +211,7 @@ function resetsView(now,gid){
 window.pgResetsView=g=>resetsView(Date.now(),g.id);
 
 /* Resets de todos os jogos juntos (Visão geral) */
-const GNAME={sp:'Silver Palace',zzz:'Zenless Zone Zero',wuwa:'Wuthering Waves'},GCOL={sp:'#c9a56a',zzz:'#f0b43c',wuwa:'#5cc7b8'};
+const GNAME={sp:'Silver Palace',ic:'Illusion Connect: Re',zzz:'Zenless Zone Zero',wuwa:'Wuthering Waves'},GCOL={sp:'#c9a56a',ic:'#b58cf0',zzz:'#f0b43c',wuwa:'#5cc7b8'};
 function rsNext(C,now){
   const d=new Date(now);let nd=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),C.dh);if(nd<=now)nd+=864e5;
   let nw=nd;while(new Date(nw).getUTCDay()!==C.wd)nw+=864e5;

@@ -1,0 +1,269 @@
+{
+ "game": "ic",
+ "updated": "2026-12-22T06:35:18.763144Z",
+ "version": "1.0",
+ "latest": "1.0",
+ "chars": [
+  {
+   "id": "miyuki",
+   "n": "Miyuki",
+   "r": "SSR",
+   "e": "DPS",
+   "s": "DPS em área e debuff",
+   "o": 100,
+   "img": false
+  },
+  {
+   "id": "phoebe",
+   "n": "Phoebe",
+   "r": "SSR",
+   "e": "Suporte",
+   "s": "Suporte PvP/PvE",
+   "o": 99,
+   "img": false
+  },
+  {
+   "id": "anna",
+   "n": "Anna",
+   "r": "SSR",
+   "e": "Suporte",
+   "s": "Suporte e cura",
+   "o": 98,
+   "img": false
+  },
+  {
+   "id": "fenebeth",
+   "n": "Fenebeth",
+   "r": "SSR",
+   "e": "Debuff",
+   "s": "Anti-cura, PvP",
+   "o": 97,
+   "img": false
+  },
+  {
+   "id": "yume",
+   "n": "Yume",
+   "r": "SSR",
+   "e": "DPS",
+   "s": "Burst DPS e tanque",
+   "o": 96,
+   "img": false
+  },
+  {
+   "id": "nicola",
+   "n": "Nicola",
+   "r": "SSR",
+   "e": "Debuff",
+   "s": "Debuff e burst",
+   "o": 95,
+   "img": false
+  },
+  {
+   "id": "chaturaji",
+   "n": "Chaturaji",
+   "r": "SSR",
+   "e": "DPS",
+   "s": "Burst e suporte",
+   "o": 94,
+   "img": false
+  },
+  {
+   "id": "kiraya",
+   "n": "Kiraya",
+   "r": "SSR",
+   "e": "Tanque",
+   "s": "Suporte e linha de frente",
+   "o": 93,
+   "img": false
+  },
+  {
+   "id": "angela",
+   "n": "Angela",
+   "r": "SSR",
+   "e": "Suporte",
+   "s": "Late game",
+   "o": 92,
+   "img": false
+  },
+  {
+   "id": "selena",
+   "n": "Selena",
+   "r": "SSR",
+   "e": "Tanque",
+   "s": "Tanque e DPS secundário",
+   "o": 91,
+   "img": false
+  },
+  {
+   "id": "rotania",
+   "n": "Rotania",
+   "r": "SSR",
+   "e": "DPS",
+   "s": "DPS em área (PvE)",
+   "o": 90,
+   "img": false
+  },
+  {
+   "id": "kasumi",
+   "n": "Kasumi",
+   "r": "SSR",
+   "e": "Debuff",
+   "s": "Debuff e DPS secundário",
+   "o": 89,
+   "img": false
+  },
+  {
+   "id": "charlotte",
+   "n": "Charlotte",
+   "r": "SSR",
+   "e": "DPS",
+   "s": "Times de invocação",
+   "o": 88,
+   "img": false
+  },
+  {
+   "id": "gagaku",
+   "n": "Gagaku",
+   "r": "SSR",
+   "e": "DPS",
+   "s": "DPS principal, PvP",
+   "o": 87,
+   "img": false
+  },
+  {
+   "id": "hotaru",
+   "n": "Hotaru",
+   "r": "SSR",
+   "e": "Debuff",
+   "s": "Controle e DPS secundário",
+   "o": 86,
+   "img": false
+  },
+  {
+   "id": "lunar",
+   "n": "Lunar",
+   "r": "SSR",
+   "e": "DPS",
+   "s": "Burst em área",
+   "o": 85,
+   "img": false
+  },
+  {
+   "id": "frantiva",
+   "n": "Frantiva",
+   "r": "SSR",
+   "e": "DPS",
+   "s": "Burst single-target",
+   "o": 84,
+   "img": false
+  },
+  {
+   "id": "gemmy",
+   "n": "Gemmy",
+   "r": "SSR",
+   "e": "Tanque",
+   "s": "Tanque e DPS secundário",
+   "o": 83,
+   "img": false
+  },
+  {
+   "id": "diana",
+   "n": "Diana",
+   "r": "SSR",
+   "e": "Suporte",
+   "s": "Cura",
+   "o": 82,
+   "img": false
+  },
+  {
+   "id": "barinas",
+   "n": "Barinas",
+   "r": "SSR",
+   "e": "DPS",
+   "s": "Late game e burst",
+   "o": 81,
+   "img": false
+  },
+  {
+   "id": "yuffie",
+   "n": "Yuffie",
+   "r": "SSR",
+   "e": "DPS",
+   "s": "DPS em área (Sorcerers)",
+   "o": 80,
+   "img": false
+  },
+  {
+   "id": "eileen",
+   "n": "Eileen",
+   "r": "SSR",
+   "e": "Tanque",
+   "s": "Tanque e controle",
+   "o": 79,
+   "img": false
+  },
+  {
+   "id": "astaroth",
+   "n": "Astaroth",
+   "r": "SSR",
+   "e": "Suporte",
+   "s": "Suporte",
+   "o": 78,
+   "img": false
+  },
+  {
+   "id": "maki",
+   "n": "Maki",
+   "r": "SSR",
+   "e": "DPS",
+   "s": "Burst single-target",
+   "o": 77,
+   "img": false
+  },
+  {
+   "id": "vivian",
+   "n": "Vivian",
+   "r": "SSR",
+   "e": "Suporte",
+   "s": "Suporte de timing",
+   "o": 76,
+   "img": false
+  },
+  {
+   "id": "ashwaya",
+   "n": "Ashwaya",
+   "r": "SSR",
+   "e": "DPS",
+   "s": "Times de invocação",
+   "o": 75,
+   "img": false
+  },
+  {
+   "id": "hachi-shiki",
+   "n": "Hachi Shiki",
+   "r": "SSR",
+   "e": "Debuff",
+   "s": "Debuff",
+   "o": 74,
+   "img": false
+  },
+  {
+   "id": "camille",
+   "n": "Camille",
+   "r": "SSR",
+   "e": "Tanque",
+   "s": "Tanque em lutas longas",
+   "o": 73,
+   "img": false
+  },
+  {
+   "id": "the-enforcers",
+   "n": "The Enforcers",
+   "r": "SSR",
+   "e": "Suporte",
+   "s": "Times de invocação",
+   "o": 72,
+   "img": false
+  }
+ ]
+}
