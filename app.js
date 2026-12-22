@@ -505,18 +505,19 @@ function viewMeus(g){
   const plan=planOf(g),own=g.chars.filter(c=>owned(g,c.id));
   const dat=c=>(window.spGetChar&&spGetChar(c.n))||{};
   own.sort((a,b)=>((dat(b).lv||0)-(dat(a).lv||0))||a.n.localeCompare(b.n));
-  const inPl=own.filter(c=>plan[c.id]).length;
-  const S={bas:'Padrão',ski:'Skill',ult:'Ult',tac:'Tático'};
-  return `<p class="lead">Tudo que o scanner leu da sua conta fica guardado aqui. Escolha quem entra no planejador: só esses entram no cálculo de materiais. Quem você marca como "tenho" muda na aba Builds.</p>
-  <div class="tools"><span class="mut">${own.length} personagens · ${inPl} no planejador</span></div>
-  <div class="pcards">${own.map(c=>{const d=dat(c),s=d.s||{},on=!!plan[c.id],has=d.lv||d.wp||Object.keys(s).length;
-    return `<div class="pcard gc pc mc" style="--ec:${elCol(g,c)}">
-    <span class="gc-art">${CARDIMG(g,c)?`<img src="${CARDIMG(g,c)}" alt="" loading="lazy" decoding="async">`:''}</span>
-    <div class="pi"><div class="pt"><span class="gc-meta">${elIco(g,c.e)}${esc(c.s||'')}</span><b class="gc-nm" style="--fs:${Math.max(...c.n.split(' ').map(w=>w.length))>9?16:19}px">${esc(c.n)}</b></div>
-    ${has?`<div class="bar2"><span>Nível</span><div class="trk"><i style="width:${Math.min(100,100*(d.lv||1)/(d.cap||60))}%"></i></div><em>${d.lv||1}/${d.cap||60}</em></div>
-    <div class="bar2"><span>Motive</span><div class="trk"><i style="width:${Math.min(100,100*(d.wp||1)/(d.cap||60))}%"></i></div><em>${d.wp??1}</em></div>
-    <div class="mc-sk">${Object.keys(S).map(k=>`<span title="${S[k]}">${S[k]} <b>${s[k]??1}</b></span>`).join('')}<span title="Passiva">Pass. <b>${d.pas?'1':'0'}</b></span></div>`:'<div class="mut">sem dados do scanner</div>'}
-    <button type="button" class="mc-add ${on?'on':''}" data-mpl="${c.id}">${on?'✓ No planejador (tirar)':'+ Planejador'}</button></div></div>`}).join('')||'<p class="mut">Nenhum personagem ainda. Rode o scanner (F9) e cole aqui com Ctrl+V, ou marque os que você tem na aba Builds.</p>'}</div>`;
+    const S={bas:'Padrão',ski:'Skill',ult:'Ult',tac:'Tático'};
+  const card=c=>{const d=dat(c),s=d.s||{},on=!!plan[c.id],has=d.lv||d.wp||Object.keys(s).length,cap=d.cap||60,done=has&&(d.lv||1)>=cap;
+    const sk=Object.keys(S).map(k=>`<span>${S[k]}<b>${s[k]??1}</b></span>`).join('')+`<span>Pass.<b>${d.pas?'1':'0'}</b></span>`;
+    return `<div class="mp ${has?'':'nd'} ${on?'on':''}" style="--ec:${elCol(g,c)}">
+    <div class="mp-art" data-info="${c.id}" role="button" tabindex="0" aria-label="Abrir ficha de ${esc(c.n)}">${CARDIMG(g,c)?`<img src="${CARDIMG(g,c)}" alt="" loading="lazy" decoding="async">`:''}
+      <span class="mp-el">${elIco(g,c.e)}</span>
+      <div class="mp-b"><b class="mp-nm">${esc(c.n)}</b><span class="mp-lv">${has?`Nv ${d.lv||1}<i>/${cap}</i>${done?' ✓':''}`:'sem dados'}</span></div>
+      ${has?`<div class="mp-more"><span>Motive<b>${d.wp??1}</b></span>${sk}</div>`:''}</div>
+    <button type="button" class="mp-tg" data-mpl="${c.id}" aria-pressed="${on}" aria-label="${on?'Tirar '+esc(c.n)+' do planejador':'Colocar '+esc(c.n)+' no planejador'}" title="${on?'No planejador (clique pra tirar)':'Colocar no planejador'}">${on?'✓':'+'}</button></div>`};
+  const a=own.filter(c=>plan[c.id]),b=own.filter(c=>!plan[c.id]);
+  const sec=(t,L,hint)=>L.length?`<section class="mp-sec"><h3>${t} <small>${L.length}</small></h3>${hint?`<p class="mut small">${hint}</p>`:''}<div class="mp-grid">${L.map(card).join('')}</div></section>`:'';
+  return `<p class="lead">Tudo que o scanner leu fica guardado aqui. Passe o mouse num personagem pra ver Motive e skills, clique pra abrir a ficha. O <b>＋</b> coloca no planejador, e só quem está lá entra no cálculo de materiais.</p>
+  ${own.length?sec('No planejador',a,'')+sec('Fora do planejador',b,''):'<p class="mut">Nenhum personagem ainda. Rode o scanner (F9) e cole aqui com Ctrl+V, ou marque os que você tem na aba Builds.</p>'}`;
 }
 document.addEventListener('click',e=>{
   const m=e.target.closest('[data-mpl]');if(m){const g=gameById('sp'),c=g.chars.find(x=>x.id===m.dataset.mpl),plan=planOf(g);if(plan[c.id]){delete plan[c.id];if(selPlan===c.id){selPlan=null;planOpen=false}}else addToPlan(g,c);save();render();return}
