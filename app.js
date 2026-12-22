@@ -19,7 +19,7 @@ function setAcc(){const g=gameById(st.game);document.documentElement.style.setPr
 const lead3=g=>{const t=g.teams.find(t=>t.now)||g.teams[0];return t.m.map(n=>byName(g,n)).filter(Boolean).slice(0,3)};
 const emb=g=>`<span class="emb" style="--c:${g.acc}" aria-hidden="true">${esc(g.mono)}</span>`;
 const imgOf=(g,c)=>c&&ICON[g.id]&&ICON[g.id][c.id]?`<img src="${ICON[g.id][c.id]}" alt="">`:'';
-const TABS=g=>[['conta','Minha conta'],...(g.id==='sp'?[['meu','Meu plano']]:[]),['plano','Planejador'],...(g.id==='sp'?[['inv','Inventário']]:[]),['builds','Builds'],...(window.GDB&&GDB[g.id]&&g.id!=='sp'?[['itens','Itens']]:[]),['ascensao','Guia de ascensão'],['pulls','Pulls'],['eventos',g.id==='sp'?'Eventos':'Resets'],['times','Times'],...(g.id==='ic'?[['tier','Tier list']]:[]),...(g.id==='sp'?[['banco','Banco']]:[])];
+const TABS=g=>[['conta',g.id==='sp'?'Meus personagens':'Minha conta'],...(g.id==='sp'?[['meu','Meu plano']]:[]),['plano','Planejador'],...(g.id==='sp'?[['inv','Inventário']]:[]),['builds','Builds'],...(window.GDB&&GDB[g.id]&&g.id!=='sp'?[['itens','Itens']]:[]),['ascensao','Guia de ascensão'],['pulls','Pulls'],['eventos',g.id==='sp'?'Eventos':'Resets'],['times','Times'],...(g.id==='ic'?[['tier','Tier list']]:[]),...(g.id==='sp'?[['banco','Banco']]:[])];
 const NAVG=[['Conta',['conta','meu','inv']],['Planejar',['plano','pulls','eventos','ascensao']],['Consultar',['builds','times','tier','banco','itens']]];
 const SVG=p=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const NICO={eventos:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M7 14h4M13 17h4"/>',conta:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',meu:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/>',plano:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',inv:'<path d="M3.5 8 12 3.5 20.5 8v8L12 20.5 3.5 16Z"/><path d="M3.5 8 12 12.5 20.5 8M12 12.5v8"/>',builds:'<path d="M14.5 4.5 19.5 9.5 9 20H4v-5Z"/><path d="m12.5 6.5 5 5"/>',itens:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',ascensao:'<path d="M4 20h5v-5h5v-5h6"/><path d="m16 6 4 4-4 0"/>',pulls:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.8 6.7 19.4l1.2-6L3.4 9.3l6-.7Z"/>',times:'<circle cx="8" cy="9" r="3"/><circle cx="16.5" cy="9" r="3"/><path d="M2.5 20c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5M11.5 18.5c.9-2.3 2.7-3.5 5-3.5 2.5 0 4.4 1.7 5 5"/>',banco:'<path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3Z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',all:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>'};
@@ -500,9 +500,32 @@ function editor(g,c,e){
   <footer class="pm-foot">${cost}</footer>
   </div>`;
 }
+function addToPlan(g,c){const plan=planOf(g);if(plan[c.id])return;const e={c:blank(g),t:makePreset(g,c,'rec')};const d=g.id==='sp'&&window.spGetChar?spGetChar(c.n):null;if(d){if(d.lv)e.c.lv=d.lv;if(d.wp)e.c.wp=d.wp;for(const k in d.s||{})if(d.s[k])e.c.s[k]=d.s[k]}plan[c.id]=e}
+/* Meus personagens (SP): tudo que o scanner leu, guardado aqui; o planejador só tem quem você escolher */
+function viewMeus(g){
+  const plan=planOf(g),own=g.chars.filter(c=>owned(g,c.id));
+  const dat=c=>(window.spGetChar&&spGetChar(c.n))||{};
+  own.sort((a,b)=>((dat(b).lv||0)-(dat(a).lv||0))||a.n.localeCompare(b.n));
+  const inPl=own.filter(c=>plan[c.id]).length;
+  const S={bas:'Padrão',ski:'Skill',ult:'Ult',tac:'Tático'};
+  return `<p class="lead">Tudo que o scanner leu da sua conta fica guardado aqui. Escolha quem entra no planejador: só esses entram no cálculo de materiais. Quem você marca como "tenho" muda na aba Builds.</p>
+  <div class="tools"><span class="mut">${own.length} personagens · ${inPl} no planejador</span></div>
+  <div class="pcards">${own.map(c=>{const d=dat(c),s=d.s||{},on=!!plan[c.id],has=d.lv||d.wp||Object.keys(s).length;
+    return `<div class="pcard gc pc mc" style="--ec:${elCol(g,c)}">
+    <span class="gc-art">${CARDIMG(g,c)?`<img src="${CARDIMG(g,c)}" alt="" loading="lazy" decoding="async">`:''}</span>
+    <div class="pi"><div class="pt"><span class="gc-meta">${elIco(g,c.e)}${esc(c.s||'')}</span><b class="gc-nm" style="--fs:${Math.max(...c.n.split(' ').map(w=>w.length))>9?16:19}px">${esc(c.n)}</b></div>
+    ${has?`<div class="bar2"><span>Nível</span><div class="trk"><i style="width:${Math.min(100,100*(d.lv||1)/(d.cap||60))}%"></i></div><em>${d.lv||1}/${d.cap||60}</em></div>
+    <div class="bar2"><span>Motive</span><div class="trk"><i style="width:${Math.min(100,100*(d.wp||1)/(d.cap||60))}%"></i></div><em>${d.wp??1}</em></div>
+    <div class="mc-sk">${Object.keys(S).map(k=>`<span title="${S[k]}">${S[k]} <b>${s[k]??1}</b></span>`).join('')}<span title="Passiva">Pass. <b>${d.pas?'1':'0'}</b></span></div>`:'<div class="mut">sem dados do scanner</div>'}
+    <button type="button" class="mc-add ${on?'on':''}" data-mpl="${c.id}">${on?'✓ No planejador (tirar)':'+ Planejador'}</button></div></div>`}).join('')||'<p class="mut">Nenhum personagem ainda. Rode o scanner (F9) e cole aqui com Ctrl+V, ou marque os que você tem na aba Builds.</p>'}</div>`;
+}
+document.addEventListener('click',e=>{
+  const m=e.target.closest('[data-mpl]');if(m){const g=gameById('sp'),c=g.chars.find(x=>x.id===m.dataset.mpl),plan=planOf(g);if(plan[c.id]){delete plan[c.id];if(selPlan===c.id){selPlan=null;planOpen=false}}else addToPlan(g,c);save();render();return}
+  if(e.target.closest('[data-pclear]')){const g=gameById(st.game);if(confirm('Tirar todos os personagens do planejador? Seus dados em Meus personagens ficam guardados.')){st.plan[g.id]={};selPlan=null;planOpen=false;save();render()}}
+});
 function viewPlano(g){
   const plan=planOf(g),ids=planIds(g,plan);
-  if(g.id==='sp'&&window.spGetChar)for(const id of ids){const c=g.chars.find(x=>x.id===id),d=c&&window.spGetChar(c.n);if(!d)continue;const e=plan[id].c;if(d.lv)e.lv=d.lv;for(const k in d.s||{})if(d.s[k])e.s[k]=d.s[k]}
+  if(g.id==='sp'&&window.spGetChar)for(const id of ids){const c=g.chars.find(x=>x.id===id),d=c&&window.spGetChar(c.n);if(!d)continue;const e=plan[id].c;if(d.lv)e.lv=d.lv;if(d.wp)e.wp=d.wp;for(const k in d.s||{})if(d.s[k])e.s[k]=d.s[k]}
   if(!selPlan||!plan[selPlan])selPlan=ids[0]||null;
   const cand=g.chars.filter(c=>owned(g,c.id)&&!plan[c.id]);
   const sel=selPlan&&g.chars.find(c=>c.id===selPlan);
@@ -511,10 +534,10 @@ function viewPlano(g){
   ${sel&&planOpen?`<div class="pmodal side" data-pbg>${editor(g,sel,plan[selPlan])}</div>`:''}
   <div class="pmain">
     <div class="tools"><select id="padd" aria-label="Adicionar personagem"><option value="">+ Adicionar personagem da conta</option>${cand.map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('')}</select>
-    <button type="button" data-preall="rec">Meta recomendada em todos</button><span class="mut">Clique num personagem pra editar nível, skills e Motive.</span></div>
+    <button type="button" data-preall="rec">Meta recomendada em todos</button>${ids.length?`<button type="button" data-pclear="1">Esvaziar planejador</button>`:''}<span class="mut">Clique num personagem pra editar nível, skills e Motive.</span></div>
     <div class="pcards">${ids.map(id=>{const c=g.chars.find(x=>x.id===id);if(!c)return '';const e=plan[id],p=pct(g,e);return `<button class="pcard gc pc" data-sel="${id}" aria-pressed="true" style="--ec:${elCol(g,c)}">
       <span class="gc-art">${CARDIMG(g,c)?`<img src="${CARDIMG(g,c)}" alt="" loading="lazy" decoding="async">`:''}</span>
-      <span class="pc-pct ${p>=100?'ok':''}">${p}%</span>
+      <span class="pc-x" data-rm="${id}" role="button" tabindex="0" aria-label="Tirar ${esc(c.n)} do planejador" title="Tirar do planejador">×</span><span class="pc-pct ${p>=100?'ok':''}">${p}%</span>
       <div class="pi"><div class="pt"><span class="gc-meta">${elIco(g,c.e)}${esc(c.s||'')}</span><b class="gc-nm" style="--fs:${Math.max(...c.n.split(' ').map(w=>w.length))>9?16:19}px">${esc(c.n)}</b></div>
       ${dims(g,e).map(([l,a,t])=>`<div class="bar2"><span>${esc(l)}</span><div class="trk"><i style="width:${t?Math.min(100,100*Math.min(a,t)/t):100}%"></i></div><em>${l===g.bl.core?.[0]?g.bl.core[1][a]+'/'+g.bl.core[1][t]:a+'/'+t}</em></div>`).join('')}${farmBadge(g,c,e)}</div></button>`}).join('')}</div>
     ${g.id==='sp'&&DB(g)?viewScan(g):''}
@@ -536,7 +559,7 @@ function bindPlano(g){
   const sd=document.getElementById('sdrop');if(sd){sd.addEventListener('dragover',ev=>{ev.preventDefault();sd.classList.add('hov')});sd.addEventListener('dragleave',()=>sd.classList.remove('hov'));sd.addEventListener('drop',ev=>{ev.preventDefault();scanFiles([...ev.dataTransfer.files].filter(f=>f.type.startsWith('image/')))})}
   document.querySelectorAll('[data-son],[data-sid],[data-sq]').forEach(el=>el.addEventListener('change',ev=>{const t=ev.target;if(t.dataset.son!=null)SCAN.res[t.dataset.son].on=t.checked;if(t.dataset.sid!=null){const r=SCAN.res[t.dataset.sid];r.id=t.value||null;r.on=!!r.id}if(t.dataset.sq!=null)SCAN.res[t.dataset.sq].qty=Math.max(0,parseInt(t.value,10)||0);render()}));
   document.querySelectorAll('[data-inv]').forEach(inp=>inp.addEventListener('change',ev=>{st.inv[g.id][ev.target.dataset.inv]=Math.max(0,parseInt(ev.target.value,10)||0);save();const id=ev.target.dataset.inv;render();const n=document.querySelector(`[data-inv="${id}"]`);if(n)n.focus()}));const plan=planOf(g);const e=selPlan&&plan[selPlan];
-  const add=document.getElementById('padd');if(add)add.addEventListener('change',ev=>{const id=ev.target.value;if(!id)return;const c=g.chars.find(x=>x.id===id);plan[id]={c:blank(g),t:makePreset(g,c,'rec')};selPlan=id;planOpen=true;ptab='lv';save();render()});
+  const add=document.getElementById('padd');if(add)add.addEventListener('change',ev=>{const id=ev.target.value;if(!id)return;const c=g.chars.find(x=>x.id===id);addToPlan(g,c);selPlan=id;planOpen=true;ptab='lv';save();render()});
   if(!e)return;
   const setPlan=(id,val,focusSel)=>{
     const el=document.getElementById(id);const max=el&&+el.max||999;const v=Math.max(0,Math.min(max,val));
@@ -563,7 +586,7 @@ function render(){
   if(g&&g.id==='sp'&&st.tab==='tier'){st.tab='times';timesTab='tier'}
   if(g&&g.id==='sp'&&st.tab==='itens'){st.tab='banco';window.spBancoTab&&spBancoTab('all')}document.documentElement.dataset.game=g?g.id:'all';
   if(!g){app.innerHTML=viewAll();return}
-  app.innerHTML=shell(g,({conta:viewConta,plano:viewPlano,builds:viewBuilds,itens:viewItens,ascensao:viewAsc,pulls:viewPulls,times:viewTimes,tier:g=>g.id==='sp'?(window.spTierView?window.spTierView(g):''):(window.pgTierView?window.pgTierView(g):''),banco:g=>window.spBancoView?window.spBancoView(g):'',eventos:g=>g.id==='sp'?(window.spEventsView?`<p class="lead">Tudo o que está rolando e o que vem aí: banners, história, eventos e modos.</p>${window.spEventsView()}`:''):(window.pgResetsView?`<p class="lead">Quando cada reset acontece, pra você nunca perder o prazo.</p>${window.pgResetsView(g)}`:''),meu:g=>window.spPlanView?window.spPlanView(g):'',inv:g=>window.spInvView?window.spInvView(g):''}[st.tab]||viewConta)(g));
+  app.innerHTML=shell(g,({conta:g=>g.id==='sp'?viewMeus(g):viewConta(g),plano:viewPlano,builds:g=>g.id==='sp'?viewConta(g):viewBuilds(g),itens:viewItens,ascensao:viewAsc,pulls:viewPulls,times:viewTimes,tier:g=>g.id==='sp'?(window.spTierView?window.spTierView(g):''):(window.pgTierView?window.pgTierView(g):''),banco:g=>window.spBancoView?window.spBancoView(g):'',eventos:g=>g.id==='sp'?(window.spEventsView?`<p class="lead">Tudo o que está rolando e o que vem aí: banners, história, eventos e modos.</p>${window.spEventsView()}`:''):(window.pgResetsView?`<p class="lead">Quando cada reset acontece, pra você nunca perder o prazo.</p>${window.pgResetsView(g)}`:''),meu:g=>window.spPlanView?window.spPlanView(g):'',inv:g=>window.spInvView?window.spInvView(g):''}[st.tab]||viewConta)(g));
   bindPlano(g);
   for(const[id,fn] of [['fel',v=>fel=v],['frar',v=>frar=v],['sort',v=>sortBy=v]]){const el=document.getElementById(id);if(el)el.addEventListener('change',e=>{fn(e.target.value);render()})}
   const qi=document.getElementById('q');if(qi){qi.addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();const pos=e.target.selectionStart;render();const n=document.getElementById('q');n.focus();n.setSelectionRange(pos,pos)})}
@@ -588,7 +611,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-sapply]')){const g=gameById(st.game);st.inv=st.inv||{};st.inv[g.id]=st.inv[g.id]||{};const best={};for(const r of SCAN.res)if(r.on&&r.id)best[r.id]=Math.max(best[r.id]||0,r.qty);Object.assign(st.inv[g.id],best);save();SCAN.res=[];SCAN.msg=Object.keys(best).length+' materiais atualizados no inventário.';render();return}
   if(e.target.closest('[data-sclear]')){SCAN.res=[];SCAN.msg='';render();return}
   if(e.target.closest('[data-more]')){ilim+=200;render();return}
-  const sp=e.target.closest('[data-sel]');if(sp){selPlan=sp.dataset.sel;planOpen=true;render();document.querySelector('.pm-box [data-ptab][aria-selected=true]')?.focus();return}
+  const sp=e.target.closest('[data-sel]');if(sp&&!e.target.closest('[data-rm]')){selPlan=sp.dataset.sel;planOpen=true;render();document.querySelector('.pm-box [data-ptab][aria-selected=true]')?.focus();return}
   const pt=e.target.closest('[data-ptab]');if(pt){ptab=pt.dataset.ptab;document.querySelectorAll('[data-ptab]').forEach(x=>x.setAttribute('aria-selected',x===pt));document.querySelectorAll('[data-pp]').forEach(x=>x.hidden=x.dataset.pp!==ptab);document.querySelectorAll('[data-pcost]').forEach(x=>x.hidden=x.dataset.pcost!==(ptab==='build'?'lv':ptab));return}
   if(e.target.closest('[data-pclose]')||e.target.matches('[data-pbg]')){planOpen=false;render();return}
   const pr=e.target.closest('[data-pre]');if(pr){const g=gameById(st.game),c=g.chars.find(x=>x.id===selPlan);planOf(g)[selPlan].t=makePreset(g,c,pr.dataset.pre);save();render();return}
@@ -604,8 +627,8 @@ function importScan(txt){let j;try{j=JSON.parse(txt)}catch(e){return false}if(!j
   const g=GDATA.games.find(x=>x.id==='sp');st.inv=st.inv||{};st.inv.sp=st.inv.sp||{};const plan=planOf(g);let ni=0,nc=0;
   if(j.inv){for(const k in j.inv){if(!pgFresh(['inv',k],j.inv[k]))continue;st.inv.sp[k]=j.inv[k];ni++}if(j.inv['1']!=null&&window.spAcc&&pgFresh(['acc','oz'],j.inv['1']))window.spAcc().oz=j.inv['1']}
   if(j.chars){for(const n in j.chars){const c=byName(g,n);if(!c)continue;const v=j.chars[n];if(!owned(g,c.id))st.own.sp.push(c.id);
-    if(!plan[c.id])plan[c.id]={c:blank(g),t:makePreset(g,c,'rec')};const e=plan[c.id].c;if(v.lv&&pgFresh(['ch',n,'lv'],v.lv))e.lv=v.lv;if(v.wp&&pgFresh(['ch',n,'wp'],v.wp))e.wp=v.wp;for(const k in v.s||{})if(v.s[k]&&pgFresh(['ch',n,'s',k],v.s[k]))e.s[k]=v.s[k];nc++}}
-  save();st.game='sp';if(!['inv','meu','plano'].includes(st.tab))st.tab=window.spApplyScan?'meu':'plano';SCAN.msg=`Scanner importado: ${ni} materiais${nc?` e ${nc} personagens`:''}.`;render();return true}
+    const pe=plan[c.id];if(pe){const d=window.spGetChar&&spGetChar(n);if(d){if(d.lv)pe.c.lv=d.lv;if(d.wp)pe.c.wp=d.wp;for(const k in d.s||{})if(d.s[k])pe.c.s[k]=d.s[k]}}nc++}}   /* os dados ficam em Meus personagens; só quem já está no planejador é atualizado */
+  save();st.game='sp';if(!['inv','meu','plano','conta'].includes(st.tab))st.tab='conta';SCAN.msg=`Scanner importado: ${ni} materiais${nc?` e ${nc} personagens`:''}.`;render();return true}
 document.addEventListener('paste',ev=>{const tx=ev.clipboardData?.getData('text');if(tx&&tx.includes('sp-scanner')&&importScan(tx)){ev.preventDefault();return}
   const g=gameById(st.game);if(!g||!['plano','inv'].includes(st.tab)||!DB(g)||g.id!=='sp')return;if(st.tab==='inv'&&tx&&window.spPasteList&&spPasteList(tx)){ev.preventDefault();return}const fs=[...(ev.clipboardData?.items||[])].filter(x=>x.type.startsWith('image/')).map(x=>x.getAsFile()).filter(Boolean);if(fs.length){ev.preventDefault();scanFiles(fs)}});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-ft]');if(!t)return;ftSel=ftSel===t.dataset.ft?null:t.dataset.ft;render();const i=document.querySelector('[data-ftinv]:not([hidden])');if(i)i.focus({preventScroll:true})});
