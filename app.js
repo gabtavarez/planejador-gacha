@@ -30,9 +30,8 @@ function rail(g){
   return `<aside class="rail ${railMin?'min':''}"><div class="rtop"><div class="brand">${railMin?'<span class="mono">P</span>':'Planejador<small>Contas gacha</small>'}</div>
   <button class="rtog" data-railtog type="button" aria-label="${railMin?'Abrir barra lateral':'Recolher barra lateral'}" title="${railMin?'Abrir barra lateral':'Recolher barra lateral'}" aria-expanded="${!railMin}">${SVG(railMin?'<path d="m9 6 6 6-6 6"/>':'<path d="m15 6-6 6 6 6"/>')}</button></div>
   <button class="srch-btn" data-search type="button" aria-label="Buscar (Ctrl+K)" title="Buscar (Ctrl+K)">${SVG(NICO.search)}<span class="rl">Buscar</span><kbd>Ctrl K</kbd></button>
-  <nav class="rgroup" aria-label="Jogos"><span>Jogos</span>
-  <button class="gbtn" data-g="all" aria-current="${!g}" style="--c:var(--line2)" title="Visão geral"><i class="gi">${SVG(NICO.all)}</i><span class="rl">Visão geral</span><em></em></button>
-  ${G.games.map(x=>`<button class="gbtn" data-g="${x.id}" aria-current="${!!g&&x.id===g.id}" style="--c:${accOf(x)}" title="${esc(x.name)}"><i class="gi gt gimg"><img src="/img/game/${x.id}.webp?v=1" alt="" onerror="this.parentNode.classList.remove('gimg');this.replaceWith(document.createTextNode('${GINI[x.id]||''}'))"></i><span class="rl">${esc(x.name)}</span><em>${st.own[x.id].length}</em></button>`).join('')}</nav>
+  <nav class="rgroup" aria-label="Jogo"><button class="gbtn back" data-g="all" type="button" title="Voltar à tela inicial"><i class="gi">${SVG('<path d="m15 6-6 6 6 6"/>')}</i><span class="rl">Todos os jogos</span><em></em></button>
+  ${g?`<div class="gcur" style="--c:${accOf(g)}"><i class="gi gt gimg"><img src="/img/game/${g.id}.webp?v=1" alt="" onerror="this.parentNode.classList.remove('gimg');this.replaceWith(document.createTextNode('${GINI[g.id]||''}'))"></i><span class="rl">${esc(g.name)}</span></div>`:''}</nav>
   ${g?NAVG.map(([gn,ks])=>{const L=ks.filter(has);return L.length?`<nav class="nav rgroup" role="tablist" aria-label="${gn}"><span>${gn}</span>${L.map(k=>`<button role="tab" data-t="${k}" aria-selected="${st.tab===k}" title="${esc(lab(k))}">${SVG(NICO[k]||NICO.itens)}<span class="rl">${esc(lab(k))}</span></button>`).join('')}</nav>`:''}).join(''):''}
   <div class="rfoot"><p>Dados de ${fmtDate(G.meta.updated)}. Atualizam sozinhos todo dia.</p><p>Fontes: Prydwen, SilverPalaceBuild, nanoka.cc, SP Everness.</p><p><button class="lnk" data-export>Exportar</button> · <button class="lnk" data-import>Importar</button></p></div></aside>`;
 }
@@ -59,8 +58,8 @@ function teamCard(g,t){
 function nextPull(g){return g.pulls.find(p=>p.dec!=='Pular'&&!(byName(g,p.c)&&owned(g,byName(g,p.c).id)))}
 
 function viewAll(){
-  return `<div class="app">${rail(null)}<main class="page">
-  <header class="ph" style="grid-template-columns:1fr"><div><h1>Suas contas</h1><p class="facts"><span>Escolha um jogo pra marcar o elenco, planejar upgrades e decidir os próximos pulls.</span></p></div></header>
+  return `<div class="app home"><main class="page">
+  <header class="ph hometop" style="grid-template-columns:1fr auto"><div><h1>Planejador gacha</h1><p class="facts"><span>Escolha um jogo pra marcar o elenco, planejar upgrades e decidir os próximos pulls.</span></p></div><button class="srch-btn" data-search type="button" aria-label="Buscar (Ctrl+K)">${SVG(NICO.search)}<span class="rl">Buscar</span><kbd>Ctrl K</kbd></button></header>
   <div class="accts">${G.games.map(g=>{const np=nextPull(g);const t=g.teams.find(t=>t.now)||g.teams[0];const miss=teamStatus(g,t);
   return `<button class="acct" data-g="${g.id}" style="--c:${accOf(g)}">
   <div><h2>${esc(g.name)}</h2><div class="sub">${st.own[g.id].length} de ${g.chars.length} personagens na conta</div></div>

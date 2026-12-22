@@ -206,7 +206,7 @@ function bancoView(g){
     body=`${q?'':window.spImpFarmView(g)}<h2 class="bk-h2">Todos os sets</h2><div class="bk-list">${L.map(([n,s])=>`<article class="bk-c"><div class="bk-imp">${Object.values(s.i||{}).slice(0,4).map(i=>`<img src="/img/spb/${esc(i)}.webp" alt="" loading="lazy">`).join('')}</div><div><h3>${esc(n)}</h3><p>${esc(clean(s.d))}</p>${where[n]?`<div class="bk-tags"><span class="tg src">${esc(where[n].pt)} (${esc(where[n].n)})</span></div>`:''}</div></article>`).join('')}</div>`;
   }else{
     const L=Object.entries(SBD.eps||{}).filter(([n,s])=>!q||norm(n+' '+s.d).includes(q)).sort((a,b)=>b[1].r-a[1].r);
-    body=`<div class="bk-list">${L.map(([n,s])=>`<article class="bk-c r${s.r}"><img src="/img/spb/${esc(s.i)}.webp" alt="" loading="lazy"><div><h3>${esc(n)} <small>${s.r}★</small></h3><p>${esc(clean(s.d))}</p></div></article>`).join('')}</div>`;
+    body=`<div class="bk-list">${L.map(([n,s])=>`<article class="bk-c r${s.r}"><img src="/img/spb/${esc(s.i)}.webp" alt="" loading="lazy"><div><h3>${esc(n)} <small>1★–5★</small></h3><p>${esc(clean(s.d))}</p></div></article>`).join('')}</div>`;
   }
   return `<p class="lead">Catálogo do jogo pra consulta rápida. Também dá pra achar qualquer coisa com Ctrl+K.</p>
   <div class="bk-top"><div class="seg" role="tablist">${tabs.map(([k,v])=>`<button role="tab" data-bk="${k}" aria-pressed="${bk===k}">${v}</button>`).join('')}</div>
