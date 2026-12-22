@@ -188,6 +188,19 @@ const evTitle=it=>it.c||(it.m?ptn('mot',it.m):it.n);
 const evSub=it=>it.c||it.m?it.n:(it.d||'');
 function cdText(ms){if(ms<=0)return 'agora';const d=Math.floor(ms/DAY),h=Math.floor(ms%DAY/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);return d?`${d}d ${h}h ${String(m).padStart(2,'0')}m`:`${h}h ${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}s`}
 setInterval(()=>{const now=Date.now();document.querySelectorAll('[data-cd]').forEach(el=>{el.textContent=cdText(+el.dataset.cd-now)})},1000);
+
+/* Resets: diário/semanal/rotação do Experimento Mental. Servidor UTC+8: diário 04:00 (20:00 UTC), semanal segunda 04:00 (domingo 20:00 UTC). */
+const BS0=Date.UTC(2026,11,13,20,0,0),BSP=28*864e5;
+function resetsView(now){
+  const d=new Date(now);let nd=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),20);if(nd<=now)nd+=864e5;
+  let nw=nd;while(new Date(nw).getUTCDay()!==0)nw+=864e5;
+  const bk=Math.floor((now-BS0)/BSP)+1,nb=BS0+bk*BSP;
+  const when=t=>new Date(t).toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  const cards=[['Reset diário',nd,'Tarefas diárias, check-in e City Roaming. Faça antes do horário.'],['Reset semanal',nw,'Méritos semanais do Hotel de Hilbert (teto 3.000) e recompensas semanais.'],['Experimento Mental: nova rotação',nb,'Brainstorm muda e o progresso dessa rotação zera. Gaste as tentativas antes.']].map(([n,t,x])=>`<div class="rs-c"><b>${n}</b><span class="rs-cd"><strong data-cd="${t}">${cdText(t-now)}</strong></span><small>${when(t)}</small><p>${x}</p></div>`).join('');
+  const days=[];for(let i=0;i<28;i++){const t0=new Date(now);t0.setHours(0,0,0,0);const a=t0.getTime()+i*864e5,b=a+864e5;const ev=[];if(nw>=a&&nw<b||(((a-nw)%(7*864e5)+7*864e5)%(7*864e5)<864e5&&a>=nw-7*864e5&&false))ev.push('s');for(let w=nw;w<now+29*864e5;w+=7*864e5)if(w>=a&&w<b&&!ev.includes('s'))ev.push('s');if(nb>=a&&nb<b||nb+BSP>=a&&nb+BSP<b)ev.push('b');days.push([a,ev])}
+  const strip=days.map(([a,ev],i)=>`<li class="rs-d${ev.length?' on':''}${i===0?' today':''}"><small>${new Date(a).toLocaleDateString('pt-BR',{weekday:'short'})}</small><b>${new Date(a).getDate()}</b>${ev.includes('s')?'<i class="rs-w" title="Reset semanal">S</i>':''}${ev.includes('b')?'<i class="rs-b" title="Nova rotação do Experimento Mental">E</i>':''}</li>`).join('');
+  return `<section class="rsv"><h2 class="bk-h2">Resets</h2><div class="rs-g">${cards}</div><ul class="rs-st" aria-label="Próximos 28 dias">${strip}</ul><p class="note">S = reset semanal, E = nova rotação do Experimento Mental (ciclo de 4 semanas contado a partir de 13/12/2026 20:00 UTC; o ciclo é inferido, confira no jogo). O servidor é UTC+8: o diário é às 17:00 de Brasília e o semanal no domingo às 17:00. Fonte: allthings.how.</p></section>`;
+}
 window.spEventsView=function(){
   ensure();
   if(!EVD){EVD={};fetch('/data/curated/sp-events.json'+(window.PGBUST||'')).then(r=>r.json()).then(j=>{EVD=j;rerender()}).catch(()=>{});return '<p class="mut">Carregando…</p>'}
@@ -214,7 +227,7 @@ window.spEventsView=function(){
   const cal=groups.map(gr=>{const items=all.filter(e=>e.g===gr.g);const rows=items.map(e=>row(e,k++)).join('');return rows?`<h3 class="ev-g">${esc(gr.g)}</h3><ul class="ev-l">${rows}</ul>`:''}).join('');
   const det=evOpen&&all.find(e=>e.id===evOpen);
   const anim=!window.__evAnim;window.__evAnim=1;
-  return `<section class="evx${anim?' anim':''}">
+  return resetsView(now)+`<section class="evx${anim?' anim':''}">
     <h2 class="sec">Rolando agora</h2>
     <div class="evh-row">${live.map(hero).join('')||'<p class="mut">Nada com data de fim agora.</p>'}</div>
     ${perm.length?`<p class="evp">Sempre disponíveis: ${perm.map(e=>`<button type="button" data-evopen="${e.id}">${esc(evTitle(e))}</button>`).join('')}</p>`:''}
