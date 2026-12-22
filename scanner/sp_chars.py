@@ -298,13 +298,41 @@ def _lv_text(im, ocr, dbg, tag, digit=False):
     return votes
 
 
+def _method_tops(a):
+    """Acha o topo da linha 'Lv.N' de cada um dos 5 métodos (lista à esquerda). Detecta por brilho; se não achar 5, usa posições fixas."""
+    H, W, _ = a.shape
+    FIX = (.1835, .3012, .4189, .5375, .655)
+    try:
+        g = a[int(.10 * H):int(.80 * H), int(.087 * W):int(.112 * W)].astype('int32').mean(2) > 110
+        p = g.sum(1) > 0
+        bands = []; on = False
+        for k, v in enumerate(p):
+            if v and not on: st = k; on = True
+            if (not v) and on: bands.append([st, k]); on = False
+        if on: bands.append([st, len(p)])
+        mg = []
+        for b in bands:                                   # junta pedaços colados (gap < ~0,6% da altura)
+            if mg and b[0] - mg[-1][1] < .006 * H: mg[-1][1] = b[1]
+            else: mg.append(b)
+        groups = []
+        for b in mg:                                      # um grupo por método: nome, traço e Lv.N
+            if groups and b[0] - groups[-1][-1][1] < .037 * H: groups[-1].append(b)
+            else: groups.append([b])
+        groups = [gp for gp in groups if len(gp) >= 2]
+        if len(groups) == 5:
+            tops = [gp[-1][0] / H + .10 for gp in groups]
+            if all(abs(tp - f) < .03 for tp, f in zip(tops, FIX)): return tops
+    except Exception:
+        pass
+    return list(FIX)
+
 def read_methods_list(a, ocr, dbg=None):
     """Lê os 5 níveis da tela de Métodos (Lv.N de cada item da lista à esquerda; o 1º também no canto superior direito).
-    Retorna {'bas','ski','ult','tac','pas'} ou None."""
+    Retorna {'bas','ski','ult','tac','pas'} ou None. Níveis 1..10 (passiva 1)."""
     H, W, _ = a.shape
     vals = []
-    for i, cy in enumerate(ROWS_M):
-        y0, y1 = int((cy - .010) * H), int((cy + .028) * H)
+    for i, top in enumerate(_method_tops(a)):
+        y0, y1 = int((top - .006) * H), int((top + .032) * H)
         row = Image.fromarray(a[y0:y1, int(.062 * W):int(.115 * W)].astype('uint8'))
         dg = Image.fromarray(a[y0:y1, int(.088 * W):int(.115 * W)].astype('uint8'))
         vs = _lv_text(row, ocr, dbg, f'método {i + 1}') + _lv_text(dg, ocr, dbg, f'método {i + 1} dígito', True)

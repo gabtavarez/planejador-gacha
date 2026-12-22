@@ -586,11 +586,17 @@ def read_current_char(chars, ok=None, fails=None, force=None):
     e = dict(chars.get(name) or {}); dbg = []; got = []; LAST_KIND[0] = None
     # descobre a aba pelo CONTEÚDO da tela (pílulas dos Métodos / dígitos grandes do nível), não só pelo cabeçalho
     sk = None
-    if 'todo' in norm_t(raw): sk = sp_chars.read_methods_list(a, _ocr_img, dbg)       # tela 'Ver Métodos' (lista com Lv.N)
-    if not sk: sk = sp_chars.read_methods(a, _ocr_img, dbg)
+    on_met = 'todo' in norm_t(raw)                              # cabeçalho 'Métodos'
+    if on_met:
+        for _try in range(3):                                   # tela 'Ver Métodos': lista com Lv.N; tenta de novo se a leitura falhar
+            sk = sp_chars.read_methods_list(a, _ocr_img, dbg)
+            if sk: break
+            time.sleep(0.8); a, m = grab()
+    else:
+        sk = sp_chars.read_methods(a, _ocr_img, dbg)
     if sk and len(sk) >= 4:
         e['s'] = sk; LAST_KIND[0] = 's'; got.append('métodos ' + ' '.join(f'{k}={v}' for k, v in sk.items()))
-    else:
+    elif not on_met:
         lv = sp_chars.read_level(a, _ocr_img, dbg)
         if lv:
             e['lv'] = lv[0]; LAST_KIND[0] = 'lv'
