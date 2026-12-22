@@ -4,7 +4,7 @@ aparece pro Windows como um controle USB de verdade, então os botões chegam ao
 import ctypes, os, subprocess, sys, time
 
 BTN = {'UP': 0x0001, 'DOWN': 0x0002, 'LEFT': 0x0004, 'RIGHT': 0x0008, 'START': 0x0010, 'BACK': 0x0020,
-       'LB': 0x0100, 'RB': 0x0200, 'A': 0x1000, 'B': 0x2000, 'X': 0x4000, 'Y': 0x8000}
+       'LS': 0x0040, 'RS': 0x0080, 'LB': 0x0100, 'RB': 0x0200, 'A': 0x1000, 'B': 0x2000, 'X': 0x4000, 'Y': 0x8000}
 OK = 0x20000000
 
 class XUSB_REPORT(ctypes.Structure):

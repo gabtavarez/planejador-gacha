@@ -573,11 +573,12 @@ def dump_debug(a, name, lines):
         print('     não consegui salvar debug:', ex)
 
 LAST_KIND = [None]
-def read_current_char(chars, ok=None, fails=None):
+def read_current_char(chars, ok=None, fails=None, force=None):
     """Lê o que estiver visível (a aba aberta) do personagem atual e junta com o já lido dele."""
     a, m = grab()
     hdr = crop(a, .02, 0, .30, .10)
     raw = ocr_text(hdr, 2); name = match_name(raw, CHARS, LEARNED)
+    if not name and force and 'todo' in norm_t(raw): name = force      # tela Métodos mostra só o título: usa o personagem já conhecido
     if not name:
         print('  não reconheci o nome em:', raw.strip()[:40] or '(vazio)'); dump_debug(a, None, ['cabeçalho: ' + raw]); return chars, None
     if '|' in raw: learn_alias(raw, name)
@@ -664,39 +665,33 @@ def find_tab_buttons(chars, name, adv):
     return chars, None
 
 def full_pass(chars):
-    """Lê as 3 abas de cada personagem e passa pro próximo sozinho. Retorna chars ou None se não deu."""
+    """Roteiro por personagem (começa na aba Identidade do 1º):
+    lê Identidade > LS abre 'Ver Métodos' (lê) > B volta > DOWN vai pro Motive (lê) > RB próximo personagem > UP volta pra Identidade."""
     pad = sp_pad.get_pad()
     if not pad: return None
     settle(3.0)
     chars, first = read_current_char(chars)
-    if not first: print('  Não reconheci o personagem na tela. Abra a tela de um personagem e aperte F9.'); return None
-    # 1) botão que passa de personagem
-    adv = None
-    for b in ('RB', 'RT', 'RIGHT', 'LB', 'LT', 'LEFT'):
-        pad_step(b); n2 = header_name()
-        if n2 and n2 != first:
-            adv = b; print(f'  Controle virtual funciona: {b} passa de personagem.'); break
-    if not adv:
-        print('  O jogo não respondeu ao controle virtual nesta tela.'); return None
-    # volta pro primeiro
-    back = {'RB': 'LB', 'LB': 'RB', 'RT': 'LT', 'LT': 'RT', 'RIGHT': 'LEFT', 'LEFT': 'RIGHT'}[adv]
-    pad_step(back)
-    if header_name() != first: print('  (não voltei pro primeiro; sigo daqui)')
-    chars, cur = read_current_char(chars)
-    chars, tabs = find_tab_buttons(chars, cur or first, adv)
-    if not tabs: print('  Não achei o botão de trocar de aba: vou ler só a aba aberta de cada um (rode de novo em outra aba).')
-    seen = []; d = 0
-    for _ in range(40):
+    if not first: print('  Não reconheci o personagem na tela. Abra a tela de um personagem (aba Identidade) e aperte F9.'); return None
+    seen = []; bad = 0
+    for _ in range(60):
         if stop_requested(): print('Cancelado.'); return chars
-        chars, name = read_current_char(chars)
-        if not name: pad_step(adv); continue
-        if name in seen and name == seen[0]: print('  Voltou ao primeiro personagem: fim da lista.'); break
-        if name not in seen: seen.append(name)
-        if tabs:
-            for _k in range(2):
-                pad_step(tabs[d]); chars, _n = read_current_char(chars)
-            d = 1 - d                      # na próxima, percorre as abas no sentido contrário
-        pad_step(adv)
+        chars, name = read_current_char(chars)                    # Identidade: nível
+        if not name:
+            bad += 1
+            if bad >= 3: print('  Perdi o personagem na tela; parando.'); break
+            pad_step('UP'); continue
+        bad = 0
+        if name in seen: print('  Voltou a um personagem já lido: fim da lista.'); break
+        seen.append(name)
+        pad_step('LS'); settle(2.5)                               # Ver Métodos
+        chars, n2 = read_current_char(chars, None, None, name)
+        if not n2: print(f'  {name}: a tela de Métodos não abriu com o LS.')
+        pad_step('B'); settle(2.0)                                # volta pra Identidade
+        pad_step('DOWN'); settle(2.0)                             # Motive
+        chars, _n = read_current_char(chars, None, None, name)
+        pad_step('RB'); n3 = header_name()                        # próximo personagem (continua na aba Motive)
+        if n3 == name: print('  Último personagem lido: fim da lista.'); break
+        pad_step('UP'); settle(2.0)                               # Identidade do próximo
     return chars
 
 # ---------------- Lista de Personagens: nível de todos numa captura ----------------
@@ -765,7 +760,7 @@ def run_characters():
         print('OCR do Windows não disponível. Rode iniciar.bat de novo pra instalar o pacote winrt.'); return
     FG_HWND = user32.GetForegroundWindow()
     print('Escaneando personagens... Vou tentar passar de personagem sozinho (tecla E); se o jogo não deixar, você troca à mão.')
-    print('  >>> Abra a tela do 1º personagem numa aba (Identidade, Métodos ou Motivo). Repita 3 vezes, uma por aba.')
+    print('  >>> Abra a tela do 1º personagem numa aba (Identidade, Métodos ou Motivo). Com controle virtual ele faz tudo sozinho (Identidade, Métodos e Motive de cada um).')
     print('  >>> F9 de novo termina; F10 cancela. Se algo não for lido, a tela é salva em sp_debug: me mande a pasta.')
     while pressed(0x78): time.sleep(0.05)
     if sp_pad.get_pad():

@@ -27,3 +27,6 @@ SP Scanner - Silver Palace -> Planejador gacha
 
 F10 cancela/fecha. O resultado também fica salvo em sp_scan.json.
 Se alguma leitura vier errada, corrija na aba Meu plano: os campos são editáveis.
+
+F9 com controle virtual (roteiro automático): abra a tela do 1º personagem na aba IDENTIDADE e aperte F9. Por personagem ele faz:
+  lê Identidade > LS (Ver Métodos) > lê > B > baixo (Motive) > lê > RB (próximo) > cima (Identidade). LB volta. Termina no último.
