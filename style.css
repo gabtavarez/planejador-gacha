@@ -1446,3 +1446,4 @@ button.ft{border:0;padding:0;cursor:pointer;font:inherit;color:inherit}
 .mp.on .mp-art{box-shadow:0 0 0 2px var(--acc)}
 @media(hover:none){.mp-more{display:none}}
 @media(max-width:560px){.mp-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}}
+.mp.na .mp-art img{filter:grayscale(.85) brightness(.55)}.mp.na .mp-lv{opacity:.7}

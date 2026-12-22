@@ -263,7 +263,7 @@ async function spBuild() {
     let raw = null, used = '';
     for (const t of tries) {
       try {
-        raw = (await q(`{equipments(locale:"en",limit:1000){id originalId level rarity name slotName equipType suit{name desc bonuses} ${t}}}`)).equipments; used = t; out.eqDbg.push('ok: ' + t); break;
+        raw = (await q(`{equipments(locale:"en",limit:1000){id originalId level rarity name slotName equipType suit{name desc bonuses{pieceCount attributes{type name icon value bShowPercent}}} ${t}}}`)).equipments; used = t; out.eqDbg.push('ok: ' + t); break;
       } catch (e) { out.eqDbg.push('erro: ' + t + ' -> ' + String(e).slice(0, 300)); }
     }
     if (raw) {

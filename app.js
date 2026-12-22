@@ -514,10 +514,12 @@ function viewMeus(g){
       <div class="mp-b"><b class="mp-nm">${esc(c.n)}</b><span class="mp-lv">${has?`Nv ${d.lv||1}<i>/${cap}</i>${done?' ✓':''}`:'sem dados'}</span></div>
       ${has?`<div class="mp-more"><span>Motive<b>${d.wp??1}</b></span>${sk}</div>`:''}</div>
     <button type="button" class="mp-tg" data-mpl="${c.id}" aria-pressed="${on}" aria-label="${on?'Tirar '+esc(c.n)+' do planejador':'Colocar '+esc(c.n)+' no planejador'}" title="${on?'No planejador (clique pra tirar)':'Colocar no planejador'}">${on?'✓':'+'}</button></div>`};
+  const miss=g.chars.filter(c=>!owned(g,c.id));
+  const cardNo=c=>`<div class="mp nd na"><div class="mp-art" data-info="${c.id}" role="button" tabindex="0" aria-label="Abrir ficha de ${esc(c.n)}">${CARDIMG(g,c)?`<img src="${CARDIMG(g,c)}" alt="" loading="lazy" decoding="async">`:''}<span class="mp-el">${elIco(g,c.e)}</span><div class="mp-b"><b class="mp-nm">${esc(c.n)}</b><span class="mp-lv">não obtido</span></div></div></div>`;
   const a=own.filter(c=>plan[c.id]),b=own.filter(c=>!plan[c.id]);
   const sec=(t,L,hint)=>L.length?`<section class="mp-sec"><h3>${t} <small>${L.length}</small></h3>${hint?`<p class="mut small">${hint}</p>`:''}<div class="mp-grid">${L.map(card).join('')}</div></section>`:'';
   return `<p class="lead">Tudo que o scanner leu fica guardado aqui. Passe o mouse num personagem pra ver Motive e skills, clique pra abrir a ficha. O <b>＋</b> coloca no planejador, e só quem está lá entra no cálculo de materiais.</p>
-  ${own.length?sec('No planejador',a,'')+sec('Fora do planejador',b,''):'<p class="mut">Nenhum personagem ainda. Rode o scanner (F9) e cole aqui com Ctrl+V, ou marque os que você tem na aba Builds.</p>'}`;
+  ${own.length?sec('No planejador',a,'')+sec('Fora do planejador',b,''):'<p class="mut">Nenhum personagem ainda. Rode o scanner (F9) e cole aqui com Ctrl+V, ou marque os que você tem na aba Builds.</p>'}${miss.length?`<section class="mp-sec"><h3>Não obtidos <small>${miss.length}</small></h3><div class="mp-grid">${miss.map(cardNo).join('')}</div></section>`:''}`;
 }
 document.addEventListener('click',e=>{
   const m=e.target.closest('[data-mpl]');if(m){const g=gameById('sp'),c=g.chars.find(x=>x.id===m.dataset.mpl),plan=planOf(g);if(plan[c.id]){delete plan[c.id];if(selPlan===c.id){selPlan=null;planOpen=false}}else addToPlan(g,c);save();render();return}
