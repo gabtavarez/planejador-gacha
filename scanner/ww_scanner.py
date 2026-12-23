@@ -20,7 +20,12 @@ NN = {_n(n): n for n in NAMES}
 def words_of(a):
     return S.ocr(Image.fromarray(a.astype('uint8')), 1)
 
+PT_ALIAS = [('guardia', 'costa', 'Shorekeeper')]   # nomes que o jogo em português mostra diferente do inglês
+
 def find_name(words):
+    allt = _n(' '.join(w[0] for w in words))
+    for a1, a2, nm in PT_ALIAS:
+        if a1 in allt and a2 in allt: return nm
     toks = [w[0] for w in sorted(words, key=lambda w: (w[2], w[1]))]
     cands = []
     for i, t in enumerate(toks):
@@ -135,7 +140,7 @@ def scan_tab(t):
             if lv: return {'wp': lv[0][0]}
         else:
             sk = read_skills(a)
-            if len(sk) >= 4 or (sk and _try == 2): return {'s': sk}
+            if len(sk) >= 5 or (len(sk) >= 3 and _try == 2): return {'s': sk}
     if t == 'hab': dump(a, 'skills', [])
     return {}
 
@@ -158,7 +163,7 @@ def run_chars():
     except Exception: pass
     a = nav('visao')
     if a is None: print('  Abra o menu do Ressonador (tecla C) na aba Visão Geral e tente de novo.'); return
-    chars = {}; forward = True; same = 0; last = None; t_all = time.time()
+    chars = {}; forward = True; same = 0; unk = 0; last = None; t_all = time.time()
     while len(chars) < 90:
         if S.stop_requested(): print('Cancelado.'); break
         rec = {}
@@ -171,7 +176,13 @@ def run_chars():
                 if n and n in chars: break          # voltou ao começo da lista: não precisa ler o resto
         n = rec.get('n')
         if not n:
-            dump(a, 'sem_nome', [rec]); print('  Não reconheci o personagem; parando aqui.'); break
+            dump(a, 'sem_nome', [rec]); unk += 1
+            if unk >= 2: print('  Não reconheci dois personagens seguidos; parando aqui.'); break
+            print('  Não reconheci este personagem; pulando.'); forward = not forward
+            a, _m = S.grab()
+            if not next_char(a): break
+            continue
+        unk = 0
         if n in chars and n != last: print('  Voltou a um personagem já lido: fim da lista.'); break
         if n == last:
             same += 1
