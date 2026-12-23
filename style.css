@@ -1550,3 +1550,9 @@ button.ft{border:0;padding:0;cursor:pointer;font:inherit;color:inherit}
 .rcav.me img{box-shadow:0 0 0 2px var(--ec),0 0 10px var(--ec)}.rcav.no img{opacity:.55;filter:grayscale(.6)}.rcav.me img{opacity:1;filter:none}
 .rcav em{font-style:normal;font-size:10.5px;color:var(--mut);max-width:48px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rcav.me em{color:var(--ec);font-weight:600}
 @media(max-width:520px){.rc{grid-template-columns:auto 56px 1fr}.rcp{width:56px;height:56px}}
+/* Meus ecos */
+.ecl{display:grid;gap:14px;margin-top:12px}.ecg{padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.ecg header{display:flex;align-items:center;gap:12px;margin-bottom:8px}.ecg h3{font-size:19px}
+.rcp.sm{width:44px;height:44px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px var(--line2,#555);flex:none}.rcp.sm img{width:100%;height:100%;object-fit:cover;object-position:top}
+.ecr{padding:9px 0;border-top:1px solid var(--line)}.ecn{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ecs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ecs span{font-size:12px;padding:3px 8px;border-radius:8px;background:var(--card2)}.ecs em{font-style:normal;color:var(--mut)}.ecs .ecm{background:color-mix(in oklab,var(--ac,#d4b06a) 22%,var(--card2))}

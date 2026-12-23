@@ -108,5 +108,31 @@ window.wwBuildsView=function(g){
   ${none.length?`<p class="note">Sem build publicada ainda: ${none.map(esc).join(', ')}.</p>`:''}`;
 };
 document.addEventListener('click',e=>{const f=e.target.closest('[data-wbf]');if(f){wbf=f.dataset.wbf;PG.render()}});
+
+// ---------- Meus ecos (importados do scanner) ----------
+let ecF={q:'',cost:'all',who:'all'};
+const ST=()=>{const st=PG.st();st.ecos=st.ecos||{};return st.ecos};
+function ecoRow(e){
+  const m=(e.stats||[]).slice(0,2),sub=(e.stats||[]).slice(2);
+  return `<div class="ecr"><div class="ecn"><b>${esc(e.n||'?')}</b><span class="pill">+${e.lv==null?'?':e.lv}</span><span class="pill">custo ${e.cost||'?'}</span></div>
+  <div class="ecs">${m.map(([l,v])=>`<span class="ecm"><em>${esc(l)}</em> ${esc(v)}</span>`).join('')}${sub.map(([l,v])=>`<span class="ecu"><em>${esc(l)}</em> ${esc(v)}</span>`).join('')}</div></div>`;
+}
+window.wwEcosView=function(g){
+  const D=ST().wuwa;
+  if(!D||!D.list||!D.list.length)return '<p class="lead">Nenhum eco importado ainda.</p><p class="note">Rode o scanner do Wuthering Waves em "Ecos (bolsa)" (F11) e cole o resultado aqui (Ctrl+V, em qualquer aba do WuWa).</p>';
+  const L=D.list,q=ecF.q;
+  const ok=e=>(!q||(e.n||'').toLowerCase().includes(q)||(e.by||'').toLowerCase().includes(q)||(e.stats||[]).some(s=>s[0].toLowerCase().includes(q)))&&(ecF.cost==='all'||String(e.cost)===ecF.cost);
+  const by={};L.filter(ok).forEach(e=>{const k=e.by||'';(by[k]=by[k]||[]).push(e)});
+  const names=Object.keys(by).filter(k=>k).sort((a,b)=>by[b].length-by[a].length);
+  const eq=L.filter(e=>e.by).length;
+  const chip=(k,l)=>`<button class="btn${ecF.cost===k?' on':''}" data-ecc="${k}">${l}</button>`;
+  const sect=(k)=>{const c=k&&g.chars.find(x=>x.n===k);const im=c&&PG.CARDIMG(g,c);
+    return `<section class="ecg"><header>${k?`<span class="rcp sm" ${c?`data-info="${c.id}" role="button"`:''}>${im?`<img src="${im}" alt="">`:''}</span><h3>${esc(k)} <span class="mut">${by[k].length} eco${by[k].length>1?'s':''}</span></h3>`:`<h3>Sem dono <span class="mut">${by[k].length}</span></h3>`}</header>${by[k].map(ecoRow).join('')}</section>`};
+  return `<p class="lead">${L.length} ecos lidos${D.when?' em '+esc(D.when):''}. ${eq} estão equipados em personagens.</p>
+  <div class="wdf"><input id="ecq" type="search" placeholder="Buscar eco, personagem ou atributo…" value="${esc(q)}">${chip('all','Todos')}${chip('4','Custo 4')}${chip('3','Custo 3')}${chip('1','Custo 1')}</div>
+  <div class="ecl">${names.map(sect).join('')}${by['']?sect(''):''}</div>`;
+};
+document.addEventListener('click',e=>{const c=e.target.closest('[data-ecc]');if(c){ecF.cost=c.dataset.ecc;PG.render()}});
+document.addEventListener('input',e=>{if(e.target.id!=='ecq')return;ecF.q=e.target.value.trim().toLowerCase();const p=e.target.selectionStart;PG.render();const n=document.getElementById('ecq');if(n){n.focus();n.setSelectionRange(p,p)}});
 window.wwBancoView=view;window.wwWeaponDetail=weaponDetail;window.wwSetDetail=setDetail;
 })();
