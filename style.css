@@ -1520,3 +1520,13 @@ button.ft{border:0;padding:0;cursor:pointer;font:inherit;color:inherit}
 .facts2{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:10px 0 4px}.facts2 dt{color:var(--mut,#a99)}.facts2 dd{margin:0}
 .mpbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.mpb{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid rgba(255,255,255,.08)}
 .mpk{display:flex;gap:8px;align-items:flex-start;margin:4px 0;font-size:13px}.mpk em{font-style:normal;color:var(--mut,#a99);margin-right:4px}
+/* Banco WuWa */
+.wdbar{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}.wdbar .btn.on{outline:2px solid var(--ac,#7aa)}
+.wdf{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.wdf input,.wdf select{padding:8px 10px;border-radius:8px;border:1px solid #ffffff22;background:#ffffff0d;color:inherit;font:inherit;min-width:0}.wdf input{flex:1 1 180px}
+.wdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px;align-items:start}
+.wdc{border:1px solid #ffffff1a;border-radius:10px;background:#ffffff08}.wdc summary{display:flex;gap:10px;align-items:center;padding:8px 10px;cursor:pointer;list-style:none}.wdc summary::-webkit-details-marker{display:none}
+.wdc.r5{border-color:#e8b84a66}.wdc.r4{border-color:#b07ae066}
+.wdt{display:flex;flex-direction:column;min-width:0}.wdt .mut{font-size:.8em}
+.wdi{width:44px;height:44px;object-fit:contain;flex:none}
+.wdb{padding:0 12px 10px;font-size:.9em;line-height:1.45}.wdb p{margin:.4em 0}
+.wdc.mini{margin:4px 0}.wdc.mini summary{padding:4px 8px;font-size:.9em}.wdc.mini .wdi{width:28px;height:28px}
