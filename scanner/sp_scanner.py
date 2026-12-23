@@ -847,24 +847,36 @@ def run_gear():
     if not goto_sim():
         a = settle(2.0); dump_debug(a, 'sem_simulacao', ['cabeçalho: ' + hdr_raw()])
         print('  Não achei a tela Simulação (equipamento). Cabeçalho:', hdr_raw()[:40]); return
-    chars = {}; seen = []; shot = False
+    chars = {}; seen = []; shot = False; last = None
+    def who():
+        a_ = settle(3.0); r_ = ocr_text(crop(a_, .02, 0, .30, .10), 2); n_ = match_name(r_, CHARS, LEARNED)
+        if not n_ and ':' in r_: n_ = match_name(r_.split(':', 1)[1], CHARS, LEARNED)
+        return a_, r_, n_
     for _ in range(60):
         if stop_requested(): print('Cancelado.'); return
-        a = settle(3.0)
-        raw = ocr_text(crop(a, .02, 0, .30, .10), 2); name = match_name(raw, CHARS, LEARNED)
-        if not name and ':' in raw: name = match_name(raw.split(':', 1)[1], CHARS, LEARNED)
+        a, raw, name = who()
         if not name: print('  não reconheci o personagem em:', raw.strip()[:40] or '(vazio)'); dump_debug(a, None, ['cabeçalho: ' + raw]); break
-        if name in seen: print('  Voltou a um personagem já lido: fim da lista.'); break
-        g = sp_gear.read_equipment(a, lambda im: ocr_text(im, 3))
+        if name in seen and name != last: print('  Voltou a um personagem já lido: fim da lista.'); break
+        time.sleep(1.2)                                           # painel das peças e da epifania termina de carregar depois do nome
+        g = None; prev = None
+        for _t in range(4):                                       # só aceita quando duas leituras seguidas batem
+            a = settle(3.0); g = sp_gear.read_equipment(a, lambda im: ocr_text(im, 3))
+            if g and prev and g['rar'] == prev['rar'] and g['set'] == prev['set'] and g['ep'] == prev['ep']: break
+            prev = g; time.sleep(0.7)
         if not shot: dump_debug(a, name + '_equip', ['amostra da tela de equipamento (modo controle)']); shot = True
         if not g: print(f'  {name}: tela de equipamento não reconhecida.'); dump_debug(a, name, ['equip']); break
-        seen.append(name); chars[name] = {'gear': g}
+        seen.append(name); last = name; chars[name] = {'gear': g}
         print(f"  {name}: set {g['set']} {g['n']}/4, raridades {g['rar']}, epifania {g['ep']}")
         if pressed(0x74): break
-        before = norm_t(raw); pad_step('RB'); settle(3.0)
+        moved = False
+        for _try in range(3):                                     # RB; espera o nome mudar (até 4 s); repete se o jogo ignorou
+            pad_step('RB'); t0 = time.time()
+            while time.time() - t0 < 4:
+                time.sleep(0.5); n2 = header_name()
+                if n2 and n2 != name: moved = True; break
+            if moved: break
+        if not moved: print('  Não passou de personagem: fim da lista.'); break
         if not on_sim() and not goto_sim(): print('  Saiu da Simulação e não consegui voltar; parando.'); break
-        a2, _m = grab()
-        if norm_t(ocr_text(crop(a2, .02, 0, .30, .10), 2)) == before: print('  Não passou de personagem: fim da lista.'); break
     print(f'{len(chars)} personagens lidos.')
     if chars: emit({'chars': chars})
 
