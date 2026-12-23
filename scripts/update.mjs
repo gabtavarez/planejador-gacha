@@ -540,10 +540,35 @@ async function wuwaDb() {
   return { v, armas: weapons.length, ecos: echoes.length, sets: Object.keys(sets).length };
 }
 
+// ---------- WuWa: arte grande (splash) dos personagens ----------
+async function wuwaArt() {
+  const man = await getJSON('https://static.nanoka.cc/manifest.json');
+  const v = man.ww.live, base = `https://static.nanoka.cc/ww/${v}`;
+  const list = await getJSON(`${base}/character.json`);
+  const ids = Object.keys(list);
+  const probe = {};
+  const pick = (o, acc = []) => { if (o && typeof o === 'object') for (const x of Object.values(o)) pick(x, acc); else if (typeof o === 'string' && /\/Game\/Aki\/UI\//.test(o)) acc.push(o); return acc; };
+  const out = [];
+  await pool(ids, 6, async (id) => {
+    let d; try { d = await getJSON(`${base}/en/character/${id}.json`); } catch { return; }
+    const paths = [...new Set(pick(d))];
+    if (id === ids[0] || id === ids[5]) probe[id] = { keys: Object.keys(d), paths: paths.slice(0, 60) };
+    const best = paths.find((x) => /RolePile/i.test(x)) || paths.find((x) => /Pile|Splash|Card/i.test(x));
+    if (!best) return;
+    const f = path.join(ROOT, 'img', 'wuwa-art', `${id}.webp`);
+    if (await exists(f)) { out.push(id); return; }
+    await fs.mkdir(path.dirname(f), { recursive: true });
+    try { await iconPlain(`https://static.nanoka.cc/assets/ww/${best.replace(/^\/Game\/Aki\/UI\//, '').replace(/\.[^./]+$/, '')}.webp`, f, 900); out.push(id); } catch (e) { probe['err_' + id] = String(e).slice(0, 120); }
+  });
+  await writeJSON(D('auto', '_probe.json'), probe, true);
+  return { baixados: out.length, total: ids.length };
+}
+
 const jobs = [
   ['nanoka-zzz', () => nanoka('zzz', 'zzz')],
   ['nanoka-wuwa', () => nanoka('wuwa', 'ww')],
   ['wuwa-db', wuwaDb],
+  ['wuwa-art', wuwaArt],
   ['prydwen-zzz', () => tiers('zzz', null, 'https://www.prydwen.gg/zenless/tier-list', '.custom-tier-list-zzz', 'Shiyu Defense e Deadly Assault')],
   ['prydwen-wuwa', () => tiers('wuwa', 'https://www.prydwen.gg/wuthering-waves/team-tier-list', 'https://www.prydwen.gg/wuthering-waves/tier-list', '.custom-tier-list-ww', 'Tower of Adversity')],
   ['prydwen-sp', () => tiers('sp', 'https://www.prydwen.gg/silver-palace/team-tier-list', 'https://www.prydwen.gg/silver-palace/tier-list', '.custom-tier-list-sp', 'Experimento Mental')],

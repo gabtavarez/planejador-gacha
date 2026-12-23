@@ -18,6 +18,7 @@ sys.stdout = QW(); sys.stderr = QW()          # o exe sem console não tem stdou
 
 import sp_scanner as S
 import ww_scanner as W
+import ww_echoes as WE
 
 BG, PN, FG, AC, MU = '#16120f', '#221c17', '#f1e8da', '#d4b06a', '#9a8f80'
 
@@ -31,6 +32,7 @@ SP_SCANS = [
 
 WW_SCANS = [
     ('Personagens (nível e arma)', 0x74, W.run_chars, 'Abra o menu do Ressonador (tecla C) com um personagem à mostra. Lê nome, nível e arma de todos, trocando de personagem sozinho.'),
+    ('Ecos (bolsa)', 0x75, WE.run_echoes, 'Abra a bolsa de Ecos com o 1º eco (canto superior esquerdo) selecionado. Lê nome, custo, nível e atributos de cada eco. Versão de teste.'),
 ]
 
 
@@ -55,6 +57,9 @@ class App:
         ttk.Label(opt, text='Esperar antes de começar (s):').pack(side='left')
         cfg = self.load_cfg()
         self.delay = tk.IntVar(value=cfg.get('delay', 3)); ttk.Spinbox(opt, from_=0, to=30, width=4, textvariable=self.delay).pack(side='left', padx=6)
+        ttk.Label(opt, text='Eco: nível mínimo').pack(side='left', padx=(14, 0))
+        self.minlv = tk.StringVar(value=str(cfg.get('minlv', 0))); ttk.Combobox(opt, values=['0', '5', '10', '15', '20', '25'], width=3, textvariable=self.minlv, state='readonly').pack(side='left', padx=4)
+        self.minlv.trace_add('write', lambda *a: self.save_cfg())
         self.mini = tk.BooleanVar(value=cfg.get('mini', False)); ttk.Checkbutton(opt, text='Minimizar durante o scan', variable=self.mini).pack(side='left', padx=12)
         self.delay.trace_add('write', lambda *a: self.save_cfg()); self.mini.trace_add('write', lambda *a: self.save_cfg())
         self.cancel = ttk.Button(opt, text='Cancelar (F10)', command=self.do_cancel, state='disabled'); self.cancel.pack(side='right')
@@ -109,7 +114,7 @@ class App:
         try:
             d = int(self.delay.get())
         except Exception: return
-        try: json.dump({'delay': d, 'mini': bool(self.mini.get())}, open(self.CFG, 'w', encoding='utf-8'))
+        try: json.dump({'delay': d, 'mini': bool(self.mini.get()), 'minlv': int(self.minlv.get() or 0)}, open(self.CFG, 'w', encoding='utf-8'))
         except Exception: pass
 
     # ---------- log ----------
@@ -134,6 +139,8 @@ class App:
         try:
             d = max(0, int(self.delay.get()))
         except Exception: d = 5
+        try: WE.MIN_LV[0] = int(self.minlv.get() or 0)
+        except Exception: WE.MIN_LV[0] = 0
         print(f'--- {name} ---')
         if d:
             print(f'Vá pro jogo e deixe a tela aberta. Começo em {d}s...')
