@@ -233,13 +233,15 @@
    "c": "Red Rose",
    "win": "Próximo banner da 1.0 (até 24/01)",
    "dec": "Puxar",
-   "why": "+CRIT DMG pra Skill Striker"
+   "why": "+CRIT DMG pra Skill Striker",
+   "until": "2027-01-24"
   },
   {
    "c": "Cinderella",
    "win": "Banner atual (até 24/01)",
    "dec": "Com o que sobrar",
-   "why": "Carry do Time 2; guarde primeiro a Red Rose"
+   "why": "Carry do Time 2; guarde primeiro a Red Rose",
+   "until": "2027-01-24"
   },
   {
    "c": "Bunsen",

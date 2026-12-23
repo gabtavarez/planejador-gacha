@@ -169,13 +169,14 @@
   ],
   "foot": "Tier list do Prydwen (3.7) e guias de time. Metas são recomendação."
  },
- "pullLead": "Mornye fica de fora, como você pediu. A Suisui fecha o melhor time da Hiyuki.",
+ "pullLead": "Mornye fica de fora, como você pediu. A Suisui já saiu do banner; a próxima é a Lucielle, que fecha o time.",
  "pulls": [
   {
    "c": "Suisui",
    "win": "até 21/12",
    "dec": "Puxar",
-   "why": "Terceira vaga do melhor time da Hiyuki no Prydwen"
+   "why": "Terceira vaga do melhor time da Hiyuki no Prydwen",
+   "until": "2026-12-21"
   },
   {
    "c": "Lucielle",

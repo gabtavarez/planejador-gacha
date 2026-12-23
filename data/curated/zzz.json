@@ -184,13 +184,15 @@
    "c": "Robin",
    "win": "Login até 12/01",
    "dec": "Grátis",
-   "why": "Ativa o passivo da Sunbringer"
+   "why": "Ativa o passivo da Sunbringer",
+   "until": "2027-01-12"
   },
   {
    "c": "Kafka",
    "win": "01/01 a 21/01",
    "dec": "Puxar",
-   "why": "Colab com HSR; Anomalia Elétrica com Jane e Velina"
+   "why": "Colab com HSR; Anomalia Elétrica com Jane e Velina",
+   "until": "2027-01-21"
   },
   {
    "c": "Cecilia",

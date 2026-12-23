@@ -55,7 +55,8 @@ function teamCard(g,t){
   <p class="tn">${esc(t.note)}</p>
   ${t.src&&t.src.length?`<div class="srcs">${t.src.map(s=>`<span>${esc(s)}</span>`).join('')}</div>`:''}</article>`;
 }
-function nextPull(g){return g.pulls.find(p=>p.dec!=='Pular'&&!(byName(g,p.c)&&owned(g,byName(g,p.c).id)))}
+const pullGone=p=>{if(!p.until)return false;const d=new Date(),t=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return p.until<t};
+function nextPull(g){return g.pulls.find(p=>p.dec!=='Pular'&&!pullGone(p)&&!(byName(g,p.c)&&owned(g,byName(g,p.c).id)))}
 
 function viewAll(){
   return `<div class="app home"><main class="page">
@@ -118,8 +119,8 @@ function viewAsc(g){
 function viewPulls(g){
   return `${g.id==='sp'&&window.spBannersView?window.spBannersView(g)+'<h2 class="sec">Ordem recomendada</h2>':''}<p class="lead">${esc(g.pullLead)}</p>
   <div class="scroll"><table class="stack"><thead><tr><th>Ordem</th><th>Personagem</th><th>Janela</th><th>Decisão</th><th>Por quê</th></tr></thead><tbody>
-  ${g.pulls.map((p,i)=>{const c=byName(g,p.c);const has=c&&owned(g,c.id);const cls=p.dec==='Pular'?'miss':p.dec.startsWith('Grátis')?'free':'ok';
-  return `<tr style="${has?'opacity:.5':''}"><td data-l="Ordem">${i+1}</td><td data-l="Personagem"><strong>${esc(p.c)}</strong>${has?' <span class="pill ok">já tem</span>':''}</td><td data-l="Janela">${esc(p.win)}</td><td data-l="Decisão"><span class="pill ${cls}">${esc(p.dec)}</span></td><td data-l="Por quê">${esc(p.why)}</td></tr>`}).join('')}
+  ${g.pulls.map((p,i)=>{const c=byName(g,p.c);const has=c&&owned(g,c.id);const gone=pullGone(p);const cls=p.dec==='Pular'?'miss':p.dec.startsWith('Grátis')?'free':'ok';
+  return `<tr style="${has||gone?'opacity:.5':''}"><td data-l="Ordem">${i+1}</td><td data-l="Personagem"><strong>${esc(p.c)}</strong>${has?' <span class="pill ok">já tem</span>':''}</td><td data-l="Janela">${esc(p.win)}${gone?' <span class="pill miss">saiu do banner</span>':''}</td><td data-l="Decisão"><span class="pill ${gone?'miss':cls}">${gone?'Perdeu':esc(p.dec)}</span></td><td data-l="Por quê">${esc(p.why)}</td></tr>`}).join('')}
   </tbody></table></div>`;
 }
 
