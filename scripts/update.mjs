@@ -504,9 +504,45 @@ async function spbBuilds() {
   return { chars: Object.keys(out.chars).length };
 }
 
+// ---------- WuWa: banco de armas, ecos e sets (nanoka) ----------
+async function wuwaDb() {
+  const man = await getJSON('https://static.nanoka.cc/manifest.json');
+  const v = man.ww.live, base = `https://static.nanoka.cc/ww/${v}`;
+  const fill = (txt, param) => {
+    const t = String(txt || ''); const idx = [...t.matchAll(/\{(\d+)\}/g)].map((m) => +m[1]); const need = idx.length ? Math.max(...idx) + 1 : 0;
+    if (!param || !param.length) return strip(t);
+    const byPh = param.length === need && !(need === 5 && param[0]?.length === need);   // param[ph][rank] ou param[rank][ph]
+    const val = (i, r) => (byPh ? param[i]?.[r] : param[r]?.[i]);
+    return strip(t.replace(/\{(\d+)\}/g, (q, i) => { const a = val(+i, 0), b = val(+i, 4); return a == null ? '' : (b != null && b !== a ? `${a} → ${b}` : a); }));
+  };
+  const icon = (ic) => String(ic || '').replace(/^\/Game\/Aki\/UI\//, '').replace(/\.[^./]+$/, '');
+  const dl = async (ic, f) => { const out = path.join(ROOT, 'img', 'wuwa-db', f + '.webp'); if (await exists(out)) return; await fs.mkdir(path.dirname(out), { recursive: true }); await iconPlain(`https://static.nanoka.cc/assets/ww/${icon(ic)}.webp`, out, 160); };
+  const sonata = await getJSON(`${base}/en/sonata.json`);
+  const sets = {}; for (const [id, x] of Object.entries(sonata)) sets[id] = { n: x.name, e: Object.fromEntries(Object.entries(x.set || {}).map(([k, y]) => [k, fill(y.desc, y.param ? [y.param] : null)])) };
+  const wl = await getJSON(`${base}/weapon.json`);
+  const wids = Object.keys(wl);
+  const weapons = (await pool(wids, 8, async (id) => {
+    const d = await getJSON(`${base}/en/weapon/${id}.json`); const x = wl[id];
+    await dl(x.icon, `w${id}`).catch(() => {});
+    return { id, n: x.en, r: x.rank, t: x.type, sub: x.sub || '', atk: x.atk, en: d.effect_name || '', ef: fill(d.effect, d.param), d: strip(d.desc).slice(0, 220) };
+  })).filter(Boolean);
+  const el = await getJSON(`${base}/echo.json`);
+  const eids = Object.keys(el);
+  const echoes = (await pool(eids, 8, async (id) => {
+    const d = await getJSON(`${base}/en/echo/${id}.json`); const x = el[id];
+    await dl(x.icon, `e${id}`).catch(() => {});
+    const sk = d.skill || {}; const pr = (sk.param || [])[4] || (sk.param || [])[0] || [];
+    return { id, n: x.en, c: d.intensity || '', ty: d.type || '', pl: d.place || '', g: x.group || [], rk: x.rank || [], s: strip(sk.simple_desc), d: strip(String(sk.desc || '').replace(/\{(\d+)\}/g, (q, i) => pr[+i] ?? '')).slice(0, 700) };
+  })).filter(Boolean);
+  weapons.sort((a, b) => b.r - a.r || a.n.localeCompare(b.n)); echoes.sort((a, b) => a.n.localeCompare(b.n));
+  await writeJSON(D('auto', 'wuwa-db.json'), { version: v, updated: today, sets, weapons, echoes });
+  return { v, armas: weapons.length, ecos: echoes.length, sets: Object.keys(sets).length };
+}
+
 const jobs = [
   ['nanoka-zzz', () => nanoka('zzz', 'zzz')],
   ['nanoka-wuwa', () => nanoka('wuwa', 'ww')],
+  ['wuwa-db', wuwaDb],
   ['prydwen-zzz', () => tiers('zzz', null, 'https://www.prydwen.gg/zenless/tier-list', '.custom-tier-list-zzz', 'Shiyu Defense e Deadly Assault')],
   ['prydwen-wuwa', () => tiers('wuwa', 'https://www.prydwen.gg/wuthering-waves/team-tier-list', 'https://www.prydwen.gg/wuthering-waves/tier-list', '.custom-tier-list-ww', 'Tower of Adversity')],
   ['prydwen-sp', () => tiers('sp', 'https://www.prydwen.gg/silver-palace/team-tier-list', 'https://www.prydwen.gg/silver-palace/tier-list', '.custom-tier-list-sp', 'Experimento Mental')],
