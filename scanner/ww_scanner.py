@@ -75,13 +75,23 @@ def emit(chars):
     print('\nPronto! JSON copiado. Cole (Ctrl+V) no Planejador (Wuthering Waves, qualquer aba).')
     print('Também salvo em', OUT_FILE)
 
+def weapon_level():
+    """Vai pra aba Arma (baixo; o 1º toque pode só acordar o controle), lê 'Nv.xx /yy' da arma e volta (cima)."""
+    res = None; on_arma = False
+    for _t in range(2):
+        S.key('E', .12, 'pad:DOWN'); a = _settled(); w = words_of(a)
+        if 'arma' in ' '.join(x[0] for x in w).lower():
+            on_arma = True; lv, _x = find_levels(w); res = lv[0][0] if lv else None; break
+    if on_arma: S.key('E', .12, 'pad:UP'); _settled()
+    return res
+
 def _show(e):
     return f"  {e['n']}: nível {e.get('lv', '?')}/{e.get('cap', '?')}" + (f", arma {e['wp']}" if 'wp' in e else '')
 
 def _settled():
     return S.settle(2.5)
 
-METHODS = [('pad:RB', 'RB'), ('pad:RIGHT', 'direita'), ('pad:DOWN', 'baixo'), ('pad:RT', 'RT'), ('sc', 'tecla E'), ('vk', 'tecla E (vk)'), ('kbe', 'tecla E (kbe)')]
+METHODS = [('pad:RB', 'RB')]   # só RB/LB: direita/baixo mudam de aba do menu e não de personagem
 
 def _press(m):
     if m.startswith('pad:'): S.key('E', .12, m)
@@ -96,17 +106,22 @@ def run_chars():
     a = _settled(); e, txt = read_screen(a)
     if not e:
         dump(a, 'sem_nome', [txt]); print('  Não reconheci o personagem. Abra o menu do Ressonador (tecla C) com o personagem à mostra e tente de novo.'); return
-    print('  Tela atual:'); print(_show(e))
+    print('  Tela atual:')
     if e.get('lv') is None: dump(a, e['n'], [txt]); print('  Não achei "Nv. xx/yy" na tela. Salvei uma captura em ww_debug pra eu ajustar.')
+    wl = weapon_level()
+    if wl: e['wp'] = wl
+    print(_show(e))
     chars = {e['n']: {k: v for k, v in e.items() if k != 'n'}}
     first = e['n']; method = None
-    for m, label in METHODS:      # descobre qual botão troca de personagem
-        if S.stop_requested(): print('Cancelado.'); return
-        _press(m); t0 = time.time(); got = None
-        while time.time() - t0 < 2.0:
-            time.sleep(0.3); b, _x = S.grab(); got, _t = read_screen(b)
-            if got and got['n'] != first: break
-            got = None
+    for m, label in METHODS:      # descobre qual botão troca de personagem (o 1º toque pode só "acordar" a interface de controle)
+        for _t in range(3):
+            if S.stop_requested(): print('Cancelado.'); return
+            _press(m); t0 = time.time(); got = None
+            while time.time() - t0 < 2.0:
+                time.sleep(0.3); b, _x = S.grab(); got, _t2 = read_screen(b)
+                if got and got['n'] != first: break
+                got = None
+            if got: break
         if got: method = m; print(f'  Troca de personagem funciona com: {label}.'); cur = got; break
     if method is None:
         print('  O jogo não trocou de personagem pelos botões testados. Modo manual: troque de personagem você mesmo (devagar, ~1 s em cada).')
@@ -118,6 +133,8 @@ def run_chars():
         if not e: dump(a, 'perdeu', [txt]); print('  Perdi o nome na tela; parando aqui.'); break
         if e['n'] in chars and e['n'] != first or (e['n'] == first and len(chars) > 1):
             print('  Voltou a um personagem já lido: fim da lista.'); break
+        wl = weapon_level()
+        if wl: e['wp'] = wl
         chars[e['n']] = {k: v for k, v in e.items() if k != 'n'}; print(_show(e))
         if len(chars) > 90: break
         prev = e['n']; ok = False
