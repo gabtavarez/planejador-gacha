@@ -115,7 +115,7 @@ let KW=null;const loadKW=()=>KW||(KW=fetch('/data/auto/kits-wuwa.json').then(r=>
 const tidy=t=>esc(String(t||'').replace(/\{[^}]*\}/g,'')).replace(/\n/g,'<br>');
 window.openWWPage=async function(g,c){
   const [kits]=await Promise.all([loadKW()]);const k=kits[c.id]||null,b=g.b[c.n],ct=PG.ctier(g,c.n),has=PG.owned(g,c.id);
-  const art=`/img/wuwa-art/${c.id}.webp`,col=PG.elCol(g,c);
+  const art=`/img/wuwa-full/${c.id}.webp`,col=PG.elCol(g,c);
   const teams=PG.teamPool(g).filter(t=>t.slots.some(s=>s.includes(c.n))).sort((a,b)=>PG.TORD(a.tier)-PG.TORD(b.tier));
   let build='';
   if(b&&DB){
@@ -133,7 +133,7 @@ window.openWWPage=async function(g,c){
   const tm=teams.length?`<section id="ww-times"><h2>Times</h2><div class="tlist">${teams.map(t=>PG.teamRow(g,PG.resolve(g,t,new Set(),false,c.n))).join('')}</div></section>`:'';
   let el=document.getElementById('spp');if(!el){el=document.createElement('div');el.id='spp';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
   el.innerHTML=`<div class="spp-bar"><button class="back" data-spclose>‹ Voltar</button><nav>${build?'<a href="#ww-build">Build</a>':''}${kit?'<a href="#ww-kit">Habilidades</a>':''}${tm?'<a href="#ww-times">Times</a>':''}</nav><button class="own ${has?'on':''}" data-wwown="${c.id}">${has?'Na sua conta':'Marcar como meu'}</button></div>
-  <div class="spp-in"><header class="sph" style="--ec:${col}"><div class="sph-art"><img src="${art}" alt="" onerror="this.onerror=null;this.src='${PG.CARDIMG(g,c)||''}';this.style.maxHeight='260px'"></div>
+  <div class="spp-in"><header class="sph" style="--ec:${col}"><div class="sph-art"><img src="${art}" alt="" onerror="this.onerror=null;this.src='/img/wuwa-art/${c.id}.webp'"></div>
   <div class="sph-txt"><h1>${esc(c.n)}</h1><div class="sph-chips"><span class="chip">${PG.elIco(g,c.e,'')}${esc((g.el[c.e]||[c.e])[0])}</span>${c.s?`<span class="chip">${esc(c.s)}</span>`:''}<span class="chip">${esc(g.rlabel[c.r]||c.r)}</span>${ct?`<span class="chip tierc"><span class="tier t${String(PG.TORD(ct.tier)).replace('.','_')}">${esc(ct.tier)}</span>${esc(ct.role)}</span>`:''}</div></div></header>
   ${build}${kit}${tm}<p class="note">Textos do jogo em inglês · dados do Prydwen e Nanoka.</p></div>`;
   el._cur=[g,c];el.hidden=false;el.scrollTop=0;document.body.style.overflow='hidden';el.querySelector('.back').focus();

@@ -541,6 +541,24 @@ async function wuwaDb() {
 }
 
 // ---------- WuWa: arte grande (splash) dos personagens ----------
+async function wuwaFull() {
+  const ch = JSON.parse(await fs.readFile(path.join(ROOT, 'data', 'auto', 'wuwa.json'), 'utf8')).chars || [];
+  const ok = [], miss = [];
+  await pool(ch, 5, async (c) => {
+    const f = path.join(ROOT, 'img', 'wuwa-full', `${c.id}.webp`);
+    if (await exists(f)) { ok.push(c.id); return; }
+    const slug = String(c.n || c.name || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    if (!slug) return;
+    await fs.mkdir(path.dirname(f), { recursive: true });
+    for (const u of [`https://cdn.prydwen.gg/images/wuthering-waves/characters/${slug}_full.webp`, `https://cdn.prydwen.gg/images/ww/characters/${slug}_full.webp`]) {
+      try { await iconPlain(u, f, 1000); ok.push(c.id); return; } catch {}
+    }
+    miss.push(slug);
+  });
+  await writeJSON(D('auto', '_full-miss.json'), miss, true);
+  return { baixados: ok.length, faltam: miss.length };
+}
+
 async function wuwaArt() {
   const man = await getJSON('https://static.nanoka.cc/manifest.json');
   const v = man.ww.live, base = `https://static.nanoka.cc/ww/${v}`;
@@ -569,6 +587,7 @@ const jobs = [
   ['nanoka-wuwa', () => nanoka('wuwa', 'ww')],
   ['wuwa-db', wuwaDb],
   ['wuwa-art', wuwaArt],
+  ['wuwa-full', wuwaFull],
   ['prydwen-zzz', () => tiers('zzz', null, 'https://www.prydwen.gg/zenless/tier-list', '.custom-tier-list-zzz', 'Shiyu Defense e Deadly Assault')],
   ['prydwen-wuwa', () => tiers('wuwa', 'https://www.prydwen.gg/wuthering-waves/team-tier-list', 'https://www.prydwen.gg/wuthering-waves/tier-list', '.custom-tier-list-ww', 'Tower of Adversity')],
   ['prydwen-sp', () => tiers('sp', 'https://www.prydwen.gg/silver-palace/team-tier-list', 'https://www.prydwen.gg/silver-palace/tier-list', '.custom-tier-list-sp', 'Experimento Mental')],
