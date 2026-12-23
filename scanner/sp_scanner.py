@@ -469,10 +469,12 @@ def find_input_method(m):
     if tab_changed(a0, a1): print('  troca de aba por clique funciona'); return 'click'
     return None
 
+OZ = [None]
 def scan_tab(inv, label):
     last = None
     for page in range(8):
         a, m = grab()
+        if OCR and OZ[0] is None: OZ[0] = read_ounce(a)    # a 1ª aba (Motivos) não mostra moedas: tenta em todas
         found, ncell = scan_inventory_image(a)
         for k, v in found.items(): inv[k] = max(inv.get(k, 0), v)
         print(f'  {label}, tela {page + 1}: {ncell} itens, {len(found)} materiais')
@@ -518,7 +520,7 @@ def live_capture(inv, max_seconds=420):
 def run_inventory():
     print('Escaneando inventário... (F10 cancela)')
     time.sleep(1.0)
-    inv = {}; ounce = None
+    inv = {}; ounce = None; OZ[0] = None
     a, m = grab()
     os.makedirs(os.path.join(HERE, 'debug'), exist_ok=True)
     Image.fromarray(a.astype('uint8')).save(os.path.join(HERE, 'debug', 'inventario.png'))
@@ -559,6 +561,7 @@ def run_inventory():
                     if nxt is None: break
                     cur = nxt
                     if not visited(cur): break
+    ounce = OZ[0] or ounce
     if ounce: inv['1'] = ounce
     print(f'Total: {len(inv)} materiais.' + ('' if ounce else ' (Ounce não lido; digite no app.)'))
     emit({'inv': inv})
