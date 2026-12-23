@@ -49,8 +49,10 @@ class App:
         tk.Label(r, textvariable=self.hint, bg=BG, fg=MU, wraplength=680, justify='left', font=('Segoe UI', 9)).pack(fill='x', padx=14)
         opt = tk.Frame(r, bg=BG); opt.pack(fill='x', padx=12, pady=6)
         ttk.Label(opt, text='Esperar antes de começar (s):').pack(side='left')
-        self.delay = tk.IntVar(value=5); ttk.Spinbox(opt, from_=0, to=30, width=4, textvariable=self.delay).pack(side='left', padx=6)
-        self.mini = tk.BooleanVar(value=True); ttk.Checkbutton(opt, text='Minimizar durante o scan', variable=self.mini).pack(side='left', padx=12)
+        cfg = self.load_cfg()
+        self.delay = tk.IntVar(value=cfg.get('delay', 3)); ttk.Spinbox(opt, from_=0, to=30, width=4, textvariable=self.delay).pack(side='left', padx=6)
+        self.mini = tk.BooleanVar(value=cfg.get('mini', False)); ttk.Checkbutton(opt, text='Minimizar durante o scan', variable=self.mini).pack(side='left', padx=12)
+        self.delay.trace_add('write', lambda *a: self.save_cfg()); self.mini.trace_add('write', lambda *a: self.save_cfg())
         self.cancel = ttk.Button(opt, text='Cancelar (F10)', command=self.do_cancel, state='disabled'); self.cancel.pack(side='right')
         self.log = tk.Text(r, bg='#0f0c0a', fg=FG, insertbackground=FG, relief='flat', font=('Consolas', 10), wrap='word', height=18)
         sb = ttk.Scrollbar(r, command=self.log.yview); self.log.configure(yscrollcommand=sb.set, state='disabled')
@@ -64,6 +66,18 @@ class App:
         r.after(100, self.pump); threading.Thread(target=self.hotkeys, daemon=True).start()
         threading.Thread(target=self.update_bg, daemon=True).start()
         S.ask_labels = self.ask_labels
+
+    # ---------- configurações lembradas entre aberturas ----------
+    CFG = os.path.join(S.HERE, 'sp_gui_cfg.json')
+    def load_cfg(self):
+        try: return json.load(open(self.CFG, encoding='utf-8'))
+        except Exception: return {}
+    def save_cfg(self):
+        try:
+            d = int(self.delay.get())
+        except Exception: return
+        try: json.dump({'delay': d, 'mini': bool(self.mini.get())}, open(self.CFG, 'w', encoding='utf-8'))
+        except Exception: pass
 
     # ---------- log ----------
     def say(self, s):
