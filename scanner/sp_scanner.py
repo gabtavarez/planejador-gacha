@@ -442,10 +442,14 @@ def find_input_method(m):
     """Descobre como o jogo aceita a troca de aba. Retorna 'sc' | 'vk' | 'kbe' | 'click' | None."""
     global KEY_METHOD
     if sp_pad.get_pad():
-        a0, _ = grab(); key('E', method='pad'); time.sleep(1.0); a1, _ = grab()
-        if changed(a0, a1):
-            key('Q', method='pad'); time.sleep(0.8)
-            KEY_METHOD = 'pad'; print('  controle virtual funciona (RB/LB trocam de aba)'); return 'pad'
+        for nxt, prv in (('RB', 'LB'), ('RT', 'LT'), ('RIGHT', 'LEFT')):
+            for _try in range(3):      # o 1º toque pode só "acordar" a interface de controle
+                a0, _ = grab(); key('E', method='pad:' + nxt); time.sleep(1.0); a1, _ = grab()
+                if changed(a0, a1):
+                    key('Q', method='pad:' + prv); time.sleep(0.8)
+                    PAD_MAP['E'] = nxt; PAD_MAP['Q'] = prv
+                    KEY_METHOD = 'pad'; print(f'  controle virtual funciona ({nxt}/{prv} trocam de aba)'); return 'pad'
+        print('  controle virtual: nenhuma troca de aba detectada (RB, RT, direita).')
     for meth in ('sc', 'vk', 'kbe'):
         a0, _ = grab(); key('E', method=meth); time.sleep(1.0); a1, _ = grab()
         if changed(a0, a1):
