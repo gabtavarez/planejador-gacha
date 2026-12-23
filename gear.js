@@ -83,7 +83,7 @@ function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[
 function resolve(kind,raw,names){
   const q=nrm(raw);if(!q)return '';
   const map=Object.assign({},kind==='set'?SETPT:EPPT,learned()[kind]||{});
-  for(const nm of names)map[nrm(nm)]=map[nrm(nm)]||nm;
+  for(const nm of names){map[nrm(nm)]=map[nrm(nm)]||nm;try{const p=window.ptn?ptn(kind==='set'?'set':'ep',nm):'';if(p&&p!==nm)map[nrm(p)]=map[nrm(p)]||nm}catch(e){}}   // nome em português do próprio site
   if(map[q])return map[q];
   if(q.length>=6){const ks=Object.keys(map).filter(k=>k.startsWith(q));if(ks.length===1)return map[ks[0]]}   // nome cortado pelo OCR
   let best='',bd=9;for(const k in map){const d=lev(q,k);if(d<bd){bd=d;best=map[k]}}
