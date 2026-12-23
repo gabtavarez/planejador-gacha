@@ -198,9 +198,12 @@ loadSB();loadSPB();window.loadSPB=loadSPB;window.spMot3=(D,n)=>mot3(D,n);window.
 
 /* ---------- Tier list (Silver Palace) ---------- */
 let trole='all',tmine=false;
-const ROLES=[['dps','DPS','dano principal'],['stunner','Stunner','quebra a barreira'],['amplifier','Amplificador','buffa o time'],['sustain','Sustain','cura e protege']];
+const ROLES_G={sp:[['dps','DPS','dano principal'],['stunner','Stunner','quebra a barreira'],['amplifier','Amplificador','buffa o time'],['sustain','Sustain','cura e protege']],
+ wuwa:[['dps','DPS','dano principal'],['debuffer','Debuffer','amplifica e enfraquece'],['support','Suporte','cura e buffs']]};
+let ROLES=ROLES_G.sp,tlg='';
 window.spTierView=function(g){
-  const T=window.GTIER&&GTIER.sp||{};const L=(T.list||[]).filter(x=>g.chars.some(c=>c.n===x.n));
+  if(tlg!==g.id){tlg=g.id;trole='all';ROLES=ROLES_G[g.id]||ROLES_G.sp}
+  const T=window.GTIER&&GTIER[g.id]||{};const L=(T.list||[]).filter(x=>g.chars.some(c=>c.n===x.n));
   if(!L.length)return '<p class="mut">Tier list ainda não carregada.</p>';
   const tiers=[...new Set(L.map(x=>x.tier))].sort((a,b)=>TORD(a)-TORD(b));
   const cols=trole==='all'?ROLES:ROLES.filter(r=>r[0]===trole);
@@ -209,7 +212,7 @@ window.spTierView=function(g){
     <span class="tti">${PG.CARDIMG(g,c)?`<img src="${PG.CARDIMG(g,c)}" alt="" loading="lazy">`:''}<span class="tte">${elIco(g,c.e,'')}</span>${has?'<span class="ttk">✓</span>':''}</span>
     <span class="ttn">${esc(c.n)}</span>${trole!=='all'&&c.s?`<span class="tts">${esc(c.s)}</span>`:''}</span>`};
   const none=g.chars.filter(c=>!L.some(x=>x.n===c.n)&&(!tmine||owned(g,c.id)));
-  return `<div class="tlhead"><p class="lead">Ranking do Prydwen pro conteúdo difícil (Experimento Mental). Personagem que serve em duas funções aparece nas duas.</p>
+  return `<div class="tlhead"><p class="lead">Ranking do Prydwen pro conteúdo difícil${g.id==='sp'?' (Experimento Mental)':''}. Personagem que serve em duas funções aparece nas duas.</p>
   <div class="tlctl"><div class="elrow rolerow" role="group" aria-label="Filtrar por função"><button data-trole="all" aria-pressed="${trole==='all'}">Todas</button>${ROLES.map(([k,v])=>`<button data-trole="${k}" aria-pressed="${trole===k}">${v} <em>${L.filter(x=>x.role===k).length}</em></button>`).join('')}</div>
   <div class="seg" role="group"><button data-tmine="0" aria-pressed="${!tmine}">Todos</button><button data-tmine="1" aria-pressed="${tmine}">Só os meus</button></div></div></div>
   <div class="tlm ${trole==='all'?'all':'one'}" style="--n:${cols.length}">
@@ -217,7 +220,7 @@ window.spTierView=function(g){
     ${tiers.filter(t=>trole==='all'&&!tmine||L.some(x=>x.tier===t&&cols.some(c=>c[0]===x.role)&&ok(x))).map(t=>`<div class="tlr"><span class="tier t${String(TORD(t)).replace('.','_')}">${esc(t)}</span>${cols.map(([k,v])=>{const xs=L.filter(x=>x.tier===t&&x.role===k&&ok(x));return `<div class="tlc" data-role="${v}">${xs.map(tile).join('')}</div>`}).join('')}</div>`).join('')}
   </div>
   ${none.length?`<p class="note">Sem nota no Prydwen ainda: ${none.map(c=>esc(c.n)).join(', ')}.</p>`:''}
-  <p class="note">Fonte: <a href="${esc(T.charsSrc||'https://www.prydwen.gg/silver-palace/tier-list')}" target="_blank" rel="noopener">Prydwen</a>${T.charsUpdated?` · atualizada em ${fmtDateSP(T.charsUpdated)}`:''}.</p>`;
+  <p class="note">Fonte: <a href="${esc(T.charsSrc||'https://www.prydwen.gg/'+(g.id==='sp'?'silver-palace':'wuthering-waves')+'/tier-list')}" target="_blank" rel="noopener">Prydwen</a>${T.charsUpdated?` · atualizada em ${fmtDateSP(T.charsUpdated)}`:''}.</p>`;
 };
 const fmtDateSP=d=>{const x=new Date(String(d).length<=10?d+'T12:00':d);return isNaN(x)?d:x.toLocaleDateString('pt-BR')};
 document.addEventListener('click',e=>{const r=e.target.closest('[data-trole]');if(r){trole=r.dataset.trole;render();return}const m=e.target.closest('[data-tmine]');if(m){tmine=m.dataset.tmine==='1';render()}});
