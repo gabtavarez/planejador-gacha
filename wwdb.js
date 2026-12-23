@@ -109,6 +109,37 @@ window.wwBuildsView=function(g){
 };
 document.addEventListener('click',e=>{const f=e.target.closest('[data-wbf]');if(f){wbf=f.dataset.wbf;PG.render()}});
 
+
+// ---------- Página do personagem (estilo Silver Palace) ----------
+let KW=null;const loadKW=()=>KW||(KW=fetch('/data/auto/kits-wuwa.json').then(r=>r.ok?r.json():{}).catch(()=>({})));
+const tidy=t=>esc(String(t||'').replace(/\{[^}]*\}/g,'')).replace(/\n/g,'<br>');
+window.openWWPage=async function(g,c){
+  const [kits]=await Promise.all([loadKW()]);const k=kits[c.id]||null,b=g.b[c.n],ct=PG.ctier(g,c.n),has=PG.owned(g,c.id);
+  const art=`/img/wuwa-art/${c.id}.webp`,col=PG.elCol(g,c);
+  const teams=PG.teamPool(g).filter(t=>t.slots.some(s=>s.includes(c.n))).sort((a,b)=>PG.TORD(a.tier)-PG.TORD(b.tier));
+  let build='';
+  if(b&&DB){
+    const ws=b.w.map(w=>({sig:/assinatura/i.test(w),n:w.replace(/\s*\(.*?\)/g,'').trim()})).map(w=>({...w,d:DB.wm[nk(w.n)]}));
+    const sets=setsIn(b.set),eco=echoByName(b.x);
+    build=`<section id="ww-build"><h2>Build</h2>
+    <div class="wpb"><div class="wpc"><span class="lab">Armas</span>${ws.map((w,i)=>`<div class="bitem${i?'':' big'}">${w.d?wimg(w.d).replace('class="wdi"','class="mot r'+w.d.r+'"'):'<span class="noimg mot"></span>'}<div><b>${esc(w.n)}</b><span class="sm">${i?'Alternativa':(w.sig?'Assinatura · melhor':'Melhor')}${w.d&&w.d.tp?' · '+esc(w.d.tp):''}</span></div></div>`).join('')}</div>
+    <div class="wpc"><span class="lab">Set de ecos</span>${sets.length?sets.map(s=>`<div class="bitem">${simg(s,'sq')}<div><b>${esc(s.n)}</b></div></div>`).join(''):`<b>${esc(b.set.join(' / '))}</b>`}
+    ${eco?`<span class="lab">${esc(g.bl.x||'Echo principal')}</span><div class="bitem">${eimg(eco).replace('class="wdi"','class="sq"')}<div><b>${esc(eco.n)}</b></div></div>`:''}</div>
+    <div class="wpc"><span class="lab">Atributo principal</span><b>${esc(b.main)}</b><span class="lab">Substats</span><b class="wsub">${esc(b.sub)}</b></div></div>
+    ${(b.sk||[]).length?`<div class="spprio"><span class="lab">Upar skills nessa ordem</span><ol>${b.sk.map(x=>`<li><span class="noimg"></span><span>${esc(PG.skName(g,x))}</span></li>`).join('')}</ol></div>`:''}
+    ${b.src?`<p class="note">Fonte: <a href="${esc(b.src)}" target="_blank" rel="noopener">Prydwen</a></p>`:''}</section>`;
+  }
+  const kit=k&&k.sk&&k.sk.length?`<section id="ww-kit"><h2>Habilidades</h2>${k.bio?`<p class="note">${tidy(k.bio.split('\n')[0])}</p>`:''}${k.sk.map(([n,d])=>`<details class="wdd"><summary>${esc(n)}</summary><p>${tidy(d)}</p></details>`).join('')}${k.ch&&k.ch.length?`<h3>Sequências</h3>${k.ch.map((x,i)=>`<details class="wdd"><summary>S${i+1}${Array.isArray(x)?' · '+esc(x[0]):''}</summary><p>${tidy(Array.isArray(x)?x[1]:x)}</p></details>`).join('')}`:''}</section>`:'';
+  const tm=teams.length?`<section id="ww-times"><h2>Times</h2><div class="tlist">${teams.map(t=>PG.teamRow(g,PG.resolve(g,t,new Set(),false,c.n))).join('')}</div></section>`:'';
+  let el=document.getElementById('spp');if(!el){el=document.createElement('div');el.id='spp';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
+  el.innerHTML=`<div class="spp-bar"><button class="back" data-spclose>‹ Voltar</button><nav>${build?'<a href="#ww-build">Build</a>':''}${kit?'<a href="#ww-kit">Habilidades</a>':''}${tm?'<a href="#ww-times">Times</a>':''}</nav><button class="own ${has?'on':''}" data-wwown="${c.id}">${has?'Na sua conta':'Marcar como meu'}</button></div>
+  <div class="spp-in"><header class="sph" style="--ec:${col}"><div class="sph-art"><img src="${art}" alt="" onerror="this.onerror=null;this.src='${PG.CARDIMG(g,c)||''}';this.style.maxHeight='260px'"></div>
+  <div class="sph-txt"><h1>${esc(c.n)}</h1><div class="sph-chips"><span class="chip">${PG.elIco(g,c.e,'')}${esc((g.el[c.e]||[c.e])[0])}</span>${c.s?`<span class="chip">${esc(c.s)}</span>`:''}<span class="chip">${esc(g.rlabel[c.r]||c.r)}</span>${ct?`<span class="chip tierc"><span class="tier t${String(PG.TORD(ct.tier)).replace('.','_')}">${esc(ct.tier)}</span>${esc(ct.role)}</span>`:''}</div></div></header>
+  ${build}${kit}${tm}<p class="note">Textos do jogo em inglês · dados do Prydwen e Nanoka.</p></div>`;
+  el._cur=[g,c];el.hidden=false;el.scrollTop=0;document.body.style.overflow='hidden';el.querySelector('.back').focus();
+};
+document.addEventListener('click',e=>{const o=e.target.closest('[data-wwown]');if(!o)return;const g=PG.gameById('wuwa'),id=o.dataset.wwown,arr=(PG.st().own.wuwa=PG.st().own.wuwa||[]),i=arr.indexOf(id);i<0?arr.push(id):arr.splice(i,1);PG.save();PG.render();window.openWWPage(g,g.chars.find(x=>x.id===id))});
+
 // ---------- Meus ecos (importados do scanner) ----------
 let ecF={q:'',cost:'all',who:'all'};
 const ST=()=>{const st=PG.st();st.ecos=st.ecos||{};return st.ecos};

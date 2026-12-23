@@ -222,6 +222,7 @@ let fichaTab='kit';
 async function openFicha(gid,id){
   const g=gameById(gid),c=g.chars.find(x=>x.id===id);if(!c)return;
   if(gid==='sp'&&window.openSPPage){closeModal();return openSPPage(g,c)}
+  if(gid==='wuwa'&&window.openWWPage){closeModal();return openWWPage(g,c)}
   const kits=await loadKits(gid);const k=g.id==='sp'?kits[c.n]:kits[c.id];
   const ct=ctier(g,c.n),b=g.b[c.n],teams=teamPool(g).filter(t=>t.slots.some(s=>s.includes(c.n)));
   const tabs=[['kit','Kit'],['build','Build'],['times','Times'],['cons',g.id==='zzz'?'Mindscapes':g.id==='wuwa'?'Sequências':'Psyche']];

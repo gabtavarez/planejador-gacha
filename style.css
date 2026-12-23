@@ -1556,3 +1556,6 @@ button.ft{border:0;padding:0;cursor:pointer;font:inherit;color:inherit}
 .rcp.sm{width:44px;height:44px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px var(--line2,#555);flex:none}.rcp.sm img{width:100%;height:100%;object-fit:cover;object-position:top}
 .ecr{padding:9px 0;border-top:1px solid var(--line)}.ecn{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ecs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .ecs span{font-size:12px;padding:3px 8px;border-radius:8px;background:var(--card2)}.ecs em{font-style:normal;color:var(--mut)}.ecs .ecm{background:color-mix(in oklab,var(--ac,#d4b06a) 22%,var(--card2))}
+/* Página WuWa */
+.wpb{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.wpc{display:grid;gap:8px;align-content:start;padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.wpc .bitem{display:flex;gap:10px;align-items:center}.wpc img.sq,.wpc img.mot{width:44px;height:44px;object-fit:contain}.wpc .sm{display:block;font-size:12px;color:var(--mut)}
