@@ -35,3 +35,9 @@ Se alguma leitura vier errada, corrija na aba Meu plano: os campos são editáve
 
 F9 com controle virtual (roteiro automático): abra a tela do 1º personagem na aba IDENTIDADE e aperte F9. Por personagem ele faz:
   lê Identidade > LS (Ver Métodos) > lê > B > baixo (Motive) > lê > RB (próximo) > cima (Identidade). LB volta. Termina no último.
+
+WUTHERING WAVES (novo)
+Ao abrir o app, escolha o jogo. No Wuthering Waves há um scan só: "Personagens (nível e arma)".
+Abra o menu do Ressonador (tecla C) com um personagem à mostra e clique no botão (ou F5). Ele troca de personagem
+sozinho e lê nome, nível e arma. Resultado em ww_scan.json e na área de transferência: cole (Ctrl+V) no Planejador.
+Ainda não calibrado no jogo: se não ler, as capturas ficam na pasta ww_debug.

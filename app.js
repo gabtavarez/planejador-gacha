@@ -683,13 +683,23 @@ document.addEventListener('click',e=>{
   if(e.target.id==='copy'){const g=gameById(st.game);const txt=`Meus personagens ${g.short} (${st.own[g.id].length}): `+g.chars.filter(c=>owned(g,c.id)).map(c=>c.n).join(', ');const m=document.getElementById('msg');navigator.clipboard.writeText(txt).then(()=>m.textContent='Lista copiada.').catch(()=>m.textContent=txt)}
 });
 window.pgFresh=function(path,val){const s=(st.scanSeen=st.scanSeen||{});const k=path.join('|');const nv=JSON.stringify(val);const ch=s[k]!==nv;s[k]=nv;return ch};
-function importScan(txt){let j;try{j=JSON.parse(txt)}catch(e){return false}if(!j||j.app!=='sp-scanner')return false;if(window.spApplyScan)window.spApplyScan(j);
+function wwApplyScan(j){
+  const g=gameById('wuwa');if(!g||!j.chars)return 0;const plan=planOf(g);let n=0,np=0;
+  for(const nm in j.chars){const d=j.chars[nm],c=byName(g,nm);if(!c)continue;n++;
+    if(!owned(g,c.id))st.own[g.id].push(c.id);
+    if(!plan[c.id]&&(g.asc.prio||[]).some(p=>p[0]===nm))addToPlan(g,c);
+    const e=plan[c.id];if(!e)continue;np++;
+    if(d.lv>=1&&d.lv<=g.bl.lvmax){e.c.lv=d.lv;e.t.lv=Math.max(e.t.lv,d.lv)}
+    if(d.wp>=1&&d.wp<=g.bl.wmax){e.c.wp=d.wp;e.t.wp=Math.max(e.t.wp,d.wp)}}
+  save();st.game='wuwa';if(st.tab==='ascensao')st.tab='conta';render();
+  toast(`Scanner do Wuthering Waves: ${n} personagens lidos, ${np} atualizados no planejador.`);return n}
+function importScan(txt){let j;try{j=JSON.parse(txt)}catch(e){return false}if(j&&j.app==='ww-scanner'){wwApplyScan(j);return true}if(!j||j.app!=='sp-scanner')return false;if(window.spApplyScan)window.spApplyScan(j);
   const g=GDATA.games.find(x=>x.id==='sp');st.inv=st.inv||{};st.inv.sp=st.inv.sp||{};const plan=planOf(g);let ni=0,nc=0;
   if(j.inv){for(const k in j.inv){st.inv.sp[k]=j.inv[k];ni++}if(j.inv['1']!=null&&window.spAcc)window.spAcc().oz=j.inv['1']}
   if(j.chars){for(const n in j.chars){const c=byName(g,n);if(!c)continue;const v=j.chars[n];if(!owned(g,c.id))st.own.sp.push(c.id);
     const pe=plan[c.id];if(pe){const d=window.spGetChar&&spGetChar(n);if(d){if(d.lv)pe.c.lv=d.lv;if(d.wp)pe.c.wp=d.wp;for(const k in d.s||{})if(d.s[k])pe.c.s[k]=d.s[k]}}nc++}}   /* os dados ficam em Meus personagens; só quem já está no planejador é atualizado */
   save();st.game='sp';if(!['inv','meu','plano','conta'].includes(st.tab))st.tab='conta';SCAN.msg=`Scanner importado: ${ni} materiais${nc?` e ${nc} personagens`:''}.`;render();return true}
-document.addEventListener('paste',ev=>{const tx=ev.clipboardData?.getData('text');if(tx&&tx.includes('sp-scanner')&&importScan(tx)){ev.preventDefault();return}
+document.addEventListener('paste',ev=>{const tx=ev.clipboardData?.getData('text');if(tx&&(tx.includes('sp-scanner')||tx.includes('ww-scanner'))&&importScan(tx)){ev.preventDefault();return}
   const g=gameById(st.game);if(!g||!['plano','inv'].includes(st.tab)||!DB(g)||g.id!=='sp')return;if(st.tab==='inv'&&tx&&window.spPasteList&&spPasteList(tx)){ev.preventDefault();return}const fs=[...(ev.clipboardData?.items||[])].filter(x=>x.type.startsWith('image/')).map(x=>x.getAsFile()).filter(Boolean);if(fs.length){ev.preventDefault();scanFiles(fs)}});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-ft]');if(!t)return;ftSel=ftSel===t.dataset.ft?null:t.dataset.ft;render();const i=document.querySelector('[data-ftinv]:not([hidden])');if(i)i.focus({preventScroll:true})});
 document.addEventListener('change',e=>{const i=e.target.closest('[data-ftinv]');if(!i)return;st.inv=st.inv||{};st.inv[st.game]=st.inv[st.game]||{};st.inv[st.game][i.dataset.ftinv]=Math.max(0,parseInt(i.value,10)||0);if(i.dataset.ftinv==='1'&&window.spAcc)spAcc().oz=st.inv[st.game]['1'];save();setTimeout(render,0)});
