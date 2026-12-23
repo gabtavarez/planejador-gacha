@@ -15,7 +15,8 @@ CAPS = {20, 30, 40, 50, 60, 70, 80, 90}
 S.SC.setdefault('D', 0x20); S.VK.setdefault('D', 0x44)
 
 def _n(s): return re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFKD', s.lower()).encode('ascii', 'ignore').decode())
-NN = {_n(n): n for n in NAMES}
+def _k(s): return _n(s).replace('l', 'i').replace('1', 'i')   # o OCR confunde I maiúsculo com l minúsculo (Iuno -> luno)
+NN = {_k(n): n for n in NAMES}
 
 def words_of(a):
     return S.ocr(Image.fromarray(a.astype('uint8')), 1)
@@ -33,7 +34,7 @@ def find_name(words):
         if i + 1 < len(toks): cands.append(t + toks[i + 1])
     best = (0, None)
     for c in cands:
-        k = _n(c)
+        k = _k(c)
         if len(k) < 4: continue
         for nk, n in NN.items():
             if abs(len(k) - len(nk)) > 3: continue

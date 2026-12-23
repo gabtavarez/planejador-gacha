@@ -250,6 +250,7 @@ function buildBody(g,n,b,compact){
 }
 function viewBuilds(g){
   if(g.id==='sp'&&window.spBuildsView)return window.spBuildsView(g);
+  if(g.id==='wuwa'&&window.wwBuildsView)return window.wwBuildsView(g);
   const names=Object.keys(g.b);
   names.sort((a,b)=>(hasName(g,b)?1:0)-(hasName(g,a)?1:0));
   return `<p class="lead">Builds recomendadas pelo Prydwen. Os seus aparecem primeiro.</p>

@@ -69,5 +69,44 @@ function setDetail(str){
   for(const s of DB.sl){if(k.includes(s.k)&&!out.includes(s))out.push(s)}
   return out.map(s=>`<details class="wdc mini"><summary><span><b>${esc(s.n)}</b></span></summary><div class="wdb"><p><b>2 peças</b> — ${esc(s.e['2']||'')}</p><p><b>${s.e['3']?'3':'5'} peças</b> — ${esc(s.e['5']||s.e['3']||'')}</p></div></details>`).join('');
 }
+
+// ---------- Aba Builds (estilo do Silver Palace) ----------
+let wbf='mine';
+const simg=(s,c='')=>`<img class="${c}" src="/img/wuwa-db/s${s.id}.webp" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
+function setsIn(strs){const out=[];for(const t of strs){const k=nk(t);for(const s of DB.sl)if(k.includes(s.k)&&!out.includes(s))out.push(s)}return out}
+function echoByName(str){
+  if(!DB)return null;
+  if(!DB.em){DB.em={};DB.echoes.forEach(e=>{DB.em[nk(e.n)]=e})}
+  for(const part of String(str||'').split('/')){const e=DB.em[nk(part)];if(e)return e}return null;
+}
+window.wwBuildsView=function(g){
+  if(!DB)return '<p class="mut">Carregando builds…</p>';
+  const own=n=>{const c=g.chars.find(x=>x.n===n);return c&&PG.owned(g,c.id)};
+  let names=Object.keys(g.b).sort((a,b)=>(own(b)?1:0)-(own(a)?1:0));
+  const nMine=names.filter(own).length;
+  if(wbf==='mine'&&nMine)names=names.filter(own);
+  const none=g.bmiss||[];
+  const card=n=>{
+    const c=g.chars.find(x=>x.n===n),b=g.b[n];if(!c)return '';
+    const ws=b.w.map(w=>({sig:/assinatura/i.test(w),n:w.replace(/\s*\(.*?\)/g,'').trim()})).map(w=>({...w,d:DB.wm[nk(w.n)]}));
+    const w0=ws[0],rest=ws.slice(1);
+    const sets=setsIn(b.set),eco=echoByName(b.x);
+    const sk=(b.sk||[]).map(k=>PG.skName(g,k)).join(' › ');
+    return `<article class="bc" data-info="${c.id}" role="button" tabindex="0" style="--ec:${PG.elCol(g,c)}" aria-label="Build de ${esc(n)}">
+    <header>${PG.CARDIMG(g,c)?`<img class="bust" src="${PG.CARDIMG(g,c)}" alt="">`:''}<div><h3>${esc(n)}</h3><span class="bmeta">${PG.elIco(g,c.e,'')}${esc(c.s||'')}</span></div>${own(n)?'':'<span class="pill">Não tem</span>'}</header>
+    <div class="brow"><div class="bitem big">${w0.d?wimg(w0.d).replace('class="wdi"','class="mot r'+w0.d.r+'"'):'<span class="noimg mot"></span>'}<div><span class="lab">Arma${w0.sig?' · assinatura':''}</span><b>${esc(w0.n)}</b>${rest.length?`<span class="sm">ou ${esc(rest.map(x=>x.n).join(', '))}</span>`:''}</div></div></div>
+    <div class="brow"><div class="bitem">${sets.length?`<span class="wset">${sets.slice(0,3).map(s=>simg(s)).join('')}</span>`:'<span class="noimg sq"></span>'}<div><span class="lab">Set de ecos</span><b>${esc(sets.length?sets.map(s=>s.n).join(' + '):b.set.join(' / '))}</b></div></div></div>
+    <div class="brow two">
+      ${eco?`<div class="bitem">${eimg(eco).replace('class="wdi"','class="sq"')}<div><span class="lab">${esc(g.bl.x||'Echo principal')}</span><b>${esc(eco.n)}</b></div></div>`:(b.x?`<div class="bitem"><div><span class="lab">Echo principal</span><b>${esc(b.x)}</b></div></div>`:'')}
+      <div class="bitem"><div><span class="lab">Atributo principal</span><b>${esc(b.main)}</b></div></div>
+    </div>
+    <div class="bfoot"><div><span class="lab">Substats</span><b class="wsub">${esc(b.sub)}</b></div><div><span class="lab">Skills</span><span class="wsk">${esc(sk)}</span></div></div>
+    </article>`};
+  return `<div class="bhead"><p class="lead">Toque num personagem pra ver a ficha. Builds do Prydwen.</p>
+  <div class="bctl"><div class="seg" role="group"><button data-wbf="mine" aria-pressed="${wbf==='mine'}">Os meus (${nMine})</button><button data-wbf="all" aria-pressed="${wbf==='all'}">Todos (${Object.keys(g.b).length})</button></div></div></div>
+  <div class="bgrid">${names.map(card).join('')}</div>
+  ${none.length?`<p class="note">Sem build publicada ainda: ${none.map(esc).join(', ')}.</p>`:''}`;
+};
+document.addEventListener('click',e=>{const f=e.target.closest('[data-wbf]');if(f){wbf=f.dataset.wbf;PG.render()}});
 window.wwBancoView=view;window.wwWeaponDetail=weaponDetail;window.wwSetDetail=setDetail;
 })();

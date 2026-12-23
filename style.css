@@ -1530,3 +1530,8 @@ button.ft{border:0;padding:0;cursor:pointer;font:inherit;color:inherit}
 .wdi{width:44px;height:44px;object-fit:contain;flex:none}
 .wdb{padding:0 12px 10px;font-size:.9em;line-height:1.45}.wdb p{margin:.4em 0}
 .wdc.mini{margin:4px 0}.wdc.mini summary{padding:4px 8px;font-size:.9em}.wdc.mini .wdi{width:28px;height:28px}
+.wdd{display:grid;gap:6px;margin:8px 0}.wdd .wdc.mini{display:block;width:100%}
+.wset{display:flex;flex:none}.wset img{width:40px;height:40px;object-fit:contain;border-radius:10px;background:#262b38;margin-right:-8px}.wset img:last-child{margin-right:0}
+.bitem .sq{width:44px;height:44px}
+.wsub{font-size:12.5px;font-weight:500}.wsk{font-size:12px;color:var(--mut)}
+.bfoot{grid-template-columns:1fr 1fr}
