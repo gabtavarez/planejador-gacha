@@ -1535,3 +1535,18 @@ button.ft{border:0;padding:0;cursor:pointer;font:inherit;color:inherit}
 .bitem .sq{width:44px;height:44px}
 .wsub{font-size:12.5px;font-weight:500}.wsk{font-size:12px;color:var(--mut)}
 .bfoot{grid-template-columns:1fr 1fr}
+/* Pulls: recomendações */
+.rcl{display:grid;gap:12px;margin-top:12px}
+.rc{position:relative;display:grid;grid-template-columns:auto 76px 1fr;gap:14px;align-items:start;padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line);isolation:isolate;overflow:hidden}
+.rc::before{content:"";position:absolute;inset:0 0 auto 0;height:80px;z-index:-1;background:linear-gradient(180deg,color-mix(in oklab,var(--ec) 20%,transparent),transparent)}
+.rc .rk{font:600 22px var(--serif,inherit);color:var(--mut);min-width:22px;text-align:center;padding-top:4px}
+.rcp{width:76px;height:76px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px var(--ec);background:var(--card2);cursor:pointer}.rcp img{width:100%;height:100%;object-fit:cover;object-position:top}
+.rcb h3{font-size:20px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.rcw{margin:8px 0 6px;font-size:13px;color:var(--mut)}
+.rct{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--card2);margin-top:6px}
+.rcn{font-size:13px;font-weight:600;min-width:140px}
+.rcm{display:flex;gap:8px;flex-wrap:wrap}
+.rcav{display:flex;flex-direction:column;align-items:center;gap:2px;width:48px}
+.rcav img{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:top;background:var(--card);box-shadow:0 0 0 2px var(--line2,#555)}
+.rcav.me img{box-shadow:0 0 0 2px var(--ec),0 0 10px var(--ec)}.rcav.no img{opacity:.55;filter:grayscale(.6)}.rcav.me img{opacity:1;filter:none}
+.rcav em{font-style:normal;font-size:10.5px;color:var(--mut);max-width:48px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rcav.me em{color:var(--ec);font-weight:600}
+@media(max-width:520px){.rc{grid-template-columns:auto 56px 1fr}.rcp{width:56px;height:56px}}

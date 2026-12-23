@@ -128,19 +128,24 @@ function recChars(g){
   const sc={};const add=(n,p,why)=>{const o=sc[n]=sc[n]||{p:0,why:[]};o.p+=p;if(why)o.why.push(why)};
   const inPull=new Set(g.pulls.map(p=>p.c)),skip=new Set(g.pulls.filter(p=>p.dec==='Pular'||pullGone(p)).map(p=>p.c));
   for(const t of teamPool(g)){const w=Math.max(0,4-TORD(t.tier));if(!w)continue;const mem=resolve(g,t).mem,miss=mem.filter(m=>!m.own&&byName(g,m.n));
-    if(miss.length===1)add(miss[0].n,w*3,{t:t.name,tier:t.tier,k:1});else if(miss.length===2)for(const m of miss)add(m.n,w,{t:t.name,tier:t.tier,k:2})}
+    if(miss.length===1)add(miss[0].n,w*3,{t:t.name,tier:t.tier,k:1,m:mem.map(m=>m.n)});else if(miss.length===2)for(const m of miss)add(m.n,w,{t:t.name,tier:t.tier,k:2,m:mem.map(q=>q.n)})}
   for(const c of g.chars){if(owned(g,c.id))continue;const ct=ctier(g,c.n);if(ct)add(c.n,Math.max(0,4-TORD(ct.tier))*2,null)}
   return Object.entries(sc).map(([n,o])=>({n,c:byName(g,n),p:o.p,why:o.why,ct:ctier(g,n)})).filter(x=>x.c&&!owned(g,x.c.id)&&x.p>0&&!skip.has(x.n))
     .sort((a,b)=>b.p-a.p||TORD((a.ct||{}).tier)-TORD((b.ct||{}).tier)).slice(0,10).map(x=>({...x,inPull:inPull.has(x.n)}));
 }
 function recView(g){
   if(!(GTIER[g.id]||{}).teams)return '';const L=recChars(g);if(!L.length)return '';
-  return `<h2 class="sec">Outros bons personagens pra sua conta</h2><p class="lead">Ranqueados por quanto ajudam o que você já tem: times fortes que ficam completos com eles, e o tier do personagem. Ainda não têm banner marcado aqui, então confira a data no jogo.</p>
-  <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Personagem</th><th>Tier</th><th>O que ele faz pela sua conta</th></tr></thead><tbody>
-  ${L.map((x,i)=>{const one=x.why.filter(w=>w.k===1).sort((a,b)=>TORD(a.tier)-TORD(b.tier));const two=x.why.filter(w=>w.k===2);
-    const txt=one.length?`Fecha ${one.length===1?'o time':one.length+' times'}: ${one.slice(0,2).map(w=>esc(w.t)+' ('+esc(w.tier)+')').join(', ')}`:two.length?`Entra em ${two.length} time${two.length>1?'s':''} forte${two.length>1?'s':''} (faltam mais peças): ${two.slice(0,2).map(w=>esc(w.t)).join(', ')}`:'Bem ranqueado, mas não encaixa nos seus times agora';
-    return `<tr><td data-l="#">${i+1}</td><td data-l="Personagem"><strong>${esc(x.n)}</strong>${x.c.s?` <span class="mut">${esc(x.c.s)}</span>`:''}${x.inPull?' <span class="pill ok">na lista acima</span>':''}</td><td data-l="Tier">${x.ct?esc(x.ct.tier):'—'}</td><td data-l="Por quê">${txt}</td></tr>`}).join('')}
-  </tbody></table></div>`;
+  const av=(n,me)=>{const c=byName(g,n);const im=c&&CARDIMG(g,c);return `<span class="rcav${me?' me':''}${c&&owned(g,c.id)?'':' no'}" title="${esc(n)}${me?' (falta)':''}">${im?`<img src="${im}" alt="" loading="lazy">`:''}<em>${esc(n.split(' ')[0])}</em></span>`};
+  return `<h2 class="sec">Outros bons personagens pra sua conta</h2><p class="lead">Ranqueados por quanto ajudam o que você já tem: times fortes que ficam completos com eles, e o tier do personagem. Não tenho a data de banner deles, então confira no jogo.</p>
+  <div class="rcl">${L.map((x,i)=>{const one=x.why.filter(w=>w.k===1).sort((a,b)=>TORD(a.tier)-TORD(b.tier));const two=x.why.filter(w=>w.k===2).sort((a,b)=>TORD(a.tier)-TORD(b.tier));
+    const tm=w=>`<div class="rct"><span class="rcn">${esc(w.t)} <span class="mut">${esc(w.tier)}</span></span><span class="rcm">${w.m.map(n=>av(n,n===x.n)).join('')}</span></div>`;
+    const teams=(one.length?one:two).slice(0,3);
+    return `<article class="rc" style="--ec:${elCol(g,x.c)}"><span class="rk">${i+1}</span>
+    <div class="rcp" data-info="${x.c.id}" role="button" tabindex="0">${CARDIMG(g,x.c)?`<img src="${CARDIMG(g,x.c)}" alt="" loading="lazy">`:''}</div>
+    <div class="rcb"><h3>${esc(x.n)} ${x.ct?`<span class="pill">${esc(x.ct.tier)}</span>`:''}${x.inPull?' <span class="pill ok">na lista acima</span>':''}</h3>
+      <span class="mut">${esc(x.c.s||'')}</span>
+      <p class="rcw">${one.length?`Fecha ${one.length===1?'este time':one.length+' times'} que você já quase tem:`:two.length?'Entra em times fortes (faltam mais peças):':'Bem ranqueado, mas não encaixa nos seus times agora.'}</p>
+      ${teams.map(tm).join('')}</div></article>`}).join('')}</div>`;
 }
 
 /* ---------- Times: motor de recomendação ---------- */
