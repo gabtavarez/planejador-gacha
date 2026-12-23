@@ -19,7 +19,7 @@ function setAcc(){const g=gameById(st.game);document.documentElement.style.setPr
 const lead3=g=>{const t=g.teams.find(t=>t.now)||g.teams[0];return t.m.map(n=>byName(g,n)).filter(Boolean).slice(0,3)};
 const emb=g=>`<span class="emb" style="--c:${g.acc}" aria-hidden="true">${esc(g.mono)}</span>`;
 const imgOf=(g,c)=>c&&ICON[g.id]&&ICON[g.id][c.id]?`<img src="${ICON[g.id][c.id]}" alt="">`:'';
-const TABS=g=>[['conta',g.id==='sp'?'Meus personagens':'Minha conta'],...(g.id==='sp'?[['meu','Meu plano']]:[]),['plano','Planejador'],...(g.id==='sp'?[['inv','Inventário']]:[]),['builds','Builds'],...(window.GDB&&GDB[g.id]&&g.id!=='sp'?[['itens','Itens']]:[]),['ascensao','Guia de ascensão'],['pulls','Pulls'],['eventos',g.id==='sp'?'Eventos':'Resets'],['times','Times'],...(g.id==='ic'?[['tier','Tier list']]:[]),...(g.id==='sp'?[['banco','Banco']]:[])];
+const TABS=g=>[['conta',g.id==='sp'?'Meus personagens':'Minha conta'],['meu','Meu plano'],['plano','Planejador'],...(g.id==='sp'?[['inv','Inventário']]:[]),['builds','Builds'],...(window.GDB&&GDB[g.id]&&g.id!=='sp'?[['itens','Itens']]:[]),['ascensao','Guia de ascensão'],['pulls','Pulls'],['eventos',g.id==='sp'?'Eventos':'Resets'],['times','Times'],...(g.id==='ic'?[['tier','Tier list']]:[]),...(g.id==='sp'?[['banco','Banco']]:[])];
 const NAVG=[['Conta',['conta','meu','inv']],['Planejar',['plano','pulls','eventos','ascensao']],['Consultar',['builds','times','tier','banco','itens']]];
 const SVG=p=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const NICO={eventos:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M7 14h4M13 17h4"/>',conta:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',meu:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/>',plano:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',inv:'<path d="M3.5 8 12 3.5 20.5 8v8L12 20.5 3.5 16Z"/><path d="M3.5 8 12 12.5 20.5 8M12 12.5v8"/>',builds:'<path d="M14.5 4.5 19.5 9.5 9 20H4v-5Z"/><path d="m12.5 6.5 5 5"/>',itens:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',ascensao:'<path d="M4 20h5v-5h5v-5h6"/><path d="m16 6 4 4-4 0"/>',pulls:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.8 6.7 19.4l1.2-6L3.4 9.3l6-.7Z"/>',times:'<circle cx="8" cy="9" r="3"/><circle cx="16.5" cy="9" r="3"/><path d="M2.5 20c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5M11.5 18.5c.9-2.3 2.7-3.5 5-3.5 2.5 0 4.4 1.7 5 5"/>',banco:'<path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3Z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',all:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>'};
@@ -565,6 +565,46 @@ function viewPlano(g){
     <p class="note">A ordem segue a prioridade do guia de ascensão.${DB(g)?' Os custos incluem quebras de nível (Potential Break), skills e Motive. O EXP pra subir de nível não entra, porque o banco não traz esse dado.':' Este jogo ainda não tem banco de materiais, então o app mostra só o que falta subir.'}</p>
   </div></div>`;
 }
+/* Meu plano (WuWa, ZZZ, IC): passos personalizados com "Feito", build por personagem, próximo pull e time */
+function stepsOf(g,plan){
+  const L=g.bl,out=[];
+  for(const id of planIds(g,plan)){const c=g.chars.find(x=>x.id===id),e=plan[id];if(!c)continue;
+    if(e.c.lv<e.t.lv)out.push({c,id,k:'lv',txt:`Nível ${e.c.lv} → ${e.t.lv}`});
+    if(e.c.wp<e.t.wp)out.push({c,id,k:'wp',txt:`${L.wl} ${e.c.wp} → ${e.t.wp}`});
+    for(const k of skillOrder(g,c)){const a=e.c.s[k]||1,b=e.t.s[k]||1;if(a<b)out.push({c,id,k:'s:'+k,txt:`${skName(g,k)} ${a} → ${b}`})}
+    if(L.core&&e.c.core<e.t.core)out.push({c,id,k:'core',txt:`${L.core[0]} ${L.core[1][e.c.core]} → ${L.core[1][e.t.core]}`});
+  }
+  return out;
+}
+function viewMeuPlano(g){
+  const plan=planOf(g),ids=planIds(g,plan),steps=stepsOf(g,plan);
+  st.bdone=st.bdone||{};const bd=st.bdone[g.id]=st.bdone[g.id]||{};
+  const np=nextPull(g),team=g.teams.find(t=>t.now)||g.teams[0],miss=teamStatus(g,team);
+  const tot=ids.length?Math.round(ids.reduce((a,id)=>a+pct(g,plan[id]),0)/ids.length):0;
+  const li=x=>`<li class="mpst">${pic(g,x.c,elCol(g,x.c))}<b>${esc(x.c.n)}</b><span>${esc(x.txt)}</span><button type="button" class="refresh" data-pgdone="${x.id}|${x.k}">Feito</button></li>`;
+  const L=g.bl,cks=[['w',L.w],['set',L.set],['main',L.main]];
+  const builds=ids.map(id=>{const c=g.chars.find(x=>x.id===id),b=c&&g.b[c.n];if(!b)return '';const d=bd[id]||{};
+    const val={w:(b.w||[]).slice(0,3).join(' › '),set:(b.set||[]).join(' · '),main:b.main||''};
+    return `<div class="mpb">${pic(g,c,elCol(g,c))}<div><b>${esc(c.n)}</b>${b.sub?`<p class="mut small">Substats: ${esc(b.sub)}</p>`:''}
+    ${cks.map(([k,lab])=>val[k]?`<label class="mpk"><input type="checkbox" data-bchk="${id}|${k}" ${d[k]?'checked':''}> <span><em>${esc(lab)}</em> ${esc(val[k])}</span></label>`:'').join('')}</div></div>`}).join('');
+  const pulls=g.pulls.filter(p=>p.dec!=='Pular'&&!pullGone(p)&&!(byName(g,p.c)&&owned(g,byName(g,p.c).id))).slice(0,4);
+  return `<p class="lead">O que falta na sua conta, em ordem. Marque "Feito" quando subir no jogo e o planejador atualiza o nível atual.</p>
+  <dl class="facts2"><dt>Progresso das metas</dt><dd>${ids.length?tot+'%':'Adicione personagens no Planejador'}</dd><dt>Próximo pull</dt><dd>${np?esc(np.c)+' <span class="mut">'+esc(np.win)+'</span>':'Nenhum pendente'}</dd><dt>Time principal</dt><dd>${miss.length?'Falta '+miss.map(esc).join(', '):'Completo'}</dd></dl>
+  <h2 class="sec">Fazer agora</h2>
+  ${steps.length?`<ol class="tasks">${steps.slice(0,8).map(li).join('')}</ol>${steps.length>8?`<details class="tmore"><summary>Ver mais ${Math.min(steps.length,40)-8} passos</summary><ol class="tasks" start="9">${steps.slice(8,40).map(li).join('')}</ol></details>`:''}`:(ids.length?'<p>Tudo nas metas. Aumente a meta no Planejador.</p>':'<p class="mut">Nenhum personagem no planejador ainda. Abra a aba Planejador e adicione os da sua conta.</p>')}
+  <h2 class="sec">Build dos seus personagens</h2>${builds?`<div class="mpbs">${builds}</div>`:'<p class="mut">Sem build cadastrada pra quem está no planejador.</p>'}
+  <h2 class="sec">Próximos pulls</h2>${pulls.length?`<ol class="tasks">${pulls.map(p=>`<li class="mpst"><b>${esc(p.c)}</b><span>${esc(p.win)}: ${esc(p.why)}</span><span class="pill ok">${esc(p.dec)}</span></li>`).join('')}</ol>`:'<p>Nada pendente.</p>'}
+  <p class="note">Veja os times na aba Times${miss.length?`; falta ${miss.map(esc).join(', ')} pro time principal`:''}. Aqui não há inventário de materiais: o app mostra o que falta subir.</p>`;
+}
+document.addEventListener('click',e=>{
+  const d=e.target.closest('[data-pgdone]');if(d){const g=gameById(st.game),[id,k]=d.dataset.pgdone.split('|'),pe=planOf(g)[id];if(!pe)return;
+    if(k==='lv')pe.c.lv=pe.t.lv;else if(k==='wp')pe.c.wp=pe.t.wp;else if(k==='core')pe.c.core=pe.t.core;else if(k.startsWith('s:')){const sk=k.slice(2);pe.c.s[sk]=pe.t.s[sk]}
+    save();render();return}
+});
+document.addEventListener('change',e=>{
+  const b=e.target.closest&&e.target.closest('[data-bchk]');if(!b)return;const g=gameById(st.game),[id,k]=b.dataset.bchk.split('|');
+  st.bdone=st.bdone||{};const o=(st.bdone[g.id]=st.bdone[g.id]||{});(o[id]=o[id]||{})[k]=b.checked;save();
+});
 function bindItens(g){
   if(!g||(st.tab!=='itens'&&!(st.tab==='banco'&&document.getElementById('iq'))))return;
   const i=document.getElementById('iq');if(i)i.addEventListener('input',e=>{iq=e.target.value.trim().toLowerCase();ilim=120;const p=e.target.selectionStart;render();const n=document.getElementById('iq');n.focus();n.setSelectionRange(p,p)});
@@ -606,7 +646,7 @@ function render(){
   if(g&&g.id==='sp'&&st.tab==='tier'){st.tab='times';timesTab='tier'}
   if(g&&g.id==='sp'&&st.tab==='itens'){st.tab='banco';window.spBancoTab&&spBancoTab('all')}document.documentElement.dataset.game=g?g.id:'all';
   if(!g){app.innerHTML=viewAll();return}
-  app.innerHTML=shell(g,({conta:g=>g.id==='sp'?viewMeus(g):viewConta(g),plano:viewPlano,builds:g=>g.id==='sp'?viewConta(g):viewBuilds(g),itens:viewItens,ascensao:viewAsc,pulls:viewPulls,times:viewTimes,tier:g=>g.id==='sp'?(window.spTierView?window.spTierView(g):''):(window.pgTierView?window.pgTierView(g):''),banco:g=>window.spBancoView?window.spBancoView(g):'',eventos:g=>g.id==='sp'?(window.spEventsView?`<p class="lead">Tudo o que está rolando e o que vem aí: banners, história, eventos e modos.</p>${window.spEventsView()}`:''):(window.pgResetsView?`<p class="lead">Quando cada reset acontece, pra você nunca perder o prazo.</p>${window.pgResetsView(g)}`:''),meu:g=>window.spPlanView?window.spPlanView(g):'',inv:g=>window.spInvView?window.spInvView(g):''}[st.tab]||viewConta)(g));
+  app.innerHTML=shell(g,({conta:g=>g.id==='sp'?viewMeus(g):viewConta(g),plano:viewPlano,builds:g=>g.id==='sp'?viewConta(g):viewBuilds(g),itens:viewItens,ascensao:viewAsc,pulls:viewPulls,times:viewTimes,tier:g=>g.id==='sp'?(window.spTierView?window.spTierView(g):''):(window.pgTierView?window.pgTierView(g):''),banco:g=>window.spBancoView?window.spBancoView(g):'',eventos:g=>g.id==='sp'?(window.spEventsView?`<p class="lead">Tudo o que está rolando e o que vem aí: banners, história, eventos e modos.</p>${window.spEventsView()}`:''):(window.pgResetsView?`<p class="lead">Quando cada reset acontece, pra você nunca perder o prazo.</p>${window.pgResetsView(g)}`:''),meu:g=>g.id==='sp'?(window.spPlanView?window.spPlanView(g):''):viewMeuPlano(g),inv:g=>window.spInvView?window.spInvView(g):''}[st.tab]||viewConta)(g));
   bindPlano(g);
   for(const[id,fn] of [['fel',v=>fel=v],['frar',v=>frar=v],['sort',v=>sortBy=v]]){const el=document.getElementById(id);if(el)el.addEventListener('change',e=>{fn(e.target.value);render()})}
   const qi=document.getElementById('q');if(qi){qi.addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();const pos=e.target.selectionStart;render();const n=document.getElementById('q');n.focus();n.setSelectionRange(pos,pos)})}
