@@ -830,10 +830,23 @@ def run_gear():
     global FG_HWND
     if not OCR: print('OCR do Windows não disponível.'); return
     FG_HWND = user32.GetForegroundWindow()
-    print('Escaneando equipamento... Abra a tela de equipamento do 1º personagem (Simulação > as 4 peças + Epifania) e aperte F5.')
+    print('Escaneando equipamento... Abra o 1º personagem (qualquer aba) e aperte F5.')
     print('  >>> Eu passo de personagem sozinho (RB). F5 de novo termina; F10 cancela. Telas não lidas vão pra sp_debug.')
     while pressed(0x74): time.sleep(0.05)
-    chars = {}; seen = []
+    if not sp_pad.get_pad(): print('  Controle virtual indisponível: o F5 precisa dele pra passar de personagem.'); return
+    print('  Controle virtual criado: o jogo troca pra interface de controle e pode voltar pra tela inicial. Vou até a Simulação sozinho...')
+    time.sleep(2.5); settle(3.0)
+    def on_sim(): return 'simula' in hdr_raw()
+    def goto_sim():
+        if on_sim(): return True
+        for btn in ('DOWN',) * 6 + ('UP',) * 12:
+            pad_step(btn); settle(2.0)
+            if on_sim(): return True
+        return False
+    if not goto_sim():
+        a = settle(2.0); dump_debug(a, 'sem_simulacao', ['cabeçalho: ' + hdr_raw()])
+        print('  Não achei a tela Simulação (equipamento). Cabeçalho:', hdr_raw()[:40]); return
+    chars = {}; seen = []; shot = False
     for _ in range(60):
         if stop_requested(): print('Cancelado.'); return
         a = settle(3.0)
@@ -842,14 +855,15 @@ def run_gear():
         if not name: print('  não reconheci o personagem em:', raw.strip()[:40] or '(vazio)'); dump_debug(a, None, ['cabeçalho: ' + raw]); break
         if name in seen: print('  Voltou a um personagem já lido: fim da lista.'); break
         g = sp_gear.read_equipment(a, lambda im: ocr_text(im, 3))
-        if not g: print(f'  {name}: tela de equipamento não reconhecida (abra a tela com as 4 peças).'); dump_debug(a, name, ['equip']); break
+        if not shot: dump_debug(a, name + '_equip', ['amostra da tela de equipamento (modo controle)']); shot = True
+        if not g: print(f'  {name}: tela de equipamento não reconhecida.'); dump_debug(a, name, ['equip']); break
         seen.append(name); chars[name] = {'gear': g}
         print(f"  {name}: set {g['set']} {g['n']}/4, raridades {g['rar']}, epifania {g['ep']}")
-        if pressed(0x74) and len(seen) > 1: break
-        if not sp_pad.get_pad(): print('  Sem controle virtual: troque de personagem você mesmo (E).'); break
-        before = raw; pad_step('RB')
+        if pressed(0x74): break
+        before = norm_t(raw); pad_step('RB'); settle(3.0)
+        if not on_sim() and not goto_sim(): print('  Saiu da Simulação e não consegui voltar; parando.'); break
         a2, _m = grab()
-        if norm_t(ocr_text(crop(a2, .02, 0, .30, .10), 2)) == norm_t(before): print('  Não passou de personagem: fim da lista.'); break
+        if norm_t(ocr_text(crop(a2, .02, 0, .30, .10), 2)) == before: print('  Não passou de personagem: fim da lista.'); break
     print(f'{len(chars)} personagens lidos.')
     if chars: emit({'chars': chars})
 
