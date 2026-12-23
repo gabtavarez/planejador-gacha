@@ -116,7 +116,9 @@ def nav(target):
     return None
 
 def wcrop(a, x0, y0, x1, y1, sc=2):
-    return S.ocr(Image.fromarray(S.crop(a, x0, y0, x1, y1).astype('uint8')), sc)
+    c = S.crop(a, x0, y0, x1, y1)
+    if not isinstance(c, Image.Image): c = Image.fromarray(np.asarray(c).astype('uint8'))
+    return S.ocr(c, sc)
 
 def read_skills(a):
     H, W = a.shape[:2]; cols = [[] for _ in SK_KEYS]

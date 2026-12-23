@@ -518,6 +518,7 @@ async function wuwaDb() {
   const icon = (ic) => String(ic || '').replace(/^\/Game\/Aki\/UI\//, '').replace(/\.[^./]+$/, '');
   const dl = async (ic, f) => { const out = path.join(ROOT, 'img', 'wuwa-db', f + '.webp'); if (await exists(out)) return; await fs.mkdir(path.dirname(out), { recursive: true }); await iconPlain(`https://static.nanoka.cc/assets/ww/${icon(ic)}.webp`, out, 160); };
   const sonata = await getJSON(`${base}/en/sonata.json`);
+  for (const [id, x] of Object.entries(sonata)) await dl(x.icon, `s${id}`).catch(() => {});
   const sets = {}; for (const [id, x] of Object.entries(sonata)) sets[id] = { n: x.name, e: Object.fromEntries(Object.entries(x.set || {}).map(([k, y]) => [k, fill(y.desc, y.param ? y.param.map((q) => [q]) : null)])) };
   const wl = await getJSON(`${base}/weapon.json`);
   const wids = Object.keys(wl);
