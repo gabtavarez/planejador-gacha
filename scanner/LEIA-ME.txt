@@ -25,6 +25,9 @@ SP Scanner - Silver Palace -> Planejador gacha
 6. O resultado vai pra área de transferência a cada leitura. No Planejador (Silver Palace > Meu plano),
    aperte Ctrl+V. Os números do app se atualizam sozinhos.
 
+3c. Equipamento (F5): abra a tela de equipamento do 1º personagem (as 4 peças + Epifania) e aperte F5. Ele lê set, quantas peças,
+   raridade de cada peça (pela cor) e a epifania, e passa de personagem sozinho. No site, ao colar, abre uma tela pra você conferir antes de gravar.
+
 F10 cancela/fecha. O resultado também fica salvo em sp_scan.json.
 Se alguma leitura vier errada, corrija na aba Meu plano: os campos são editáveis.
 

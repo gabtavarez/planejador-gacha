@@ -13,7 +13,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 import mss
 from sp_parse import match_name, parse_methods, parse_account, unrotate
-import sp_chars, sp_grid, sp_pad
+import sp_chars, sp_grid, sp_pad, sp_gear
 from scipy import ndimage
 
 HERE = os.path.dirname(sys.executable) if getattr(sys, 'frozen', False) else os.path.dirname(os.path.abspath(__file__))
@@ -825,14 +825,43 @@ def run_characters():
     print(f'{len([1 for v in chars.values() if v])} personagens lidos.')
     emit({'chars': {k: v for k, v in chars.items() if v}})
 
+def run_gear():
+    """F5: lê set, raridade das 4 peças e epifania da tela de equipamento de cada personagem (passa com RB)."""
+    global FG_HWND
+    if not OCR: print('OCR do Windows não disponível.'); return
+    FG_HWND = user32.GetForegroundWindow()
+    print('Escaneando equipamento... Abra a tela de equipamento do 1º personagem (Simulação > as 4 peças + Epifania) e aperte F5.')
+    print('  >>> Eu passo de personagem sozinho (RB). F5 de novo termina; F10 cancela. Telas não lidas vão pra sp_debug.')
+    while pressed(0x74): time.sleep(0.05)
+    chars = {}; seen = []
+    for _ in range(60):
+        if stop_requested(): print('Cancelado.'); return
+        a = settle(3.0)
+        raw = ocr_text(crop(a, .02, 0, .30, .10), 2); name = match_name(raw, CHARS, LEARNED)
+        if not name and ':' in raw: name = match_name(raw.split(':', 1)[1], CHARS, LEARNED)
+        if not name: print('  não reconheci o personagem em:', raw.strip()[:40] or '(vazio)'); dump_debug(a, None, ['cabeçalho: ' + raw]); break
+        if name in seen: print('  Voltou a um personagem já lido: fim da lista.'); break
+        g = sp_gear.read_equipment(a, lambda im: ocr_text(im, 3))
+        if not g: print(f'  {name}: tela de equipamento não reconhecida (abra a tela com as 4 peças).'); dump_debug(a, name, ['equip']); break
+        seen.append(name); chars[name] = {'gear': g}
+        print(f"  {name}: set {g['set']} {g['n']}/4, raridades {g['rar']}, epifania {g['ep']}")
+        if pressed(0x74) and len(seen) > 1: break
+        if not sp_pad.get_pad(): print('  Sem controle virtual: troque de personagem você mesmo (E).'); break
+        before = raw; pad_step('RB')
+        a2, _m = grab()
+        if norm_t(ocr_text(crop(a2, .02, 0, .30, .10), 2)) == norm_t(before): print('  Não passou de personagem: fim da lista.'); break
+    print(f'{len(chars)} personagens lidos.')
+    if chars: emit({'chars': chars})
+
 def main():
     print(__doc__)
     print(f'SP Scanner build {BUILD}')
     auto_update()
     print('OCR do Windows:', 'ok' if OCR else 'indisponível (só inventário)')
-    print('Aguardando F6 (níveis), F7 (conta), F8 (inventário), F9 (personagens) ou F10 (sair)...')
+    print('Aguardando F5 (equipamento), F6 (níveis), F7 (conta), F8 (inventário), F9 (personagens) ou F10 (sair)...')
     while True:
-        if pressed(0x75): run_roster(); sp_pad.release(); print('\nAguardando F6 / F7 / F8 / F9 / F10...')
+        if pressed(0x74): run_gear(); sp_pad.release(); print('\nAguardando F5 / F6 / F7 / F8 / F9 / F10...')
+        elif pressed(0x75): run_roster(); sp_pad.release(); print('\nAguardando F6 / F7 / F8 / F9 / F10...')
         elif pressed(0x76): run_account(); print('\nAguardando F6 / F7 / F8 / F9 / F10...')
         elif pressed(0x77): run_inventory(); sp_pad.release(); print('\nAguardando F6 / F7 / F8 / F9 / F10...')
         elif pressed(0x78): run_characters(); sp_pad.release(); print('\nAguardando F6 / F7 / F8 / F9 / F10...')

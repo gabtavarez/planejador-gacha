@@ -71,3 +71,57 @@ document.addEventListener('change',e=>{
   b=e.target.closest('[data-gep]');if(b){const G=gearOf(b.dataset.gep);G.ep.n=b.value;if(b.value&&!G.ep.r)G.ep.r=5;if(!b.value)G.ep.r=0;done(b.dataset.gep)}
 });
 })();
+
+/* ---- importação do scanner (F5): nomes em PT -> inglês, com confirmação ---- */
+(function(){
+const SETPT={'brasas e chama':'Embers and Flame'},EPPT={'cinderela':'Cinderella'};
+const LK='pg-gearpt';
+const learned=()=>{try{return JSON.parse(localStorage.getItem(LK))||{set:{},ep:{}}}catch(e){return{set:{},ep:{}}}};
+const learn=(k,raw,en)=>{try{const L=learned();L[k]=L[k]||{};L[k][nrm(raw)]=en;localStorage.setItem(LK,JSON.stringify(L))}catch(e){}};
+function nrm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim()}
+function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+function resolve(kind,raw,names){
+  const q=nrm(raw);if(!q)return '';
+  const map=Object.assign({},kind==='set'?SETPT:EPPT,learned()[kind]||{});
+  for(const nm of names)map[nrm(nm)]=map[nrm(nm)]||nm;
+  if(map[q])return map[q];
+  let best='',bd=9;for(const k in map){const d=lev(q,k);if(d<bd){bd=d;best=map[k]}}
+  return bd<=Math.max(2,Math.round(q.length*.2))?best:'';
+}
+window.spGearImport=function(items){
+  const P=window.PG,esc=P.esc;
+  (window.loadSB?loadSB():Promise.resolve(null)).then(D=>{
+    if(!D||!items.length)return;
+    const sets=Object.keys(D.suits||{}),eps=Object.keys(D.eps||{});
+    const pt=(k,n)=>(window.ptn?ptn(k,n):n);
+    const SL=['Head','Neck','Secondary Weapon','Accessory'],SLN=['Cabeça','Pescoço','Arma sec.','Acessório'];
+    const rows=items.map((it,i)=>{
+      const g=it.g,s0=resolve('set',g.set,sets),e0=resolve('ep',g.ep,eps);
+      const so=sets.map(x=>`<option value="${esc(x)}"${x===s0?' selected':''}>${esc(pt('set',x))}</option>`).join('');
+      const eo=eps.map(x=>`<option value="${esc(x)}"${x===e0?' selected':''}>${esc(pt('ep',x))}</option>`).join('');
+      return `<div class="gimp-r" data-i="${i}"><label class="gimp-h"><input type="checkbox" checked data-gon> <b>${esc(it.n)}</b></label>
+      <div class="gimp-f"><span>Set lido: <i>${esc(g.set||'—')}</i> (${g.n||0}/4)</span><select data-gs><option value="">Sem set</option>${so}</select></div>
+      <div class="gimp-f"><span>Epifania lida: <i>${esc(g.ep||'—')}</i></span><select data-ge><option value="">Nenhuma</option>${eo}</select></div>
+      <div class="gimp-rr">${SL.map((k,j)=>`<span class="gimp-c r${g.rar[j]}">${SLN[j]}: ${g.rar[j]?g.rar[j]+'★':'vazio'}</span>`).join('')}</div>
+      ${g.n&&g.n<4?'<p class="mut small">Set com menos de 4 peças: as raridades entram, mas escolha o set de cada peça no card do personagem.</p>':''}</div>`}).join('');
+    const ov=document.createElement('div');ov.className='gimp-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Confirmar equipamento lido');
+    ov.innerHTML=`<div class="gimp"><h3>Equipamento lido pelo scanner</h3><p class="mut small">Confira antes de gravar. Se um nome não foi reconhecido, escolha o certo na lista: o site lembra da próxima vez.</p>${rows}
+      <div class="gimp-b"><button type="button" data-gok class="btn pri">Aplicar</button><button type="button" data-gno class="btn">Cancelar</button></div></div>`;
+    document.body.appendChild(ov);
+    ov.querySelector('[data-gno]').onclick=()=>ov.remove();
+    ov.addEventListener('keydown',e=>{if(e.key==='Escape')ov.remove()});
+    ov.querySelector('[data-gok]').onclick=()=>{
+      ov.querySelectorAll('.gimp-r').forEach(r=>{
+        if(!r.querySelector('[data-gon]').checked)return;
+        const it=items[+r.dataset.i],g=it.g,set=r.querySelector('[data-gs]').value,ep=r.querySelector('[data-ge]').value;
+        const c=spChar(it.n);c.gear=c.gear||{slots:{},ep:{n:'',r:0}};c.gear.slots=c.gear.slots||{};c.gear.ep=c.gear.ep||{n:'',r:0};
+        SL.forEach((k,j)=>{const old=c.gear.slots[k]||{s:'',r:0};c.gear.slots[k]={s:(g.n===4&&set)?set:old.s,r:g.rar[j]||0}});
+        if(ep)c.gear.ep={n:ep,r:c.gear.ep.r||0};
+        if(g.set&&set)learn('set',g.set,set);if(g.ep&&ep)learn('ep',g.ep,ep);
+      });
+      ov.remove();P.save();P.render();if(window.spPlanRefresh)spPlanRefresh();
+    };
+    ov.querySelector('[data-gok]').focus();
+  });
+};
+})();
