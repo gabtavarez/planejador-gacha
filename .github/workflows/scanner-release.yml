@@ -27,7 +27,7 @@ jobs:
           echo "BUILD = ${{ github.run_number }}" > scanner/_build.py
           mkdir -p dist
           echo -n "${{ github.run_number }}" > dist/versao.txt
-      - run: pyinstaller --onefile --uac-admin --name "SP-Scanner" --add-data "scanner/sp_scanner_data.json;." --add-data "scanner/vigem;vigem" --hidden-import tkinter --paths scanner scanner/sp_scanner.py
+      - run: pyinstaller --onefile --windowed --uac-admin --name "SP-Scanner" --add-data "scanner/sp_scanner_data.json;." --add-data "scanner/vigem;vigem" --hidden-import tkinter --paths scanner scanner/sp_gui.py
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: scanner-latest

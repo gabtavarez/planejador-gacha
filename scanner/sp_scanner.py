@@ -60,8 +60,8 @@ def auto_update():
         except OSError: pass
         return
     print('  Atualizado! Reabrindo...')
-    subprocess.Popen([exe], creationflags=0x00000010)  # CREATE_NEW_CONSOLE
-    sys.exit(0)
+    subprocess.Popen([exe], creationflags=0x00000008)  # DETACHED_PROCESS
+    os._exit(0)
 
 # ---------------- Windows: input, hotkeys, clipboard ----------------
 user32 = ctypes.windll.user32
@@ -121,8 +121,9 @@ def wheel(x, y, clicks):
 def pressed(vk):
     return user32.GetAsyncKeyState(vk) & 0x8000
 
+CANCEL = [False]   # a janela (sp_gui) liga isto pelo botão Cancelar
 def stop_requested():
-    return pressed(0x79)  # F10
+    return bool(pressed(0x79)) or CANCEL[0]  # F10
 
 def to_clipboard(text):
     import subprocess

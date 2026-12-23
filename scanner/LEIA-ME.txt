@@ -1,5 +1,7 @@
 SP Scanner - Silver Palace -> Planejador gacha
 
+0. NOVO: o SP-Scanner.exe agora é uma janela com um botão por scan (Equipamento, Níveis, Conta, Inventário, Personagens), log na tela,
+   botão Cancelar e "Verificar atualização". As teclas F5 a F10 abaixo continuam valendo.
 1. Baixe SP-Scanner.exe em https://github.com/gabtavarez/planejador-gacha/releases/tag/scanner-latest (link fixo, sempre a versão mais nova).
    Ele se atualiza sozinho: ao abrir, confere a release e troca o próprio .exe se houver versão nova.
    Abra o SP-Scanner.exe (aceite o pedido de administrador; o jogo só aceita as teclas assim).
