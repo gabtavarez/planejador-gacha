@@ -41,3 +41,5 @@ Ao abrir o app, escolha o jogo. No Wuthering Waves há um scan só: "Personagens
 Abra o menu do Ressonador (tecla C) com um personagem à mostra e clique no botão (ou F5). Ele troca de personagem
 sozinho e lê nome, nível e arma. Resultado em ww_scan.json e na área de transferência: cole (Ctrl+V) no Planejador.
 Ainda não calibrado no jogo: se não ler, as capturas ficam na pasta ww_debug.
+
+Wuthering Waves (build 35+): por personagem lê nível (Visão Geral), arma e nível das 5 habilidades, em zigue-zague (ida e volta pelas abas) pra ser rápido. Comece na aba Visão Geral.

@@ -75,27 +75,80 @@ def emit(chars):
     print('\nPronto! JSON copiado. Cole (Ctrl+V) no Planejador (Wuthering Waves, qualquer aba).')
     print('Também salvo em', OUT_FILE)
 
-def weapon_level():
-    """Vai pra aba Arma (baixo; o 1º toque pode só acordar o controle), lê 'Nv.xx /yy' da arma e volta (cima)."""
-    res = None; on_arma = False
-    for _t in range(2):
-        S.key('E', .12, 'pad:DOWN'); a = _settled(); w = words_of(a)
-        if 'arma' in ' '.join(x[0] for x in w).lower():
-            on_arma = True; lv, _x = find_levels(w); res = lv[0][0] if lv else None; break
-    if on_arma: S.key('E', .12, 'pad:UP'); _settled()
-    return res
+SK_KEYS = ['bas', 'ski', 'for', 'lib', 'int']          # ATQ Normal, Hab. de Ressonância, Circuito, Liberação, Intro
+SK_X = [.243, .36, .503, .64, .758]                       # posição horizontal de cada coluna na tela de Habilidade
+TAB_ORDER = ['visao', 'arma', 'eco', 'hab']
 
 def _show(e):
-    return f"  {e['n']}: nível {e.get('lv', '?')}/{e.get('cap', '?')}" + (f", arma {e['wp']}" if 'wp' in e else '')
+    s = e.get('s') or {}
+    return (f"  {e['n']}: nível {e.get('lv', '?')}/{e.get('cap', '?')}" + (f", arma {e['wp']}" if 'wp' in e else ', arma ?')
+            + (', skills ' + '/'.join(str(s.get(k, '?')) for k in SK_KEYS) if s else ', skills ?'))
 
-def _settled():
-    return S.settle(2.5)
+def tab_of(a):
+    """Aba do menu do Ressonador, lida pelo título no canto de cima à esquerda."""
+    t = S.ocr_text(S.crop(a, .02, 0, .30, .10), 2).lower()
+    if 'habil' in t: return 'hab'
+    if 'arma' in t: return 'arma'
+    if 'geral' in t or 'vis' in t: return 'visao'
+    if re.search(r'\beco', t): return 'eco'
+    return None
 
-METHODS = [('pad:RB', 'RB')]   # só RB/LB: direita/baixo mudam de aba do menu e não de personagem
+def nav(target):
+    """Vai pra aba 'target' com o controle virtual (cima/baixo) e confirma pelo título. Retorna a captura ou None."""
+    for _try in range(7):
+        if S.stop_requested(): return None
+        a, _m = S.grab(); t = tab_of(a)
+        if t == target: return a
+        if t in TAB_ORDER:
+            d = TAB_ORDER.index(target) - TAB_ORDER.index(t)
+            for _i in range(abs(d)):
+                S.key('E', .08, 'pad:DOWN' if d > 0 else 'pad:UP'); time.sleep(.2)
+            time.sleep(.3)
+        else:           # título não lido (animação) ou o 1º toque só acordou o controle
+            time.sleep(.35)
+            a, _m = S.grab()
+            if tab_of(a) is None: S.key('E', .08, 'pad:DOWN' if target != 'visao' else 'pad:UP'); time.sleep(.4)
+    return None
 
-def _press(m):
-    if m.startswith('pad:'): S.key('E', .12, m)
-    else: S.key('E', .12, m)
+def read_skills(a):
+    H, W = a.shape[:2]; cols = [[] for _ in SK_KEYS]
+    for t, x, y, w, h in words_of(a):
+        if y < H * .55: continue
+        cx = (x + w / 2) / W; i = min(range(5), key=lambda k: abs(SK_X[k] - cx))
+        if abs(SK_X[i] - cx) < .07: cols[i].append((round(y / 30), x, t))
+    out = {}
+    for i, c in enumerate(cols):
+        txt = ' '.join(t for _y, _x, t in sorted(c))
+        m = re.search(r'(\d{1,2})\s*/\s*1[0O]\b', txt)
+        if m and 1 <= int(m.group(1)) <= 10: out[SK_KEYS[i]] = int(m.group(1))
+    return out
+
+def scan_tab(t):
+    """Lê a aba atual (já aberta). Retorna dict parcial."""
+    for _try in range(3):
+        time.sleep(.3 if _try == 0 else .4); a, _m = S.grab()
+        if t == 'visao':
+            e, txt = read_screen(a)
+            if e and 'lv' in e: return {'n': e['n'], 'lv': e['lv'], 'cap': e['cap']}
+        elif t == 'arma':
+            lv, _x = find_levels(words_of(a))
+            if lv: return {'wp': lv[0][0]}
+        else:
+            sk = read_skills(a)
+            if len(sk) >= 4 or (sk and _try == 2): return {'s': sk}
+    if t == 'hab': dump(a, 'skills', [])
+    return {}
+
+def next_char(before):
+    """Aperta RB e espera o personagem mudar (a tela muda bastante)."""
+    dif = lambda x, y: float(np.abs(x[::8, ::8].astype(float) - y[::8, ::8].astype(float)).mean())
+    for _try in range(3):
+        S.key('E', .1, 'pad:RB'); t0 = time.time(); time.sleep(.3)
+        while time.time() - t0 < 2.2:
+            a, _m = S.grab()
+            if dif(a, before) > 5: time.sleep(.35); return True
+            time.sleep(.12)
+    return False
 
 def run_chars():
     print('Escaneando personagens (Wuthering Waves)... (F10 cancela)')
@@ -103,50 +156,34 @@ def run_chars():
     if not S.OCR: print('OCR do Windows indisponível.'); return
     try: S.sp_pad.get_pad(); time.sleep(2.5)    # o jogo troca pra interface de controle depois que o controle virtual aparece
     except Exception: pass
-    a = _settled(); e, txt = read_screen(a)
-    if not e:
-        dump(a, 'sem_nome', [txt]); print('  Não reconheci o personagem. Abra o menu do Ressonador (tecla C) com o personagem à mostra e tente de novo.'); return
-    print('  Tela atual:')
-    if e.get('lv') is None: dump(a, e['n'], [txt]); print('  Não achei "Nv. xx/yy" na tela. Salvei uma captura em ww_debug pra eu ajustar.')
-    wl = weapon_level()
-    if wl: e['wp'] = wl
-    print(_show(e))
-    chars = {e['n']: {k: v for k, v in e.items() if k != 'n'}}
-    first = e['n']; method = None
-    for m, label in METHODS:      # descobre qual botão troca de personagem (o 1º toque pode só "acordar" a interface de controle)
-        for _t in range(3):
-            if S.stop_requested(): print('Cancelado.'); return
-            _press(m); t0 = time.time(); got = None
-            while time.time() - t0 < 2.0:
-                time.sleep(0.3); b, _x = S.grab(); got, _t2 = read_screen(b)
-                if got and got['n'] != first: break
-                got = None
-            if got: break
-        if got: method = m; print(f'  Troca de personagem funciona com: {label}.'); cur = got; break
-    if method is None:
-        print('  O jogo não trocou de personagem pelos botões testados. Modo manual: troque de personagem você mesmo (devagar, ~1 s em cada).')
-        print('  Eu finalizo sozinho depois de 20 s sem personagem novo. F10 cancela sem salvar.')
-        return live(chars, first)
-    while True:
-        if S.stop_requested(): print('Cancelado.'); return
-        a = _settled(); e, txt = read_screen(a)
-        if not e: dump(a, 'perdeu', [txt]); print('  Perdi o nome na tela; parando aqui.'); break
-        if e['n'] in chars and e['n'] != first or (e['n'] == first and len(chars) > 1):
-            print('  Voltou a um personagem já lido: fim da lista.'); break
-        wl = weapon_level()
-        if wl: e['wp'] = wl
-        chars[e['n']] = {k: v for k, v in e.items() if k != 'n'}; print(_show(e))
-        if len(chars) > 90: break
-        prev = e['n']; ok = False
-        for _try in range(3):
-            _press(method); t0 = time.time()
-            while time.time() - t0 < 3.0:
-                time.sleep(0.3); b, _x = S.grab(); g, _t = read_screen(b)
-                if g and g['n'] != prev: ok = True; break
-            if ok: break
-        if not ok: print('  A tela não mudou mais; fim.'); break
-    print(f'{len(chars)} personagens lidos.')
-    emit(chars)
+    a = nav('visao')
+    if a is None: print('  Abra o menu do Ressonador (tecla C) na aba Visão Geral e tente de novo.'); return
+    chars = {}; forward = True; same = 0; last = None; t_all = time.time()
+    while len(chars) < 90:
+        if S.stop_requested(): print('Cancelado.'); break
+        rec = {}
+        for t in (['visao', 'arma', 'hab'] if forward else ['hab', 'arma', 'visao']):
+            a = nav(t)
+            if a is None: print('  Não consegui abrir a aba', t); continue
+            rec.update(scan_tab(t))
+            if t == 'visao' and forward:
+                n = rec.get('n')
+                if n and n in chars: break          # voltou ao começo da lista: não precisa ler o resto
+        n = rec.get('n')
+        if not n:
+            dump(a, 'sem_nome', [rec]); print('  Não reconheci o personagem; parando aqui.'); break
+        if n in chars and n != last: print('  Voltou a um personagem já lido: fim da lista.'); break
+        if n == last:
+            same += 1
+            if same >= 2: print('  O jogo não trocou de personagem; fim.'); break
+        else: same = 0
+        if n != last or not chars.get(n):
+            e = {k: v for k, v in rec.items() if k != 'n'}; chars[n] = e; print(_show({'n': n, **e}))
+        last = n; forward = not forward
+        a, _m = S.grab()
+        if not next_char(a): print('  A tela não mudou mais; fim.'); break
+    print(f'{len(chars)} personagens lidos em {int(time.time() - t_all)} s.')
+    if chars: emit(chars)
 
 def live(chars, first):
     """Modo manual: lê sozinho a cada personagem que aparece; termina após 20 s sem novidade."""

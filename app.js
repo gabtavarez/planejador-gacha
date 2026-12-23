@@ -691,7 +691,8 @@ function wwApplyScan(j){
     if(!plan[c.id]&&(g.asc.prio||[]).some(p=>p[0]===nm))addToPlan(g,c);
     const e=plan[c.id];if(!e)continue;np++;
     if(d.lv>=1&&d.lv<=g.bl.lvmax){e.c.lv=d.lv;e.t.lv=Math.max(e.t.lv,d.lv)}
-    if(d.wp>=1&&d.wp<=g.bl.wmax){e.c.wp=d.wp;e.t.wp=Math.max(e.t.wp,d.wp)}}
+    if(d.wp>=1&&d.wp<=g.bl.wmax){e.c.wp=d.wp;e.t.wp=Math.max(e.t.wp,d.wp)}
+    for(const k in d.s||{}){const v=d.s[k];if(v>=1&&v<=g.bl.smax&&e.c.s&&k in e.c.s){e.c.s[k]=v;e.t.s[k]=Math.max(e.t.s[k]||1,v)}}}
   save();st.game='wuwa';if(st.tab==='ascensao')st.tab='conta';render();
   toast(`Scanner do Wuthering Waves: ${n} personagens lidos, ${np} atualizados no planejador.`);return n}
 function importScan(txt){let j;try{j=JSON.parse(txt)}catch(e){return false}if(j&&j.app==='ww-scanner'){wwApplyScan(j);return true}if(!j||j.app!=='sp-scanner')return false;if(window.spApplyScan)window.spApplyScan(j);
