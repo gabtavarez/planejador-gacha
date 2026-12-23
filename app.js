@@ -506,7 +506,7 @@ function editor(g,c,e){
     <div class="pm-line"><span>Meta</span>${track(kt,vt,max,sk,lab+' meta','t')}</div></div>`;
   const coreSel=(id,v,lab)=>`<select id="${id}" aria-label="${lab}">${L.core[1].map((x,i)=>`<option value="${i}" ${v===i?'selected':''}>${x}</option>`).join('')}</select>`;
   const head=`<div class="pm-hd2"><span>Atual</span><span></span><span>Meta</span></div>`;
-  const tabs=[['lv','Nível'],['sk','Skills'],['wp',L.wl],...(g.id==='sp'?[['psy','Psyche'],['gear','Equipamento']]:[]),...(b?[['build','Build']]:[])];
+  const tabs=[['lv','Nível'],['sk','Skills'],['wp',L.wl],...(g.id==='sp'?[['psy','Psyche'],['gear','Equipamento']]:[]),...(b||g.id==='wuwa'?[['build','Build']]:[])];
   if(!tabs.some(x=>x[0]===ptab))ptab='lv';
   const cost=(()=>{const rr=costFor(g,c,e);if(!rr)return '';if(rr.miss)return '<p class="mut small">Sem dados de custo pra esse personagem ainda.</p>';
     const lab={lv:'Nível',sk:'Skills',wp:L.wl||'Motive'};
@@ -523,7 +523,7 @@ function editor(g,c,e){
     <section data-pp="sk" ${ptab==='sk'?'':'hidden'}>${skillOrder(g,c).map(k=>r(skName(g,k),'p-c-s-'+k,'p-t-s-'+k,e.c.s[k]||1,e.t.s[k]||1,L.smax,true)).join('')}<p class="mut small">Na ordem de prioridade da build.</p></section>
     <section data-pp="wp" ${ptab==='wp'?'':'hidden'}>${motHead}${r(L.wl,'p-c-wp','p-t-wp',e.c.wp,e.t.wp,L.wmax,false)}</section>
     ${g.id==='sp'&&window.spPsyBlock?`<section data-pp="psy" ${ptab==='psy'?'':'hidden'}>${spPsyBlock(c.n)}</section><section data-pp="gear" ${ptab==='gear'?'':'hidden'}>${spGearBlock(c.n)}</section>`:''}
-    ${b?`<section data-pp="build" ${ptab==='build'?'':'hidden'} class="pm-build">${buildBody(g,c.n,b,true)}</section>`:''}
+    ${b||g.id==='wuwa'?`<section data-pp="build" ${ptab==='build'?'':'hidden'} class="pm-build">${b?buildBody(g,c.n,b,true):''}${g.id==='wuwa'&&window.wwMyEchoes?window.wwMyEchoes(g,c.n):''}</section>`:''}
   </div>
   <footer class="pm-foot">${cost}</footer>
   </div>`;

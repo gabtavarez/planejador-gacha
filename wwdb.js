@@ -129,6 +129,8 @@ window.openWWPage=async function(g,c){
     ${(b.sk||[]).length?`<div class="spprio"><span class="lab">Upar skills nessa ordem</span><ol>${b.sk.map(x=>`<li><span class="noimg"></span><span>${esc(PG.skName(g,x))}</span></li>`).join('')}</ol></div>`:''}
     ${b.src?`<p class="note">Fonte: <a href="${esc(b.src)}" target="_blank" rel="noopener">Prydwen</a></p>`:''}</section>`;
   }
+  const myE=window.wwMyEchoes(g,c.n);
+  if(myE)build=build?build.replace(/<\/section>$/,myE+'</section>'):`<section id="ww-build"><h2>Build</h2>${myE}</section>`;
   const kit=k&&k.sk&&k.sk.length?`<section id="ww-kit"><h2>Habilidades</h2>${k.bio?`<p class="note">${tidy(k.bio.split('\n')[0])}</p>`:''}${k.sk.map(([n,d])=>`<details class="wdd"><summary>${esc(n)}</summary><p>${tidy(d)}</p></details>`).join('')}${k.ch&&k.ch.length?`<h3>Sequências</h3>${k.ch.map((x,i)=>`<details class="wdd"><summary>S${i+1}${Array.isArray(x)?' · '+esc(x[0]):''}</summary><p>${tidy(Array.isArray(x)?x[1]:x)}</p></details>`).join('')}`:''}</section>`:'';
   const tm=teams.length?`<section id="ww-times"><h2>Times</h2><div class="tlist">${teams.map(t=>PG.teamRow(g,PG.resolve(g,t,new Set(),false,c.n))).join('')}</div></section>`:'';
   let el=document.getElementById('spp');if(!el){el=document.createElement('div');el.id='spp';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
@@ -139,6 +141,17 @@ window.openWWPage=async function(g,c){
   el._cur=[g,c];el.hidden=false;el.scrollTop=0;document.body.style.overflow='hidden';el.querySelector('.back').focus();
 };
 document.addEventListener('click',e=>{const o=e.target.closest('[data-wwown]');if(!o)return;const g=PG.gameById('wuwa'),id=o.dataset.wwown,arr=(PG.st().own.wuwa=PG.st().own.wuwa||[]),i=arr.indexOf(id);i<0?arr.push(id):arr.splice(i,1);PG.save();PG.render();window.openWWPage(g,g.chars.find(x=>x.id===id))});
+
+
+// ---------- Ecos equipados de um personagem ----------
+const nz=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'').replace(/[l1]/g,'i');
+const isChar=(by,n)=>{const a=nz(by),b=nz(n);if(a===b)return true;if(/guardia/.test(nz(by).replace(/i/g,'i'))&&/costa/.test(a)&&b===nz('Shorekeeper'))return true;return false};
+window.wwMyEchoes=function(g,n){
+  const D=(PG.st().ecos||{}).wuwa;if(!D||!D.list)return '';
+  const L=D.list.filter(e=>e.by&&isChar(e.by,n));
+  if(!L.length)return `<h3>Ecos equipados</h3><p class="note">${D.list.length?'Nenhum eco equipado nesse personagem no último scan.':''}</p>`;
+  return `<h3>Ecos equipados <span class="mut">${L.length}</span></h3><div class="ecl">${L.map(ecoRow).join('')}</div>`;
+};
 
 // ---------- Meus ecos (importados do scanner) ----------
 let ecF={q:'',cost:'all',who:'all'};
