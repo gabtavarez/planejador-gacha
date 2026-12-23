@@ -438,6 +438,14 @@ def header(a):
 def changed(a, b):
     return np.abs(header(a) - header(b)).mean() > 6
 
+def tabview(a):
+    H, W, _ = a.shape
+    return a[:int(H * .6):4, :int(W * .7):4].astype(float)
+
+def tab_changed(a, b):
+    """Troca de aba do inventário: o título é pequeno demais, então compara a grade de itens."""
+    return np.abs(tabview(a) - tabview(b)).mean() > 3
+
 def find_input_method(m):
     """Descobre como o jogo aceita a troca de aba. Retorna 'sc' | 'vk' | 'kbe' | 'click' | None."""
     global KEY_METHOD
@@ -445,20 +453,20 @@ def find_input_method(m):
         for nxt, prv in (('RB', 'LB'), ('RT', 'LT'), ('RIGHT', 'LEFT')):
             for _try in range(3):      # o 1º toque pode só "acordar" a interface de controle
                 a0, _ = grab(); key('E', method='pad:' + nxt); time.sleep(1.0); a1, _ = grab()
-                if changed(a0, a1):
+                if tab_changed(a0, a1):
                     key('Q', method='pad:' + prv); time.sleep(0.8)
                     PAD_MAP['E'] = nxt; PAD_MAP['Q'] = prv
                     KEY_METHOD = 'pad'; print(f'  controle virtual funciona ({nxt}/{prv} trocam de aba)'); return 'pad'
         print('  controle virtual: nenhuma troca de aba detectada (RB, RT, direita).')
     for meth in ('sc', 'vk', 'kbe'):
         a0, _ = grab(); key('E', method=meth); time.sleep(1.0); a1, _ = grab()
-        if changed(a0, a1):
+        if tab_changed(a0, a1):
             key('Q', method=meth); time.sleep(0.8)
             KEY_METHOD = meth; print(f'  tecla E funciona (modo {meth})'); return meth
     a0, _ = grab()
     click(m['left'] + m['width'] * TAB_X[3], m['top'] + m['height'] * TAB_Y); time.sleep(1.0)
     a1, _ = grab()
-    if changed(a0, a1): print('  troca de aba por clique funciona'); return 'click'
+    if tab_changed(a0, a1): print('  troca de aba por clique funciona'); return 'click'
     return None
 
 def scan_tab(inv, label):
@@ -527,14 +535,14 @@ def run_inventory():
             click(m['left'] + m['width'] * fx, m['top'] + m['height'] * TAB_Y); time.sleep(1.0)
             settle(2.5); scan_tab(inv, f'aba {i + 1}')
     else:
-        sig = lambda im: header(im)[::2, ::2].astype(float)
+        sig = tabview
         seen = []
-        def visited(im): return any(np.abs(sig(im) - x).mean() < 4 for x in seen)
+        def visited(im): return any(np.abs(sig(im) - x).mean() < 3 for x in seen)
         def step(btn):
             a0, _m = grab(); key(btn); t0 = time.time()
             while time.time() - t0 < 2.0:
                 time.sleep(0.15); a1, _m = grab()
-                if changed(a0, a1): return settle(2.5)
+                if tab_changed(a0, a1): return settle(2.5)
             return None
         cur = settle(2.5); n = 0
         for direction in ('E', 'Q'):   # vai pra frente até o fim (ou voltar ao início) e depois pra trás
