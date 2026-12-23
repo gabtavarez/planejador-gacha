@@ -97,10 +97,10 @@ window.spGearImport=function(items){
     const pt=(k,n)=>(window.ptn?ptn(k,n):n);
     const SL=['Head','Neck','Secondary Weapon','Accessory'],SLN=['Cabeça','Pescoço','Arma sec.','Acessório'];
     const rows=items.map((it,i)=>{
-      const g=it.g,s0=resolve('set',g.set,sets),e0=resolve('ep',g.ep,eps);
+      const g=it.g,s0=resolve('set',g.set,sets),e0=resolve('ep',g.ep,eps),empty=!g.n&&!g.ep&&g.rar.every(r=>r<=1);
       const so=sets.map(x=>`<option value="${esc(x)}"${x===s0?' selected':''}>${esc(pt('set',x))}</option>`).join('');
       const eo=eps.map(x=>`<option value="${esc(x)}"${x===e0?' selected':''}>${esc(pt('ep',x))}</option>`).join('');
-      return `<div class="gimp-r" data-i="${i}"><label class="gimp-h"><input type="checkbox" checked data-gon> <b>${esc(it.n)}</b></label>
+      return `<div class="gimp-r" data-i="${i}"><label class="gimp-h"><input type="checkbox"${empty?'':' checked'} data-gon> <b>${esc(it.n)}</b>${empty?' <span class="mut small">(parece sem equipamento: desmarcado)</span>':''}</label>
       <div class="gimp-f"><span>Set lido: <i>${esc(g.set||'—')}</i> (${g.n||0}/4)</span><select data-gs><option value="">Sem set</option>${so}</select></div>
       <div class="gimp-f"><span>Epifania lida: <i>${esc(g.ep||'—')}</i></span><select data-ge><option value="">Nenhuma</option>${eo}</select></div>
       <div class="gimp-rr">${SL.map((k,j)=>`<span class="gimp-c r${g.rar[j]}">${SLN[j]}: ${g.rar[j]?g.rar[j]+'★':'vazio'}</span>`).join('')}</div>
