@@ -1,432 +1,257 @@
 {
- "manifest": {
-  "latest": "4.0",
-  "available": [
-   "3.8",
-   "4.0.0",
-   "4.0.0+2",
-   "4.0.3",
-   "4.0"
+ "weapon/21010011": {
+  "id": 21010011,
+  "rarity": 1,
+  "type": 1,
+  "name": "Training Broadblade",
+  "desc": "This broadblade is designed specifically for training and teaching, offering only the basi",
+  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconWeapon/T_IconWeapon21010011_UI.T_IconWeapon21010",
+  "effect": "Increases ATK by {0}.",
+  "effect_name": "Persevere",
+  "param": [
+   [
+    "4%"
+   ]
   ],
-  "live": "4.0",
-  "new": {
-   "character": [
-    1213,
-    1513
+  "ascensions": {
+   "0": [
+    {
+     "key": 41100011,
+     "value": 2
+    }
    ],
-   "weapon": [
-    21010114,
-    21030086,
-    21050126,
-    80080010
+   "1": [
+    {
+     "key": 43020041,
+     "value": 2
+    }
    ],
-   "echo": [
-    6000226,
-    6000227,
-    6000228,
-    6000229,
-    6000230,
-    6000231,
-    6000232,
-    6000233,
-    6000234,
-    6000235,
-    6000236,
-    6000237,
-    6000238,
-    6000239,
-    6000240,
-    6000241,
-    6000242,
-    6000243,
-    6000244,
-    6000245,
-    6000246,
-    6000252
+   "2": [
+    {
+     "key": 43020042,
+     "value": 2
+    }
    ],
-   "monster": [
-    310001050,
-    310001051,
-    310001052,
-    310001060,
-    310001070,
-    310001080,
-    310001090,
-    310001100,
-    310001110,
-    310001120,
-    310001130,
-    310001140,
-    320000720,
-    320000730,
-    320000740,
-    320000750,
-    320000760,
-    320000770,
-    320000780,
-    320000790,
-    320000800,
-    320000810,
-    340000340,
-    340000350,
-    340000360,
-    340000370,
-    340000380,
-    350000470,
-    350000480,
-    350000490,
-    350000500
+   "3": [
+    {
+     "key": 43020043,
+     "value": 2
+    }
    ],
-   "item": [
-    87,
-    88,
-    89,
-    90,
-    10823,
-    51059,
-    51060,
-    51061,
-    51062,
-    51063,
-    51064,
-    51065,
-    52015,
-    52021,
-    52022,
-    54012,
-    54013,
-    55010,
-    55011,
-    41100101,
-    41100102,
-    41100103,
-    41100104,
-    41100111,
-    41100112,
-    41100113,
-    41100114,
-    41100121,
-    41100122,
-    41100123,
-    41100124,
-    41400364,
-    41400374,
-    41400384,
-    42600023,
-    42601660,
-    42601670,
-    42601680,
-    42601690,
-    42601700,
-    42601710,
-    42601720,
-    42601730,
-    42601740,
-    42601750,
-    42601760,
-    43022011,
-    43022012,
-    43022013,
-    43022014,
-    43022021,
-    43022022,
-    43022023,
-    43022024,
-    43022031,
-    43022032,
-    43022033,
-    43022034,
-    43022041,
-    43022042,
-    43022043,
-    43022044,
-    43022051,
-    43022052,
-    43022053,
-    43022054,
-    44010067,
-    44010068,
-    44010070,
-    44010072,
-    50000123,
-    50000141,
-    50000142,
-    50000219,
-    50000440,
-    50000441,
-    50000442,
-    50000443,
-    50000445,
-    50000446,
-    50000447,
-    50000448,
-    50000449,
-    50000450,
-    50000451,
-    50000452,
-    50000453,
-    50000454,
-    50000455,
-    50000456,
-    50000457,
-    50000458,
-    50000459,
-    50000460,
-    50000461,
-    70050082,
-    70050083,
-    70050084,
-    70050085,
-    70050086,
-    70050087,
-    70050088,
-    70050089,
-    70050090,
-    70050100,
-    70050101,
-    70050109,
-    70090001,
-    70090002,
-    70090003,
-    70090004,
-    70090005,
-    70090006,
-    71230001,
-    71250006,
-    71250007,
-    71500118,
-    71500119,
-    71500120,
-    71500121,
-    71700001,
-    71800001,
-    71800002,
-    71800003,
-    71800004,
-    71800005,
-    71800006,
-    71800007,
-    71800008,
-    71900001,
-    71900002,
-    72630004,
-    72630005,
-    72630006,
-    72630007,
-    72630008,
-    72630009,
-    72630010,
-    80000099,
-    80000100,
-    80000101,
-    80000102,
-    80000103,
-    80000104,
-    80000105,
-    80000106,
-    80000107,
-    80000108,
-    80000109,
-    80000110,
-    80000111,
-    80000112,
-    80000113,
-    80000114,
-    80000115,
-    80001099,
-    80001107,
-    80004007,
-    80004008,
-    80004009,
-    80090001,
-    80090002,
-    80095001,
-    80095002,
-    80095003,
-    80095004,
-    80095005,
-    80095006,
-    80095007,
-    80110559,
-    80110560,
-    80110561,
-    80110562,
-    80110563,
-    80130071,
-    80130072,
-    80131016,
-    80131017,
-    80131018,
-    80131019,
-    85100002,
-    85100004,
-    85100006,
-    85100007,
-    719005001,
-    719005002,
-    719005003,
-    719005004,
-    719005005,
-    719005006,
-    719005007,
-    719005030,
-    719005031,
-    719005032,
-    719005033,
-    719005034
-   ],
-   "hotfix": "4.0.8"
+   "4": [
+    {
+     "key": 43020044,
+     "value": 2
+    }
+   ]
   }
  },
- "ww/4.0/weapon.json": {
-  "s": 200,
-  "n": 138,
-  "sample": [
+ "weapon/21050126": {
+  "id": 21050126,
+  "rarity": 5,
+  "type": 5,
+  "name": "Nightmare's Desire",
+  "desc": "Smoke clears easily, but the gulf of desire is hard to fill.\nShe steps into the mire, beyo",
+  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconWeapon/T_IconWeapon21050126_UI.T_IconWeapon21050",
+  "effect": "ATK is increased by {0}. Casting Resonance Skill grants the wielder {1} Basic Attack DMG B",
+  "effect_name": "Blooming Desires",
+  "param": [
    [
-    "21010011",
-    "{\"icon\":\"/Game/Aki/UI/UIResources/Common/Image/IconWeapon/T_IconWeapon21010011_UI.T_IconWeapon21010011_UI\",\"rank\":1,\"type\":1,\"en\":\"Training Broadblade\",\"desc\":\"This broadblade is designed specifically for training and teaching, offering only the basic features.\",\"atk\":250,\"sub\":\"ATK\",\"ko\":\"견습용 대검\",\"zh\":\"教学长刃\",\"ja\":\"稽古用長刃\"}"
-   ],
-   [
-    "21010012",
-    "{\"icon\":\"/Game/Aki/UI/UIResources/Common/Image/IconWeapon/T_IconWeapon21010012_UI.T_IconWeapon21010012_UI\",\"rank\":2,\"type\":1,\"en\":\"Tyro Broadblade\",\"desc\":\"The onset of pinnacle pursuit. A broadblade designed for novice Resonators. Contains a power not to be underestimated under its simple outlook.\",\"atk\":275,\"sub\":\"ATK\",\"ko\":\"태초의 대검\",\"zh\":\"原初长刃·朴石\",\"ja\":\"原初の長刃・岩塊\"}"
+    "12%"
    ]
   ],
-  "ids": [
-   "21010011",
-   "21010012",
-   "21010013",
-   "21010015",
-   "21010016"
-  ]
- },
- "ww/4.0/en/weapon.json": {
-  "s": 404
- },
- "ww/4.0/en/weapon/index.json": {
-  "s": 404
- },
- "ww/4.0/echo.json": {
-  "s": 200,
-  "n": 209,
-  "sample": [
-   [
-    "6000038",
-    "{\"icon\":\"/Game/Aki/UI/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_988_UI.T_IconMonsterGoods_988_UI\",\"code\":\"H19-\",\"rank\":[2,3,4,5],\"group\":[4,9],\"en\":\"Hooscamp\",\"intensity\":0,\"ko\":\"어린 원숭이\",\"zh\":\"幼猿\",\"ja\":\"猿の幼体\"}"
+  "ascensions": {
+   "0": [
+    {
+     "key": 41100121,
+     "value": 6
+    }
    ],
-   [
-    "6000039",
-    "{\"icon\":\"/Game/Aki/UI/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_221_UI.T_IconMonsterGoods_221_UI\",\"code\":\"W75-\",\"rank\":[2,3,4,5],\"group\":[3],\"en\":\"Tempest Mephis\",\"intensity\":2,\"ko\":\"천둥의 비늘\",\"zh\":\"朔雷之鳞\",\"ja\":\"雷刹のウロコ\"}"
-   ]
-  ],
-  "ids": [
-   "6000038",
-   "6000039",
-   "6000040",
-   "6000041",
-   "6000042"
-  ]
- },
- "ww/4.0/en/echo.json": {
-  "s": 404
- },
- "ww/4.0/en/echo/index.json": {
-  "s": 404
- },
- "ww/4.0/item.json": {
-  "s": 404
- },
- "ww/4.0/en/item.json": {
-  "s": 200,
-  "n": 2222,
-  "sample": [
-   [
-    "2",
-    "{\"icon\":\"/Game/Aki/UI/UIResources/Common/Image/IconA/T_IconA_hsb_UI.T_IconA_hsb_UI\",\"rank\":3,\"tag\":[\"Universal Currency\"],\"tagnum\":[2],\"type\":0,\"name\":\"Shell Credit\"}"
+   "1": [
+    {
+     "key": 43022031,
+     "value": 6
+    }
    ],
-   [
-    "3",
-    "{\"icon\":\"/Game/Aki/UI/UIResources/Common/Image/IconA/T_IconA_zcpq_UI.T_IconA_zcpq_UI\",\"rank\":5,\"tag\":[\"Premium Currency\"],\"tagnum\":[3],\"type\":0,\"name\":\"Astrite\"}"
-   ]
-  ],
-  "ids": [
-   "2",
-   "3",
-   "4",
-   "5",
-   "6"
-  ]
- },
- "ww/4.0/en/item/index.json": {
-  "s": 404
- },
- "ww/4.0/monster.json": {
-  "s": 200,
-  "n": 342,
-  "sample": [
-   [
-    "310000010",
-    "{\"icon\":\"/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_015_UI.T_IconMonsterHead_015_UI\",\"rank\":1,\"element\":0,\"echo\":390070051,\"en\":\"Vanguard Junrock\",\"ko\":\"선봉 암괴\",\"zh\":\"先锋幼岩\",\"ja\":\"先兵岩塊\"}"
+   "2": [
+    {
+     "key": 43022032,
+     "value": 8
+    }
    ],
-   [
-    "310000020",
-    "{\"icon\":\"/Game/Aki/UI/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_025_UI.T_IconMonsterHead_025_UI\",\"rank\":1,\"element\":0,\"echo\":390070052,\"en\":\"Fission Junrock\",\"ko\":\"분열 암괴\",\"zh\":\"裂变幼岩\",\"ja\":\"壊れかけ岩塊\"}"
-   ]
-  ],
-  "ids": [
-   "310000010",
-   "310000020",
-   "310000030",
-   "310000040",
-   "310000050"
-  ]
- },
- "ww/4.0/en/monster.json": {
-  "s": 404
- },
- "ww/4.0/en/monster/index.json": {
-  "s": 404
- },
- "ww/4.0/character.json": {
-  "s": 200,
-  "n": 67,
-  "sample": [
-   [
-    "1102",
-    "{\"icon\":\"/Game/Aki/UI/UIResources/Common/Image/IconRoleHead256/T_IconRoleHead256_7_UI.T_IconRoleHead256_7_UI\",\"background\":\"/Game/Aki/UI/UIResources/Common/Image/IconRolePile/T_IconRole_Pile_shanhua_UI.T_IconRole_Pile_shanhua_UI\",\"rank\":4,\"weapon\":2,\"element\":1,\"en\":\"Sanhua\",\"nickname\":\"Snow Waltz\",\"desc\":\"The <te href=850124>bodyguard</te> of <te href=850091>Jinzhou</te>'s <te href=850084>Magistrate</te>, known for having an icy personality.\\nOnce regarded as the Asura of Calamity, Sanhua is now a taciturn guardian. She has learned to maintain inner calmness amidst the chaotic frequencies, and the things that once frightened her now fuel her determination.\",\"ko\":\"산화\",\"zh\":\"散华\",\"ja\":\"散華\"}"
+   "3": [
+    {
+     "key": 43022033,
+     "value": 6
+    }
    ],
-   [
-    "1103",
-    "{\"icon\":\"/Game/Aki/UI/UIResources/Common/Image/IconRoleHead256/T_IconRoleHead256_6_UI.T_IconRoleHead256_6_UI\",\"background\":\"/Game/Aki/UI/UIResources/Common/Image/IconRolePile/T_IconRole_Pile_bailian_UI.T_IconRole_Pile_bailian_UI\",\"rank\":4,\"weapon\":5,\"element\":1,\"en\":\"Baizhi\",\"nickname\":\"Healing You'tan\",\"desc\":\"Baizhi is a researcher in <te href=850076>Remnant</te> Ecoacoustics.\\nBaizhi's once unfulfilled wish has now manifested as her loyal companion. The Remnant Creature You'tan is her source of healing powers, and a lifelong research focus.\",\"ko\":\"설지\",\"zh\":\"白芷\",\"ja\":\"白芷\"}"
+   "4": [
+    {
+     "key": 43022034,
+     "value": 8
+    }
+   ],
+   "5": [
+    {
+     "key": 43022034,
+     "value": 12
+    }
+   ],
+   "6": [
+    {
+     "key": 2,
+     "value": 0
+    }
    ]
+  }
+ },
+ "echo/6000039": {
+  "id": 6000039,
+  "code": "W75-",
+  "name": "Tempest Mephis",
+  "type": "Tacet Discord - Disordered Species",
+  "intensity": "Overlord Class",
+  "place": "Huanglong",
+  "icon": "/Game/Aki/UI/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_221_UI.T_IconMon",
+  "skill": {
+   "desc": "Transform into Tempest Mephis to perform tail swing attacks followed by a claw attack. The",
+   "simple_desc": "Transform into Tempest Mephis to continuously attack enemies, dealing Electro damage. Incr",
+   "param": [
+    [
+     "64.05%",
+     "109.80%",
+     "12.00%",
+     "12.00%",
+     "15",
+     "20"
+    ]
+   ],
+   "icon": "/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_MstSkil_Z_B3_UI.T_MstSkil_Z_B3_UI",
+   "damage": {
+    "28000401": {
+     "element": 3,
+     "related_property": "ATK",
+     "type": 5,
+     "rate_lv": [
+      6405,
+      7365,
+      8326,
+      9287,
+      10248
+     ],
+     "energy": 160,
+     "element_power": 0,
+     "hardness_lv": 10000,
+     "tough_lv": 6405,
+     "weakness_lvl": 0
+    },
+    "28000402": {
+     "element": 3,
+     "related_property": "ATK",
+     "type": 5,
+     "rate_lv": [
+      10980,
+      12627,
+      14274,
+      15921,
+      17568
+     ],
+     "energy": 274,
+     "element_power": 0,
+     "hardness_lv": 10000,
+     "tough_lv": 10980,
+     "weakness_lvl": 0
+    }
+   }
+  },
+  "group": {
+   "3": {
+    "id": 3,
+    "name": "Void Thunder",
+    "icon": "/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriThunder.T_IconEle",
+    "color": "FFFFFF00",
+    "set": {
+     "2": {
+      "desc": "Electro DMG + 10%.",
+      "param": [
+       "10%"
+      ]
+     },
+     "5": {
+      "desc": "Electro DMG + 15% after releasing Heavy Attack or Resonance Skill. This effect stacks up to 2 times, each stack lasts 15s.",
+      "param": [
+       "15%",
+       "15"
+      ]
+     }
+    }
+   }
+  },
+  "rarity": [
+   2
   ],
-  "ids": [
-   "1102",
-   "1103",
-   "1104",
-   "1105",
-   "1106"
-  ]
+  "intensity_code": 2,
+  "monster_info": 330000010
  },
- "ww/4.0/en/character.json": {
-  "s": 404
- },
- "ww/4.0/en/character/index.json": {
-  "s": 404
- },
- "detail/weapon/21010011": {
-  "s": 200,
-  "t": "{\n  \"id\": 21010011,\n  \"rarity\": 1,\n  \"type\": 1,\n  \"name\": \"Training Broadblade\",\n  \"desc\": \"This broadblade is designed specifically for training and teaching, offering only the basic features.\",\n  \"icon\": \"/Game/Aki/UI/UIResources/Common/Image/IconWeapon/T_IconWeapon21010011_UI.T_IconWeapon21010011_UI\",\n  \"model\": \"/Game/Aki/Character/Weapon/Knife/R2Knife001/R2Knife001Md20001/Model/R2Knife001Md20001.R2Knife001Md20001\",\n  \"stats\": {\n    \"0\": {\n      \"1\": [\n        {\n          \"name\": \"ATK\",\n          \"value\": 20.0,\n          \"is_ratio\": false,\n          \"is_percent\": false\n        },\n        {\n          \"name\": \"ATK\",\n          \"value\": 0.025499999523162842,\n          \"is_ratio\": true,\n          \"is_percent\": false\n        }\n      ],\n      \"2\": [\n        {\n          \"name\": \"ATK\",\n          \"value\": 21.684,\n          \"is_ratio\": false,\n          \"is_percent\": false\n        },\n        {\n          \"name\": \"ATK\",\n          \"value\": 0.025499999523162842,\n          \"is_ratio\": true,\n          \"is_percent\": false\n        }\n      ],\n      \"3\": [\n        {\n          \"name\": \"ATK\",\n          \"value\": 23.37,\n          \"is_ratio\": false,\n          \"is_percent\": false\n        },\n        {\n          \"name\": \"ATK\",\n          \"value\": 0.025499999523162842,\n          \"is_ratio\": true,\n          \"is_percent\": false\n        }\n      ],\n      \"4\": [\n        {\n          \"name\": \"ATK\",\n          \"value\": 25.056,\n          \"is_ratio\": false,\n          \"is_percent\": false\n        },\n        {\n          \"name\": \"ATK\",\n          \"value\": 0.025499999523162842,\n          \"is_ratio\": true,\n          \"is_percent\": false\n        }\n      ],\n      \"5\": [\n        {\n          \"name\": \"ATK\",\n          \"value\": 26.74,\n          \"is_ratio\": false,\n          \"is_percent\": false\n        },\n        {\n          \"name\": \"ATK\",\n          \"value\": 0.0304571994304657,\n          \"is_ratio\": true,\n          \"is_percent\": false\n        }\n      ],\n      \"6\": [\n        {\n          \"name\": \"ATK\",\n          \"value\": 28.426,\n          \"is_ratio\": false,\n          \"is_percent\": false\n        },\n        {\n          \"name\": \"ATK\",\n          \"value\": 0.0304571994304657,\n          \"is_ratio\": true,\n          \"is_percent\": false\n        }\n      ],\n      \"7\": [\n        {\n          \"name\": \"ATK\",\n          \"value\": 30.112,\n          \"is_ratio\": false,\n          \"is_percent\": false\n        },\n        {\n          \"name\": \"ATK\",\n          \"value\": 0.0304571994304657,\n          \"is_ratio\": true,\n          \"is_percent\": false\n        }\n      ],\n      \"8\": [\n        {\n          \"name\": \"ATK\",\n          \"value\": 31.796,\n "
- },
- "detail/weapon/21010012": {
-  "s": 200,
-  "t": "{\n  \"id\": 21010012,\n  \"rarity\": 2,\n  \"type\": 1,\n  \"name\": \"Tyro Broadblade\",\n  \"desc\": \"The onset of pinnacle pursuit. A broadblade designed for novice Resonators. Contains a power not to be underestimated under its simple outlook.\",\n  \"icon\": \"/Game/Aki/UI/UIResources/Common/Image/IconWeapon/T_IconWeapon21010012_UI.T_IconWeapon21010012_UI\",\n  \"model\": \"/Game/Aki/Character/Weapon/Knife/R3Knife001/R3Knife001Md20001/Model/R3Knife001Md20001.R3Knife001Md20001\",\n  \"stats\": {\n    \"0\": {\n      \"1\": [\n        {\n          \"name\": \"ATK\",\n          \"value\": 22.0,\n          \"is_ratio\": false,\n          \"is_percent\": false\n        },\n        {\n          \"name\": \"ATK\",\n          \"value\": 0.032999999821186066,\n          \"is_ratio\": true,\n          \"is_percent\": false\n        }\n      ],\n      \"2\": [\n        {\n          \"name\": \"ATK\",\n          \"value\": 23.8524,\n          \"is_ratio\": false,\n          \"is_percent\": false\n        },\n        {\n          \"name\": \"ATK\",\n          \"value\": 0.032999999821186066,\n          \"is_ratio\": true,\n          \"is_percent\": false\n        }\n      ],\n      \"3\": [\n        {\n          \"name\": \"ATK\",\n          \"value\": 25.707,\n          \"is_ratio\": false,\n          \"is_percent\": false\n        },\n        {\n          \"name\": \"ATK\",\n          \"value\": 0.032999999821186066,\n          \"is_ratio\": true,\n          \"is_percent\": false\n        }\n      ],\n      \"4\": [\n        {\n          \"name\": \"ATK\",\n          \"value\": 27.5616,\n          \"is_ratio\": false,\n          \"is_percent\": false\n        },\n        {\n          \"name\": \"ATK\",\n          \"value\": 0.032999999821186066,\n          \"is_ratio\": true,\n          \"is_percent\": false\n        }\n      ],\n      \"5\": [\n        {\n          \"name\": \"ATK\",\n          \"value\": 29.414,\n          \"is_ratio\": false,\n          \"is_percent\": false\n        },\n        {\n          \"name\": \"ATK\",\n          \"value\": 0.03941519978642464,\n          \"is_ratio\": true,\n          \"is_percent\": false\n        }\n      ],\n      \"6\": [\n        {\n          \"name\": \"ATK\",\n          \"value\": 31.2686,\n          \"is_ratio\": false,\n          \"is_percent\": false\n        },\n        {\n          \"name\": \"ATK\",\n          \"value\": 0.03941519978642464,\n          \"is_ratio\": true,\n          \"is_percent\": false\n        }\n      ],\n      \"7\": [\n        {\n          \"name\": \"ATK\",\n          \"value\": 33.1232,\n          \"is_ratio\": false,\n          \"is_percent\": false\n        },\n        {\n          \"name\": \"ATK\",\n          \"value\": 0.03941519978642464,\n          \"is_ratio\": true,\n          \"is_percent\": false\n        }\n      ],\n      \"8\": [\n        {\n      "
- },
- "detail/echo/6000038": {
-  "s": 200,
-  "t": "{\n  \"id\": 6000038,\n  \"code\": \"H19-\",\n  \"name\": \"Hooscamp\",\n  \"type\": \"Mutant Fauna\",\n  \"intensity\": \"Common Class\",\n  \"place\": \"Huanglong\",\n  \"icon\": \"/Game/Aki/UI/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_988_UI.T_IconMonsterGoods_988_UI\",\n  \"skill\": {\n    \"desc\": \"Transform into Hooscamp Flinger and pounce at the enemies, dealing {0} Aero DMG.\\n\\nCD: {1}s\",\n    \"simple_desc\": \"Transform into Hooscamp Flinger and pounce, dealing Aero DMG.\",\n    \"param\": [\n      [\n        \"30.00%+60\",\n        \"8\"\n      ],\n      [\n        \"34.50%+69\",\n        \"8\"\n      ],\n      [\n        \"39.00%+78\",\n        \"8\"\n      ],\n      [\n        \"43.50%+87\",\n        \"8\"\n      ],\n      [\n        \"48.00%+96\",\n        \"8\"\n      ]\n    ],\n    \"icon\": \"/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_MstSkil_988_UI.T_MstSkil_988_UI\",\n    \"damage\": {\n      \"20004501\": {\n        \"element\": 4,\n        \"related_property\": \"ATK\",\n        \"type\": 5,\n        \"rate_lv\": [\n          0\n        ],\n        \"energy\": 260,\n        \"element_power\": 0,\n        \"hardness_lv\": 10000,\n        \"tough_lv\": 11000,\n        \"weakness_lvl\": 0\n      }\n    }\n  },\n  \"group\": {\n    \"4\": {\n      \"id\": 4,\n      \"name\": \"Sierra Gale\",\n      \"icon\": \"/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriWind.T_IconElementAttriWind\",\n      \"color\": \"FFFFFF00\",\n      \"set\": {\n        \"2\": {\n          \"desc\": \"Aero DMG + 10%.\",\n          \"param\": [\n            \"10%\"\n          ]\n        },\n        \"5\": {\n          \"desc\": \"Aero DMG + 30% for 15s after releasing Intro Skill.\",\n          \"param\": [\n            \"30%\"\n          ]\n        }\n      }\n    },\n    \"9\": {\n      \"id\": 9,\n      \"name\": \"Lingering Tunes\",\n      \"icon\": \"/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriAttack.T_IconElementAttriAttack\",\n      \"color\": \"FFFFFF00\",\n      \"set\": {\n        \"2\": {\n          \"desc\": \"ATK +10%\",\n          \"param\": [\n            \"10%\"\n          ]\n        },\n        \"5\": {\n          \"desc\": \"While on the field, ATK increases by 5% every 1.5s. This effect stacks up to 4 times. Outro Skill DMG + 60%.\",\n          \"param\": [\n            \"1.5\",\n            \"5%\",\n            \"20%\",\n            \"60%\"\n          ]\n        }\n      }\n    }\n  },\n  \"rarity\": [\n    2,\n    3,\n    4,\n    5\n  ],\n  \"intensity_code\": 0,\n  \"monster_info\": 310000251\n}"
- },
- "detail/echo/6000039": {
-  "s": 200,
-  "t": "{\n  \"id\": 6000039,\n  \"code\": \"W75-\",\n  \"name\": \"Tempest Mephis\",\n  \"type\": \"Tacet Discord - Disordered Species\",\n  \"intensity\": \"Overlord Class\",\n  \"place\": \"Huanglong\",\n  \"icon\": \"/Game/Aki/UI/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_221_UI.T_IconMonsterGoods_221_UI\",\n  \"skill\": {\n    \"desc\": \"Transform into Tempest Mephis to perform tail swing attacks followed by a claw attack. The lightning strike summoned by the tail swing deals {0} Electro DMG each time, while the claw attack deals {1} Electro DMG.\\n\\nAfter the claw hit, increase the current character's Electro DMG by {2} and Heavy Attack DMG by {3} for {4}s.\\n\\nCD: {5}s\",\n    \"simple_desc\": \"Transform into Tempest Mephis to continuously attack enemies, dealing Electro damage. Increase current character's Electro DMG & Heavy Attack DMG.\",\n    \"param\": [\n      [\n        \"64.05%\",\n        \"109.80%\",\n        \"12.00%\",\n        \"12.00%\",\n        \"15\",\n        \"20\"\n      ],\n      [\n        \"73.66%\",\n        \"126.27%\",\n        \"12.00%\",\n        \"12.00%\",\n        \"15\",\n        \"20\"\n      ],\n      [\n        \"83.27%\",\n        \"142.74%\",\n        \"12.00%\",\n        \"12.00%\",\n        \"15\",\n        \"20\"\n      ],\n      [\n        \"92.87%\",\n        \"159.21%\",\n        \"12.00%\",\n        \"12.00%\",\n        \"15\",\n        \"20\"\n      ],\n      [\n        \"102.48%\",\n        \"175.68%\",\n        \"12.00%\",\n        \"12.00%\",\n        \"15\",\n        \"20\"\n      ]\n    ],\n    \"icon\": \"/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_MstSkil_Z_B3_UI.T_MstSkil_Z_B3_UI\",\n    \"damage\": {\n      \"28000401\": {\n        \"element\": 3,\n        \"related_property\": \"ATK\",\n        \"type\": 5,\n        \"rate_lv\": [\n          6405,\n          7365,\n          8326,\n          9287,\n          10248\n        ],\n        \"energy\": 160,\n        \"element_power\": 0,\n        \"hardness_lv\": 10000,\n        \"tough_lv\": 6405,\n        \"weakness_lvl\": 0\n      },\n      \"28000402\": {\n        \"element\": 3,\n        \"related_property\": \"ATK\",\n        \"type\": 5,\n        \"rate_lv\": [\n          10980,\n          12627,\n          14274,\n          15921,\n          17568\n        ],\n        \"energy\": 274,\n        \"element_power\": 0,\n        \"hardness_lv\": 10000,\n        \"tough_lv\": 10980,\n        \"weakness_lvl\": 0\n      }\n    }\n  },\n  \"group\": {\n    \"3\": {\n      \"id\": 3,\n      \"name\": \"Void Thunder\",\n      \"icon\": \"/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriThunder.T_IconElementAttriThunder\",\n      \"color\": \"FFFFFF00\",\n      \"set\": {\n        \"2\": {\n          \"desc\": \"Electro DMG + 10%.\",\n          \"param\": [\n            \"10%\"\n          "
- }
+ "echo/6000039/skill": "{\"desc\":\"Transform into Tempest Mephis to perform tail swing attacks followed by a claw attack. The lightning strike summoned by the tail swing deals {0} Electro DMG each time, while the claw attack deals {1} Electro DMG.\\n\\nAfter the claw hit, increase the current character's Electro DMG by {2} and Heavy Attack DMG by {3} for {4}s.\\n\\nCD: {5}s\",\"simple_desc\":\"Transform into Tempest Mephis to continuously attack enemies, dealing Electro damage. Increase current character's Electro DMG & Heavy Attack DMG.\",\"param\":[[\"64.05%\",\"109.80%\",\"12.00%\",\"12.00%\",\"15\",\"20\"],[\"73.66%\",\"126.27%\",\"12.00%\",\"12.00%\",\"15\",\"20\"],[\"83.27%\",\"142.74%\",\"12.00%\",\"12.00%\",\"15\",\"20\"],[\"92.87%\",\"159.21%\",\"12.00%\",\"12.00%\",\"15\",\"20\"],[\"102.48%\",\"175.68%\",\"12.00%\",\"12.00%\",\"15\",\"20\"]],\"icon\":\"/Game/Aki/UI/UIResources/Common/Image/MstSkill/T_MstSkil_Z_B3_UI.T_MstSkil_Z_B3_UI\",\"damage\":{\"28000401\":{\"element\":3,\"relate",
+ "wtypes": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "wsubs": [
+  "ATK",
+  "Crit. DMG",
+  "DEF",
+  "Energy Regen",
+  "Crit. Rate",
+  "HP",
+  null
+ ],
+ "groups": [
+  4,
+  9,
+  3,
+  7,
+  8,
+  6,
+  1,
+  5,
+  2,
+  10,
+  13,
+  12,
+  11,
+  14,
+  19,
+  22,
+  23,
+  21,
+  20,
+  16,
+  18,
+  17,
+  25,
+  28,
+  30,
+  24,
+  26,
+  29,
+  31,
+  27,
+  32,
+  33,
+  35,
+  37,
+  34,
+  36,
+  38,
+  40,
+  39
+ ],
+ "/sonata.json": "{\n  \"1\": {\n    \"id\": 1,\n    \"icon\": \"/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriIce.T_IconElementAttriIce\",\n    \"color\": \"FFFFFF00\",\n    \"name\": {\n      \"en\": \"Freezing Frost\",\n      \"ko\": \"야밤의 서리\",\n      \"zh\": \"凝夜白霜\",\n      \"ja\": \"夜にこびり付く白霜\"\n    },\n    \"set\": {\n      \"2\": {\n        \"en\": {\n          \"desc\": \"Glacio DMG + 10%.\",\n          \"param\": [\n            \"10%\"\n          ]\n        },\n        \"ko\": {\n          \"desc\": \"응결 피해가 10% 증가된다\",\n          \"param\": [\n            \"10%\"\n          ]\n        },\n        \"zh\": {\n          \"desc\": \"冷凝伤害提升10%\",\n          \"param\": [\n            \"10%\"\n          ]\n        },\n        \"ja\": {\n          \"desc\": \"凝縮ダメージが10%アップ\",\n          \"param\": [\n            \"10%\"\n          ]\n        }\n      },\n      \"5\": {\n        \"en\": {\n          \"desc\": \"Glacio DMG + 10% after releasing Basic Attack or Heavy Attack. This effect stacks up",
+ "/en/sonata.json": "{\n  \"1\": {\n    \"id\": 1,\n    \"name\": \"Freezing Frost\",\n    \"icon\": \"/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriIce.T_IconElementAttriIce\",\n    \"color\": \"FFFFFF00\",\n    \"set\": {\n      \"2\": {\n        \"desc\": \"Glacio DMG + 10%.\",\n        \"param\": [\n          \"10%\"\n        ]\n      },\n      \"5\": {\n        \"desc\": \"Glacio DMG + 10% after releasing Basic Attack or Heavy Attack. This effect stacks up to 3 times, each stack lasts 15s.\",\n        \"param\": [\n          \"30%\",\n          \"15\"\n        ]\n      }\n    }\n  },\n  \"2\": {\n    \"id\": 2,\n    \"name\": \"Molten Rift\",\n    \"icon\": \"/Game/Aki/UI/UIResources/Common/Image/IconElementAttri/T_IconElementAttriFire.T_IconElementAttriFire\",\n    \"color\": \"FFFFFF00\",\n    \"set\": {\n      \"2\": {\n        \"desc\": \"Fusion DMG + 10%.\",\n        \"param\": [\n          \"10%\"\n        ]\n      },\n      \"5\": {\n        \"desc\": \"Fusion DMG + 30% for 1",
+ "noun": 404
 }
