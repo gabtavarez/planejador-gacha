@@ -115,10 +115,12 @@ def nav(target):
             if tab_of(a) is None: S.key('E', .08, 'pad:DOWN' if target != 'visao' else 'pad:UP'); time.sleep(.4)
     return None
 
+def wcrop(a, x0, y0, x1, y1, sc=2):
+    return S.ocr(Image.fromarray(S.crop(a, x0, y0, x1, y1).astype('uint8')), sc)
+
 def read_skills(a):
     H, W = a.shape[:2]; cols = [[] for _ in SK_KEYS]
-    for t, x, y, w, h in words_of(a):
-        if y < H * .55: continue
+    for t, x, y, w, h in wcrop(a, 0, .55, 1, 1, 2):
         cx = (x + w / 2) / W; i = min(range(5), key=lambda k: abs(SK_X[k] - cx))
         if abs(SK_X[i] - cx) < .07: cols[i].append((round(y / 30), x, t))
     out = {}
@@ -129,18 +131,23 @@ def read_skills(a):
     return out
 
 def scan_tab(t):
-    """Lê a aba atual (já aberta). Retorna dict parcial."""
-    for _try in range(3):
-        time.sleep(.3 if _try == 0 else .4); a, _m = S.grab()
+    """Lê a aba atual (já aberta), por recortes ampliados. Retorna dict parcial."""
+    n_try = 5 if t == 'hab' else 6
+    for _try in range(n_try):
+        time.sleep(.3 if _try == 0 else .35); a, _m = S.grab()
         if t == 'visao':
-            e, txt = read_screen(a)
-            if e and 'lv' in e: return {'n': e['n'], 'lv': e['lv'], 'cap': e['cap']}
+            w = wcrop(a, .08, .14, .34, .31, 2); name = find_name(w); lv, txt = find_levels(w)
+            if name and lv: return {'n': name, 'lv': lv[0][0], 'cap': lv[0][1]}
+            if _try == n_try - 1:
+                dump(a, 'visao', [txt])
+                print('     nome lido na tela: ' + (txt[:40] or '(nada)'))
+                if name: return {'n': name}
         elif t == 'arma':
-            lv, _x = find_levels(words_of(a))
+            lv, _x = find_levels(wcrop(a, .08, .20, .34, .31, 2))
             if lv: return {'wp': lv[0][0]}
         else:
             sk = read_skills(a)
-            if len(sk) >= 5 or (len(sk) >= 3 and _try == 2): return {'s': sk}
+            if len(sk) >= 5 or (len(sk) >= 3 and _try == n_try - 1): return {'s': sk}
     if t == 'hab': dump(a, 'skills', [])
     return {}
 
