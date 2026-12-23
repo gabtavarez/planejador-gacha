@@ -488,13 +488,15 @@ def live_capture(inv, max_seconds=420):
         a, m = grab()
         settled = last is not None and dif(a, last) < 0.6          # a tela parou (a animação da troca de aba acabou)
         last = a
-        # lê quando mudou muito, ou quando parou e ainda difere um pouco do último quadro lido (o quadro final da troca de aba)
-        if scanned is None or dif(a, scanned) > 1.5 or (settled and dif(a, scanned) > 0.2):
+        # só lê com a tela parada (quadros no meio da animação de troca de aba vêm incompletos) e diferente do último lido
+        if settled and (scanned is None or dif(a, scanned) > 0.2):
             scanned = a
-            found, ncell = scan_inventory_image(a)
+            t1 = time.time(); found, ncell = scan_inventory_image(a)
+            print(f'  leitura: {ncell} itens na tela, {len(found)} materiais reconhecidos ({time.time() - t1:.1f}s)')
             if ncell:
                 screens += 1
                 for k, v in found.items(): inv[k] = max(inv.get(k, 0), v)
+                if len(found) <= 2: dump_debug(a, 'inv', [f'itens={ncell} reconhecidos={len(found)}'])
                 if len(inv) != seen:
                     seen = len(inv); print(f'  {seen} materiais lidos ({screens} telas)')
         time.sleep(0.3)
