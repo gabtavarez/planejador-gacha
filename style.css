@@ -1513,3 +1513,6 @@ button.ft{border:0;padding:0;cursor:pointer;font:inherit;color:inherit}
 .gimp h3{margin:0 0 4px}.gimp-r{border-top:1px solid var(--bd,#3a4256);padding:10px 0}.gimp-f{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}
 .gimp-f select{min-width:190px}.gimp-rr{display:flex;gap:6px;flex-wrap:wrap}.gimp-c{padding:2px 8px;border-radius:99px;font-size:.8rem;background:#2b3245}
 .gimp-c.r5{background:#6b5a1f}.gimp-c.r4{background:#53307a}.gimp-c.r3{background:#1f4e66}.gimp-c.r2{background:#245a35}.gimp-b{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+
+.phr{display:flex;gap:8px;align-items:center}.refresh.dl{text-decoration:none;display:inline-flex;align-items:center}
+.phr{flex-direction:row;flex-wrap:nowrap}.refresh.dl{color:inherit;white-space:nowrap}
