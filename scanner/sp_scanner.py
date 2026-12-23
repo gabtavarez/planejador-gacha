@@ -686,10 +686,12 @@ def hdr_raw():
     return norm_t(ocr_text(crop(a, .02, 0, .30, .10), 2))
 
 def pad_until(btn, cond, tries=3):
-    """Aperta o botão e confere (pelo cabeçalho) se a tela mudou como esperado; repete se o jogo ignorou o toque."""
+    """Aperta o botão e confere (pelo cabeçalho) a cada 0,15 s se a tela mudou como esperado (até 1,6 s); repete se o jogo ignorou o toque."""
     for k in range(tries):
-        pad_step(btn); settle(2.0)
-        if cond(): return True
+        key('E', .12, 'pad:' + btn); t0 = time.time()
+        while time.time() - t0 < 1.6:
+            time.sleep(0.15)
+            if cond(): settle(1.5); return True
     return False
 
 def full_pass(chars):
@@ -701,7 +703,7 @@ def full_pass(chars):
     settle(3.0)
     chars, first = read_current_char(chars)
     if not first: print('  Não reconheci o personagem na tela. Abra a tela de um personagem (aba Identidade) e aperte F9.'); return None
-    seen = []; bad = 0
+    seen = []; bad = 0; tc = time.time()
     for _ in range(60):
         if stop_requested(): print('Cancelado.'); return chars
         if 'identidade' not in hdr_raw() and not pad_until('UP', lambda: 'identidade' in hdr_raw()):
@@ -722,7 +724,7 @@ def full_pass(chars):
         if pad_until('DOWN', lambda: 'motivo' in hdr_raw()):      # Motive
             chars, _n = read_current_char(chars, None, None, name)
         else: print(f'  {name}: não cheguei na aba Motive com o botão pra baixo.')
-        before = hdr_raw()
+        before = hdr_raw(); print(f'     ({time.time() - tc:.1f}s)'); tc = time.time()
         if not pad_until('RB', lambda: hdr_raw() != before):      # próximo personagem (continua na aba Motive)
             print('  Último personagem lido: fim da lista.'); break
     return chars
