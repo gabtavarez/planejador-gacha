@@ -121,6 +121,25 @@ function viewPulls(g){
   <div class="scroll"><table class="stack"><thead><tr><th>Ordem</th><th>Personagem</th><th>Janela</th><th>Decisão</th><th>Por quê</th></tr></thead><tbody>
   ${g.pulls.map((p,i)=>{const c=byName(g,p.c);const has=c&&owned(g,c.id);const gone=pullGone(p);const cls=p.dec==='Pular'?'miss':p.dec.startsWith('Grátis')?'free':'ok';
   return `<tr style="${has||gone?'opacity:.5':''}"><td data-l="Ordem">${i+1}</td><td data-l="Personagem"><strong>${esc(p.c)}</strong>${has?' <span class="pill ok">já tem</span>':''}</td><td data-l="Janela">${esc(p.win)}${gone?' <span class="pill miss">saiu do banner</span>':''}</td><td data-l="Decisão"><span class="pill ${gone?'miss':cls}">${gone?'Perdeu':esc(p.dec)}</span></td><td data-l="Por quê">${esc(p.why)}</td></tr>`}).join('')}
+  </tbody></table></div>${recView(g)}`;
+}
+/* outros personagens que valem a pena pra ESSA conta: completam times que faltam 1–2 peças + tier */
+function recChars(g){
+  const sc={};const add=(n,p,why)=>{const o=sc[n]=sc[n]||{p:0,why:[]};o.p+=p;if(why)o.why.push(why)};
+  const inPull=new Set(g.pulls.map(p=>p.c)),skip=new Set(g.pulls.filter(p=>p.dec==='Pular'||pullGone(p)).map(p=>p.c));
+  for(const t of teamPool(g)){const w=Math.max(0,4-TORD(t.tier));if(!w)continue;const mem=resolve(g,t).mem,miss=mem.filter(m=>!m.own&&byName(g,m.n));
+    if(miss.length===1)add(miss[0].n,w*3,{t:t.name,tier:t.tier,k:1});else if(miss.length===2)for(const m of miss)add(m.n,w,{t:t.name,tier:t.tier,k:2})}
+  for(const c of g.chars){if(owned(g,c.id))continue;const ct=ctier(g,c.n);if(ct)add(c.n,Math.max(0,4-TORD(ct.tier))*2,null)}
+  return Object.entries(sc).map(([n,o])=>({n,c:byName(g,n),p:o.p,why:o.why,ct:ctier(g,n)})).filter(x=>x.c&&!owned(g,x.c.id)&&x.p>0&&!skip.has(x.n))
+    .sort((a,b)=>b.p-a.p||TORD((a.ct||{}).tier)-TORD((b.ct||{}).tier)).slice(0,10).map(x=>({...x,inPull:inPull.has(x.n)}));
+}
+function recView(g){
+  if(!(GTIER[g.id]||{}).teams)return '';const L=recChars(g);if(!L.length)return '';
+  return `<h2 class="sec">Outros bons personagens pra sua conta</h2><p class="lead">Ranqueados por quanto ajudam o que você já tem: times fortes que ficam completos com eles, e o tier do personagem. Ainda não têm banner marcado aqui, então confira a data no jogo.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Personagem</th><th>Tier</th><th>O que ele faz pela sua conta</th></tr></thead><tbody>
+  ${L.map((x,i)=>{const one=x.why.filter(w=>w.k===1).sort((a,b)=>TORD(a.tier)-TORD(b.tier));const two=x.why.filter(w=>w.k===2);
+    const txt=one.length?`Fecha ${one.length===1?'o time':one.length+' times'}: ${one.slice(0,2).map(w=>esc(w.t)+' ('+esc(w.tier)+')').join(', ')}`:two.length?`Entra em ${two.length} time${two.length>1?'s':''} forte${two.length>1?'s':''} (faltam mais peças): ${two.slice(0,2).map(w=>esc(w.t)).join(', ')}`:'Bem ranqueado, mas não encaixa nos seus times agora';
+    return `<tr><td data-l="#">${i+1}</td><td data-l="Personagem"><strong>${esc(x.n)}</strong>${x.c.s?` <span class="mut">${esc(x.c.s)}</span>`:''}${x.inPull?' <span class="pill ok">na lista acima</span>':''}</td><td data-l="Tier">${x.ct?esc(x.ct.tier):'—'}</td><td data-l="Por quê">${txt}</td></tr>`}).join('')}
   </tbody></table></div>`;
 }
 
