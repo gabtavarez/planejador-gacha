@@ -511,6 +511,8 @@ def run_inventory():
     os.makedirs(os.path.join(HERE, 'debug'), exist_ok=True)
     Image.fromarray(a.astype('uint8')).save(os.path.join(HERE, 'debug', 'inventario.png'))
     if OCR: ounce = read_ounce(a)
+    if sp_pad.get_pad():
+        time.sleep(2.5)    # o jogo troca pra interface de controle depois que o controle virtual aparece
     meth = find_input_method(m)
     if meth is None:
         print('  O jogo ignorou tecla e clique simulados. Modo manual: você rola e troca de aba, eu leio.')
@@ -519,18 +521,32 @@ def run_inventory():
         for i, fx in enumerate(TAB_X):
             if stop_requested(): print('Cancelado.'); return
             click(m['left'] + m['width'] * fx, m['top'] + m['height'] * TAB_Y); time.sleep(1.0)
-            scan_tab(inv, f'aba {i + 1}')
+            settle(2.5); scan_tab(inv, f'aba {i + 1}')
     else:
-        for _ in range(10):  # volta pra primeira aba
-            a0, _m = grab(); key('Q'); time.sleep(0.8); a1, _m = grab()
-            if not changed(a0, a1): break
-        a_prev = None
-        for i in range(10):
-            if stop_requested(): print('Cancelado.'); return
-            a, _ = grab()
-            if a_prev is not None and not changed(a_prev, a): break  # chegou na última aba
-            scan_tab(inv, f'aba {i + 1}'); a_prev = a
-            key('E'); time.sleep(1.0)
+        sig = lambda im: header(im)[::2, ::2].astype(float)
+        seen = []
+        def visited(im): return any(np.abs(sig(im) - x).mean() < 4 for x in seen)
+        def step(btn):
+            a0, _m = grab(); key(btn); t0 = time.time()
+            while time.time() - t0 < 2.0:
+                time.sleep(0.15); a1, _m = grab()
+                if changed(a0, a1): return settle(2.5)
+            return None
+        cur = settle(2.5); n = 0
+        for direction in ('E', 'Q'):   # vai pra frente até o fim (ou voltar ao início) e depois pra trás
+            while n < 14:
+                if stop_requested(): print('Cancelado.'); return
+                if not visited(cur):
+                    seen.append(sig(cur)); n += 1; scan_tab(inv, f'aba {n}')
+                nxt = step(direction)
+                if nxt is None or visited(nxt): break
+                cur = nxt
+            if direction == 'E':
+                for _ in range(n + 1):    # volta ao ponto de partida pra varrer o que ficou antes
+                    nxt = step('Q')
+                    if nxt is None: break
+                    cur = nxt
+                    if not visited(cur): break
     if ounce: inv['1'] = ounce
     print(f'Total: {len(inv)} materiais.' + ('' if ounce else ' (Ounce não lido; digite no app.)'))
     emit({'inv': inv})
