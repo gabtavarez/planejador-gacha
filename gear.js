@@ -85,6 +85,7 @@ function resolve(kind,raw,names){
   const map=Object.assign({},kind==='set'?SETPT:EPPT,learned()[kind]||{});
   for(const nm of names)map[nrm(nm)]=map[nrm(nm)]||nm;
   if(map[q])return map[q];
+  if(q.length>=6){const ks=Object.keys(map).filter(k=>k.startsWith(q));if(ks.length===1)return map[ks[0]]}   // nome cortado pelo OCR
   let best='',bd=9;for(const k in map){const d=lev(q,k);if(d<bd){bd=d;best=map[k]}}
   return bd<=Math.max(2,Math.round(q.length*.2))?best:'';
 }

@@ -631,7 +631,7 @@ def settle(max_wait=4.0):
     """Espera a animação de troca de personagem acabar (duas capturas seguidas iguais)."""
     prev, _m = grab(); t0 = time.time()
     while time.time() - t0 < max_wait:
-        time.sleep(0.4); cur, _m = grab()
+        time.sleep(0.25); cur, _m = grab()
         if not screen_changed(prev, cur): return cur
         prev = cur
     return prev
@@ -660,7 +660,7 @@ def try_advance(before):
 # ---------------- modo automático com controle virtual ----------------
 TAB_PAIRS = [('DOWN', 'UP'), ('RT', 'LT'), ('RIGHT', 'LEFT'), ('RB', 'LB')]
 def pad_step(btn):
-    key('E', .12, 'pad:' + btn); time.sleep(0.6); settle(2.5)
+    key('E', .12, 'pad:' + btn); time.sleep(0.35); settle(2.5)
 
 def find_tab_buttons(chars, name, adv):
     """Descobre qual botão troca de aba (Identidade/Motivo/Métodos) sem trocar de personagem."""
@@ -848,35 +848,42 @@ def run_gear():
         a = settle(2.0); dump_debug(a, 'sem_simulacao', ['cabeçalho: ' + hdr_raw()])
         print('  Não achei a tela Simulação (equipamento). Cabeçalho:', hdr_raw()[:40]); return
     chars = {}; seen = []; shot = False; last = None
-    def who():
-        a_ = settle(3.0); r_ = ocr_text(crop(a_, .02, 0, .30, .10), 2); n_ = match_name(r_, CHARS, LEARNED)
+    def panel_still(max_wait=4.0):
+        """Espera o painel (peças + epifania) parar de carregar: duas capturas seguidas iguais, de 0,2 em 0,2 s."""
+        prev, _m = grab(); t0 = time.time()
+        while time.time() - t0 < max_wait:
+            time.sleep(0.2); cur, _m = grab(); H_, W_, _c = cur.shape
+            if not screen_changed(prev[int(.12 * H_):int(.80 * H_), int(.38 * W_):int(.86 * W_)], cur[int(.12 * H_):int(.80 * H_), int(.38 * W_):int(.86 * W_)]): return cur
+            prev = cur
+        return prev
+    def who(a_):
+        r_ = ocr_text(crop(a_, .02, 0, .30, .10), 2); n_ = match_name(r_, CHARS, LEARNED)
         if not n_ and ':' in r_: n_ = match_name(r_.split(':', 1)[1], CHARS, LEARNED)
-        return a_, r_, n_
+        return r_, n_
+    a = settle(3.0)
     for _ in range(60):
         if stop_requested(): print('Cancelado.'); return
-        a, raw, name = who()
+        t0 = time.time()
+        raw, name = who(a)
         if not name: print('  não reconheci o personagem em:', raw.strip()[:40] or '(vazio)'); dump_debug(a, None, ['cabeçalho: ' + raw]); break
         if name in seen and name != last: print('  Voltou a um personagem já lido: fim da lista.'); break
-        time.sleep(1.2)                                           # painel das peças e da epifania termina de carregar depois do nome
-        g = None; prev = None
-        for _t in range(4):                                       # só aceita quando duas leituras seguidas batem
-            a = settle(3.0); g = sp_gear.read_equipment(a, lambda im: ocr_text(im, 3))
-            if g and prev and g['rar'] == prev['rar'] and g['set'] == prev['set'] and g['ep'] == prev['ep']: break
-            prev = g; time.sleep(0.7)
+        a = panel_still(); t1 = time.time()
+        g = sp_gear.read_equipment(a, lambda im: ocr_text(im, 3)); t2 = time.time()
         if not shot: dump_debug(a, name + '_equip', ['amostra da tela de equipamento (modo controle)']); shot = True
-        if not g: print(f'  {name}: tela de equipamento não reconhecida.'); dump_debug(a, name, ['equip']); break
         seen.append(name); last = name; chars[name] = {'gear': g}
-        print(f"  {name}: set {g['set']} {g['n']}/4, raridades {g['rar']}, epifania {g['ep']}")
+        print(f"  {name}: set {g['set'] or '-'} {g['n']}/4, raridades {g['rar']}, epifania {g['ep'] or '-'}")
         if pressed(0x74): break
         moved = False
-        for _try in range(3):                                     # RB; espera o nome mudar (até 4 s); repete se o jogo ignorou
-            pad_step('RB'); t0 = time.time()
-            while time.time() - t0 < 4:
-                time.sleep(0.5); n2 = header_name()
+        for _try in range(3):                                     # RB; confere o nome a cada 0,25 s (até 4 s); repete se o jogo ignorou
+            key('E', .12, 'pad:RB'); t3 = time.time()
+            while time.time() - t3 < 4:
+                time.sleep(0.25); a = grab()[0]; r2, n2 = who(a)
                 if n2 and n2 != name: moved = True; break
             if moved: break
+        print(f'     ({time.time() - t0:.1f}s: carregar {t1 - t0:.1f}, ler {t2 - t1:.1f}, passar {time.time() - t2:.1f})')
         if not moved: print('  Não passou de personagem: fim da lista.'); break
         if not on_sim() and not goto_sim(): print('  Saiu da Simulação e não consegui voltar; parando.'); break
+        a = grab()[0]
     print(f'{len(chars)} personagens lidos.')
     if chars: emit({'chars': chars})
 

@@ -24,12 +24,19 @@ def rarity_of(rgb):
 
 
 def read_rarities(a):
+    """Acha a barra de raridade (linha clara logo depois de uma linha escura, na base dos slots) e lê a cor de cada uma."""
     H, W, _ = a.shape
+    xs = [int(fx * W) for fx in SLOT_X]
+    y0, y1 = int(.38 * H), int(.45 * H)
+    L = np.array([np.mean([a[y, x - 6:x + 7].mean() for x in xs]) for y in range(y0 - 3, y1 + 3)])
+    best, by = 0, None
+    for i in range(3, len(L) - 3):
+        d = L[i] - L[i - 2]
+        if L[i] > 90 and d > best: best, by = d, y0 - 3 + i
+    if by is None: by = int(sum(BAR_Y) / 2 * H)
     out = []
-    y0, y1 = int(BAR_Y[0] * H), int(BAR_Y[1] * H) + 1
-    for fx in SLOT_X:
-        x = int(fx * W)
-        strip = a[y0:y1, x - 6:x + 7].reshape(-1, 3)
+    for x in xs:
+        strip = a[by:by + 3, x - 6:x + 7].reshape(-1, 3)
         strip = strip[strip.max(axis=1) > 90]
         out.append(rarity_of(np.median(strip, axis=0)) if len(strip) else 0)
     return out
@@ -45,21 +52,30 @@ def _clean(t):
     return re.sub(r'\s+', ' ', t).strip() or None
 
 
+def _ok(t):
+    """Texto de nome plausível: sem restos soltos no fim e com pelo menos uma palavra de 3+ letras."""
+    if not t: return None
+    toks = t.split()
+    while toks and len(toks[-1]) <= 2: toks.pop()
+    t = ' '.join(toks)
+    return t if any(len(w) >= 3 for w in toks) else None
+
+
 def read_set(a, ocr):
     """-> (nome PT do set, peças). Bloco 'Efeito de Conjunto': nome à esquerda, 'n/4' à direita."""
     name = _clean(ocr(_crop(a, .617, .59, .76, .615)))
     m = re.search(r'([1-4])\s*/\s*4', ocr(_crop(a, .78, .59, .83, .615)))
-    return name, (int(m.group(1)) if m else 0)
+    n = int(m.group(1)) if m else 0
+    return (_ok(name) if n else None), n
 
 
 def read_epiphany(a, ocr):
-    return _clean(re.sub(r'(?i)epifanias?', ' ', ocr(_crop(a, .40, .445, .52, .475))))
+    return _ok(_clean(re.sub(r'(?i)epifanias?', ' ', ocr(_crop(a, .40, .445, .56, .475)))))
 
 
 def read_equipment(a, ocr):
-    """a: ndarray RGB da tela. Retorna dict ou None se não parece a tela de equipamento."""
+    """a: ndarray RGB da tela. Sem set e/ou sem epifania equipada ('Sem efeito de conjunto', 'Não equipado') vira None nesses campos."""
     st, n = read_set(a, ocr)
     ep = read_epiphany(a, ocr)
     rar = read_rarities(a)
-    if not (st or ep) or not any(rar): return None
     return {'set': st, 'n': n, 'rar': rar, 'ep': ep}
