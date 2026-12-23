@@ -541,7 +541,13 @@ async function wuwaDb() {
 }
 
 // ---------- WuWa: arte grande (splash) dos personagens ----------
+const FULL_OV = { 1213: 'https://static.wikia.nocookie.net/wutheringwaves/images/1/1f/Anna_Splash_Art.png/revision/latest/scale-to-width-down/1000?cb=20261120222310' };
 async function wuwaFull() {
+  for (const [id, u] of Object.entries(FULL_OV)) {
+    const f = path.join(ROOT, 'img', 'wuwa-full', `${id}.webp`), mk = f + '.ov';
+    if (await exists(mk)) continue;
+    try { await fs.mkdir(path.dirname(f), { recursive: true }); await iconPlain(u, f, 1000); await fs.writeFile(mk, u); } catch (e) { console.log('override falhou', id, String(e).slice(0, 80)); }
+  }
   const ch = JSON.parse(await fs.readFile(path.join(ROOT, 'data', 'auto', 'wuwa.json'), 'utf8')).chars || [];
   const ok = [], miss = [];
   await pool(ch, 5, async (c) => {

@@ -41,6 +41,17 @@ def grid_moved(a, b):
     d = np.abs(a[sl].astype(np.int16) - b[sl].astype(np.int16)).max(axis=2)
     return int((d > 40).sum()) > 60
 
+def settle(prev=None):
+    """Espera o painel de detalhes parar de mudar (ele atualiza com atraso depois que o cursor anda)."""
+    time.sleep(.3); a, _m = S.grab(); H, W = a.shape[:2]
+    sl = (slice(int(H * .08), int(H * .90), 4), slice(int(W * .66), int(W * .99), 4))
+    last = a[sl].astype(np.int16)
+    for _i in range(6):
+        time.sleep(.12); b, _m = S.grab(); cur = b[sl].astype(np.int16)
+        if int((np.abs(cur - last).max(axis=2) > 25).sum()) < 25: return b
+        last = cur; a = b
+    return a
+
 def step(key, before, tmax=1.0):
     S.key('E', .08, key); t0 = time.time()
     while time.time() - t0 < tmax:
@@ -67,7 +78,7 @@ def run_echoes():
     a, _m = S.grab()
     while True:
         if S.stop_requested(): print('Cancelado.'); break
-        time.sleep(.22); a, _m = S.grab(); e = read_panel(a)
+        a = settle(); e = read_panel(a)
         if not e.get('stats'): time.sleep(.3); a, _m = S.grab(); e = read_panel(a)      # painel ainda atualizando
         lv = e.get('lv'); skip = False
         if mn and lv is not None:
@@ -81,7 +92,7 @@ def run_echoes():
         if not skip:
             if not e.get('stats'): W.dump(a, 'eco_sem_atributos', [e])
             out.append(e)
-            if len(out) <= 3 or len(out) % 25 == 0: print(f"  {len(out)}: {e.get('n')} +{e.get('lv')} custo {e.get('cost')} {e['stats'][:2]}{' · em ' + e['by'] if e.get('by') else ''}")
+            print(f"  {len(out)}: {e.get('n')} +{e.get('lv')} c{e.get('cost')} ({len(e.get('stats') or [])} atrib){' · em ' + e['by'] if e.get('by') else ''}")
         if total and len(out) >= total: break
         nx = step('pad:RIGHT', a)
         if nx is None:        # fim de linha: desce e volta pro começo da linha seguinte
