@@ -478,22 +478,26 @@ def live_capture(inv, max_seconds=420):
     print('  >>> Agora role o inventário com o MOUSE e passe por TODAS as abas (Q/E ou clique).')
     print('  >>> Devagar: pare ~1 s em cada tela. Eu leio sozinho. Quando acabar, aperte F8 de novo. (F10 cancela)')
     while pressed(0x77): time.sleep(0.05)
-    t0 = time.time(); prev = None; seen = 0; screens = 0
+    t0 = time.time(); scanned = None; last = None; seen = 0; screens = 0
+    dif = lambda x, y: float(np.abs(x[::8, ::8].astype(float) - y[::8, ::8].astype(float)).mean())
     while time.time() - t0 < max_seconds:
         if pressed(0x79):
             while pressed(0x79): time.sleep(0.05)
             print('Cancelado.'); return False
         if pressed(0x77) and time.time() - t0 > 1.5: break
         a, m = grab()
-        if prev is None or np.abs(a[::8, ::8].astype(float) - prev[::8, ::8].astype(float)).mean() > 1.5:
-            prev = a
+        settled = last is not None and dif(a, last) < 0.6          # a tela parou (a animação da troca de aba acabou)
+        last = a
+        # lê quando mudou muito, ou quando parou e ainda difere um pouco do último quadro lido (o quadro final da troca de aba)
+        if scanned is None or dif(a, scanned) > 1.5 or (settled and dif(a, scanned) > 0.2):
+            scanned = a
             found, ncell = scan_inventory_image(a)
             if ncell:
                 screens += 1
                 for k, v in found.items(): inv[k] = max(inv.get(k, 0), v)
                 if len(inv) != seen:
                     seen = len(inv); print(f'  {seen} materiais lidos ({screens} telas)')
-        time.sleep(0.5)
+        time.sleep(0.3)
     while pressed(0x77): time.sleep(0.05)
     return True
 
