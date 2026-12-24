@@ -114,10 +114,11 @@ function summaryText(g){
     if(it.length)L.push('','Inventário (materiais):',it.map(([id,v])=>`${d.mat[id][0]} ${fmt(v)}`).join('; '))}
   return L.join('\n');
 }
-async function copySummary(g,btn){const t=summaryText(g);let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
+async function copySummary(t,btn){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
   if(ok){const l=btn.querySelector('.bl')||btn,o=l.textContent;l.textContent='Copiado. Cole no chat';btn.classList.add('done');setTimeout(()=>{l.textContent=o;btn.classList.remove('done')},2500)}
   else{const w=document.createElement('textarea');w.value=t;w.style.cssText='position:fixed;inset:10%;z-index:99;width:80%;height:70%';document.body.appendChild(w);w.select();w.addEventListener('blur',()=>w.remove())}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-spcopy]');if(b)copySummary(P.gameById('sp'),b)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-spcopy]');if(b)copySummary(summaryText(P.gameById('sp')),b);
+  const w=e.target.closest('[data-wwcopy]');if(w&&window.wwSummaryText)copySummary(wwSummaryText(P.gameById('wuwa')),w)});
 
 function plan(g){
   const sp=S(),a=sp.acc,cl=Math.min(7,Math.max(1,a.cl|0)),pcap=PARTNER_CAP[cl-1],rcap=REP_CAP[cl-1];

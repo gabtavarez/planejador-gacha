@@ -153,6 +153,27 @@ window.wwMyEchoes=function(g,n){
   return `<h3>Ecos equipados <span class="mut">${L.length}</span></h3><div class="ecl">${L.map(ecoRow).join('')}</div>`;
 };
 
+// ---------- Resumo da conta em texto, pra colar no chat ----------
+window.wwSummaryText=function(g){
+  const st=PG.st(),plan=(st.plan||{}).wuwa||{},own=new Set((st.own||{}).wuwa||[]),E=((st.ecos||{}).wuwa||{}),list=E.list||[],B=g.bl;
+  const has=g.chars.filter(c=>own.has(c.id)),el=c=>(g.el[c.e]||[c.e])[0]+(c.s?', '+c.s:'');
+  const sk=o=>B.skills.map(([k])=>(o.s||{})[k]||1).join('/');
+  const eco=e=>`${e.n||'?'} (custo ${e.cost||'?'}, +${e.lv==null?'?':e.lv}): ${(e.stats||[]).map(([l,v])=>`${l} ${v}`).join(', ')||'sem atributos lidos'}`;
+  const L=[`Wuthering Waves — minha conta (${new Date().toLocaleDateString('pt-BR')})`,'',
+    `Personagens (nível · ${B.wl} · skills ${B.skills.map(x=>x[1]).join('/')} · meta · ecos equipados):`];
+  const rank=c=>plan[c.id]?0:1;
+  for(const c of has.slice().sort((a,b)=>rank(a)-rank(b)||(plan[b.id]?plan[b.id].c.lv:0)-(plan[a.id]?plan[a.id].c.lv:0))){
+    const p=plan[c.id],ec=list.filter(e=>e.by&&isChar(e.by,c.n)),t=[];
+    if(p){t.push(`Nv ${p.c.lv}/${B.lvmax}`,`${B.wl} Nv ${p.c.wp}`,`skills ${sk(p.c)}`,`meta Nv ${p.t.lv}, ${B.wl} ${p.t.wp}, skills ${sk(p.t)}`)}else t.push('níveis não registrados');
+    if(list.length&&(p||ec.length))t.push(ec.length?`${ec.length} eco${ec.length>1?"s":""} equipado${ec.length>1?"s":""}`:'nenhum eco equipado no último scan');
+    L.push(`- ${c.n} [${el(c)}]: ${t.join(' · ')}`,...ec.map(e=>`    · ${eco(e)}`))}
+  if(!has.length)L.push('Nenhum personagem marcado.');
+  const free=list.filter(e=>!e.by);
+  L.push('',list.length?`Ecos lidos${E.when?` em ${E.when}`:''}: ${list.length}, sendo ${free.length} sem dono.`:'Ecos: nenhum scan importado.');
+  const no=g.chars.filter(c=>!own.has(c.id)&&!c.new).map(c=>c.n);if(no.length)L.push('','Não tenho: '+no.join(', '));
+  return L.join('\n');
+};
+
 // ---------- Meus ecos (importados do scanner) ----------
 let ecF={q:'',cost:'all',who:'all'};
 const ST=()=>{const st=PG.st();st.ecos=st.ecos||{};return st.ecos};
