@@ -263,13 +263,13 @@ function rsNext(C,now){
 window.pgAllResets=function(){
   const now=Date.now(),ids=Object.keys(RCFG),rows=[];
   const when=t=>new Date(t).toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-  ids.forEach(id=>{const r=rsNext(RCFG[id],now);rows.push([id,'Reset diário',r.nd],[id,'Reset semanal',r.nw],...r.cy.map(c=>[id,c.n,c.t]))});
+  ids.forEach(id=>{const r=rsNext(RCFG[id],now);rows.push(...r.cy.map(c=>[id,c.n,c.t]))});
   rows.sort((a,b)=>a[2]-b[2]);
   const list=rows.map(([id,n,t])=>`<li style="--c:${GCOL[id]}"><span class="ra-g">${esc(GNAME[id])}</span><b>${esc(n)}</b><small>${when(t)}</small><strong data-cd="${t}">${cdText(t-now)}</strong></li>`).join('');
   const t0=new Date(now);t0.setHours(0,0,0,0);
-  const grid=ids.map(id=>{const C=RCFG[id],r=rsNext(C,now);const cells=Array.from({length:28},(_,i)=>{const a=t0.getTime()+i*864e5,b=a+864e5;const hit=t0=>{for(let t=t0;t<now+30*864e5;t+=7*864e5)if(t>=a&&t<b)return 1;return 0};const w=hit(r.nw);const c=r.cy.some(x=>{for(let t=x.t;t<now+30*864e5;t+=x.p)if(t>=a&&t<b)return 1;return 0});return `<i class="${c?'c':w?'w':''}" title="${new Date(a).toLocaleDateString('pt-BR')}${c?' · virada do endgame':w?' · reset semanal':''}"></i>`}).join('');return `<div class="ra-r" style="--c:${GCOL[id]}"><span>${esc(GNAME[id])}</span><div class="ra-cells">${cells}</div></div>`}).join('');
+  const grid=ids.map(id=>{const C=RCFG[id],r=rsNext(C,now);const cells=Array.from({length:28},(_,i)=>{const a=t0.getTime()+i*864e5,b=a+864e5;const hit=t0=>{for(let t=t0;t<now+30*864e5;t+=7*864e5)if(t>=a&&t<b)return 1;return 0};const w=0;const c=r.cy.some(x=>{for(let t=x.t;t<now+30*864e5;t+=x.p)if(t>=a&&t<b)return 1;return 0});return `<i class="${c?'c':w?'w':''}" title="${new Date(a).toLocaleDateString('pt-BR')}${c?' · virada do endgame':w?' · reset semanal':''}"></i>`}).join('');return `<div class="ra-r" style="--c:${GCOL[id]}"><span>${esc(GNAME[id])}</span><div class="ra-cells">${cells}</div></div>`}).join('');
   const h=Array.from({length:28},(_,i)=>{const a=new Date(t0.getTime()+i*864e5);return `<i>${a.getDate()}</i>`}).join('');
-  return `<section class="rsv ra"><h2 class="bk-h2">Próximos resets, todos os jogos</h2><ul class="ra-l">${list}</ul><div class="ra-t"><div class="ra-r ra-h"><span></span><div class="ra-cells">${h}</div></div>${grid}</div><p class="note">Barra clara = reset semanal, barra forte = virada do endgame. Os detalhes de cada jogo ficam na aba Resets (Eventos no Silver Palace). ZZZ e WuWa consideram o servidor Américas. Ciclos de endgame são inferidos, confira no jogo.</p></section>`;
+  return `<section class="rsv ra"><h2 class="bk-h2">Próximos resets, todos os jogos</h2><ul class="ra-l">${list}</ul><div class="ra-t"><div class="ra-r ra-h"><span></span><div class="ra-cells">${h}</div></div>${grid}</div><p class="note">Cada marca é a virada de um conteúdo endgame. Os detalhes de cada jogo ficam na aba Resets (Eventos no Silver Palace). ZZZ e WuWa consideram o servidor Américas. Ciclos de endgame são inferidos, confira no jogo.</p></section>`;
 };
 window.spEventsView=function(){
   ensure();
