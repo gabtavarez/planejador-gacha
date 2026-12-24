@@ -13,8 +13,8 @@ const WR={5:{exp:2692400,asc:330000,A:[6,6,10,12],B:[6,8,6,20]},4:{exp:2289200,a
 const WFR=[5,10,15,20,40,80],WLV=[20,40,50,60,70,80];
 const WN={wexp:'EXP de arma',A:['Arma · drop comum LF','Arma · drop comum MF','Arma · drop comum HF','Arma · drop comum FF'],B:['Arma · forja T1','Arma · forja T2','Arma · forja T3','Arma · forja T4']};
 const WSPLIT=[[0,1],[1,1/3],[1,2/3],[2,1/3],[2,2/3],[3,1]];   // por ascensão: [tier, fração do total daquele tier]
-window.wwWpCost=(a,b,r)=>{const R=WR[r]||WR[5];const x=Math.round(window.wwLvCost(a,b)[0]*R.exp/2438000);return [x,Math.ceil(x*0.4)]};
-window.wwWpItems=(a,b,r)=>{const R=WR[r]||WR[5],out=[];let left={A:R.A.slice(),B:R.B.slice()},credLeft=R.asc;
+window.wwWpCost=(a,b,r)=>{const R=WR[r]||WR[r<3?3:5];const x=Math.round(window.wwLvCost(a,b)[0]*R.exp/2438000);return [x,Math.ceil(x*0.4)]};
+window.wwWpItems=(a,b,r)=>{const R=WR[r]||WR[r<3?3:5],out=[];let left={A:R.A.slice(),B:R.B.slice()},credLeft=R.asc;
   WLV.forEach((L,i)=>{const last=i===5;const cr=last?credLeft:Math.round(R.asc*WFR[i]/170);credLeft-=cr;const it=[[CR,cr]];
     const [t,f]=WSPLIT[i];for(const k of ['A','B']){const tot=R[k][t];let q;if(f===1)q=left[k][t];else if(f<.5)q=Math.round(tot/3);else q=tot-Math.round(tot/3);left[k][t]-=q;it.push(['w:'+WN[k][t],q])}
     if(a<=L&&L<b)out.push(...it)});

@@ -307,11 +307,35 @@ function costFor(g,c,e){
   // Motive: o equipado (Meu plano) no Silver Palace; senão o recomendado da build
   let wmiss=false;const b=g.b[c.n];const now=g.id==='sp'&&window.spCharNow?window.spCharNow(c.n):null;
   const mn=(now&&now.mot&&d.mots[now.mot])||(b&&b.w[0]&&d.mots[b.w[0]]);
-  if(g.id==='wuwa'){if(e.t.wp>e.c.wp&&window.wwWpItems)add('wp',wwWpItems(e.c.wp,e.t.wp,e.wr||recWr(g,c)||5))}
+  if(g.id==='wuwa'){if(e.t.wp>e.c.wp&&window.wwWpItems)add('wp',wwWpItems(e.c.wp,e.t.wp,wwRar(g,c,e)))}
   else if(mn){for(const[L,it]of mn.bt)if(e.c.wp<=L&&L<e.t.wp)add('wp',it)}else if(e.c.wp<e.t.wp)wmiss=true;
   return {m,p,wmiss,xp};
 }
 let ftSel=null;
+const wpName=(g,c,e)=>e&&e.wn||(g.b[c.n]&&g.b[c.n].w&&g.b[c.n].w[0])||'';
+const wwRar=(g,c,e)=>{const w=window.wwWeapon&&wwWeapon(wpName(g,c,e));return w?w.r:((e&&e.wr)||0)||5};
+function wwWpBlock(g,c,e,id){
+  const w=window.wwWeapon&&wwWeapon(wpName(g,c,e)),rec=wwWeapon&&g.b[c.n]&&g.b[c.n].w&&wwWeapon(g.b[c.n].w[0]),isRec=!e.wn||(rec&&w&&rec.n===w.n);
+  return `<div class="wp-sel">${w?`<img class="wp-img" src="/img/wuwa-db/w${w.id}.webp" alt="" onerror="this.style.visibility='hidden'">`:'<span class="wp-img"></span>'}
+    <div><span class="wp-st r${w?w.r:5}">${'★'.repeat(w?w.r:5)}</span><b>${esc(w?w.n:(wpName(g,c,e).replace(/\(.*?\)/g,'').trim()||'Arma não definida'))}</b>${isRec?'<em class="wp-tag">recomendada</em>':''}${w&&wwWeaponSub(w)?`<small>${esc(wwWeaponSub(w))}</small>`:''}</div>
+    <button type="button" class="pill" data-wpick="${id}">Trocar arma</button></div>`;
+}
+function openWpPicker(id){
+  const g=gameById(st.game),c=g.chars.find(x=>x.id===id),pe=planOf(g)[id];if(!c||!pe||!window.wwWeapons)return;
+  const list=wwWeapons(c.s),cur=wwWeapon(wpName(g,c,pe)),rec=g.b[c.n]&&g.b[c.n].w&&wwWeapon(g.b[c.n].w[0]);
+  document.getElementById('wpk')?.remove();const d=document.createElement('div');d.id='wpk';d.className='wpk';
+  const row=w=>`<button type="button" class="wpk-i ${cur&&cur.n===w.n?'on':''}" data-wpset="${id}|${esc(w.n)}" data-q="${esc(w.n.toLowerCase())}"><img src="/img/wuwa-db/w${w.id}.webp" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span><b>${esc(w.n)}</b><small>${'★'.repeat(w.r)} · ${esc(wwWeaponSub(w))}${rec&&rec.n===w.n?' · recomendada':''}</small></span></button>`;
+  d.innerHTML=`<div class="wpk-bg" data-wpclose></div><div class="wpk-box" role="dialog" aria-label="Escolher arma"><div class="wpk-h"><b>Arma de ${esc(c.n)}</b><button type="button" class="pill" data-wpclose>Fechar</button></div>
+    <input type="search" placeholder="Buscar arma…" class="wpk-q" aria-label="Buscar arma"><div class="wpk-l">${list.map(row).join('')||'<p class="mut">Banco de armas ainda carregando.</p>'}</div></div>`;
+  document.body.appendChild(d);d.querySelector('.wpk-q').focus();
+}
+document.addEventListener('input',e=>{const q=e.target.closest&&e.target.closest('.wpk-q');if(!q)return;const v=q.value.toLowerCase();document.querySelectorAll('.wpk-i').forEach(b=>b.hidden=!!v&&!b.dataset.q.includes(v))});
+document.addEventListener('click',e=>{
+  const p=e.target.closest('[data-wpick]');if(p){openWpPicker(p.dataset.wpick);return}
+  if(e.target.closest('[data-wpclose]')){document.getElementById('wpk')?.remove();return}
+  const s=e.target.closest('[data-wpset]');if(s){const g=gameById(st.game),[id,...nm]=s.dataset.wpset.split('|'),pe=planOf(g)[id],w=wwWeapon(nm.join('|'));if(pe&&w){pe.wn=w.n;pe.wr=w.r;save()}document.getElementById('wpk')?.remove();render()}
+});
+fetch('/data/auto/wuwa-mats-pt.json').then(r=>r.ok?r.json():{}).then(j=>{window.__wwpt=j}).catch(()=>{});
 const recWr=(g,c)=>{const b=c&&g.b[c.n];return b&&b.w&&b.w[0]&&window.wwWr?window.wwWr(b.w[0]):0};
 function farmBadge(g,c,e){
   if(!DB(g))return '';const r=costFor(g,c,e);if(!r||r.miss)return '';const inv=(st.inv||{})[g.id]||{};
@@ -526,7 +550,7 @@ function editor(g,c,e){
   <div class="pm-body">
     <section data-pp="lv" ${ptab==='lv'?'':'hidden'}>${r('Nível','p-c-lv','p-t-lv',e.c.lv,e.t.lv,L.lvmax,false)}${L.core?`<div class="pm-row"><span class="elab">${L.core[0]}</span><div class="pm-ct">${coreSel('p-c-core',e.c.core,'Core atual')}<i>»</i>${coreSel('p-t-core',e.t.core,'Core meta')}</div></div>`:''}</section>
     <section data-pp="sk" ${ptab==='sk'?'':'hidden'}>${skillOrder(g,c).map(k=>r(skName(g,k),'p-c-s-'+k,'p-t-s-'+k,e.c.s[k]||1,e.t.s[k]||1,L.smax,true)).join('')}<p class="mut small">Na ordem de prioridade da build.</p></section>
-    <section data-pp="wp" ${ptab==='wp'?'':'hidden'}>${motHead}${g.id==='wuwa'?`<div class="pm-wr"><span class="elab">Raridade da arma</span>${[3,4,5].map(n=>`<button type="button" class="pill ${(e.wr||recWr(g,c)||5)===n?'on':''}" data-wr="${n}" aria-pressed="${(e.wr||recWr(g,c)||5)===n}">${n}★</button>`).join('')}</div>`:''}${r(L.wl,'p-c-wp','p-t-wp',e.c.wp,e.t.wp,L.wmax,false)}</section>
+    <section data-pp="wp" ${ptab==='wp'?'':'hidden'}>${motHead}${g.id==='wuwa'?wwWpBlock(g,c,e,c.id):''}${r(L.wl,'p-c-wp','p-t-wp',e.c.wp,e.t.wp,L.wmax,false)}</section>
     ${g.id==='sp'&&window.spPsyBlock?`<section data-pp="psy" ${ptab==='psy'?'':'hidden'}>${spPsyBlock(c.n)}</section><section data-pp="gear" ${ptab==='gear'?'':'hidden'}>${spGearBlock(c.n)}</section>`:''}
     ${b||g.id==='wuwa'?`<section data-pp="build" ${ptab==='build'?'':'hidden'} class="pm-build">${b?buildBody(g,c.n,b,true):''}${g.id==='wuwa'&&window.wwMyEchoes?window.wwMyEchoes(g,c.n):''}</section>`:''}
   </div>
@@ -647,11 +671,10 @@ function wwCard(g,c,e,id){
   const marks=(lvm===90?[1,20,40,50,60,70,80,90]:[1,...Array.from({length:Math.floor(lvm/10)},(_,i)=>(i+1)*10)]),img=CARDIMG(g,c);
   const trk=(f,cur,mx,lab)=>`<div class="pk c cr-trk" role="group" aria-label="${esc(c.n+': '+lab)}">${marks.filter(x=>x<=mx).map(x=>`<button type="button" data-wset="${id}|${f}|${x}" class="${x<=cur?'on':''}${x===cur?' cur':''}" aria-pressed="${x===cur}">${x}</button>`).join('')}<input type="number" inputmode="numeric" data-wnum="${id}|${f}" min="1" max="${mx}" value="${cur}" aria-label="${esc(c.n+' '+lab+' exato')}" style="width:52px"></div>`;
   const sk=k=>{const v=e.c.s[k]||1;return `<div class="cr-skr"><span class="cr-skn">${esc(skName(g,k).replace('Ataque ',''))}</span><div class="cr-seg" role="group" aria-label="${esc(c.n+' '+skName(g,k))}">${Array.from({length:sm},(_,i)=>i+1).map(x=>`<button type="button" data-wset="${id}|s:${k}|${x}" class="${x<=v?'on':''}" aria-label="${esc(skName(g,k))} ${x}" aria-pressed="${x===v}" title="${x}"></button>`).join('')}</div><b class="cr-skv">${v}</b></div>`};
-  const wr=e.wr||recWr(g,c)||5;
   return `<article class="cr ${e.c.lv>=e.t.lv&&e.c.wp>=e.t.wp?'full':''}" style="--ec:${col}">
   <div class="cr-id"><span class="cr-art">${img?`<img src="${img}" alt="" loading="lazy">`:''}</span><div class="cr-nm"><b>${esc(c.n)}</b><span>${esc((g.el[c.e]||[c.e])[0])}${c.w?' · '+esc(c.w):''}</span></div></div>
   <div class="cr-mid"><div class="cr-lvh"><span>Nível</span><b>${e.c.lv}<i>/ ${e.t.lv}</i></b></div>${trk('lv',e.c.lv,lvm,'nível')}
-    <div class="cr-lvh" style="margin-top:12px"><span>${esc(L.wl)}</span><b>${e.c.wp}<i>/ ${e.t.wp}</i></b>${g.id==='wuwa'?[3,4,5].map(n=>`<button type="button" class="pill ${wr===n?'on':''}" data-wset="${id}|wr|${n}" aria-pressed="${wr===n}">${n}★</button>`).join(''):''}</div>${trk('wp',e.c.wp,wm,L.wl)}
+    <div class="cr-lvh" style="margin-top:12px"><span>${esc(L.wl)}</span><b>${e.c.wp}<i>/ ${e.t.wp}</i></b></div>${g.id==='wuwa'?wwWpBlock(g,c,e,id):''}"${trk('wp',e.c.wp,wm,L.wl)}
     ${L.core?`<div class="cr-lvh" style="margin-top:12px"><span>${esc(L.core[0])}</span><b>${esc(L.core[1][e.c.core||0])}<i>/ ${esc(L.core[1][e.t.core||0])}</i></b></div><div class="pk c cr-trk" role="group">${L.core[1].map((n,i)=>`<button type="button" data-wset="${id}|core|${i}" class="${i<=(e.c.core||0)?'on':''}${i===(e.c.core||0)?' cur':''}" aria-pressed="${i===(e.c.core||0)}">${esc(n)}</button>`).join('')}</div>`:''}</div>
   ${L.skills.length?`<div class="cr-sk"><span class="cr-lab">Skills</span>${skillOrder(g,c).map(sk).join('')}</div>`:''}</article>`;
 }
@@ -811,7 +834,7 @@ document.addEventListener('click',e=>{
 window.pgFresh=function(path,val){const s=(st.scanSeen=st.scanSeen||{});const k=path.join('|');const nv=JSON.stringify(val);const ch=s[k]!==nv;s[k]=nv;return ch};
 function wwApplyScan(j){
   const g=gameById('wuwa');if(!g)return 0;
-  if(j.inv&&typeof j.inv==='object'&&!Array.isArray(j.inv)&&j.app==='ww-scanner'){const g=gameById('wuwa'),d=DB(g);if(!d)return false;const nk=s=>String(s||'').toLowerCase().replace(/\bmap\b/g,'').replace(/[^a-z0-9à-ú]/g,'');const idx={};for(const id in d.mat)idx[nk(d.mat[id][0])]=id;
+  if(j.inv&&typeof j.inv==='object'&&!Array.isArray(j.inv)&&j.app==='ww-scanner'){const g=gameById('wuwa'),d=DB(g);if(!d)return false;const nk=s=>String(s||'').toLowerCase().replace(/\bmap\b/g,'').replace(/[^a-z0-9à-ú]/g,'');const idx={};for(const id in d.mat)idx[nk(d.mat[id][0])]=id;for(const [pt,en] of Object.entries(window.__wwpt||{})){const id=Object.keys(d.mat).find(i=>nk(d.mat[i][0])===nk(en));if(id)idx[nk(pt)]=id}
     st.inv=st.inv||{};const iv=(st.inv.wuwa=st.inv.wuwa||{});let ok=0;const bad=[];for(const [n,q] of Object.entries(j.inv)){const id=idx[nk(n)];if(id&&isFinite(+q)){iv[id]=+q;ok++}else bad.push(n)}
     save();st.game='wuwa';st.tab='meu';render();toast(`Materiais do Wuthering Waves: ${ok} atualizados${bad.length?`, ${bad.length} sem correspondência (${bad.slice(0,3).join(', ')}${bad.length>3?'…':''})`:''}.`);return true}
   if(Array.isArray(j.echoes)){st.ecos=st.ecos||{};st.ecos.wuwa={when:j.when||'',list:j.echoes};save();st.game='wuwa';st.tab='ecos';render();toast(`Scanner do Wuthering Waves: ${j.echoes.length} ecos importados.`);if(!j.chars)return j.echoes.length}

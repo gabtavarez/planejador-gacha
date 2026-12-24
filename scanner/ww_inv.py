@@ -7,7 +7,7 @@ import ww_echoes as E
 
 OUT = os.path.join(S.HERE, 'ww_inv.json')
 PANEL = (.66, .08, .99, .90)
-QTY = re.compile(r'(?:possu[ií]d[oa]s?|owned|quantidade|qtd\.?|estoque)\D{0,12}(\d[\d.,]*)', re.I)
+QTY = re.compile(r'(?:possui|possu[ií]d[oa]s?|owned)\D{0,6}(\d[\d.,]*)', re.I)
 
 def read_item(a):
     ws = W.wcrop(a, *PANEL, 2); rows = {}

@@ -614,7 +614,7 @@ async function spIcons() {
 // 29/40/52/61 = drops comuns LF/MF/HF/FF, 46 = chefe, 60 = item local, 25/28/55/67 = forja (4 níveis), 26 = chefe semanal.
 async function wuwaMats() {
   const ch = JSON.parse(await fs.readFile(path.join(ROOT, 'data', 'auto', 'wuwa.json'), 'utf8')).chars || [];
-  const out = {}, dbg = {}, icons = {};
+  const out = {}, dbg = {}, icons = {}, ptMap = {};
   const SIG = { 29: ['e', 0], 40: ['e', 1], 52: ['e', 2], 61: ['e', 3], 46: ['b'], 60: ['s'], 25: ['f', 0], 28: ['f', 1], 55: ['f', 2], 67: ['f', 3], 26: ['w'] };
   const clean = (n) => n.replace(/\s*Map$/, '').trim();
   await pool(ch, 4, async (c) => {
@@ -634,11 +634,19 @@ async function wuwaMats() {
           if (k > 0) { const seg = html.slice(Math.max(0, k - 900), k); const im = [...seg.matchAll(/<img[^>]*>/g)].pop(); if (im) { let u = (im[0].match(/\ssrc="([^"]+)"/) || [])[1] || ''; const q = u.match(/[?&]url=([^&]+)/); if (q) u = decodeURIComponent(q[1]); if (u) { const tg = im[0], op = tg.match(/object-position:\s*(-?\d+)px\s+(-?\d+)px/), w = +(tg.match(/\swidth="(\d+)"/) || [])[1], h = +(tg.match(/\sheight="(\d+)"/) || [])[1]; icons[name] = { u: new URL(u, 'https://wuthering.th.gl').href, x: op ? -op[1] : 0, y: op ? -op[2] : 0, w: w || 0, h: h || 0, sprite: !!op }; } } }
         }
       }
+      try {   // nomes em português (mesma ordem/contagens da página em inglês) pra casar com o scanner do jogo em PT-BR
+        const h2 = (await getText(`https://wuthering.th.gl/pt/ascension-planner/char_${c.id}`)).replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/&amp;/g, '&').replace(/&#x27;|&#39;|&apos;/g, "'").replace(/&nbsp;/g, ' ');
+        const t2 = h2.replace(/<\/(tr|li|p|div|h\d)>/g, '\n').replace(/<\/(td|th)>/g, ' | ').replace(/<[^>]+>/g, '');
+        const pr = []; for (const line of t2.split('\n')) { const m = line.match(/^\s*([A-Za-zÀ-ÿ][^|]{2,70}?)\s*\|\s*(\d[\d.,]*)\s*\|/); if (m) pr.push([m[1].replace(/\s*Mapa$/, '').trim(), +m[2].replace(/[.,]/g, '')]); }
+        const used = new Set();
+        for (const [en, n] of rows) { if (!SIG[n]) continue; const k = pr.findIndex((x, i) => x[1] === n && !used.has(i)); if (k >= 0) { used.add(k); ptMap[pr[k][0]] = en; } }
+      } catch (e) { if (!dbg.ptErr) dbg.ptErr = String(e).slice(0, 160); }
       if (hit >= 8) out[c.id] = r; else if (!dbg.row) dbg.row = { id: c.id, hit, rows: rows.slice(0, 30), head: txt.slice(0, 1500) };
       if (!dbg.img) dbg.img = [...html.matchAll(/<img[^>]*>/g)].slice(0, 12).map((m) => m[0].slice(0, 300));
     } catch (e) { if (!dbg.err) dbg.err = String(e).slice(0, 200); }
   });
   if (Object.keys(out).length) await writeJSON(D('auto', 'wuwa-mats.json'), out, true);
+  if (Object.keys(ptMap).length) await writeJSON(D('auto', 'wuwa-mats-pt.json'), ptMap, true);
   await fs.mkdir('img/wuwa-ico', { recursive: true });
   const map = {}; let ok = 0; const sheets = {};
   const sheet = (url) => (sheets[url] ||= fetch(url, { headers: UA }).then(async (r) => { if (!r.ok) throw new Error(String(r.status)); return Buffer.from(await r.arrayBuffer()); }));

@@ -3,6 +3,7 @@
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const nk=s=>String(s||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/[^a-z0-9]/g,'');
 let DB=null,bt='armas',q='',ty='all',rk='all',lim=60;
+const TY2={1:'Espadão',2:'Espada',3:'Pistolas',4:'Manoplas',5:'Retificador'};
 const TY={1:'Espada larga',2:'Espada',3:'Pistolas',4:'Manoplas',5:'Retificador'};
 const SUB={ATK:'ATK%','Crit. DMG':'Dano CRIT','Crit. Rate':'Taxa CRIT','Energy Regen':'Recarga de energia',DEF:'DEF%',HP:'HP%'};
 const CL={'':'', 'Overlord':'Overlord','Calamity':'Calamity','Elite':'Elite','Common':'Comum','Boss':'Boss'};
@@ -154,6 +155,9 @@ window.wwMyEchoes=function(g,n){
 };
 
 
+window.wwWeapon=name=>DB?DB.wm[nk(String(name||'').replace(/\(.*?\)/g,''))]||null:null;
+window.wwWeapons=type=>DB?DB.weapons.filter(x=>!type||nk(TY2[x.t])===nk(type)).slice().sort((a,b)=>b.r-a.r||a.n.localeCompare(b.n)):[];
+window.wwWeaponSub=w=>SUB[w.sub]||w.sub||'';
 window.wwWr=name=>{if(!DB)return 0;const x=DB.wm[nk(String(name||'').replace(/\(.*?\)/g,''))];return x?x.r:0};
 // Confere os ecos equipados do personagem com a build (set e atributo principal). Só avisa quando tem certeza.
 const ELM={electro:/electro|elet|raio/i,glacio:/glacio|gelo/i,fusion:/fusion|fus[aã]o|fogo/i,aero:/aero|vento/i,spectro:/spectro|espectro/i,havoc:/havoc|devast|caos/i};
