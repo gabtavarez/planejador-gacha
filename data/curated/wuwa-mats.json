@@ -1,0 +1,134 @@
+{
+ "1301": {
+  "e": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": "Thundering Tacet Core",
+  "s": "Iris",
+  "f": [
+   "Waveworn Residue 210",
+   "Waveworn Residue 226",
+   "Waveworn Residue 235",
+   "Waveworn Residue 239"
+  ],
+  "w": "Monument Bell"
+ },
+ "1405": {
+  "e": [
+   "LF Whisperin Core",
+   "MF Whisperin Core",
+   "HF Whisperin Core",
+   "FF Whisperin Core"
+  ],
+  "b": "Roaring Rock Fist",
+  "s": "Lanternberry",
+  "f": [
+   "Cadence Seed",
+   "Cadence Bud",
+   "Cadence Leaf",
+   "Cadence Blossom"
+  ],
+  "w": "Unending Destruction"
+ },
+ "1203": {
+  "e": [
+   "LF Whisperin Core",
+   "MF Whisperin Core",
+   "HF Whisperin Core",
+   "FF Whisperin Core"
+  ],
+  "b": "Rage Tacet Core",
+  "s": "Pecok Flower",
+  "f": [
+   "Lento Helix",
+   "Adagio Helix",
+   "Andante Helix",
+   "Presto Helix"
+  ],
+  "w": "Unending Destruction"
+ },
+ "1302": {
+  "e": [
+   "LF Whisperin Core",
+   "MF Whisperin Core",
+   "HF Whisperin Core",
+   "FF Whisperin Core"
+  ],
+  "b": "Group Abomination Tacet Core",
+  "s": "Coriolus",
+  "f": [
+   "Lento Helix",
+   "Adagio Helix",
+   "Andante Helix",
+   "Presto Helix"
+  ],
+  "w": "Dreamless Feather"
+ },
+ "1306": {
+  "e": [
+   "LF Tidal Residuum",
+   "MF Tidal Residuum",
+   "HF Tidal Residuum",
+   "FF Tidal Residuum"
+  ],
+  "b": "Blighted Crown of Puppet King",
+  "s": "Luminous Calendula",
+  "f": [
+   "Waveworn Residue 210",
+   "Waveworn Residue 226",
+   "Waveworn Residue 235",
+   "Waveworn Residue 239"
+  ],
+  "w": "When Irises Bloom"
+ },
+ "1508": {
+  "e": [
+   "LF Polygon Core",
+   "MF Polygon Core",
+   "HF Polygon Core",
+   "FF Polygon Core"
+  ],
+  "b": "Abyssal Husk",
+  "s": "Summer Flower",
+  "f": [
+   "Waveworn Residue 210",
+   "Waveworn Residue 226",
+   "Waveworn Residue 235",
+   "Waveworn Residue 239"
+  ],
+  "w": "When Irises Bloom"
+ },
+ "1410": {
+  "e": [
+   "LF Polygon Core",
+   "MF Polygon Core",
+   "HF Polygon Core",
+   "FF Polygon Core"
+  ],
+  "b": "Abyssal Husk",
+  "s": "Sliverglow Bloom"
+ },
+ "1509": {
+  "e": [
+   "LF Exoswarm Core",
+   "MF Exoswarm Core",
+   "HF Exoswarm Core",
+   "FF Exoswarm Core"
+  ],
+  "b": "Suncoveter's Reach",
+  "s": "Rimewisp"
+ },
+ "1407": {
+  "e": [
+   "LF Tidal Residuum",
+   "MF Tidal Residuum",
+   "HF Tidal Residuum",
+   "FF Tidal Residuum"
+  ],
+  "b": "Blazing Bone",
+  "s": "Golden Fleece"
+ }
+}

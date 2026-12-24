@@ -41,6 +41,7 @@
       return window.GKIT[gid];
     };
     await window.loadSPDB();
+    try { const wm = await get('/data/curated/wuwa-mats.json').catch(() => ({})); const wa = await get('/data/auto/wuwa-mats.json').catch(() => ({})); const mm = { ...wm }; for (const k in wa) mm[k] = { ...(wm[k] || {}), ...wa[k] }; const wg = games.find((x) => x.id === 'wuwa'); if (wg && window.buildWWDB) window.GDB.wuwa = window.buildWWDB(mm, wg); } catch (e) {}
     const s = document.createElement('script');
     const ver = (window.PGV || '') + (bust ? '-' + bust : '');
     window.PGBUST = ver ? `?v=${ver}` : '';

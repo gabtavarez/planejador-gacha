@@ -608,12 +608,39 @@ async function spIcons() {
   return { novos, faltam };
 }
 
+
+// ---------- WuWa: nomes dos materiais de cada personagem (ascensão e forte) ----------
+// Lê o "Total" de wuthering.th.gl/ascension-planner/char_<id>. Os itens têm contagens fixas, então o papel de cada um sai da quantidade:
+// 29/40/52/61 = drops comuns LF/MF/HF/FF, 46 = chefe, 60 = item local, 25/28/55/67 = forja (4 níveis), 26 = chefe semanal.
+async function wuwaMats() {
+  const ch = JSON.parse(await fs.readFile(path.join(ROOT, 'data', 'auto', 'wuwa.json'), 'utf8')).chars || [];
+  const out = {}, dbg = {};
+  const SIG = { 29: ['e', 0], 40: ['e', 1], 52: ['e', 2], 61: ['e', 3], 46: ['b'], 60: ['s'], 25: ['f', 0], 28: ['f', 1], 55: ['f', 2], 67: ['f', 3], 26: ['w'] };
+  await pool(ch, 4, async (c) => {
+    try {
+      const html = await getText(`https://wuthering.th.gl/ascension-planner/char_${c.id}`);
+      const txt = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '')
+        .replace(/<\/(tr|li|p|div|h\d)>/g, '\n').replace(/<\/(td|th)>/g, ' | ').replace(/<[^>]+>/g, '')
+        .replace(/&amp;/g, '&').replace(/&#x27;|&#39;|&apos;/g, "'").replace(/&nbsp;/g, ' ');
+      const rows = [];
+      for (const line of txt.split('\n')) { const m = line.match(/^\s*([A-Za-z][^|]{2,60}?)\s*\|\s*(\d[\d,]*)\s*\|/); if (m) rows.push([m[1].trim(), +m[2].replace(/,/g, '')]); }
+      const r = { e: [], f: [] }; let hit = 0;
+      for (const [name, n] of rows) { const s = SIG[n]; if (!s) continue; hit++; if (s[0] === 'e' || s[0] === 'f') r[s[0]][s[1]] = name; else r[s[0]] = name; }
+      if (hit >= 8) out[c.id] = r; else if (!Object.keys(dbg).length) dbg[c.id] = { hit, rows: rows.slice(0, 30), head: txt.slice(0, 1500) };
+    } catch (e) { if (!Object.keys(dbg).length) dbg.err = String(e).slice(0, 200); }
+  });
+  if (Object.keys(out).length) await writeJSON(D('auto', 'wuwa-mats.json'), out, true);
+  await writeJSON(D('auto', '_mats-dbg.json'), dbg, true);
+  return { personagens: Object.keys(out).length, de: ch.length };
+}
+
 const jobs = [
   ['nanoka-zzz', () => nanoka('zzz', 'zzz')],
   ['nanoka-wuwa', () => nanoka('wuwa', 'ww')],
   ['wuwa-db', wuwaDb],
   ['wuwa-art', wuwaArt],
   ['wuwa-full', wuwaFull],
+  ['wuwa-mats', wuwaMats],
   ['prydwen-zzz', () => tiers('zzz', null, 'https://www.prydwen.gg/zenless/tier-list', '.custom-tier-list-zzz', 'Shiyu Defense e Deadly Assault')],
   ['prydwen-wuwa', () => tiers('wuwa', 'https://www.prydwen.gg/wuthering-waves/team-tier-list', 'https://www.prydwen.gg/wuthering-waves/tier-list', '.custom-tier-list-ww', 'Tower of Adversity')],
   ['prydwen-sp', () => tiers('sp', 'https://www.prydwen.gg/silver-palace/team-tier-list', 'https://www.prydwen.gg/silver-palace/tier-list', '.custom-tier-list-sp', 'Experimento Mental')],

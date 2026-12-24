@@ -302,6 +302,7 @@ function costFor(g,c,e){
   const m={},p={lv:{},sk:{},wp:{}};const add=(k,it)=>{addC(m,it);addC(p[k],it)};
   for(const[L,it]of cd.bt)if(e.c.lv<=L&&L<e.t.lv)add('lv',it);
   let xp=0;if(g.id==='sp'&&e.t.lv>e.c.lv){const[x,o]=lvXp(e.c.lv,e.t.lv);xp=x;if(o)add('lv',[['1',o]])}
+  if(g.id==='wuwa'&&e.t.lv>e.c.lv&&window.wwLvCost){const[x,cr]=wwLvCost(e.c.lv,e.t.lv);add('lv',[['exp',x],['1',cr]])}
   for(const k in cd.sk){const a=e.c.s[k]||1,b=e.t.s[k]||1;for(const[L,it]of cd.sk[k])if(a<L&&L<=b)add('sk',it)}
   // Motive: o equipado (Meu plano) no Silver Palace; senão o recomendado da build
   let wmiss=false;const b=g.b[c.n];const now=g.id==='sp'&&window.spCharNow?window.spCharNow(c.n):null;
@@ -329,7 +330,7 @@ function farmTiles(g,m,xp){
   if(!ids.length&&!X)return '<p class="pm-none">Nada a gastar aqui: já está na meta.</p>';
   let miss=X?X.miss:0;const tot=ids.length+(X?1:0);
   const t=(X?X.html:'')+ids.map(id=>{const info=d.mat[id]||[id,1],need=m[id],h=inv[id]||0,f=Math.max(0,need-h);if(f)miss++;
-    return `<button type="button" class="ft r${info[1]} ${f?'':'ok'} ${ftSel===id?'sel':''}" data-ft="${id}" title="${esc(info[0])}: precisa ${nf(need)}, tem ${nf(h)}">${d.icons[id]?`<img src="${d.icons[id]}" alt="">`:''}<i>${nf(need)}</i><b>${f?'falta '+nf(f):'✓ tem'}</b></button>`}).join('');
+    return `<button type="button" class="ft r${info[1]} ${f?'':'ok'} ${ftSel===id?'sel':''}" data-ft="${id}" title="${esc(info[0])}: precisa ${nf(need)}, tem ${nf(h)}">${d.icons[id]?`<img src="${d.icons[id]}" alt="">`:`<span class="ftn">${esc(info[0])}</span>`}<i>${nf(need)}</i><b>${f?'falta '+nf(f):'✓ tem'}</b></button>`}).join('');
   const sel=ftSel&&m[ftSel]!=null?ftSel:null;
   const pop=sel?(()=>{const info=d.mat[sel]||[sel,1],h=inv[sel]||0,need=m[sel],all=(window.PG&&PG.needs?PG.needs(g)[sel]:0)||need,f=Math.max(0,need-h),fa=Math.max(0,all-h);
     return `<div class="ft-pop"><div class="ft-pop-h">${d.icons[sel]?`<img src="${d.icons[sel]}" alt="">`:''}<b>${esc(info[0])}</b></div>
@@ -581,7 +582,7 @@ function viewPlano(g){
   ${sel&&planOpen?`<div class="pmodal side" data-pbg>${editor(g,sel,plan[selPlan])}</div>`:''}
   <div class="pmain">
     <div class="tools"><select id="padd" aria-label="Adicionar personagem"><option value="">+ Adicionar personagem da conta</option>${cand.map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('')}</select>
-    <button type="button" data-preall="rec">Meta recomendada em todos</button>${ids.length?`<button type="button" data-pclear="1">Esvaziar planejador</button>`:''}<span class="mut">Clique num personagem pra editar nível, skills e Motive.</span></div>
+    <button type="button" data-preall="rec">Meta recomendada em todos</button>${ids.length?`<button type="button" data-pclear="1">Esvaziar planejador</button>`:''}<span class="mut">Clique num personagem pra editar nível, skills e ${g.id==='wuwa'?'nós do Forte':'Motive'}.</span></div>
     <div class="pcards">${ids.map(id=>{const c=g.chars.find(x=>x.id===id);if(!c)return '';const e=plan[id],p=pct(g,e);return `<button class="pcard gc pc" data-sel="${id}" aria-pressed="true" style="--ec:${elCol(g,c)}">
       <span class="gc-art">${CARDIMG(g,c)?`<img src="${CARDIMG(g,c)}" alt="" loading="lazy" decoding="async">`:''}</span>
       <span class="pc-x" data-rm="${id}" role="button" tabindex="0" aria-label="Tirar ${esc(c.n)} do planejador" title="Tirar do planejador">×</span><span class="pc-pct ${p>=100?'ok':''}">${p}%</span>
@@ -591,7 +592,7 @@ function viewPlano(g){
     ${DB(g)?(()=>{const tot={};let miss=[],txp=0;for(const id of ids){const c=g.chars.find(x=>x.id===id);const r=costFor(g,c,plan[id]);if(r&&r.miss)miss.push(c.n);else if(r){addC(tot,Object.entries(r.m));txp+=r.xp||0}}st.inv=st.inv||{};st.inv[g.id]=st.inv[g.id]||{};return `<h2 class="sec">Materiais pra todas as metas</h2><p class="mut">Digite quanto você tem de cada um pra ver o que falta farmar.</p>${txp?(()=>{const h=window.spInsTotal?spInsTotal():0,f=Math.max(0,txp-h);return `<p class="xp-sum ${f?'bad':'ok'}">EXP de personagem: precisa <b>${nf(txp)} INS</b>, você tem ${nf(h)} em livros. ${f?`Faltam ${nf(f)} INS (uns ${nf(Math.ceil(f/20000))} Vol. IV).`:'Os livros já cobrem tudo.'}</p>`})():''}${matList(g,tot,st.inv[g.id],true)}${miss.length?`<p class="note">Sem dados de custo: ${miss.map(esc).join(', ')}.</p>`:''}`})():''}
     <h2 class="sec">Próximos upgrades</h2>
     ${tk.length?(()=>{const li=([c,txt])=>`<li>${pic(g,c,elCol(g,c))}<b>${esc(c.n)}</b><span>${esc(txt)}</span></li>`;return `<ol class="tasks">${tk.slice(0,6).map(li).join('')}</ol>${tk.length>6?`<details class="tmore"><summary>Ver mais ${Math.min(tk.length,30)-6} upgrades</summary><ol class="tasks" start="7">${tk.slice(6,30).map(li).join('')}</ol></details>`:''}`})():'<p>Tudo nas metas.</p>'}
-    <p class="note">A ordem segue a prioridade do guia de ascensão.${DB(g)?' Os custos incluem quebras de nível (Potential Break), skills e Motive. O EXP pra subir de nível não entra, porque o banco não traz esse dado.':' Este jogo ainda não tem banco de materiais, então o app mostra só o que falta subir.'}</p>
+    <p class="note">A ordem segue a prioridade do guia de ascensão.${g.id==='wuwa'?' Os custos incluem EXP e créditos de nível, ascensões, skills e nós do Forte (inatas e bônus de atributo). Armas e ecos não entram. O EXP entre dois marcos de nível é aproximado.':DB(g)?' Os custos incluem quebras de nível (Potential Break), skills e Motive. O EXP pra subir de nível não entra, porque o banco não traz esse dado.':' Este jogo ainda não tem banco de materiais, então o app mostra só o que falta subir.'}</p>
   </div></div>`;
 }
 /* Meu plano (WuWa, ZZZ, IC): passos personalizados com "Feito", build por personagem, próximo pull e time */

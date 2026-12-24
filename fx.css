@@ -96,3 +96,6 @@ body::after{width:38vmax;height:38vmax;right:-14vmax;bottom:-16vmax;background:c
 @media (prefers-reduced-motion:reduce){body::before,body::after{animation:none}.brand{animation:none;color:var(--ink);-webkit-text-fill-color:currentColor;background:none}}
 .brand .mono{-webkit-text-fill-color:var(--ink)}
 .acbox .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.ft .ftn{display:block;margin-top:20px;font-size:10.5px;line-height:1.15;font-weight:600;text-align:center;padding:0 4px;max-height:2.4em;overflow:hidden}
+/* nomes de material sem ícone (WuWa): quebram em 2 linhas em vez de cortar */
+.mat .mn{white-space:normal;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}

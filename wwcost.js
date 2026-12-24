@@ -1,0 +1,36 @@
+// Custos de upgrade do Wuthering Waves (iguais pra todo Ressonador; só os NOMES dos itens mudam por personagem).
+// Fontes: tabelas de Ascensão, Forte e EXP conferidas em wuthering.th.gl e nos guias de Augusta/Chisa/Calcharo.
+(()=>{
+const CR='1';
+// EXP por faixa de nível (1→20, 20→40, ...). Dentro da faixa, interpolação linear.
+const LV=[[1,20,33300],[20,40,175500],[40,50,188300],[50,60,286600],[60,70,413000],[70,80,572400],[80,90,768900]];
+const expAt=L=>{L=Math.max(1,Math.min(90,L));let x=0;for(const[a,b,e]of LV){if(L>=b)x+=e;else{if(L>a)x+=e*(L-a)/(b-a);break}}return x};
+window.wwLvCost=(a,b)=>{const x=Math.round(expAt(b)-expAt(a));return [x,Math.ceil(x*0.35)]};
+// Ascensão: [nível, créditos, item local, drop comum (tier 0-3), qtd comum, chefe]
+const ASC=[[20,5000,0,0,4,0],[40,10000,4,1,4,3],[50,15000,8,1,8,6],[60,20000,12,2,4,9],[70,40000,16,2,8,12],[80,80000,20,3,4,16]];
+// Skill principal (1 das 5): nível → créditos, tier da forja, qtd forja, tier comum, qtd comum, semanal
+const SK={2:[1500,0,2,0,2,0],3:[2000,0,3,0,3,0],4:[4500,1,2,1,2,0],5:[6000,1,3,1,3,0],6:[16000,2,3,2,2,0],7:[30000,2,5,2,3,1],8:[50000,3,2,3,2,1],9:[70000,3,3,3,3,1],10:[100000,3,6,3,4,1]};
+// Nós do Forte, 9 degraus: 1 = as 2 inatas; 2-5 = bônus de atributo I (4 nós); 6-9 = bônus II (4 nós). Cada: [créditos, forja tier, qtd forja, forja2 tier, qtd, comum tier, qtd, comum2 tier, qtd, semanal]
+const ND={2:[30000,[[1,3],[2,3]],[[1,3],[2,3]],2],3:[50000,[[2,3]],[[2,3]],0],4:[50000,[[2,3]],[[2,3]],0],5:[50000,[[2,3]],[[2,3]],0],6:[50000,[[2,3]],[[2,3]],0],
+  7:[100000,[[3,3]],[[3,3]],1],8:[100000,[[3,3]],[[3,3]],1],9:[100000,[[3,3]],[[3,3]],1],10:[100000,[[3,3]],[[3,3]],1]};
+const GEN={e:['Drop comum LF','Drop comum MF','Drop comum HF','Drop comum FF'],s:'Item local',b:'Drop de chefe',f:['Forja 210','Forja 226','Forja 235','Forja 239'],w:'Chefe semanal'};
+const RAR={e:[2,3,4,5],s:2,b:4,f:[2,3,4,5],w:5};
+
+window.buildWWDB=(mats,g)=>{
+  const mat={[CR]:['Shell Credits',3,'Currency'],exp:['EXP de Ressonador',5,'Exp']};
+  const reg=(name,r,t)=>{const id='w:'+name;if(!mat[id])mat[id]=[name,r,t];return id};
+  const chars={};
+  for(const c of g.chars){
+    const m=Object.assign({},(mats&&mats[c.id])||{});
+    const E=[0,1,2,3].map(i=>reg((m.e&&m.e[i])||GEN.e[i],RAR.e[i],'Drop'));
+    const F=[0,1,2,3].map(i=>reg((m.f&&m.f[i])||GEN.f[i],RAR.f[i],'Forja'));
+    const S=reg(m.s||GEN.s,RAR.s,'Local'),B=reg(m.b||GEN.b,RAR.b,'Chefe'),W=reg(m.w||GEN.w,RAR.w,'Semanal');
+    const bt=ASC.map(([L,cr,sp,et,eq,bo])=>[L,[[CR,cr],...(sp?[[S,sp]]:[]),[E[et],eq],...(bo?[[B,bo]]:[])]]);
+    const one=()=>Object.entries(SK).map(([L,[cr,ft,fq,et,eq,w]])=>[+L,[[CR,cr],[F[ft],fq],[E[et],eq],...(w?[[W,w]]:[])]]);
+    const sk={};for(const k of ['bas','ski','for','lib','int'])sk[k]=one();
+    sk.nod=Object.entries(ND).map(([L,[cr,fs,es,w]])=>[+L,[[CR,cr],...fs.map(([t,q])=>[F[t],q]),...es.map(([t,q])=>[E[t],q]),...(w?[[W,w]]:[])]]);
+    chars[c.n]={bt,sk};
+  }
+  return {mat,chars,mots:{},items:[],icons:{}};
+};
+})();
