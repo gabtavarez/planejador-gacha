@@ -1,10 +1,10 @@
 {
- "updated": "2026-12-23T23:44:17.089Z",
+ "updated": "2026-12-24T05:04:40.239Z",
  "note": "Dados iniciais",
  "sources": {
   "nanoka-zzz": {
    "ok": true,
-   "at": "2026-12-23T23:44:17.089Z",
+   "at": "2026-12-24T05:04:40.239Z",
    "live": "3.4",
    "latest": "3.5.3+21449960",
    "chars": 67,
@@ -15,7 +15,7 @@
   },
   "nanoka-wuwa": {
    "ok": true,
-   "at": "2026-12-23T23:44:17.089Z",
+   "at": "2026-12-24T05:04:40.239Z",
    "live": "4.0",
    "latest": "4.0",
    "chars": 59,
@@ -23,71 +23,71 @@
   },
   "prydwen-zzz": {
    "ok": true,
-   "at": "2026-12-23T23:44:17.089Z",
+   "at": "2026-12-24T05:04:40.239Z",
    "teams": 0,
    "chars": 64
   },
   "prydwen-wuwa": {
    "ok": true,
-   "at": "2026-12-23T23:44:17.089Z",
+   "at": "2026-12-24T05:04:40.239Z",
    "teams": 34,
    "chars": 62
   },
   "prydwen-sp": {
    "ok": true,
-   "at": "2026-12-23T23:44:17.089Z",
+   "at": "2026-12-24T05:04:40.239Z",
    "teams": 6,
    "chars": 19
   },
   "everness-sp": {
    "ok": true,
-   "at": "2026-12-23T23:44:17.089Z",
+   "at": "2026-12-24T05:04:40.239Z",
    "chars": 21
   },
   "everness-sp-build": {
    "ok": true,
-   "at": "2026-12-23T23:44:17.089Z",
+   "at": "2026-12-24T05:04:40.239Z",
    "chars": 21,
    "novasImagens": 0
   },
   "silverpalacebuild": {
    "ok": true,
-   "at": "2026-12-23T23:44:17.089Z",
+   "at": "2026-12-24T05:04:40.239Z",
    "chars": 20
   },
   "game-icons": {
    "ok": true,
-   "at": "2026-12-23T23:44:17.089Z",
+   "at": "2026-12-24T05:04:40.239Z",
    "zzz": "ok",
    "wuwa": "ok",
    "sp": "ok"
   },
   "event-imgs": {
    "ok": true,
-   "at": "2026-12-23T23:44:17.089Z"
+   "at": "2026-12-24T05:04:40.239Z"
   },
   "mat-icons": {
    "ok": true,
-   "at": "2026-12-23T23:44:17.089Z"
+   "at": "2026-12-24T05:04:40.239Z"
   },
   "ic-imgs": {
    "ok": true,
-   "at": "2026-12-23T23:44:17.089Z",
+   "at": "2026-12-24T05:04:40.239Z",
    "novas": 0
   },
   "encore-abismo": {
    "ok": true,
-   "at": "2026-12-23T23:44:17.089Z",
+   "at": "2026-12-24T05:04:40.239Z",
    "paginas": 3
   },
   "encore-inimigos": {
    "ok": true,
-   "at": "2026-12-23T23:44:17.089Z",
+   "at": "2026-12-24T05:04:40.239Z",
    "falta": 0
   },
   "wuwa-db": {
    "ok": true,
-   "at": "2026-12-23T23:44:17.089Z",
+   "at": "2026-12-24T05:04:40.239Z",
    "v": "4.0",
    "armas": 138,
    "ecos": 209,
@@ -95,15 +95,44 @@
   },
   "wuwa-art": {
    "ok": true,
-   "at": "2026-12-23T23:44:17.089Z",
+   "at": "2026-12-24T05:04:40.239Z",
    "baixados": 67,
    "total": 67
   },
   "wuwa-full": {
    "ok": true,
-   "at": "2026-12-23T23:44:17.089Z",
+   "at": "2026-12-24T05:04:40.239Z",
    "baixados": 59,
    "faltam": 0
+  },
+  "prydwen-sp-icones": {
+   "ok": true,
+   "at": "2026-12-24T05:04:40.239Z",
+   "novos": [
+    "Cinderella",
+    "Red Rose",
+    "The Detective",
+    "Rex",
+    "Gratia",
+    "Tinsley",
+    "Cynthia II",
+    "Morgane",
+    "Alf",
+    "Cordelia",
+    "Susan",
+    "Feys",
+    "Lorin",
+    "Grimm",
+    "Bentham",
+    "Argos",
+    "Captain Kaboom",
+    "Skink",
+    "Firtho",
+    "Gucia"
+   ],
+   "faltam": [
+    "Hugin"
+   ]
   }
  }
 }
