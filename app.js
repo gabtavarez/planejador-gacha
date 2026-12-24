@@ -307,7 +307,8 @@ function costFor(g,c,e){
   // Motive: o equipado (Meu plano) no Silver Palace; senão o recomendado da build
   let wmiss=false;const b=g.b[c.n];const now=g.id==='sp'&&window.spCharNow?window.spCharNow(c.n):null;
   const mn=(now&&now.mot&&d.mots[now.mot])||(b&&b.w[0]&&d.mots[b.w[0]]);
-  if(mn){for(const[L,it]of mn.bt)if(e.c.wp<=L&&L<e.t.wp)add('wp',it)}else if(e.c.wp<e.t.wp)wmiss=true;
+  if(g.id==='wuwa'){if(e.t.wp>e.c.wp&&window.wwWpItems)add('wp',wwWpItems(e.c.wp,e.t.wp,e.wr||5))}
+  else if(mn){for(const[L,it]of mn.bt)if(e.c.wp<=L&&L<e.t.wp)add('wp',it)}else if(e.c.wp<e.t.wp)wmiss=true;
   return {m,p,wmiss,xp};
 }
 let ftSel=null;
@@ -524,7 +525,7 @@ function editor(g,c,e){
   <div class="pm-body">
     <section data-pp="lv" ${ptab==='lv'?'':'hidden'}>${r('Nível','p-c-lv','p-t-lv',e.c.lv,e.t.lv,L.lvmax,false)}${L.core?`<div class="pm-row"><span class="elab">${L.core[0]}</span><div class="pm-ct">${coreSel('p-c-core',e.c.core,'Core atual')}<i>»</i>${coreSel('p-t-core',e.t.core,'Core meta')}</div></div>`:''}</section>
     <section data-pp="sk" ${ptab==='sk'?'':'hidden'}>${skillOrder(g,c).map(k=>r(skName(g,k),'p-c-s-'+k,'p-t-s-'+k,e.c.s[k]||1,e.t.s[k]||1,L.smax,true)).join('')}<p class="mut small">Na ordem de prioridade da build.</p></section>
-    <section data-pp="wp" ${ptab==='wp'?'':'hidden'}>${motHead}${r(L.wl,'p-c-wp','p-t-wp',e.c.wp,e.t.wp,L.wmax,false)}</section>
+    <section data-pp="wp" ${ptab==='wp'?'':'hidden'}>${motHead}${g.id==='wuwa'?`<div class="pm-wr"><span class="elab">Raridade da arma</span>${[3,4,5].map(n=>`<button type="button" class="pill ${(e.wr||5)===n?'on':''}" data-wr="${n}" aria-pressed="${(e.wr||5)===n}">${n}★</button>`).join('')}</div>`:''}${r(L.wl,'p-c-wp','p-t-wp',e.c.wp,e.t.wp,L.wmax,false)}</section>
     ${g.id==='sp'&&window.spPsyBlock?`<section data-pp="psy" ${ptab==='psy'?'':'hidden'}>${spPsyBlock(c.n)}</section><section data-pp="gear" ${ptab==='gear'?'':'hidden'}>${spGearBlock(c.n)}</section>`:''}
     ${b||g.id==='wuwa'?`<section data-pp="build" ${ptab==='build'?'':'hidden'} class="pm-build">${b?buildBody(g,c.n,b,true):''}${g.id==='wuwa'&&window.wwMyEchoes?window.wwMyEchoes(g,c.n):''}</section>`:''}
   </div>
@@ -592,7 +593,7 @@ function viewPlano(g){
     ${DB(g)?(()=>{const tot={};let miss=[],txp=0;for(const id of ids){const c=g.chars.find(x=>x.id===id);const r=costFor(g,c,plan[id]);if(r&&r.miss)miss.push(c.n);else if(r){addC(tot,Object.entries(r.m));txp+=r.xp||0}}st.inv=st.inv||{};st.inv[g.id]=st.inv[g.id]||{};return `<h2 class="sec">Materiais pra todas as metas</h2><p class="mut">Digite quanto você tem de cada um pra ver o que falta farmar.</p>${txp?(()=>{const h=window.spInsTotal?spInsTotal():0,f=Math.max(0,txp-h);return `<p class="xp-sum ${f?'bad':'ok'}">EXP de personagem: precisa <b>${nf(txp)} INS</b>, você tem ${nf(h)} em livros. ${f?`Faltam ${nf(f)} INS (uns ${nf(Math.ceil(f/20000))} Vol. IV).`:'Os livros já cobrem tudo.'}</p>`})():''}${matList(g,tot,st.inv[g.id],true)}${miss.length?`<p class="note">Sem dados de custo: ${miss.map(esc).join(', ')}.</p>`:''}`})():''}
     <h2 class="sec">Próximos upgrades</h2>
     ${tk.length?(()=>{const li=([c,txt])=>`<li>${pic(g,c,elCol(g,c))}<b>${esc(c.n)}</b><span>${esc(txt)}</span></li>`;return `<ol class="tasks">${tk.slice(0,6).map(li).join('')}</ol>${tk.length>6?`<details class="tmore"><summary>Ver mais ${Math.min(tk.length,30)-6} upgrades</summary><ol class="tasks" start="7">${tk.slice(6,30).map(li).join('')}</ol></details>`:''}`})():'<p>Tudo nas metas.</p>'}
-    <p class="note">A ordem segue a prioridade do guia de ascensão.${g.id==='wuwa'?' Os custos incluem EXP e créditos de nível, ascensões, skills e nós do Forte (inatas e bônus de atributo). Armas e ecos não entram. O EXP entre dois marcos de nível é aproximado.':DB(g)?' Os custos incluem quebras de nível (Potential Break), skills e Motive. O EXP pra subir de nível não entra, porque o banco não traz esse dado.':' Este jogo ainda não tem banco de materiais, então o app mostra só o que falta subir.'}</p>
+    <p class="note">A ordem segue a prioridade do guia de ascensão.${g.id==='wuwa'?' Os custos incluem EXP e créditos de nível, ascensões, skills, nós do Forte (inatas e bônus de atributo) e a arma (escolha a raridade dela na aba Arma). Ecos não entram. O EXP entre dois marcos de nível é aproximado.':DB(g)?' Os custos incluem quebras de nível (Potential Break), skills e Motive. O EXP pra subir de nível não entra, porque o banco não traz esse dado.':' Este jogo ainda não tem banco de materiais, então o app mostra só o que falta subir.'}</p>
   </div></div>`;
 }
 /* Meu plano (WuWa, ZZZ, IC): passos personalizados com "Feito", build por personagem, próximo pull e time */
@@ -627,6 +628,83 @@ function viewMeuPlano(g){
   <h2 class="sec">Próximos pulls</h2>${pulls.length?`<ol class="tasks">${pulls.map(p=>`<li class="mpst"><b>${esc(p.c)}</b><span>${esc(p.win)}: ${esc(p.why)}</span><span class="pill ok">${esc(p.dec)}</span></li>`).join('')}</ol>`:'<p>Nada pendente.</p>'}
   <p class="note">Veja os times na aba Times${miss.length?`; falta ${miss.map(esc).join(', ')} pro time principal`:''}. Aqui não há inventário de materiais: o app mostra o que falta subir.</p>`;
 }
+/* Meu plano do WuWa, no mesmo formato do Silver Palace: o que fazer em ordem, o que farmar, estado dos personagens */
+function wwStepCost(g,c,e,k){
+  const e2={c:JSON.parse(JSON.stringify(e.c)),t:JSON.parse(JSON.stringify(e.c)),wr:e.wr};
+  if(k==='lv')e2.t.lv=e.t.lv;else if(k==='wp')e2.t.wp=e.t.wp;else if(k.startsWith('s:')){const s=k.slice(2);e2.t.s[s]=e.t.s[s]}else return null;
+  const r=costFor(g,c,e2);return r&&!r.miss?r.m:null;
+}
+function wwChips(g,m){
+  const d=DB(g),inv=(st.inv||{})[g.id]||{};if(!d||!m)return '';
+  const ids=Object.keys(m).sort((x,y)=>(x==='1'?-1:y==='1'?1:(d.mat[y]?.[1]||0)-(d.mat[x]?.[1]||0)));
+  if(!ids.length)return '';
+  return `<div class="spm-cost">${ids.map(id=>{const i=d.mat[id]||[id,1],n=m[id],h=inv[id]||0,ok=h>=n;
+    return `<span class="spm-mc ${ok?'ok':'bad'}" title="${esc(i[0])}: você tem ${nf(h)}, precisa de ${nf(n)}">${d.icons[id]?`<img src="${d.icons[id]}" alt="" width="20" height="20" loading="lazy">`:''}<b>${nf(n)}</b><em>${esc(i[0])}</em>${ok?'<i>✓</i>':`<i>falta ${nf(n-h)}</i>`}</span>`}).join('')}</div>`;
+}
+function wwCard(g,c,e,id){
+  const L=g.bl,col=elCol(g,c),lvm=L.lvmax||90,wm=L.wmax||90,sm=L.smax||10;
+  const marks=[1,20,40,50,60,70,80,90].filter(x=>x<=lvm),img=CARDIMG(g,c);
+  const trk=(f,cur,mx,lab)=>`<div class="pk c cr-trk" role="group" aria-label="${esc(c.n+': '+lab)}">${marks.filter(x=>x<=mx).map(x=>`<button type="button" data-wset="${id}|${f}|${x}" class="${x<=cur?'on':''}${x===cur?' cur':''}" aria-pressed="${x===cur}">${x}</button>`).join('')}<input type="number" inputmode="numeric" data-wnum="${id}|${f}" min="1" max="${mx}" value="${cur}" aria-label="${esc(c.n+' '+lab+' exato')}" style="width:52px"></div>`;
+  const sk=k=>{const v=e.c.s[k]||1;return `<div class="cr-skr"><span class="cr-skn">${esc(skName(g,k).replace('Ataque ',''))}</span><div class="cr-seg" role="group" aria-label="${esc(c.n+' '+skName(g,k))}">${Array.from({length:sm},(_,i)=>i+1).map(x=>`<button type="button" data-wset="${id}|s:${k}|${x}" class="${x<=v?'on':''}" aria-label="${esc(skName(g,k))} ${x}" aria-pressed="${x===v}" title="${x}"></button>`).join('')}</div><b class="cr-skv">${v}</b></div>`};
+  const wr=e.wr||5;
+  return `<article class="cr ${e.c.lv>=e.t.lv&&e.c.wp>=e.t.wp?'full':''}" style="--ec:${col}">
+  <div class="cr-id"><span class="cr-art">${img?`<img src="${img}" alt="" loading="lazy">`:''}</span><div class="cr-nm"><b>${esc(c.n)}</b><span>${esc((g.el[c.e]||[c.e])[0])}${c.w?' · '+esc(c.w):''}</span></div></div>
+  <div class="cr-mid"><div class="cr-lvh"><span>Nível</span><b>${e.c.lv}<i>/ ${e.t.lv}</i></b></div>${trk('lv',e.c.lv,lvm,'nível')}
+    <div class="cr-lvh" style="margin-top:12px"><span>${esc(L.wl)}</span><b>${e.c.wp}<i>/ ${e.t.wp}</i></b>${[3,4,5].map(n=>`<button type="button" class="pill ${wr===n?'on':''}" data-wset="${id}|wr|${n}" aria-pressed="${wr===n}">${n}★</button>`).join('')}</div>${trk('wp',e.c.wp,wm,L.wl)}</div>
+  <div class="cr-sk"><span class="cr-lab">Skills</span>${skillOrder(g,c).map(sk).join('')}</div></article>`;
+}
+function viewMeuWW(g){
+  const plan=planOf(g),ids=planIds(g,plan),steps=stepsOf(g,plan);
+  st.bdone=st.bdone||{};const bd=st.bdone[g.id]=st.bdone[g.id]||{};
+  const np=nextPull(g),team=g.teams.find(t=>t.now)||g.teams[0],miss=teamStatus(g,team);
+  const tot=ids.length?Math.round(ids.reduce((a,id)=>a+pct(g,plan[id]),0)/ids.length):0;
+  const tagOf=k=>k==='lv'?'Nível':k==='wp'?'Arma':k.startsWith('s:')?'Skill':'Forte';
+  const all=steps.map((x,i)=>({...x,cost:wwStepCost(g,x.c,plan[x.id],x.k),tag:i===0?'Agora':tagOf(x.k)}));
+  const li=x=>`<li><span class="spm-tag t-${x.tag}">${x.tag}</span><div><b>${esc(x.c.n)}: ${esc(x.txt)}</b>${wwChips(g,x.cost)}</div><button type="button" class="refresh" data-pgdone="${x.id}|${x.k}">Feito</button></li>`;
+  const need={};for(const x of all)if(x.cost)for(const id in x.cost)need[id]=(need[id]||0)+x.cost[id];
+  const d=DB(g),inv=(st.inv||{})[g.id]||{};
+  const farm=Object.entries(need).map(([id,n])=>[id,n,Math.max(0,n-(inv[id]||0))]).filter(m=>m[2]>0).sort((a,b)=>(a[0]==='1'?-1:b[0]==='1'?1:(d.mat[b[0]]?.[1]||0)-(d.mat[a[0]]?.[1]||0)));
+  const farmH=farm.length?`<section><h2 class="sec">O que farmar</h2><p class="mut">Soma do que os passos acima pedem, menos o que você tem. Preencha o que tem tocando num material em Planejador.</p>
+    <ul class="spm-farm">${farm.map(([id,n,f])=>{const m=d.mat[id]||[id,1];return `<li class="r${m[1]}">${d.icons[id]?`<img src="${d.icons[id]}" alt="" width="32" height="32" loading="lazy">`:''}<div><b>${esc(m[0])}</b><span>faltam ${nf(f)} de ${nf(n)}</span></div></li>`}).join('')}</ul></section>`:'';
+  const cks=[['w',g.bl.w],['set',g.bl.set],['main',g.bl.main]];
+  const builds=ids.map(id=>{const c=g.chars.find(x=>x.id===id),b=c&&g.b[c.n];if(!b)return '';const dd=bd[id]||{};
+    const val={w:(b.w||[]).slice(0,3).join(' › '),set:(b.set||[]).join(' · '),main:b.main||''};
+    return `<div class="mpb">${pic(g,c,elCol(g,c))}<div><b>${esc(c.n)}</b>${b.sub?`<p class="mut small">Substats: ${esc(b.sub)}</p>`:''}${cks.map(([k,lab])=>val[k]?`<label class="mpk"><input type="checkbox" data-bchk="${id}|${k}" ${dd[k]?'checked':''}> <span><em>${esc(lab)}</em> ${esc(val[k])}</span></label>`:'').join('')}</div></div>`}).join('');
+  const pulls=g.pulls.filter(p=>p.dec!=='Pular'&&!pullGone(p)&&!(byName(g,p.c)&&owned(g,byName(g,p.c).id))).slice(0,4);
+  return `<div class="spm">
+  <section class="spm-acc"><h2 class="sec">Sua conta</h2>
+    <div class="tools"><button type="button" class="pri" data-wwcopy><span class="bl">Copiar resumo da conta</span></button><span class="mut">Copia nível, arma, skills, metas e ecos equipados, em texto pra colar no chat.</span></div>
+    <dl class="facts2"><dt>Progresso das metas</dt><dd>${ids.length?tot+'%':'Adicione personagens no Planejador'}</dd><dt>Próximo pull</dt><dd>${np?esc(np.c)+' <span class="mut">'+esc(np.win)+'</span>':'Nenhum pendente'}</dd><dt>Time principal</dt><dd>${miss.length?'Falta '+miss.map(esc).join(', '):'Completo'}</dd></dl>
+    <div class="spm-bar" role="img" aria-label="Progresso das metas ${tot}%"><i style="width:${tot}%"></i></div>
+  </section>
+  <section><h2 class="sec">O que fazer, em ordem</h2>
+    ${all.length?`<ol class="spm-todo">${all.slice(0,12).map(li).join('')}</ol>${all.length>12?`<details class="spm-more"><summary>Ver mais ${Math.min(all.length,60)-12} passos</summary><ol class="spm-todo" style="margin-top:10px">${all.slice(12,60).map(li).join('')}</ol></details>`:''}`:(ids.length?'<p>Tudo nas metas. Aumente a meta no Planejador.</p>':'<p class="mut">Nenhum personagem no planejador ainda. Abra a aba Planejador e adicione quem você quer evoluir.</p>')}
+    <p class="note">A lista segue a prioridade do guia de ascensão e se recalcula quando você marca "Feito" ou muda o estado abaixo. Ecos não entram no custo.</p>
+  </section>
+  ${farmH}
+  ${ids.length?`<section><h2 class="sec">Estado dos personagens</h2>
+    <div class="tools"><button type="button" data-wall="1">Todos nas metas</button><span class="mut">Use depois de subir tudo no jogo. O scanner também preenche isso sozinho.</span></div>
+    <div class="spm-list">${ids.map(id=>{const c=g.chars.find(x=>x.id===id);return c?wwCard(g,c,plan[id],id):''}).join('')}</div></section>`:''}
+  <section><h2 class="sec">Build dos seus personagens</h2>${builds?`<div class="mpbs">${builds}</div>`:'<p class="mut">Sem build cadastrada pra quem está no planejador.</p>'}</section>
+  <section><h2 class="sec">Próximos pulls</h2>${pulls.length?`<ol class="tasks">${pulls.map(p=>`<li class="mpst"><b>${esc(p.c)}</b><span>${esc(p.win)}: ${esc(p.why)}</span><span class="pill ok">${esc(p.dec)}</span></li>`).join('')}</ol>`:'<p>Nada pendente.</p>'}
+    <p class="note">Veja os times na aba Times.</p></section></div>`;
+}
+function setWW(g,pe,f,v){
+  const L=g.bl;v=Math.round(+v);if(!isFinite(v))return;
+  if(f==='wr'){pe.wr=v;return}
+  if(f==='lv')pe.c.lv=Math.max(1,Math.min(L.lvmax||90,v));
+  else if(f==='wp')pe.c.wp=Math.max(1,Math.min(L.wmax||90,v));
+  else if(f.startsWith('s:'))pe.c.s[f.slice(2)]=Math.max(1,Math.min(L.smax||10,v));
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-wset]');
+  if(b){const g=gameById(st.game),[id,f,v]=b.dataset.wset.split('|'),pe=planOf(g)[id];if(!pe)return;setWW(g,pe,f,v);save();render();return}
+  if(e.target.closest('[data-wall]')){const g=gameById(st.game),p=planOf(g);for(const id in p){const x=p[id];x.c.lv=Math.max(x.c.lv,x.t.lv);x.c.wp=Math.max(x.c.wp,x.t.wp);for(const k in x.t.s)x.c.s[k]=Math.max(x.c.s[k]||1,x.t.s[k])}save();render()}
+});
+document.addEventListener('change',e=>{
+  const b=e.target.closest&&e.target.closest('[data-wnum]');if(!b)return;
+  const g=gameById(st.game),[id,f]=b.dataset.wnum.split('|'),pe=planOf(g)[id];if(!pe)return;setWW(g,pe,f,b.value);save();render();
+});
 document.addEventListener('click',e=>{
   const d=e.target.closest('[data-pgdone]');if(d){const g=gameById(st.game),[id,k]=d.dataset.pgdone.split('|'),pe=planOf(g)[id];if(!pe)return;
     if(k==='lv')pe.c.lv=pe.t.lv;else if(k==='wp')pe.c.wp=pe.t.wp;else if(k==='core')pe.c.core=pe.t.core;else if(k.startsWith('s:')){const sk=k.slice(2);pe.c.s[sk]=pe.t.s[sk]}
@@ -677,7 +755,7 @@ function render(){
   if(g&&g.id==='sp'&&st.tab==='itens'){st.tab='banco';window.spBancoTab&&spBancoTab('all')}document.documentElement.dataset.game=g?g.id:'all';
   if(!g){app.innerHTML=viewAll();return}
   if(!TABS(g).some(t=>t[0]===st.tab)&&!['ecos','inv','meu'].includes(st.tab))st.tab='conta';
-  app.innerHTML=shell(g,({conta:g=>g.id==='sp'?viewMeus(g):viewConta(g),plano:viewPlano,builds:g=>g.id==='sp'?viewConta(g):viewBuilds(g),itens:viewItens,ascensao:viewAsc,pulls:viewPulls,times:viewTimes,tier:g=>(g.id==='sp'||g.id==='wuwa')?(window.spTierView?window.spTierView(g):'<p class="mut">Carregando…</p>'):(window.pgTierView?window.pgTierView(g):''),banco:g=>g.id==='wuwa'?(window.wwBancoView?window.wwBancoView(g):''):(window.spBancoView?window.spBancoView(g):''),eventos:g=>g.id==='sp'?(window.spEventsView?`<p class="lead">Tudo o que está rolando e o que vem aí: banners, história, eventos e modos.</p>${window.spEventsView()}`:''):(window.pgResetsView?`<p class="lead">Quando cada reset acontece, pra você nunca perder o prazo.</p>${window.pgResetsView(g)}`:''),meu:g=>g.id==='sp'?(window.spPlanView?window.spPlanView(g):''):viewMeuPlano(g),inv:g=>window.spInvView?window.spInvView(g):'',ecos:g=>window.wwEcosView?window.wwEcosView(g):''}[st.tab]||viewConta)(g));
+  app.innerHTML=shell(g,({conta:g=>g.id==='sp'?viewMeus(g):viewConta(g),plano:viewPlano,builds:g=>g.id==='sp'?viewConta(g):viewBuilds(g),itens:viewItens,ascensao:viewAsc,pulls:viewPulls,times:viewTimes,tier:g=>(g.id==='sp'||g.id==='wuwa')?(window.spTierView?window.spTierView(g):'<p class="mut">Carregando…</p>'):(window.pgTierView?window.pgTierView(g):''),banco:g=>g.id==='wuwa'?(window.wwBancoView?window.wwBancoView(g):''):(window.spBancoView?window.spBancoView(g):''),eventos:g=>g.id==='sp'?(window.spEventsView?`<p class="lead">Tudo o que está rolando e o que vem aí: banners, história, eventos e modos.</p>${window.spEventsView()}`:''):(window.pgResetsView?`<p class="lead">Quando cada reset acontece, pra você nunca perder o prazo.</p>${window.pgResetsView(g)}`:''),meu:g=>g.id==='sp'?(window.spPlanView?window.spPlanView(g):''):g.id==='wuwa'?viewMeuWW(g):viewMeuPlano(g),inv:g=>window.spInvView?window.spInvView(g):'',ecos:g=>window.wwEcosView?window.wwEcosView(g):''}[st.tab]||viewConta)(g));
   bindPlano(g);
   for(const[id,fn] of [['fel',v=>fel=v],['frar',v=>frar=v],['sort',v=>sortBy=v]]){const el=document.getElementById(id);if(el)el.addEventListener('change',e=>{fn(e.target.value);render()})}
   const qi=document.getElementById('q');if(qi){qi.addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();const pos=e.target.selectionStart;render();const n=document.getElementById('q');n.focus();n.setSelectionRange(pos,pos)})}
@@ -706,6 +784,7 @@ document.addEventListener('click',e=>{
   const sp=e.target.closest('[data-sel]');if(sp&&!e.target.closest('[data-rm]')){selPlan=sp.dataset.sel;planOpen=true;render();document.querySelector('.pm-box [data-ptab][aria-selected=true]')?.focus();return}
   const pt=e.target.closest('[data-ptab]');if(pt){ptab=pt.dataset.ptab;document.querySelectorAll('[data-ptab]').forEach(x=>x.setAttribute('aria-selected',x===pt));document.querySelectorAll('[data-pp]').forEach(x=>x.hidden=x.dataset.pp!==ptab);document.querySelectorAll('[data-pcost]').forEach(x=>x.hidden=x.dataset.pcost!==(ptab==='build'?'lv':ptab));return}
   if(e.target.closest('[data-pclose]')||e.target.matches('[data-pbg]')){planOpen=false;render();return}
+  const wr=e.target.closest('[data-wr]');if(wr){const g=gameById(st.game),pe=planOf(g)[selPlan];if(pe){pe.wr=+wr.dataset.wr;save();render()}return}
   const pr=e.target.closest('[data-pre]');if(pr){const g=gameById(st.game),c=g.chars.find(x=>x.id===selPlan);planOf(g)[selPlan].t=makePreset(g,c,pr.dataset.pre);save();render();return}
   const pa=e.target.closest('[data-preall]');if(pa){const g=gameById(st.game),plan=planOf(g);for(const id in plan){const c=g.chars.find(x=>x.id===id);plan[id].t=makePreset(g,c,pa.dataset.preall)}save();render();return}
   const rm=e.target.closest('[data-rm]');if(rm){const g=gameById(st.game);delete planOf(g)[rm.dataset.rm];selPlan=null;planOpen=false;save();render();return}

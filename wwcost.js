@@ -6,6 +6,19 @@ const CR='1';
 const LV=[[1,20,33300],[20,40,175500],[40,50,188300],[50,60,286600],[60,70,413000],[70,80,572400],[80,90,768900]];
 const expAt=L=>{L=Math.max(1,Math.min(90,L));let x=0;for(const[a,b,e]of LV){if(L>=b)x+=e;else{if(L>a)x+=e*(L-a)/(b-a);break}}return x};
 window.wwLvCost=(a,b)=>{const x=Math.round(expAt(b)-expAt(a));return [x,Math.ceil(x*0.35)]};
+
+// Armas (totais conferidos em wuthering.th.gl, nível 1→90): EXP, créditos de ascensão e itens por raridade.
+// A = drop comum de arma (4 tiers), B = forja de arma (4 tiers). Créditos de nível = 0,4 por EXP.
+const WR={5:{exp:2692400,asc:330000,A:[6,6,10,12],B:[6,8,6,20]},4:{exp:2289200,asc:264000,A:[5,5,9,11],B:[5,7,5,17]},3:{exp:1373520,asc:198000,A:[4,4,7,8],B:[4,5,4,13]}};
+const WFR=[5,10,15,20,40,80],WLV=[20,40,50,60,70,80];
+const WN={wexp:'EXP de arma',A:['Arma · drop comum LF','Arma · drop comum MF','Arma · drop comum HF','Arma · drop comum FF'],B:['Arma · forja T1','Arma · forja T2','Arma · forja T3','Arma · forja T4']};
+const WSPLIT=[[0,1],[1,1/3],[1,2/3],[2,1/3],[2,2/3],[3,1]];   // por ascensão: [tier, fração do total daquele tier]
+window.wwWpCost=(a,b,r)=>{const R=WR[r]||WR[5];const x=Math.round(window.wwLvCost(a,b)[0]*R.exp/2438000);return [x,Math.ceil(x*0.4)]};
+window.wwWpItems=(a,b,r)=>{const R=WR[r]||WR[5],out=[];let left={A:R.A.slice(),B:R.B.slice()},credLeft=R.asc;
+  WLV.forEach((L,i)=>{const last=i===5;const cr=last?credLeft:Math.round(R.asc*WFR[i]/170);credLeft-=cr;const it=[[CR,cr]];
+    const [t,f]=WSPLIT[i];for(const k of ['A','B']){const tot=R[k][t];let q;if(f===1)q=left[k][t];else if(f<.5)q=Math.round(tot/3);else q=tot-Math.round(tot/3);left[k][t]-=q;it.push(['w:'+WN[k][t],q])}
+    if(a<=L&&L<b)out.push(...it)});
+  const [x,cr]=window.wwWpCost(a,b,r);if(x)out.push(['wexp',x],[CR,cr]);return out};
 // Ascensão: [nível, créditos, item local, drop comum (tier 0-3), qtd comum, chefe]
 const ASC=[[20,5000,0,0,4,0],[40,10000,4,1,4,3],[50,15000,8,1,8,6],[60,20000,12,2,4,9],[70,40000,16,2,8,12],[80,80000,20,3,4,16]];
 // Skill principal (1 das 5): nível → créditos, tier da forja, qtd forja, tier comum, qtd comum, semanal
@@ -17,7 +30,8 @@ const GEN={e:['Drop comum LF','Drop comum MF','Drop comum HF','Drop comum FF'],s
 const RAR={e:[2,3,4,5],s:2,b:4,f:[2,3,4,5],w:5};
 
 window.buildWWDB=(mats,g)=>{
-  const mat={[CR]:['Shell Credits',3,'Currency'],exp:['EXP de Ressonador',5,'Exp']};
+  const mat={[CR]:['Shell Credits',3,'Currency'],exp:['EXP de Ressonador',5,'Exp'],wexp:[WN.wexp,5,'Exp']};
+  ['A','B'].forEach(k=>WN[k].forEach((n,i)=>{mat['w:'+n]=[n,[2,3,4,5][i],k==='A'?'Drop':'Forja']}));
   const reg=(name,r,t)=>{const id='w:'+name;if(!mat[id])mat[id]=[name,r,t];return id};
   const chars={};
   for(const c of g.chars){
