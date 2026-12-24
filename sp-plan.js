@@ -83,19 +83,31 @@ function farmList(pl){
 
 
 /* ---------- resumo em texto pra colar no chat ---------- */
+const GSL=[['Head','Cabeça'],['Neck','Pescoço'],['Secondary Weapon','Arma sec.'],['Accessory','Acessório']];
+function gearText(c,inTeam){               // Implements (por set, com raridade de cada peça) e epifania
+  const G=c.gear||{},sl=G.slots||{},by={},miss=[],out=[];
+  for(const [k,l] of GSL){const s=sl[k];if(s&&s.r>0)(by[s.s||'sem set']=by[s.s||'sem set']||[]).push(`${l} ${s.r}★`);else miss.push(l)}
+  const sets=Object.entries(by).sort((x,y)=>y[1].length-x[1].length);
+  if(sets.length)out.push('Implements '+sets.map(([n,p])=>`${n} ${p.length}/4 (${p.join(', ')})`).join(' + ')+(miss.length?`, vazio: ${miss.join(', ')}`:''));
+  else if(inTeam)out.push('Implements não registrados');
+  if(G.ep&&G.ep.n)out.push(`Epifania ${G.ep.n}${G.ep.r?` ${G.ep.r}★`:''}`);
+  return out;
+}
+window.spSummaryText=g=>summaryText(g);
 function summaryText(g){
   const sp=S(),a=sp.acc||{},own=new Set(rosterOf(g).map(c=>c.n)),inv=(P.st().inv||{}).sp||{},d=window.GDB&&GDB.sp;
   const L=[];const date=new Date().toLocaleDateString('pt-BR');
   L.push(`Silver Palace — minha conta (${date})`);
   L.push(`Reputação ${a.rep||'?'} · Nível de Crise ${a.cl||'?'} · Ounce ${fmt(inv['1']!=null?inv['1']:(a.oz||0))} · Reactor Crystal ${fmt(a.crystal||0)} · Vitalidade ${a.vit!=null?a.vit:'?'} · Estabilizadores ${a.stab!=null?a.stab:'?'}`);
   L.push(`Time 1: ${sp.team1.join(', ')}`);L.push(`Time 2: ${sp.team2.join(', ')}`);
-  L.push('','Personagens (nível/teto · Motive · skills Básico/Skill/Ultimate/Tactical · passiva):');
+  L.push('','Personagens (nível/teto · Motive · skills Básico/Skill/Ultimate/Tactical · passiva · Implements · Epifania):');
   const names=[...new Set([...sp.team1,...sp.team2,...g.chars.map(c=>c.n)])].filter(n=>own.has(n));
   for(const n of names){const c=chOf(sp,n),sk=c.s||{};const gc=g.chars.find(x=>x.n===n);const e=gc?((g.el[gc.e]||[gc.e])[0]+(gc.s?', '+gc.s:'')):'';
     const parts=[`Nv ${c.lv||1}/${c.cap||20}`];
     if(c.mot)parts.push(`Motive ${c.mot} Nv ${c.wp||1}${c.ref?' S'+c.ref:''}`);else if(c.wp)parts.push(`Motive Nv ${c.wp}`);
     parts.push(`skills ${sk.bas||1}/${sk.ski||1}/${sk.ult||1}/${sk.tac||1}`);
     if(c.pas!=null)parts.push(`passiva ${c.pas?'sim':'não'}`);
+    parts.push(...gearText(c,sp.team1.includes(n)||sp.team2.includes(n)));
     L.push(`- ${n}${e?' ['+e+']':''}: ${parts.join(' · ')}`)}
   const notOwn=g.chars.filter(c=>!own.has(c.n)&&!c.new).map(c=>c.n);if(notOwn.length)L.push('','Não tenho: '+notOwn.join(', '));
   if(d){const it=Object.entries(inv).filter(([id,v])=>id!=='1'&&v>0&&d.mat[id]).sort((x,y)=>(d.mat[y[0]][1]-d.mat[x[0]][1])||y[1]-x[1]).slice(0,40);
