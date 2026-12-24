@@ -41,7 +41,7 @@
       return window.GKIT[gid];
     };
     await window.loadSPDB();
-    try { const wm = await get('/data/curated/wuwa-mats.json').catch(() => ({})); const wa = await get('/data/auto/wuwa-mats.json').catch(() => ({})); const mm = { ...wm }; for (const k in wa) mm[k] = { ...(wm[k] || {}), ...wa[k] }; const wg = games.find((x) => x.id === 'wuwa'); if (wg && window.buildWWDB) window.GDB.wuwa = window.buildWWDB(mm, wg); } catch (e) {}
+    try { const wm = await get('/data/curated/wuwa-mats.json').catch(() => ({})); const wa = await get('/data/auto/wuwa-mats.json').catch(() => ({})); const wi = await get('/data/auto/wuwa-mat-icons.json').catch(() => ({})); const cl = (n) => (n ? String(n).replace(/\s*Map$/, '') : n); const fx = (v) => ({ ...v, e: (v.e || []).map(cl), f: (v.f || []).map(cl), b: cl(v.b), s: cl(v.s), w: cl(v.w) }); const mm = {}; for (const k in wa) mm[k] = fx(wa[k]); for (const k in wm) mm[k] = { ...(mm[k] || {}), ...wm[k] }; const wg = games.find((x) => x.id === 'wuwa'); if (wg && window.buildWWDB) { const db = window.buildWWDB(mm, wg); for (const n in wi) db.icons['w:' + cl(n)] = wi[n]; window.GDB.wuwa = db; } } catch (e) {}
     const s = document.createElement('script');
     const ver = (window.PGV || '') + (bust ? '-' + bust : '');
     window.PGBUST = ver ? `?v=${ver}` : '';

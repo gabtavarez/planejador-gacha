@@ -614,24 +614,46 @@ async function spIcons() {
 // 29/40/52/61 = drops comuns LF/MF/HF/FF, 46 = chefe, 60 = item local, 25/28/55/67 = forja (4 níveis), 26 = chefe semanal.
 async function wuwaMats() {
   const ch = JSON.parse(await fs.readFile(path.join(ROOT, 'data', 'auto', 'wuwa.json'), 'utf8')).chars || [];
-  const out = {}, dbg = {};
+  const out = {}, dbg = {}, icons = {};
   const SIG = { 29: ['e', 0], 40: ['e', 1], 52: ['e', 2], 61: ['e', 3], 46: ['b'], 60: ['s'], 25: ['f', 0], 28: ['f', 1], 55: ['f', 2], 67: ['f', 3], 26: ['w'] };
+  const clean = (n) => n.replace(/\s*Map$/, '').trim();
   await pool(ch, 4, async (c) => {
     try {
-      const html = await getText(`https://wuthering.th.gl/ascension-planner/char_${c.id}`);
-      const txt = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '')
-        .replace(/<\/(tr|li|p|div|h\d)>/g, '\n').replace(/<\/(td|th)>/g, ' | ').replace(/<[^>]+>/g, '')
+      const html = (await getText(`https://wuthering.th.gl/ascension-planner/char_${c.id}`)).replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '')
         .replace(/&amp;/g, '&').replace(/&#x27;|&#39;|&apos;/g, "'").replace(/&nbsp;/g, ' ');
+      const txt = html.replace(/<\/(tr|li|p|div|h\d)>/g, '\n').replace(/<\/(td|th)>/g, ' | ').replace(/<[^>]+>/g, '');
       const rows = [];
-      for (const line of txt.split('\n')) { const m = line.match(/^\s*([A-Za-z][^|]{2,60}?)\s*\|\s*(\d[\d,]*)\s*\|/); if (m) rows.push([m[1].trim(), +m[2].replace(/,/g, '')]); }
+      for (const line of txt.split('\n')) { const m = line.match(/^\s*([A-Za-z][^|]{2,60}?)\s*\|\s*(\d[\d,]*)\s*\|/); if (m) rows.push([clean(m[1]), +m[2].replace(/,/g, '')]); }
       const r = { e: [], f: [] }; let hit = 0;
-      for (const [name, n] of rows) { const s = SIG[n]; if (!s) continue; hit++; if (s[0] === 'e' || s[0] === 'f') r[s[0]][s[1]] = name; else r[s[0]] = name; }
-      if (hit >= 8) out[c.id] = r; else if (!Object.keys(dbg).length) dbg[c.id] = { hit, rows: rows.slice(0, 30), head: txt.slice(0, 1500) };
-    } catch (e) { if (!Object.keys(dbg).length) dbg.err = String(e).slice(0, 200); }
+      for (const [name, n] of rows) {
+        const s = SIG[n]; if (!s) continue; hit++;
+        if (s[0] === 'e' || s[0] === 'f') r[s[0]][s[1]] = name; else r[s[0]] = name;
+        if (!icons[name]) {                       // ícone = última <img> logo antes do nome na página
+          const i = html.indexOf(name + ' ') >= 0 ? html.indexOf('>' + name) : -1;
+          const k = i >= 0 ? i : html.indexOf(name);
+          if (k > 0) { const seg = html.slice(Math.max(0, k - 900), k); const im = [...seg.matchAll(/<img[^>]*>/g)].pop(); if (im) { let u = (im[0].match(/\ssrc="([^"]+)"/) || [])[1] || ''; const q = u.match(/[?&]url=([^&]+)/); if (q) u = decodeURIComponent(q[1]); if (u) icons[name] = new URL(u, 'https://wuthering.th.gl').href; } }
+        }
+      }
+      if (hit >= 8) out[c.id] = r; else if (!dbg.row) dbg.row = { id: c.id, hit, rows: rows.slice(0, 30), head: txt.slice(0, 1500) };
+      if (!dbg.img) dbg.img = [...html.matchAll(/<img[^>]*>/g)].slice(0, 12).map((m) => m[0].slice(0, 300));
+    } catch (e) { if (!dbg.err) dbg.err = String(e).slice(0, 200); }
   });
   if (Object.keys(out).length) await writeJSON(D('auto', 'wuwa-mats.json'), out, true);
+  await fs.mkdir('img/wuwa-mat', { recursive: true });
+  const map = {}; let ok = 0;
+  await pool(Object.entries(icons), 6, async ([name, url]) => {
+    const f = 'img/wuwa-mat/' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.webp';
+    try { await fs.access(f); map[name] = '/' + f; ok++; return; } catch {}
+    try {
+      const rr = await fetch(url, { headers: UA }); if (!rr.ok) throw new Error(String(rr.status));
+      await sharp(Buffer.from(await rr.arrayBuffer())).resize({ width: 96, withoutEnlargement: true }).webp({ quality: 85 }).toFile(f);
+      map[name] = '/' + f; ok++;
+    } catch (e) { if (!dbg.iconErr) dbg.iconErr = name + ' ' + url + ' ' + e.message; }
+  });
+  if (ok) await writeJSON(D('auto', 'wuwa-mat-icons.json'), map, true);
+  dbg.icons = { found: Object.keys(icons).length, saved: ok, sample: Object.entries(icons).slice(0, 3) };
   await writeJSON(D('auto', '_mats-dbg.json'), dbg, true);
-  return { personagens: Object.keys(out).length, de: ch.length };
+  return { personagens: Object.keys(out).length, de: ch.length, icones: ok };
 }
 
 const jobs = [
