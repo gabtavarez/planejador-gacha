@@ -29,11 +29,11 @@ async function client(){
 const meta=u=>{const m=(u&&u.user_metadata)||{};return{name:m.full_name||m.name||m.user_name||m.custom_claims?.global_name||(u&&u.email||'').split('@')[0]||'Conta',avatar:m.avatar_url||m.picture||'',prov:(u&&u.app_metadata&&u.app_metadata.provider)||''}};
 
 function chip(){
-  if(user){const m=meta(user);return `<button class="me on" data-me type="button" title="Minha conta"><span class="mav">${m.avatar?`<img src="${esc(m.avatar)}" alt="" referrerpolicy="no-referrer">`:esc(m.name[0]||'?').toUpperCase()}</span><span class="rl mn"><b>${esc(m.name)}</b><small>${esc(status||'Sincronizado')}</small></span></button>`}
-  return `<button class="me" data-me type="button" title="Entrar ou criar conta"><span class="mav"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><span class="rl mn"><b>Entrar</b><small>Salvar na nuvem</small></span></button>`;
+  if(user){const m=meta(user);return `<button class="pgme on" data-me type="button" title="Minha conta"><span class="mav">${m.avatar?`<img src="${esc(m.avatar)}" alt="" referrerpolicy="no-referrer">`:esc(m.name[0]||'?').toUpperCase()}</span><span class="rl mn"><b>${esc(m.name)}</b><small>${esc(status||'Sincronizado')}</small></span></button>`}
+  return `<button class="pgme" data-me type="button" title="Entrar ou criar conta"><span class="mav"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><span class="rl mn"><b>Entrar</b><small>Salvar na nuvem</small></span></button>`;
 }
 function refreshChips(){
-  document.querySelectorAll('.me').forEach(b=>{const t=document.createElement('div');t.innerHTML=chip();b.replaceWith(t.firstChild)});
+  document.querySelectorAll(".pgme").forEach(b=>{const t=document.createElement('div');t.innerHTML=chip();b.replaceWith(t.firstChild)});
   const d=document.getElementById('pg-acct');if(d&&!d.hidden)draw();
 }
 

@@ -7,7 +7,7 @@ const view=()=>{try{const s=PG.getState();return s.game+'|'+s.tab}catch(e){retur
 function stagger(sel,cls,cap){let i=0;app.querySelectorAll(sel).forEach(el=>{if(cls)el.classList.add(cls);el.style.setProperty('--i',Math.min(i++,cap))})}
 function go(){
   const k=view();if(!k||k===last)return;last=k;if(calm)return;
-  stagger('.rail .me, .rail .srch-btn, .rail .gbtn, .rail .gcur, .rail .nav button','',14);
+  stagger('.rail .pgme, .rail .srch-btn, .rail .gbtn, .rail .gcur, .rail .nav button','',14);
   stagger('.page>*','',7);
   stagger('.page .gc, .page .team, .page .acct, .page .bc, .page .rc, .page .evc','fx-it',22);
   app.classList.add('fx-go');clearTimeout(t);t=setTimeout(()=>app.classList.remove('fx-go'),1500);
@@ -16,7 +16,7 @@ new MutationObserver(go).observe(app,{childList:true});
 go();
 // ondinha
 document.addEventListener('pointerdown',e=>{
-  if(calm)return;const b=e.target.closest('.btn,.seg button,.me,.srch-btn,.gbtn,.nav button,[data-ch]');if(!b)return;
+  if(calm)return;const b=e.target.closest('.btn,.seg button,.pgme,.srch-btn,.gbtn,.nav button,[data-ch]');if(!b)return;
   const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,s=document.createElement('span');
   s.className='fx-rip';s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;
   b.appendChild(s);setTimeout(()=>s.remove(),650);
