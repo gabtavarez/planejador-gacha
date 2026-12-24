@@ -1559,3 +1559,34 @@ button.ft{border:0;padding:0;cursor:pointer;font:inherit;color:inherit}
 /* Página WuWa */
 .wpb{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.wpc{display:grid;gap:8px;align-content:start;padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
 .wpc .bitem{display:flex;gap:10px;align-items:center}.wpc img.sq,.wpc img.mot{width:44px;height:44px;object-fit:contain}.wpc .sm{display:block;font-size:12px;color:var(--mut)}
+
+/* ===== Tema WuwaFlex: preto profundo + dourado, rótulos em caixa alta, bordas finas ===== */
+:root,:root[data-theme=light],:root:not([data-theme=dark]){color-scheme:dark;--bg:#0a0a0b;--rail:#0d0d0f;--card:#131315;--card2:#1a1a1d;--card3:#222226;--ink:#f2efe8;--mut:#8f8d88;--line:#25252a;--line2:#3a3a40;--acc:#e0b04f;--acc-ink:#e0b04f;--on-acc:#14110a;--gold:#e0b04f;--gold2:#f0cb7d;--disp:"Figtree",system-ui,sans-serif;--ui:"Figtree",system-ui,sans-serif}
+body{background:radial-gradient(1200px 500px at 50% -10%,#1a1710 0%,transparent 70%),var(--bg);background-attachment:fixed}
+h1,h2,h3{font-weight:800;letter-spacing:-.015em}
+.brand{font:800 20px/1 var(--ui);letter-spacing:.14em;text-transform:uppercase}.brand small{letter-spacing:.04em;text-transform:none}
+.rgroup>span{font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:11px}
+.nav button,.gbtn{font-weight:700;font-size:13px;letter-spacing:.07em;text-transform:uppercase;border-radius:6px}
+.nav button[aria-selected=true]{background:none;color:var(--ink);box-shadow:inset 2px 0 0 var(--acc)}
+.nav button:hover,.gbtn:hover{background:var(--card)}
+.gbtn[aria-current=true]{background:var(--card);box-shadow:inset 0 0 0 1px var(--line2)}
+.page h1{font-weight:800}
+.ph{border-bottom:1px solid var(--line)}
+.pill,.chip{border-radius:6px;border-color:var(--line2);font-weight:700;letter-spacing:.04em}
+.chip{background:var(--card)}
+.seg{border-radius:6px;border-color:var(--line2)}.seg button{font-weight:700;letter-spacing:.06em;font-size:12.5px;text-transform:uppercase}
+.seg button[aria-pressed=true],.btn.on{background:transparent;color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.btn,button.btn{border-radius:6px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:12.5px}
+.gc,.bc,.wdc,.rc,.ecg,.wpc,section>.card{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.gc{border-radius:10px}
+.gc::after,.bc::after,.rc::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,transparent,var(--acc),transparent);opacity:.9;pointer-events:none}
+.bc,.rc{position:relative;overflow:hidden}
+.gc:hover,.bc:hover,.wdc:hover{border-color:color-mix(in oklab,var(--acc) 55%,var(--line))}
+input[type=search],input[type=text],input:not([type]),select{background:var(--card);border:1px solid var(--line2);border-radius:6px}
+input:focus-visible,select:focus-visible{outline:1px solid var(--acc);border-color:var(--acc)}
+.spp-bar{background:color-mix(in oklab,var(--bg) 92%,transparent);border-bottom:1px solid var(--line)}
+.spp-bar nav a{font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12.5px}
+.spp-bar .own{border-radius:6px;text-transform:uppercase;letter-spacing:.06em;font-weight:800}
+.sph h1{font-weight:800;letter-spacing:-.02em}
+.tier{border-radius:6px}
+::selection{background:var(--acc);color:var(--on-acc)}
