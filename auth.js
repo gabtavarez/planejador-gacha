@@ -1,24 +1,27 @@
-// Conta opcional: login com Google/Discord (Supabase) + sincronização dos dados.
+// Conta opcional: login com Google (Firebase) + sincronização dos dados no Firestore.
 // Sem login, tudo continua salvo só neste navegador.
 (()=>{
 const C=window.PG_AUTH||{};
-const ON=!!(C.url&&C.key);
+const ON=!!(C.firebase&&C.firebase.apiKey);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let sb=null,user=null,timer=0,lastHash='',pulling=false,status='',ready=false;
 const hashOf=st=>{try{const{tab,game,upd,...r}=st;return JSON.stringify(r)}catch(e){return ''}};
 const isEmpty=st=>!st||!Object.values(st.own||{}).some(a=>a&&a.length)&&!['inv','bdone','plan','ecos'].some(k=>st[k]&&Object.keys(st[k]).length);
 const PG=()=>window.PG;
 
+const mapUser=u=>({id:u.uid,email:u.email,user_metadata:{full_name:u.displayName,avatar_url:u.photoURL},app_metadata:{provider:'google'}});
+let pending=false;
 async function client(){
   if(sb)return sb;
-  if(!window.supabase){
-    await new Promise((ok,err)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';s.onload=ok;s.onerror=()=>err(new Error('Não consegui carregar o serviço de login. Verifique a conexão.'));document.head.appendChild(s)});
-  }
-  sb=window.supabase.createClient(C.url,C.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
-  sb.auth.onAuthStateChange((ev,ses)=>{
-    const was=!!user;user=ses?ses.user:null;refreshChips();
-    if(ev==='SIGNED_IN'&&!was&&user)setTimeout(pull,0);
-    if(ev==='SIGNED_OUT'){status='';refreshChips()}
+  const base='https://www.gstatic.com/firebasejs/10.12.2/';
+  const load=src=>new Promise((ok,err)=>{const e=document.createElement('script');e.src=base+src;e.onload=ok;e.onerror=()=>err(new Error('Não consegui carregar o serviço de login. Verifique a conexão.'));document.head.appendChild(e)});
+  if(!window.firebase){await load('firebase-app-compat.js');await Promise.all([load('firebase-auth-compat.js'),load('firebase-firestore-compat.js')])}
+  if(!firebase.apps.length)firebase.initializeApp(C.firebase);
+  sb={auth:firebase.auth(),db:firebase.firestore()};
+  sb.auth.onAuthStateChanged(u=>{
+    const was=!!user;user=u?mapUser(u):null;refreshChips();
+    if(user&&!was&&pending){pending=false;setTimeout(pull,0)}
+    if(!user&&was){status='';refreshChips()}
   });
   return sb;
 }
@@ -79,9 +82,8 @@ function draw(msg){
   }else{
     h=`<h2>Minha conta</h2>
     <p class="mut">Sem conta, tudo fica salvo só neste navegador. Entre pra guardar uma cópia e abrir o planejador em outro aparelho.</p>
-    ${ON?`<div class="acl col"><button class="btn prov g" data-prov="google" type="button">${GI}<span>Continuar com Google</span></button>
-    <button class="btn prov d" data-prov="discord" type="button">${DI}<span>Continuar com Discord</span></button></div>`:
-    `<div class="acl col"><button class="btn prov g" type="button" disabled>${GI}<span>Continuar com Google</span></button><button class="btn prov d" type="button" disabled>${DI}<span>Continuar com Discord</span></button></div><p class="acs"><i style="background:var(--mut)"></i><span>Login em breve. Por enquanto seus dados ficam só neste navegador.</span></p>`}
+    ${ON?`<div class="acl col"><button class="btn prov g" data-prov="google" type="button">${GI}<span>Continuar com Google</span></button></div>`:
+    `<div class="acl col"><button class="btn prov g" type="button" disabled>${GI}<span>Continuar com Google</span></button></div><p class="acs"><i style="background:var(--mut)"></i><span>Login em breve. Por enquanto seus dados ficam só neste navegador.</span></p>`}
     <p class="mut sm">${n?`Hoje há ${n} personagens marcados neste navegador. Eles vão pra sua conta quando você entrar.`:'Este navegador está zerado.'}</p>
     <div class="acl"><button class="btn ghost" data-exp type="button">Exportar dados</button><button class="btn ghost" data-imp type="button">Importar dados</button><button class="btn ghost warn" data-wipe type="button">Zerar este navegador</button></div>`;
   }
@@ -93,13 +95,18 @@ function close(){const d=document.getElementById('pg-acct');if(d){d.classList.re
 // ---------- login ----------
 async function login(provider){
   try{
-    const c=await client();
-    const{error}=await c.auth.signInWithOAuth({provider,options:{redirectTo:location.origin+location.pathname}});
-    if(error)throw error;
-  }catch(e){draw(String(e.message||e))}
+    const c=await client();pending=true;try{localStorage.setItem('pg-auth-on','1')}catch(e){}
+    const p=new firebase.auth.GoogleAuthProvider();
+    try{await c.auth.signInWithPopup(p)}catch(e){
+      if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')){await c.auth.signInWithRedirect(p);return}
+      if(e&&(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request')){pending=false;return}
+      throw e;
+    }
+  }catch(e){pending=false;draw(String(e.message||e))}
 }
 async function logout(){
   try{const c=await client();await c.auth.signOut()}catch(e){}
+  try{localStorage.removeItem('pg-auth-on')}catch(e){}
   user=null;status='';refreshChips();draw();PG()&&PG().toast('Você saiu. Os dados continuam neste navegador.');
 }
 async function wipe(){
@@ -108,7 +115,7 @@ async function wipe(){
 }
 async function wipeCloud(){
   if(!confirm('Apagar sua cópia na nuvem? Os dados deste navegador continuam aqui.'))return;
-  try{const c=await client();const{error}=await c.from('pg_saves').delete().eq('user_id',user.id);if(error)throw error;status='Nuvem apagada';refreshChips();draw();PG().toast('Cópia da nuvem apagada.')}catch(e){status='Erro: '+(e.message||e);draw()}
+  try{const c=await client();await c.db.collection('pg_saves').doc(user.id).delete();status='Nuvem apagada';refreshChips();draw();PG().toast('Cópia da nuvem apagada.')}catch(e){status='Erro: '+(e.message||e);draw()}
 }
 
 // ---------- sincronização ----------
@@ -122,8 +129,7 @@ async function push(manual){
   timer=0;if(!user)return;
   try{
     const c=await client(),st=PG().getState();
-    const{error}=await c.from('pg_saves').upsert({user_id:user.id,data:st,updated_at:new Date().toISOString()});
-    if(error)throw error;
+    await c.db.collection('pg_saves').doc(user.id).set({json:JSON.stringify(st),updated:firebase.firestore.FieldValue.serverTimestamp()});
     lastHash=hashOf(st);status='Salvo '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
     if(manual)PG().toast('Salvo na nuvem.');
   }catch(e){status='Erro: '+(e.message||e)}
@@ -134,8 +140,9 @@ async function pull(manual){
   pulling=true;
   try{
     const c=await client(),st=PG().getState();
-    const{data,error}=await c.from('pg_saves').select('data,updated_at').eq('user_id',user.id).maybeSingle();
-    if(error)throw error;
+    const snap=await c.db.collection('pg_saves').doc(user.id).get();
+    const raw=snap.exists?snap.data():null;
+    let data=null;if(raw&&raw.json){try{data={data:JSON.parse(raw.json),updated_at:raw.updated&&raw.updated.toDate?raw.updated.toDate().toISOString():''}}catch(e){}}
     if(!data||!data.data){ready=true;lastHash='';pulling=false;if(!isEmpty(st))await push(false);else{status='Sincronizado';refreshChips()}return}
     const cloud=data.data;
     if(hashOf(cloud)===hashOf(st)){ready=true;lastHash=hashOf(st);status='Sincronizado';refreshChips();pulling=false;return}
@@ -160,12 +167,13 @@ function ask(cloud,when){
 // ---------- início ----------
 async function init(){
   if(!ON){window.addEventListener('pg-ready',()=>refreshChips());return}
-  const has=Object.keys(localStorage).some(k=>/^sb-.*-auth-token/.test(k))||/[?&]code=|access_token=/.test(location.search+location.hash);
-  if(has){
+  let flag=false;try{flag=localStorage.getItem('pg-auth-on')==='1'}catch(e){}
+  if(flag){
     try{
-      const c=await client();const{data}=await c.auth.getSession();
-      if(data&&data.session){user=data.session.user;status='Conectando…';refreshChips();await pull()}
-      if(/[?&]code=/.test(location.search))history.replaceState(null,'',location.pathname);
+      const c=await client();
+      const u=await new Promise(r=>{const un=c.auth.onAuthStateChanged(x=>{un();r(x)})});
+      if(u){user=mapUser(u);status='Conectando…';refreshChips();await pull()}
+      else{try{localStorage.removeItem('pg-auth-on')}catch(e){}ready=true}
     }catch(e){status='Erro: '+(e.message||e);refreshChips()}
   }else ready=true;
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&user&&ready&&!timer)pull('bg')});
