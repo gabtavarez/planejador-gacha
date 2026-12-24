@@ -184,7 +184,7 @@ function catDistView(g){
   const L=catalysts();const uniq=[];const seen=new Set();for(const c of L)if(!seen.has(c.n)){seen.add(c.n);uniq.push(c)}
   const roster=g.chars.filter(c=>P.owned(g,c.id));
   const teams=[sp.team1||[],sp.team2||[]];
-  const sel=(t,i)=>`<select data-cteam="${t}-${i}" aria-label="Time ${t+1}, posição ${i+1}"><option value="">—</option>${roster.map(c=>`<option ${teams[t][i]===c.n?'selected':''}>${esc(c.n)}</option>`).join('')}</select>`;
+  const sel=(t,i)=>window.spCSel(g,roster,teams[t][i],t,i);
   const chip=c=>`<button type="button" class="cown${own.has(c.n)?' on':''}" data-cown="${esc(c.n)}" aria-pressed="${own.has(c.n)}" title="${esc(ptn('cat',c.n))}">${c.img?`<img src="${esc(c.img)}" alt="">`:''}<span>${esc(ptn('cat',c.n))}</span></button>`;
   const teamOut=t=>{const chs=teams[t].map(n=>g.chars.find(c=>c.n===n)).filter(Boolean);if(!chs.length)return '<p class="mut">Escolha os personagens acima.</p>';
     if(!all&&!own.size)return '<p class="mut">Marque os catalisadores que você tem, ou veja o melhor possível.</p>';
@@ -202,7 +202,23 @@ function catDistView(g){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cown]');if(!b)return;const sp=spS();const s=new Set(sp.cats||[]);const n=b.dataset.cown;s.has(n)?s.delete(n):s.add(n);sp.cats=[...s];P.save();const y=scrollY;rerender();scrollTo(0,y)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cmode]');if(!b)return;const sp=spS();sp.catMode=b.dataset.cmode;P.save();const y=scrollY;rerender();scrollTo(0,y)});
 document.addEventListener('change',e=>{const i=e.target.closest('[data-catr]');if(!i)return;spS().catR=+i.value;P.save();const y=scrollY;rerender();scrollTo(0,y)});
-document.addEventListener('change',e=>{const i=e.target.closest('[data-cteam]');if(!i)return;const [t,k]=i.dataset.cteam.split('-').map(Number);const sp=spS();const key=t?'team2':'team1';const arr=(sp[key]||[]).slice();while(arr.length<4)arr.push('');arr[k]=i.value;sp[key]=arr.filter(Boolean);P.save();const y=scrollY;rerender();scrollTo(0,y)});
+/* Seletor de personagem com ícone (o <select> nativo não mostra imagem). Ícones do Prydwen em img/icon/sp; sem ícone, cai no card */
+const cicon=(g,c)=>`<img class="csel-i" src="/img/icon/sp/${c.id}.webp" alt="" decoding="async" onerror="this.onerror=null;this.src='${P.CARDIMG(g,c)}'">`;
+window.spCSel=(g,roster,cur,t,i)=>{const c=g.chars.find(x=>x.n===cur);const opt=(n,ic)=>`<button type="button" role="option" tabindex="-1" class="csel-o" data-v="${esc(n)}" aria-selected="${(cur||'')===n}">${ic}<span>${esc(n)||'—'}</span></button>`;
+  return `<div class="csel" data-cteam="${t}-${i}"><button type="button" class="csel-b" aria-haspopup="listbox" aria-expanded="false" aria-label="Time ${t+1}, posição ${i+1}: ${esc(cur)||'vazio'}">${c?cicon(g,c):'<span class="csel-i"></span>'}<span>${esc(cur)||'—'}</span></button><div class="csel-l" role="listbox" aria-label="Time ${t+1}, posição ${i+1}" hidden>${opt('','<span class="csel-i"></span>')}${roster.map(x=>opt(x.n,cicon(g,x))).join('')}</div></div>`};
+const cselClose=()=>document.querySelectorAll('.csel-l:not([hidden])').forEach(l=>{l.hidden=true;l.previousElementSibling.setAttribute('aria-expanded','false')});
+const cselOpen=b=>{cselClose();const l=b.nextElementSibling;l.hidden=false;b.setAttribute('aria-expanded','true');const o=l.querySelector('[aria-selected=true]')||l.firstElementChild;l.scrollTop=o.offsetTop-l.clientHeight/2;o.focus({preventScroll:true});const r=l.getBoundingClientRect();if(r.bottom>innerHeight)scrollBy(0,Math.min(r.bottom-innerHeight+12,b.getBoundingClientRect().top-70))};
+document.addEventListener('click',e=>{const b=e.target.closest('.csel-b');if(b){b.nextElementSibling.hidden?cselOpen(b):cselClose();return}
+  const o=e.target.closest('.csel-o');if(!o){cselClose();return}
+  const id=o.closest('.csel').dataset.cteam;const [t,k]=id.split('-').map(Number);const sp=spS();const key=t?'team2':'team1';const arr=(sp[key]||[]).slice();while(arr.length<4)arr.push('');arr[k]=o.dataset.v;sp[key]=arr.filter(Boolean);P.save();const y=scrollY;rerender();scrollTo(0,y);const nb=document.querySelector(`.csel[data-cteam="${id}"] .csel-b`);if(nb)nb.focus({preventScroll:true})});
+let cq='',cqt=0;
+document.addEventListener('keydown',e=>{const o=e.target.closest&&e.target.closest('.csel-o');if(!o){const b=e.target.closest&&e.target.closest('.csel-b');if(b&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();cselOpen(b)}return}
+  const all=[...o.parentNode.children],i=all.indexOf(o);let n=null;
+  if(e.key==='ArrowDown')n=all[i+1];else if(e.key==='ArrowUp')n=all[i-1];else if(e.key==='Home')n=all[0];else if(e.key==='End')n=all[all.length-1];
+  else if(e.key==='Escape'||e.key==='Tab'){const b=o.parentNode.previousElementSibling;cselClose();b.focus();if(e.key==='Escape'){e.preventDefault();e.stopPropagation()}return}
+  else if(e.key.length===1&&e.key!==' '&&!e.ctrlKey&&!e.metaKey&&!e.altKey){const now=Date.now();cq=(now-cqt<700?cq:'')+norm(e.key);cqt=now;n=all.find(x=>norm(x.dataset.v).startsWith(cq));e.stopPropagation()}
+  else return;
+  e.preventDefault();if(n)n.focus()});
 let ENED=null,ecat='Boss';
 function enemiesView(g,q){
   if(!ENED){ENED={};fetch('/data/curated/sp-enemies.json'+(window.PGBUST||'')).then(r=>r.json()).then(j=>{ENED=j;rerender()});return '<p class="mut">Carregando…</p>'}

@@ -1590,3 +1590,16 @@ input:focus-visible,select:focus-visible{outline:1px solid var(--acc);border-col
 .sph h1{font-weight:800;letter-spacing:-.02em}
 .tier{border-radius:6px}
 ::selection{background:var(--acc);color:var(--on-acc)}
+/* seletor de personagem com ícone */
+.csel{position:relative;min-width:0}
+.csel-b,.csel-o{display:flex;align-items:center;gap:9px;width:100%;border:0;color:var(--ink);font:inherit;font-size:.88rem;text-align:left;cursor:pointer}
+.csel-b{background:var(--card3);border-radius:6px;padding:5px 10px 5px 5px}
+.csel-b::after{content:"";flex:none;width:7px;height:7px;margin:-3px 2px 0 auto;border:solid var(--mut);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.csel-b[aria-expanded=true]{outline:1px solid var(--acc)}
+.csel-b>span:last-child,.csel-o>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.csel-i{flex:none;width:36px;height:36px;border-radius:6px;object-fit:cover;object-position:top;background:var(--card2)}
+.csel-l{position:absolute;z-index:40;top:calc(100% + 4px);left:0;right:0;max-height:min(380px,60vh);overflow-y:auto;overscroll-behavior:contain;background:var(--card2);border:1px solid var(--line2);border-radius:8px;padding:4px;box-shadow:0 12px 32px rgb(0 0 0/.55)}
+.csel-l[hidden]{display:none}
+.csel-o{background:none;border-radius:6px;padding:4px 6px}
+.csel-o:hover,.csel-o:focus{background:var(--card3);outline:0}
+.csel-o[aria-selected=true]{color:var(--acc-ink);font-weight:700}

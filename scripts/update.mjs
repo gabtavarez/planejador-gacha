@@ -588,6 +588,26 @@ async function wuwaArt() {
   return { baixados: out.length, total: ids.length };
 }
 
+// ---------- Silver Palace: ícones quadrados do Prydwen (seletor de times) ----------
+async function spIcons() {
+  const $ = cheerio.load(await getText('https://www.prydwen.gg/silver-palace/tier-list'));
+  const src = {};
+  $('.custom-tier-list-sp a[href*="/silver-palace/characters/"]').each((_, a) => {
+    const n = ($(a).attr('aria-label') || '').trim(), slug = $(a).attr('href').split('/').pop();
+    if (n && slug) src[n === 'Detective' ? 'The Detective' : n] = slug;
+  });
+  const { chars = [] } = await readJSON(D('auto', 'sp.json'), {});
+  await fs.mkdir(path.join(ROOT, 'img', 'icon', 'sp'), { recursive: true });
+  const novos = [], faltam = [];
+  for (const c of chars) {
+    const f = path.join(ROOT, 'img', 'icon', 'sp', `${c.id}.webp`);
+    if (await exists(f)) continue;
+    const slug = src[c.n] || c.n.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    try { await iconPlain(`https://cdn.prydwen.gg/images/silver-palace/characters/${slug}_icon.webp`, f, 128); novos.push(c.n); } catch { faltam.push(c.n); }
+  }
+  return { novos, faltam };
+}
+
 const jobs = [
   ['nanoka-zzz', () => nanoka('zzz', 'zzz')],
   ['nanoka-wuwa', () => nanoka('wuwa', 'ww')],
@@ -601,6 +621,7 @@ const jobs = [
   ['everness-sp-build', spBuild],
   ['encore-inimigos', async () => eneImgs()],
   ['encore-abismo', async () => { const o = await abyssRaw(); await writeJSON(D('auto', 'abyss-raw.json'), o); await writeJSON(D('auto', 'abyss.json'), { updated: today, list: Object.entries(o.pages).map(([id, p]) => parseAbyss(id, p.text)).filter((a) => a.floors.length) }); return { paginas: Object.keys(o.pages).length }; }],
+  ['prydwen-sp-icones', spIcons],
   ['silverpalacebuild', spbBuilds],
   ['game-icons', gameIcons],
   ['event-imgs', eventImgs],

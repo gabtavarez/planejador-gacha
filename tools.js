@@ -160,7 +160,7 @@ function spRotView0(g){
   ensure();const sp=spS();
   const roster=g.chars.filter(c=>P.owned(g,c.id));
   const teams=[sp.team1||[],sp.team2||[]];
-  const sel=(t,i)=>`<select data-cteam="${t}-${i}" aria-label="Time ${t+1}, posição ${i+1}"><option value="">—</option>${roster.map(c=>`<option ${teams[t][i]===c.n?'selected':''}>${esc(c.n)}</option>`).join('')}</select>`;
+  const sel=(t,i)=>window.spCSel(g,roster,teams[t][i],t,i);
   const holder=t=>{if(!window.spDistFor)return null;const r=spDistFor(teams[t]);if(!r)return null;const x=r.slot.find(s=>s.cats.some(c=>c.n==='Asphaltnium'));return x?x.ch.n:null};
   const ico={ok:'✓',info:'i',warn:'!',bad:'✕'};
   return `<p class="mut">A rotação sai do kit de cada personagem: quem dá buff longo entra primeiro, o Breaker prepara o atordoamento e o DPS entra por último pra gastar o dano com tudo ativo. Os times são os mesmos do Meu plano.</p>
