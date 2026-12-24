@@ -123,7 +123,7 @@ function bestView(g){
   const slot=i=>{const e=E[i];return `<button type="button" class="bc-s" data-bcpick="${i}">${e?`<span class="ene-pic"><img src="${esc(e.img||'')}" alt="" onerror="this.remove()"></span><b>${esc(e.n)}</b><small>${e.res?'Resiste '+esc(e.res):'Sem resistência'}</small>`:'<b>+ Escolher inimigo</b>'}</button>`};
   const f1=(!st.manual&&fl)?fxOf(fl,1):'',f2=(!st.manual&&fl)?fxOf(fl,2):'';
   let out='';
-  if(E[0]&&E[1]){const r=bestComp(g,E[0],E[1],f1,f2);out=r?[1,2].map(k=>`<section class="rot-t"><h3>Time ${k} · ${esc(E[k-1].n)}</h3><div class="bc-t">${r[k].map(c=>`<span class="bc-c" data-info="${c.id}" role="button" tabindex="0" aria-label="Abrir ficha e build de ${esc(c.n)}" title="Ver build"><img src="${P.CARDIMG(g,c)}" alt=""><b>${esc(c.n)}</b><small>${esc(c.e)}</small>${(()=>{const d=(window.spGetChar&&spGetChar(c.n))||{};return d.lv&&d.lv<(d.cap||60)*.7?`<small class="bc-w">Nv ${d.lv}/${d.cap||60}</small>`:''})()}</span>`).join('')}</div></section>`).join('')+`<div class="bc-b"><button type="button" class="btn" data-bcuse>Usar como Time 1 e Time 2</button></div>`:'<p class="mut">Você precisa de pelo menos 8 personagens marcados como jogáveis.</p>'}
+  if(E[0]&&E[1]){const r=bestComp(g,E[0],E[1],f1,f2);out=r?[1,2].map(k=>`<section class="rot-t"><h3>Time ${k} · ${esc(E[k-1].n)}</h3><div class="bc-t">${r[k].map(c=>`<span class="bc-c" data-info="${c.id}" role="button" tabindex="0" aria-label="Abrir ficha e build de ${esc(c.n)}" title="Ver build"><img src="${P.CARDIMG(g,c)}" alt=""><b>${esc(c.n)}</b><small>${esc(c.e)}</small>${(()=>{const d=(window.spGetChar&&spGetChar(c.n))||{};return d.lv&&d.lv<(d.cap||60)*.7?`<small class="bc-w">Nv ${d.lv}/${d.cap||60}</small>`:''})()}</span>`).join('')}</div>${catBox(g,r[k].map(c=>c.n))}</section>`).join('')+`<div class="bc-b"><button type="button" class="btn" data-bcuse>Usar como Time 1 e Time 2</button></div>`:'<p class="mut">Você precisa de pelo menos 8 personagens marcados como jogáveis.</p>'}
   const picker=pick>=0?`<div class="bc-p"><div class="bc-ph"><b>Escolha o inimigo ${pick+1}</b><button type="button" data-bcpick="-1">Fechar</button></div><div class="bc-pg">${L.map(e=>`<button type="button" data-bcsel="${esc(e.n)}"><span class="ene-pic"><img src="${esc(e.img||'')}" alt="" loading="lazy" onerror="this.remove()"></span><b>${esc(e.n)}</b><small>${esc(e.cat)}${e.res?' · '+esc(e.res):''}</small></button>`).join('')}</div></div>`:'';
   const same=A&&A.floors.every(f=>JSON.stringify(f.fx)===JSON.stringify(A.floors[0].fx));
   const bt=fl?(same?A.floors[0]:fl).fx.map(x=>`<p><span class="tg">${x.team?'Time '+x.team:'Todos'}</span> ${esc(x.t)}</p>`).join(''):'';
@@ -154,6 +154,7 @@ function abyView(g){
   return `<h2 class="bk-h2">Inimigos de cada andar</h2>${hint}<div class="aby-list">${rows}</div>`;
 }
 document.addEventListener('click',e=>{let b=e.target.closest('[data-abyid]');if(b){const st=abyState();st.id=b.dataset.abyid;st.floor=1;st.manual=false;P.save();rerender();return}b=e.target.closest('[data-abyfl]');if(b){const st=abyState();st.floor=+b.dataset.abyfl;st.manual=false;P.save();rerender()}});
+const catBox=(g,names)=>window.spCatOut?`<h4 class="cat-h">Catalisadores</h4>${spCatOut(g,names)}`:'';
 window.spRotView=function(g){
   return bestView(g)+abyView(g)+spRotView0(g)};
 function spRotView0(g){
@@ -167,7 +168,7 @@ function spRotView0(g){
   ${!KITS||!Object.keys(KITS).length?'<p class="mut">Carregando kits…</p>':''}
   <div class="rot-g">${[0,1].map(t=>{const steps=rotation(teams[t],holder(t));const ck=checks(teams[t]);return `<section class="rot-t"><h3>Time ${t+1}</h3><div class="cdv-sel">${[0,1,2,3].map(i=>sel(t,i)).join('')}</div>
     <ul class="tchk">${ck.map(([k,m])=>`<li class="${k}"><i>${ico[k]}</i>${esc(m)}</li>`).join('')}</ul>
-    ${steps.length?`<ol class="rot-l">${steps.map(s=>`<li><img src="${P.CARDIMG(g,s.who)}" alt=""><div><b>${esc(s.who.n)}</b> <small class="mut">${esc(s.entry)}</small><p>${esc(s.txt)}</p></div></li>`).join('')}</ol>`:''}</section>`}).join('')}</div>
+    ${steps.length?`<ol class="rot-l">${steps.map(s=>`<li><img src="${P.CARDIMG(g,s.who)}" alt=""><div><b>${esc(s.who.n)}</b> <small class="mut">${esc(s.entry)}</small><p>${esc(s.txt)}</p></div></li>`).join('')}</ol>`:''}${catBox(g,teams[t])}</section>`}).join('')}</div>
   <p class="note">Ordem gerada por regra; ajuste ao andar. Buffs de 50 s duram a rotação inteira, os de 20 s (catalisadores, Trauma) precisam cair logo antes do DPS. Repita a sequência quando os buffs de 50 s acabarem.</p>`;
 }
 

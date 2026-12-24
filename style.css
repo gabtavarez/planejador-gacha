@@ -1603,3 +1603,4 @@ input:focus-visible,select:focus-visible{outline:1px solid var(--acc);border-col
 .csel-o{background:none;border-radius:6px;padding:4px 6px}
 .csel-o:hover,.csel-o:focus{background:var(--card3);outline:0}
 .csel-o[aria-selected=true]{color:var(--acc-ink);font-weight:700}
+.cat-h{margin:14px 0 6px;font-size:.9rem}

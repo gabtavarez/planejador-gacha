@@ -164,8 +164,10 @@ function distribute0(team,owned,budget){
   const CUM=[0,1,3,7],n=team.length,sc=(c,ci)=>catScore(c,team[ci]);
   const order=full.slice().sort((a,b)=>Math.max(...team.map((_,i)=>sc(b,i)))-Math.max(...team.map((_,i)=>sc(a,i))));
   const build=caps=>{const S=team.map(()=>[]);
-    for(const pass of [0,1])for(const c of order){if(S.some(L=>L.includes(c)))continue;const nd=needs(c);if((pass===0)===nd)continue;
+    // 0: os que servem pra alguém; 1: os que dependem do par (Urânio); 2: o resto, só pra completar a Potência
+    for(const pass of [0,1,2])for(const c of order){if(S.some(L=>L.includes(c)))continue;const nd=needs(c);if(pass<2&&(pass===0)===nd)continue;
       let bi=-1,bs=-1;for(let ci=0;ci<n;ci++){const L=S[ci];if(L.length>=caps[ci])continue;const hasP=L.some(y=>paired(c,y));if(nd&&!hasP)continue;const s=sc(c,ci)+(hasP?3:0);if(s>bs){bs=s;bi=ci}}
+      if(pass===0&&bs<=1)continue;
       if(bi>=0)S[bi].push(c)}
     let cost=0,v=0;S.forEach((L,ci)=>{L.forEach((c,k)=>{cost+=SLOTC[k];v+=sc(c,ci)+(L.some(y=>y!==c&&paired(c,y))?3:0)})});
     return {S,cost,v}};
@@ -178,6 +180,21 @@ function distribute0(team,owned,budget){
   return {slot:team.map((ch,ci)=>({ch,cats:best.sets[ci].map(x=>x.c)})),spent:best.spent};
 }
 window.spDistFor=names=>{const g=P.gameById('sp'),sp=spS(),cl=Math.min(7,Math.max(1,(sp.acc&&sp.acc.cl)|0||3));const chs=names.map(n=>g.chars.find(c=>c.n===n)).filter(Boolean);if(!BN||!CATD){Promise.all([loadBN(),loadCAT()]).then(()=>P.render());return null}if(!chs.length||!(sp.cats||[]).length)return null;return distribute(chs,myCats(),REACT[cl-1])};
+/* Setup de catalisadores de um time (nomes): usado no Banco e na aba Times */
+function spCatOut(g,names){
+  const chs=(names||[]).map(n=>g.chars.find(c=>c.n===n)).filter(Boolean);if(!chs.length)return '<p class="mut">Escolha os personagens do time.</p>';
+  if(!BN||!CATD){Promise.all([loadBN(),loadCAT()]).then(()=>BN&&rerender());return '<p class="mut">Carregando catalisadores…</p>'}
+  const sp=spS(),own=myCats(),cl=Math.min(7,Math.max(1,(sp.acc&&sp.acc.cl)|0||3)),all=sp.catMode==='all',R=all&&sp.catR?sp.catR:REACT[cl-1];
+  if(!all&&!own.size)return '<p class="mut">Marque os catalisadores que você tem em Banco › Catalisadores, ou veja o melhor possível.</p>';
+  const {slot,spent}=distribute(chs,all?new Set(catalysts().map(c=>c.n)):own,R);
+  return `<ul class="cdist">${slot.map(x=>`<li><img src="${P.CARDIMG(g,x.ch)}" alt=""><div><b>${esc(x.ch.n)}</b><span>${x.cats.length?x.cats.map(c=>`<span class="cd-c" data-cat="${esc(c.n)}" role="button" tabindex="0">${c.img?`<img src="${esc(c.img)}" alt="">`:''}${esc(ptn('cat',c.n))}${all&&!own.has(c.n)?' <em class="cd-miss">não tem</em>':''}</span>`).join(''):'<em>nenhum</em>'}</span></div><i>${x.cats.reduce((s,_,k)=>s+SLOTC[k],0)}</i></li>`).join('')}</ul><p class="mut small">Potência usada: ${spent} de ${R}.</p>`}
+window.spCatOut=spCatOut;
+const catModeBtns=all=>`<div class="cmode" role="tablist"><button type="button" role="tab" data-cmode="mine" aria-selected="${!all}">Com os que tenho</button><button type="button" role="tab" data-cmode="all" aria-selected="${all}">Melhor possível (todos)</button></div>`;
+window.spCatModeBtns=()=>catModeBtns(spS().catMode==='all');
+/* Times › Agora: os 2 times do Meu plano com os catalisadores de cada um */
+window.spCatTeamsView=g=>{const sp=spS(),T=[sp.team1||[],sp.team2||[]],roster=g.chars.filter(c=>P.owned(g,c.id));
+  return `<section class="cdv"><h2 class="bk-h2">Seus 2 times e catalisadores</h2>${spCatModeBtns()}
+  <div class="cdv-t">${[0,1].map(t=>`<div class="cdv-team"><h3>Time ${t+1}</h3><div class="cdv-sel">${[0,1,2,3].map(i=>spCSel(g,roster,T[t][i],t,i)).join('')}</div>${spCatOut(g,T[t])}</div>`).join('')}</div></section>`};
 function catDistView(g){
   const sp=spS(),own=myCats(),cl=Math.min(7,Math.max(1,(sp.acc&&sp.acc.cl)|0||3));
   const all=sp.catMode==='all';const R=all&&sp.catR?sp.catR:REACT[cl-1];
@@ -186,11 +203,7 @@ function catDistView(g){
   const teams=[sp.team1||[],sp.team2||[]];
   const sel=(t,i)=>window.spCSel(g,roster,teams[t][i],t,i);
   const chip=c=>`<button type="button" class="cown${own.has(c.n)?' on':''}" data-cown="${esc(c.n)}" aria-pressed="${own.has(c.n)}" title="${esc(ptn('cat',c.n))}">${c.img?`<img src="${esc(c.img)}" alt="">`:''}<span>${esc(ptn('cat',c.n))}</span></button>`;
-  const teamOut=t=>{const chs=teams[t].map(n=>g.chars.find(c=>c.n===n)).filter(Boolean);if(!chs.length)return '<p class="mut">Escolha os personagens acima.</p>';
-    if(!all&&!own.size)return '<p class="mut">Marque os catalisadores que você tem, ou veja o melhor possível.</p>';
-    const pool=all?new Set(uniq.map(c=>c.n)):own;
-    const {slot,spent}=distribute(chs,pool,R);
-    return `<ul class="cdist">${slot.map(x=>`<li><img src="${P.CARDIMG(g,x.ch)}" alt=""><div><b>${esc(x.ch.n)}</b><span>${x.cats.length?x.cats.map(c=>`<span class="cd-c" data-cat="${esc(c.n)}" role="button" tabindex="0">${c.img?`<img src="${esc(c.img)}" alt="">`:''}${esc(ptn('cat',c.n))}${all&&!own.has(c.n)?' <em class="cd-miss">não tem</em>':''}</span>`).join(''):'<em>nenhum</em>'}</span></div><i>${x.cats.reduce((s,_,k)=>s+SLOTC[k],0)}</i></li>`).join('')}</ul><p class="mut small">Potência usada: ${spent} de ${R}.</p>`};
+  const teamOut=t=>spCatOut(g,teams[t]);
   return `<section class="cdv"><h2 class="bk-h2">Meus catalisadores</h2>
   <p class="mut">Clique nos que você tem. A sugestão usa só esses e o Limite de Potência do seu Nível de Crise (${R}). No mesmo personagem, o 1º custa 1, o 2º custa 2 e o 3º custa 4.</p>
   <div class="cown-g">${uniq.map(chip).join('')}</div>

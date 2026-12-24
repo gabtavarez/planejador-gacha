@@ -194,7 +194,7 @@ function viewTimes(g){
   else if(timesTab==='rot'&&g.id==='sp'){body=window.spRotView?window.spRotView(g):''}
   else if(timesTab==='dano'&&g.id==='sp'){body=window.spDmgView?window.spDmgView(g):''}
   else if(timesTab==='agora'){
-    body=`<h2 class="sec">Melhor combinação pra ${esc(mode)}</h2><p class="mut">${n} times sem repetir personagem, montados com quem você tem. Quando falta alguém, entra o melhor personagem seu da mesma função.</p>
+    body=(g.id==='sp'&&window.spCatTeamsView?window.spCatTeamsView(g):'')+`<h2 class="sec">Melhor combinação pra ${esc(mode)}</h2><p class="mut">${n} times sem repetir personagem, montados com quem você tem. Quando falta alguém, entra o melhor personagem seu da mesma função.</p>
     ${combo.length?`<div class="tlist">${combo.map(r=>teamRow(g,r)).join('')}</div>`:'<p>Nenhum time completo ainda. Veja a aba Futuro.</p>'}
     <h2 class="sec">Todos os times que você já monta</h2>${ready.length?`<div class="tlist">${ready.map(r=>teamRow(g,r)).join('')}</div>`:'<p class="mut">Nenhum.</p>'}`;
   }else if(timesTab==='futuro'){
