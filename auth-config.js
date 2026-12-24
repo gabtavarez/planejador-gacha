@@ -1,2 +1,2 @@
 // Login opcional com Google via Firebase (config pública do app web; a segurança vem das regras do Firestore).
-window.PG_AUTH={discordClientId:"",firebase:{apiKey:"AIzaSyD57x7Rkgji-GCALcfn28CkXgi7ICkafPc",authDomain:"planejador-gacha.firebaseapp.com",projectId:"planejador-gacha",storageBucket:"planejador-gacha.firebasestorage.app",messagingSenderId:"1022938660539",appId:"1:1022938660539:web:da061925acdda88970f39e"}};
+window.PG_AUTH={discordClientId:"1585696146066636862",firebase:{apiKey:"AIzaSyD57x7Rkgji-GCALcfn28CkXgi7ICkafPc",authDomain:"planejador-gacha.firebaseapp.com",projectId:"planejador-gacha",storageBucket:"planejador-gacha.firebasestorage.app",messagingSenderId:"1022938660539",appId:"1:1022938660539:web:da061925acdda88970f39e"}};
