@@ -51,18 +51,26 @@ def run_inventory():
     try: S.sp_pad.get_pad(); time.sleep(2.5)
     except Exception: pass
     print('  Comece com o 1º item (canto superior esquerdo) da aba de materiais selecionado.')
-    out = {}; t0 = time.time(); miss = 0; n = 0
+    out = {}; t0 = time.time(); miss = 0; n = 0; prev = None; wrap = 0
+    total = E.total_of(S.grab()[0])
+    print(f'  Casas na bolsa: {total or "?"}.')
     press('RIGHT'); time.sleep(.4); press('LEFT'); time.sleep(.5)     # acorda o controle e volta ao 1º item
     a = quick()
     while True:
         if S.stop_requested(): print('Cancelado.'); break
         name, qty, lines = read_item(a); n += 1
+        if name and name in out and name != prev:        # voltou a um item já lido (que não é a pilha ao lado): o jogo deu a volta na lista
+            wrap += 1
+            if wrap >= 2: print('  Voltou ao começo da lista: fim.'); break
+        else: wrap = 0
+        prev = name
         if name and qty is not None:
             if name not in out: print(f'  {len(out) + 1}: {name} x{qty}')   # "Possui N" já é o total (pilhas repetidas contam uma vez)
             out[name] = qty
         elif name:
             miss += 1
             if miss <= 3: W.dump(a, 'material_sem_quantidade', [lines])
+        if total and n >= total: print('  Todas as casas lidas.'); break
         nx = step_right(a)
         if nx is None: print('  Fim da lista.'); break
         a = quick()
