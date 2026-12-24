@@ -1,7 +1,7 @@
 {
  "1102": {
   "e": [
-   "LF Whisperin CoreMap",
+   "LF Whisperin Core",
    "MF Whisperin Core",
    "HF Whisperin Core",
    "FF Whisperin Core"
@@ -13,15 +13,15 @@
    "Heterized Metallic Drip"
   ],
   "b": "Sound-Keeping Tacet Core",
-  "s": "Wintry BellMap",
+  "s": "Wintry Bell",
   "w": "Unending Destruction"
  },
  "1103": {
   "e": [
-   "LF Howler CoreMap",
-   "MF Howler CoreMap",
-   "HF Howler CoreMap",
-   "FF Howler CoreMap"
+   "LF Howler Core",
+   "MF Howler Core",
+   "HF Howler Core",
+   "FF Howler Core"
   ],
   "f": [
    "Lento Helix",
@@ -30,12 +30,12 @@
    "Presto Helix"
   ],
   "b": "Sound-Keeping Tacet Core",
-  "s": "LanternberryMap",
+  "s": "Lanternberry",
   "w": "Monument Bell"
  },
  "1104": {
   "e": [
-   "LF Whisperin CoreMap",
+   "LF Whisperin Core",
    "MF Whisperin Core",
    "HF Whisperin Core",
    "FF Whisperin Core"
@@ -47,15 +47,15 @@
    "Cadence Blossom"
   ],
   "b": "Sound-Keeping Tacet Core",
-  "s": "CoriolusMap",
+  "s": "Coriolus",
   "w": "Unending Destruction"
  },
  "1105": {
   "e": [
-   "LF Howler CoreMap",
-   "MF Howler CoreMap",
-   "HF Howler CoreMap",
-   "FF Howler CoreMap"
+   "LF Howler Core",
+   "MF Howler Core",
+   "HF Howler Core",
+   "FF Howler Core"
   ],
   "f": [
    "Lento Helix",
@@ -64,15 +64,15 @@
    "Presto Helix"
   ],
   "b": "Sound-Keeping Tacet Core",
-  "s": "LanternberryMap",
+  "s": "Lanternberry",
   "w": "Monument Bell"
  },
  "1106": {
   "e": [
-   "Crude RingMap",
-   "Basic RingMap",
-   "Improved RingMap",
-   "Tailored RingMap"
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
   ],
   "f": [
    "Cadence Seed",
@@ -81,12 +81,12 @@
    "Cadence Blossom"
   ],
   "b": "Topological Confinement",
-  "s": "Violet CoralMap",
+  "s": "Violet Coral",
   "w": "Monument Bell"
  },
  "1107": {
   "e": [
-   "LF Polygon CoreMap",
+   "LF Polygon Core",
    "MF Polygon Core",
    "HF Polygon Core",
    "FF Polygon Core"
@@ -98,7 +98,7 @@
    "Flawless Phlogiston"
   ],
   "b": "Platinum Core",
-  "s": "Sword AcorusMap",
+  "s": "Sword Acorus",
   "w": "The Netherworld's Stare"
  },
  "1108": {
@@ -115,7 +115,7 @@
    "Layered Wing Polarizer"
   ],
   "b": "Our Choice",
-  "s": "RedbellMap",
+  "s": "Redbell",
   "w": "We Who Question"
  },
  "1109": {
@@ -132,7 +132,7 @@
    "Melodic String"
   ],
   "b": "Suncoveter's Reach",
-  "s": "Forget-Me-NotMap",
+  "s": "Forget-Me-Not",
   "w": "We Who Question"
  },
  "1110": {
@@ -149,12 +149,12 @@
    "Melodic String"
   ],
   "b": "Solidarity's Loneflame",
-  "s": "Flowborne DreamMap",
+  "s": "Flowborne Dream",
   "w": "Skyward Glazed Heart"
  },
  "1202": {
   "e": [
-   "LF Whisperin CoreMap",
+   "LF Whisperin Core",
    "MF Whisperin Core",
    "HF Whisperin Core",
    "FF Whisperin Core"
@@ -166,12 +166,12 @@
    "Flawless Phlogiston"
   ],
   "b": "Rage Tacet Core",
-  "s": "Belle PoppyMap",
+  "s": "Belle Poppy",
   "w": "Monument Bell"
  },
  "1203": {
   "e": [
-   "LF Whisperin CoreMap",
+   "LF Whisperin Core",
    "MF Whisperin Core",
    "HF Whisperin Core",
    "FF Whisperin Core"
@@ -183,12 +183,12 @@
    "Presto Helix"
   ],
   "b": "Rage Tacet Core",
-  "s": "Pecok FlowerMap",
+  "s": "Pecok Flower",
   "w": "Unending Destruction"
  },
  "1204": {
   "e": [
-   "LF Whisperin CoreMap",
+   "LF Whisperin Core",
    "MF Whisperin Core",
    "HF Whisperin Core",
    "FF Whisperin Core"
@@ -200,15 +200,15 @@
    "Flawless Phlogiston"
   ],
   "b": "Rage Tacet Core",
-  "s": "CoriolusMap",
+  "s": "Coriolus",
   "w": "Monument Bell"
  },
  "1205": {
   "e": [
-   "Crude RingMap",
-   "Basic RingMap",
-   "Improved RingMap",
-   "Tailored RingMap"
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
   ],
   "f": [
    "Inert Metallic Drip",
@@ -217,12 +217,12 @@
    "Heterized Metallic Drip"
   ],
   "b": "Rage Tacet Core",
-  "s": "Pavo PlumMap",
+  "s": "Pavo Plum",
   "w": "Sentinel's Dagger"
  },
  "1206": {
   "e": [
-   "LF Tidal ResiduumMap",
+   "LF Tidal Residuum",
    "MF Tidal Residuum",
    "HF Tidal Residuum",
    "FF Tidal Residuum"
@@ -234,15 +234,15 @@
    "Heterized Metallic Drip"
   ],
   "b": "Blazing Bone",
-  "s": "Golden FleeceMap",
+  "s": "Golden Fleece",
   "w": "The Netherworld's Stare"
  },
  "1207": {
   "e": [
-   "LF Howler CoreMap",
-   "MF Howler CoreMap",
-   "HF Howler CoreMap",
-   "FF Howler CoreMap"
+   "LF Howler Core",
+   "MF Howler Core",
+   "HF Howler Core",
+   "FF Howler Core"
   ],
   "f": [
    "Waveworn Residue 210",
@@ -251,12 +251,12 @@
    "Waveworn Residue 239"
   ],
   "b": "Unfading Glory",
-  "s": "Bloodleaf ViburnumMap",
+  "s": "Bloodleaf Viburnum",
   "w": "The Netherworld's Stare"
  },
  "1208": {
   "e": [
-   "LF Tidal ResiduumMap",
+   "LF Tidal Residuum",
    "MF Tidal Residuum",
    "HF Tidal Residuum",
    "FF Tidal Residuum"
@@ -268,7 +268,7 @@
    "Flawless Phlogiston"
   ],
   "b": "Blighted Crown of Puppet King",
-  "s": "Stone RoseMap",
+  "s": "Stone Rose",
   "w": "Curse of the Abyss"
  },
  "1209": {
@@ -285,7 +285,7 @@
    "FF Carved Crystal"
   ],
   "b": "Burning Judgment",
-  "s": "Gemini SporeMap",
+  "s": "Gemini Spore",
   "w": "The Netherworld's Stare"
  },
  "1210": {
@@ -302,7 +302,7 @@
    "Layered Wing Polarizer"
   ],
   "b": "Our Choice",
-  "s": "Moss AmberMap",
+  "s": "Moss Amber",
   "w": "Gold in Memory"
  },
  "1211": {
@@ -319,12 +319,12 @@
    "Melodic String"
   ],
   "b": "Burning Judgment",
-  "s": "Dream of StarsMap",
+  "s": "Dream of Stars",
   "w": "We Who Question"
  },
  "1212": {
   "e": [
-   "LF Whisperin CoreMap",
+   "LF Whisperin Core",
    "MF Whisperin Core",
    "HF Whisperin Core",
    "FF Whisperin Core"
@@ -336,7 +336,7 @@
    "FF Carved Crystal"
   ],
   "b": "Forged Empyrean's Sigh",
-  "s": "Cloudperch SeedMap",
+  "s": "Cloudperch Seed",
   "w": "Skyward Glazed Heart"
  },
  "1213": {
@@ -357,10 +357,10 @@
  },
  "1301": {
   "e": [
-   "Crude RingMap",
-   "Basic RingMap",
-   "Improved RingMap",
-   "Tailored RingMap"
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
   ],
   "f": [
    "Waveworn Residue 210",
@@ -369,12 +369,12 @@
    "Waveworn Residue 239"
   ],
   "b": "Thundering Tacet Core",
-  "s": "IrisMap",
+  "s": "Iris",
   "w": "Monument Bell"
  },
  "1302": {
   "e": [
-   "LF Whisperin CoreMap",
+   "LF Whisperin Core",
    "MF Whisperin Core",
    "HF Whisperin Core",
    "FF Whisperin Core"
@@ -386,15 +386,15 @@
    "Presto Helix"
   ],
   "b": "Group Abomination Tacet Core",
-  "s": "CoriolusMap",
+  "s": "Coriolus",
   "w": "Dreamless Feather"
  },
  "1303": {
   "e": [
-   "Crude RingMap",
-   "Basic RingMap",
-   "Improved RingMap",
-   "Tailored RingMap"
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
   ],
   "f": [
    "Cadence Seed",
@@ -403,15 +403,15 @@
    "Cadence Blossom"
   ],
   "b": "Hidden Thunder Tacet Core",
-  "s": "Terraspawn FungusMap",
+  "s": "Terraspawn Fungus",
   "w": "Unending Destruction"
  },
  "1304": {
   "e": [
-   "LF Howler CoreMap",
-   "MF Howler CoreMap",
-   "HF Howler CoreMap",
-   "FF Howler CoreMap"
+   "LF Howler Core",
+   "MF Howler Core",
+   "HF Howler Core",
+   "FF Howler Core"
   ],
   "f": [
    "Waveworn Residue 210",
@@ -420,12 +420,12 @@
    "Waveworn Residue 239"
   ],
   "b": "Elegy Tacet Core",
-  "s": "Loong's PearlMap",
+  "s": "Loong's Pearl",
   "w": "Sentinel's Dagger"
  },
  "1305": {
   "e": [
-   "LF Whisperin CoreMap",
+   "LF Whisperin Core",
    "MF Whisperin Core",
    "HF Whisperin Core",
    "FF Whisperin Core"
@@ -437,12 +437,12 @@
    "Cadence Blossom"
   ],
   "b": "Hidden Thunder Tacet Core",
-  "s": "Violet CoralMap",
+  "s": "Violet Coral",
   "w": "Unending Destruction"
  },
  "1306": {
   "e": [
-   "LF Tidal ResiduumMap",
+   "LF Tidal Residuum",
    "MF Tidal Residuum",
    "HF Tidal Residuum",
    "FF Tidal Residuum"
@@ -454,12 +454,12 @@
    "Waveworn Residue 239"
   ],
   "b": "Blighted Crown of Puppet King",
-  "s": "Luminous CalendulaMap",
+  "s": "Luminous Calendula",
   "w": "When Irises Bloom"
  },
  "1307": {
   "e": [
-   "LF Whisperin CoreMap",
+   "LF Whisperin Core",
    "MF Whisperin Core",
    "HF Whisperin Core",
    "FF Whisperin Core"
@@ -471,7 +471,7 @@
    "Presto Helix"
   ],
   "b": "Blighted Crown of Puppet King",
-  "s": "Pecok FlowerMap",
+  "s": "Pecok Flower",
   "w": "Curse of the Abyss"
  },
  "1308": {
@@ -487,8 +487,8 @@
    "Remnant Combustor",
    "Reverb Combustor"
   ],
-  "b": "Nightmare FlashdriveMap",
-  "s": "Past ReveriesMap",
+  "b": "Nightmare Flashdrive",
+  "s": "Past Reveries",
   "w": "We Who Question"
  },
  "1311": {
@@ -505,15 +505,15 @@
    "Melodic String"
   ],
   "b": "Solidarity's Loneflame",
-  "s": "Bloom of HearkeningMap",
+  "s": "Bloom of Hearkening",
   "w": "Remnant of the Wheel"
  },
  "1312": {
   "e": [
-   "LF Howler CoreMap",
-   "MF Howler CoreMap",
-   "HF Howler CoreMap",
-   "FF Howler CoreMap"
+   "LF Howler Core",
+   "MF Howler Core",
+   "HF Howler Core",
+   "FF Howler Core"
   ],
   "f": [
    "Broken Wing Polarizer",
@@ -522,15 +522,15 @@
    "Layered Wing Polarizer"
   ],
   "b": "Forged Empyrean's Sigh",
-  "s": "Miasmic BranchMap",
+  "s": "Miasmic Branch",
   "w": "Remnant of the Wheel"
  },
  "1402": {
   "e": [
-   "Crude RingMap",
-   "Basic RingMap",
-   "Improved RingMap",
-   "Tailored RingMap"
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
   ],
   "f": [
    "Inert Metallic Drip",
@@ -539,15 +539,15 @@
    "Heterized Metallic Drip"
   ],
   "b": "Roaring Rock Fist",
-  "s": "Wintry BellMap",
+  "s": "Wintry Bell",
   "w": "Unending Destruction"
  },
  "1403": {
   "e": [
-   "LF Howler CoreMap",
-   "MF Howler CoreMap",
-   "HF Howler CoreMap",
-   "FF Howler CoreMap"
+   "LF Howler Core",
+   "MF Howler Core",
+   "HF Howler Core",
+   "FF Howler Core"
   ],
   "f": [
    "Impure Phlogiston",
@@ -556,15 +556,15 @@
    "Flawless Phlogiston"
   ],
   "b": "Roaring Rock Fist",
-  "s": "Wintry BellMap",
+  "s": "Wintry Bell",
   "w": "Monument Bell"
  },
  "1404": {
   "e": [
-   "LF Howler CoreMap",
-   "MF Howler CoreMap",
-   "HF Howler CoreMap",
-   "FF Howler CoreMap"
+   "LF Howler Core",
+   "MF Howler Core",
+   "HF Howler Core",
+   "FF Howler Core"
   ],
   "f": [
    "Waveworn Residue 210",
@@ -573,12 +573,12 @@
    "Waveworn Residue 239"
   ],
   "b": "Roaring Rock Fist",
-  "s": "Pecok FlowerMap",
+  "s": "Pecok Flower",
   "w": "Monument Bell"
  },
  "1405": {
   "e": [
-   "LF Whisperin CoreMap",
+   "LF Whisperin Core",
    "MF Whisperin Core",
    "HF Whisperin Core",
    "FF Whisperin Core"
@@ -590,12 +590,12 @@
    "Cadence Blossom"
   ],
   "b": "Roaring Rock Fist",
-  "s": "LanternberryMap",
+  "s": "Lanternberry",
   "w": "Unending Destruction"
  },
  "1407": {
   "e": [
-   "LF Tidal ResiduumMap",
+   "LF Tidal Residuum",
    "MF Tidal Residuum",
    "HF Tidal Residuum",
    "FF Tidal Residuum"
@@ -607,12 +607,12 @@
    "Flawless Phlogiston"
   ],
   "b": "Blazing Bone",
-  "s": "Golden FleeceMap",
+  "s": "Golden Fleece",
   "w": "When Irises Bloom"
  },
  "1409": {
   "e": [
-   "LF Tidal ResiduumMap",
+   "LF Tidal Residuum",
    "MF Tidal Residuum",
    "HF Tidal Residuum",
    "FF Tidal Residuum"
@@ -624,12 +624,12 @@
    "Heterized Metallic Drip"
   ],
   "b": "Unfading Glory",
-  "s": "Bamboo IrisMap",
+  "s": "Bamboo Iris",
   "w": "When Irises Bloom"
  },
  "1410": {
   "e": [
-   "LF Polygon CoreMap",
+   "LF Polygon Core",
    "MF Polygon Core",
    "HF Polygon Core",
    "FF Polygon Core"
@@ -641,12 +641,12 @@
    "Cadence Blossom"
   ],
   "b": "Abyssal Husk",
-  "s": "Sliverglow BloomMap",
+  "s": "Sliverglow Bloom",
   "w": "The Netherworld's Stare"
  },
  "1411": {
   "e": [
-   "LF Whisperin CoreMap",
+   "LF Whisperin Core",
    "MF Whisperin Core",
    "HF Whisperin Core",
    "FF Whisperin Core"
@@ -657,16 +657,16 @@
    "Polarized Metallic Drip",
    "Heterized Metallic Drip"
   ],
-  "b": "Truth in LiesMap",
-  "s": "Wintry BellMap",
+  "b": "Truth in Lies",
+  "s": "Wintry Bell",
   "w": "Curse of the Abyss"
  },
  "1412": {
   "e": [
-   "Fractured Exoswarm PendantMap",
-   "Worn Exoswarm PendantMap",
-   "Chipped Exoswarm PendantMap",
-   "Intact Exoswarm PendantMap"
+   "Fractured Exoswarm Pendant",
+   "Worn Exoswarm Pendant",
+   "Chipped Exoswarm Pendant",
+   "Intact Exoswarm Pendant"
   ],
   "f": [
    "LF Waveworn Shard",
@@ -675,7 +675,7 @@
    "FF Waveworn Shard"
   ],
   "b": "Our Choice",
-  "s": "Arithmetic ShellMap",
+  "s": "Arithmetic Shell",
   "w": "Gold in Memory"
  },
  "1413": {
@@ -692,15 +692,15 @@
    "Layered Wing Polarizer"
   ],
   "b": "Forged Empyrean's Sigh",
-  "s": "Blade BlossomMap",
+  "s": "Blade Blossom",
   "w": "We Who Question"
  },
  "1503": {
   "e": [
-   "LF Howler CoreMap",
-   "MF Howler CoreMap",
-   "HF Howler CoreMap",
-   "FF Howler CoreMap"
+   "LF Howler Core",
+   "MF Howler Core",
+   "HF Howler Core",
+   "FF Howler Core"
   ],
   "f": [
    "Lento Helix",
@@ -709,15 +709,15 @@
    "Presto Helix"
   ],
   "b": "Elegy Tacet Core",
-  "s": "Belle PoppyMap",
+  "s": "Belle Poppy",
   "w": "Monument Bell"
  },
  "1504": {
   "e": [
-   "LF Howler CoreMap",
-   "MF Howler CoreMap",
-   "HF Howler CoreMap",
-   "FF Howler CoreMap"
+   "LF Howler Core",
+   "MF Howler Core",
+   "HF Howler Core",
+   "FF Howler Core"
   ],
   "f": [
    "Waveworn Residue 210",
@@ -726,12 +726,12 @@
    "Waveworn Residue 239"
   ],
   "b": "Thundering Tacet Core",
-  "s": "Terraspawn FungusMap",
+  "s": "Terraspawn Fungus",
   "w": "Sentinel's Dagger"
  },
  "1505": {
   "e": [
-   "LF Whisperin CoreMap",
+   "LF Whisperin Core",
    "MF Whisperin Core",
    "HF Whisperin Core",
    "FF Whisperin Core"
@@ -743,12 +743,12 @@
    "Presto Helix"
   ],
   "b": "Topological Confinement",
-  "s": "NovaMap",
+  "s": "Nova",
   "w": "Sentinel's Dagger"
  },
  "1506": {
   "e": [
-   "LF Whisperin CoreMap",
+   "LF Whisperin Core",
    "MF Whisperin Core",
    "HF Whisperin Core",
    "FF Whisperin Core"
@@ -760,12 +760,12 @@
    "Presto Helix"
   ],
   "b": "Cleansing Conch",
-  "s": "Firecracker JewelweedMap",
+  "s": "Firecracker Jewelweed",
   "w": "Sentinel's Dagger"
  },
  "1507": {
   "e": [
-   "LF Polygon CoreMap",
+   "LF Polygon Core",
    "MF Polygon Core",
    "HF Polygon Core",
    "FF Polygon Core"
@@ -777,12 +777,12 @@
    "Cadence Blossom"
   ],
   "b": "Platinum Core",
-  "s": "Sword AcorusMap",
+  "s": "Sword Acorus",
   "w": "The Netherworld's Stare"
  },
  "1508": {
   "e": [
-   "LF Polygon CoreMap",
+   "LF Polygon Core",
    "MF Polygon Core",
    "HF Polygon Core",
    "FF Polygon Core"
@@ -794,7 +794,7 @@
    "Waveworn Residue 239"
   ],
   "b": "Abyssal Husk",
-  "s": "Summer FlowerMap",
+  "s": "Summer Flower",
   "w": "When Irises Bloom"
  },
  "1509": {
@@ -811,15 +811,15 @@
    "Reverb Combustor"
   ],
   "b": "Suncoveter's Reach",
-  "s": "RimewispMap",
+  "s": "Rimewisp",
   "w": "Dreamless Feather"
  },
  "1510": {
   "e": [
-   "Fractured Exoswarm PendantMap",
-   "Worn Exoswarm PendantMap",
-   "Chipped Exoswarm PendantMap",
-   "Intact Exoswarm PendantMap"
+   "Fractured Exoswarm Pendant",
+   "Worn Exoswarm Pendant",
+   "Chipped Exoswarm Pendant",
+   "Intact Exoswarm Pendant"
   ],
   "f": [
    "LF Waveworn Shard",
@@ -828,7 +828,7 @@
    "FF Waveworn Shard"
   ],
   "b": "Suncoveter's Reach",
-  "s": "EdelschneeMap",
+  "s": "Edelschnee",
   "w": "Gold in Memory"
  },
  "1511": {
@@ -844,8 +844,8 @@
    "Remnant Combustor",
    "Reverb Combustor"
   ],
-  "b": "Nightmare FlashdriveMap",
-  "s": "Past ReveriesMap",
+  "b": "Nightmare Flashdrive",
+  "s": "Past Reveries",
   "w": "Gold in Memory"
  },
  "1512": {
@@ -862,7 +862,7 @@
    "Reverb Combustor"
   ],
   "b": "Suncoveter's Reach",
-  "s": "Reverie LilyMap",
+  "s": "Reverie Lily",
   "w": "Gold in Memory"
  },
  "1513": {
@@ -883,10 +883,10 @@
  },
  "1601": {
   "e": [
-   "LF Howler CoreMap",
-   "MF Howler CoreMap",
-   "HF Howler CoreMap",
-   "FF Howler CoreMap"
+   "LF Howler Core",
+   "MF Howler Core",
+   "HF Howler Core",
+   "FF Howler Core"
   ],
   "f": [
    "Waveworn Residue 210",
@@ -895,15 +895,15 @@
    "Waveworn Residue 239"
   ],
   "b": "Gold-Dissolving Feather",
-  "s": "IrisMap",
+  "s": "Iris",
   "w": "Dreamless Feather"
  },
  "1602": {
   "e": [
-   "Crude RingMap",
-   "Basic RingMap",
-   "Improved RingMap",
-   "Tailored RingMap"
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
   ],
   "f": [
    "Inert Metallic Drip",
@@ -912,12 +912,12 @@
    "Heterized Metallic Drip"
   ],
   "b": "Strife Tacet Core",
-  "s": "Belle PoppyMap",
+  "s": "Belle Poppy",
   "w": "Dreamless Feather"
  },
  "1603": {
   "e": [
-   "LF Whisperin CoreMap",
+   "LF Whisperin Core",
    "MF Whisperin Core",
    "HF Whisperin Core",
    "FF Whisperin Core"
@@ -929,12 +929,12 @@
    "Heterized Metallic Drip"
   ],
   "b": "Topological Confinement",
-  "s": "NovaMap",
+  "s": "Nova",
   "w": "Dreamless Feather"
  },
  "1606": {
   "e": [
-   "LF Tidal ResiduumMap",
+   "LF Tidal Residuum",
    "MF Tidal Residuum",
    "HF Tidal Residuum",
    "FF Tidal Residuum"
@@ -946,12 +946,12 @@
    "Cadence Blossom"
   ],
   "b": "Cleansing Conch",
-  "s": "Firecracker JewelweedMap",
+  "s": "Firecracker Jewelweed",
   "w": "The Netherworld's Stare"
  },
  "1607": {
   "e": [
-   "LF Polygon CoreMap",
+   "LF Polygon Core",
    "MF Polygon Core",
    "HF Polygon Core",
    "FF Polygon Core"
@@ -963,12 +963,12 @@
    "Presto Helix"
   ],
   "b": "Cleansing Conch",
-  "s": "Seaside CendrelisMap",
+  "s": "Seaside Cendrelis",
   "w": "When Irises Bloom"
  },
  "1608": {
   "e": [
-   "LF Polygon CoreMap",
+   "LF Polygon Core",
    "MF Polygon Core",
    "HF Polygon Core",
    "FF Polygon Core"
@@ -979,7 +979,7 @@
    "Andante Helix",
    "Presto Helix"
   ],
-  "b": "Truth in LiesMap",
+  "b": "Truth in Lies",
   "w": "The Netherworld's Stare"
  },
  "1610": {
@@ -996,7 +996,7 @@
    "Layered Wing Polarizer"
   ],
   "b": "Solidarity's Loneflame",
-  "s": "Cloudperch SeedMap",
+  "s": "Cloudperch Seed",
   "w": "Skyward Glazed Heart"
  }
 }
