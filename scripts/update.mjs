@@ -631,7 +631,7 @@ async function wuwaMats() {
         if (!icons[name]) {                       // ícone = última <img> logo antes do nome na página
           const i = html.indexOf(name + ' ') >= 0 ? html.indexOf('>' + name) : -1;
           const k = i >= 0 ? i : html.indexOf(name);
-          if (k > 0) { const seg = html.slice(Math.max(0, k - 900), k); const im = [...seg.matchAll(/<img[^>]*>/g)].pop(); if (im) { let u = (im[0].match(/\ssrc="([^"]+)"/) || [])[1] || ''; const q = u.match(/[?&]url=([^&]+)/); if (q) u = decodeURIComponent(q[1]); if (u) icons[name] = new URL(u, 'https://wuthering.th.gl').href; } }
+          if (k > 0) { const seg = html.slice(Math.max(0, k - 900), k); const im = [...seg.matchAll(/<img[^>]*>/g)].pop(); if (im) { let u = (im[0].match(/\ssrc="([^"]+)"/) || [])[1] || ''; const q = u.match(/[?&]url=([^&]+)/); if (q) u = decodeURIComponent(q[1]); if (u) { const tg = im[0], op = tg.match(/object-position:\s*(-?\d+)px\s+(-?\d+)px/), w = +(tg.match(/\swidth="(\d+)"/) || [])[1], h = +(tg.match(/\sheight="(\d+)"/) || [])[1]; icons[name] = { u: new URL(u, 'https://wuthering.th.gl').href, x: op ? -op[1] : 0, y: op ? -op[2] : 0, w: w || 0, h: h || 0, sprite: !!op }; } } }
         }
       }
       if (hit >= 8) out[c.id] = r; else if (!dbg.row) dbg.row = { id: c.id, hit, rows: rows.slice(0, 30), head: txt.slice(0, 1500) };
@@ -639,19 +639,21 @@ async function wuwaMats() {
     } catch (e) { if (!dbg.err) dbg.err = String(e).slice(0, 200); }
   });
   if (Object.keys(out).length) await writeJSON(D('auto', 'wuwa-mats.json'), out, true);
-  await fs.mkdir('img/wuwa-mat', { recursive: true });
-  const map = {}; let ok = 0;
-  await pool(Object.entries(icons), 6, async ([name, url]) => {
-    const f = 'img/wuwa-mat/' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.webp';
+  await fs.mkdir('img/wuwa-ico', { recursive: true });
+  const map = {}; let ok = 0; const sheets = {};
+  const sheet = (url) => (sheets[url] ||= fetch(url, { headers: UA }).then(async (r) => { if (!r.ok) throw new Error(String(r.status)); return Buffer.from(await r.arrayBuffer()); }));
+  await pool(Object.entries(icons), 6, async ([name, ic]) => {
+    const f = 'img/wuwa-ico/' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.webp';
     try { await fs.access(f); map[name] = '/' + f; ok++; return; } catch {}
     try {
-      const rr = await fetch(url, { headers: UA }); if (!rr.ok) throw new Error(String(rr.status));
-      await sharp(Buffer.from(await rr.arrayBuffer())).resize({ width: 96, withoutEnlargement: true }).webp({ quality: 85 }).toFile(f);
+      const buf = await sheet(ic.u); let p = sharp(buf);
+      if (ic.sprite && ic.w && ic.h) { const md = await sharp(buf).metadata(); p = p.extract({ left: Math.max(0, ic.x), top: Math.max(0, ic.y), width: Math.min(ic.w, md.width - ic.x), height: Math.min(ic.h, md.height - ic.y) }); }
+      await p.resize(96, 96, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).webp({ quality: 88 }).toFile(f);
       map[name] = '/' + f; ok++;
-    } catch (e) { if (!dbg.iconErr) dbg.iconErr = name + ' ' + url + ' ' + e.message; }
+    } catch (e) { if (!dbg.iconErr) dbg.iconErr = name + ' ' + ic.u + ' ' + e.message; }
   });
   if (ok) await writeJSON(D('auto', 'wuwa-mat-icons.json'), map, true);
-  dbg.icons = { found: Object.keys(icons).length, saved: ok, sample: Object.entries(icons).slice(0, 3) };
+  dbg.icons = { found: Object.keys(icons).length, saved: ok, sample: Object.entries(icons).slice(0, 3).map(([n, v]) => [n, v.u, v.x, v.y, v.w, v.h]) };
   await writeJSON(D('auto', '_mats-dbg.json'), dbg, true);
   return { personagens: Object.keys(out).length, de: ch.length, icones: ok };
 }

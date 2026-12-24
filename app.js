@@ -643,15 +643,16 @@ function wwChips(g,m){
 }
 function wwCard(g,c,e,id){
   const L=g.bl,col=elCol(g,c),lvm=L.lvmax||90,wm=L.wmax||90,sm=L.smax||10;
-  const marks=[1,20,40,50,60,70,80,90].filter(x=>x<=lvm),img=CARDIMG(g,c);
+  const marks=(lvm===90?[1,20,40,50,60,70,80,90]:[1,...Array.from({length:Math.floor(lvm/10)},(_,i)=>(i+1)*10)]),img=CARDIMG(g,c);
   const trk=(f,cur,mx,lab)=>`<div class="pk c cr-trk" role="group" aria-label="${esc(c.n+': '+lab)}">${marks.filter(x=>x<=mx).map(x=>`<button type="button" data-wset="${id}|${f}|${x}" class="${x<=cur?'on':''}${x===cur?' cur':''}" aria-pressed="${x===cur}">${x}</button>`).join('')}<input type="number" inputmode="numeric" data-wnum="${id}|${f}" min="1" max="${mx}" value="${cur}" aria-label="${esc(c.n+' '+lab+' exato')}" style="width:52px"></div>`;
   const sk=k=>{const v=e.c.s[k]||1;return `<div class="cr-skr"><span class="cr-skn">${esc(skName(g,k).replace('Ataque ',''))}</span><div class="cr-seg" role="group" aria-label="${esc(c.n+' '+skName(g,k))}">${Array.from({length:sm},(_,i)=>i+1).map(x=>`<button type="button" data-wset="${id}|s:${k}|${x}" class="${x<=v?'on':''}" aria-label="${esc(skName(g,k))} ${x}" aria-pressed="${x===v}" title="${x}"></button>`).join('')}</div><b class="cr-skv">${v}</b></div>`};
   const wr=e.wr||5;
   return `<article class="cr ${e.c.lv>=e.t.lv&&e.c.wp>=e.t.wp?'full':''}" style="--ec:${col}">
   <div class="cr-id"><span class="cr-art">${img?`<img src="${img}" alt="" loading="lazy">`:''}</span><div class="cr-nm"><b>${esc(c.n)}</b><span>${esc((g.el[c.e]||[c.e])[0])}${c.w?' · '+esc(c.w):''}</span></div></div>
   <div class="cr-mid"><div class="cr-lvh"><span>Nível</span><b>${e.c.lv}<i>/ ${e.t.lv}</i></b></div>${trk('lv',e.c.lv,lvm,'nível')}
-    <div class="cr-lvh" style="margin-top:12px"><span>${esc(L.wl)}</span><b>${e.c.wp}<i>/ ${e.t.wp}</i></b>${[3,4,5].map(n=>`<button type="button" class="pill ${wr===n?'on':''}" data-wset="${id}|wr|${n}" aria-pressed="${wr===n}">${n}★</button>`).join('')}</div>${trk('wp',e.c.wp,wm,L.wl)}</div>
-  <div class="cr-sk"><span class="cr-lab">Skills</span>${skillOrder(g,c).map(sk).join('')}</div></article>`;
+    <div class="cr-lvh" style="margin-top:12px"><span>${esc(L.wl)}</span><b>${e.c.wp}<i>/ ${e.t.wp}</i></b>${g.id==='wuwa'?[3,4,5].map(n=>`<button type="button" class="pill ${wr===n?'on':''}" data-wset="${id}|wr|${n}" aria-pressed="${wr===n}">${n}★</button>`).join(''):''}</div>${trk('wp',e.c.wp,wm,L.wl)}
+    ${L.core?`<div class="cr-lvh" style="margin-top:12px"><span>${esc(L.core[0])}</span><b>${esc(L.core[1][e.c.core||0])}<i>/ ${esc(L.core[1][e.t.core||0])}</i></b></div><div class="pk c cr-trk" role="group">${L.core[1].map((n,i)=>`<button type="button" data-wset="${id}|core|${i}" class="${i<=(e.c.core||0)?'on':''}${i===(e.c.core||0)?' cur':''}" aria-pressed="${i===(e.c.core||0)}">${esc(n)}</button>`).join('')}</div>`:''}</div>
+  ${L.skills.length?`<div class="cr-sk"><span class="cr-lab">Skills</span>${skillOrder(g,c).map(sk).join('')}</div>`:''}</article>`;
 }
 function viewMeuWW(g){
   const plan=planOf(g),ids=planIds(g,plan),steps=stepsOf(g,plan);
@@ -663,7 +664,7 @@ function viewMeuWW(g){
   const li=x=>`<li><span class="spm-tag t-${x.tag}">${x.tag}</span><div><b>${esc(x.c.n)}: ${esc(x.txt)}</b>${wwChips(g,x.cost)}</div><button type="button" class="refresh" data-pgdone="${x.id}|${x.k}">Feito</button></li>`;
   const need={};for(const x of all)if(x.cost)for(const id in x.cost)need[id]=(need[id]||0)+x.cost[id];
   const d=DB(g),inv=(st.inv||{})[g.id]||{};
-  const farm=Object.entries(need).map(([id,n])=>[id,n,Math.max(0,n-(inv[id]||0))]).filter(m=>m[2]>0).sort((a,b)=>(a[0]==='1'?-1:b[0]==='1'?1:(d.mat[b[0]]?.[1]||0)-(d.mat[a[0]]?.[1]||0)));
+  const farm=!d?[]:Object.entries(need).map(([id,n])=>[id,n,Math.max(0,n-(inv[id]||0))]).filter(m=>m[2]>0).sort((a,b)=>(a[0]==='1'?-1:b[0]==='1'?1:(d.mat[b[0]]?.[1]||0)-(d.mat[a[0]]?.[1]||0)));
   const farmH=farm.length?`<section><h2 class="sec">O que farmar</h2><p class="mut">Soma do que os passos acima pedem, menos o que você tem. Preencha o que tem tocando num material em Planejador.</p>
     <ul class="spm-farm">${farm.map(([id,n,f])=>{const m=d.mat[id]||[id,1];return `<li class="r${m[1]}">${d.icons[id]?`<img src="${d.icons[id]}" alt="" width="32" height="32" loading="lazy">`:''}<div><b>${esc(m[0])}</b><span>faltam ${nf(f)} de ${nf(n)}</span></div></li>`}).join('')}</ul></section>`:'';
   const cks=[['w',g.bl.w],['set',g.bl.set],['main',g.bl.main]];
@@ -673,13 +674,13 @@ function viewMeuWW(g){
   const pulls=g.pulls.filter(p=>p.dec!=='Pular'&&!pullGone(p)&&!(byName(g,p.c)&&owned(g,byName(g,p.c).id))).slice(0,4);
   return `<div class="spm">
   <section class="spm-acc"><h2 class="sec">Sua conta</h2>
-    <div class="tools"><button type="button" class="pri" data-wwcopy><span class="bl">Copiar resumo da conta</span></button><span class="mut">Copia nível, arma, skills, metas e ecos equipados, em texto pra colar no chat.</span></div>
+    ${g.id==='wuwa'?`<div class="tools"><button type="button" class="pri" data-wwcopy><span class="bl">Copiar resumo da conta</span></button><span class="mut">Copia nível, arma, skills, metas e ecos equipados, em texto pra colar no chat.</span></div>`:''}
     <dl class="facts2"><dt>Progresso das metas</dt><dd>${ids.length?tot+'%':'Adicione personagens no Planejador'}</dd><dt>Próximo pull</dt><dd>${np?esc(np.c)+' <span class="mut">'+esc(np.win)+'</span>':'Nenhum pendente'}</dd><dt>Time principal</dt><dd>${miss.length?'Falta '+miss.map(esc).join(', '):'Completo'}</dd></dl>
     <div class="spm-bar" role="img" aria-label="Progresso das metas ${tot}%"><i style="width:${tot}%"></i></div>
   </section>
   <section><h2 class="sec">O que fazer, em ordem</h2>
     ${all.length?`<ol class="spm-todo">${all.slice(0,12).map(li).join('')}</ol>${all.length>12?`<details class="spm-more"><summary>Ver mais ${Math.min(all.length,60)-12} passos</summary><ol class="spm-todo" style="margin-top:10px">${all.slice(12,60).map(li).join('')}</ol></details>`:''}`:(ids.length?'<p>Tudo nas metas. Aumente a meta no Planejador.</p>':'<p class="mut">Nenhum personagem no planejador ainda. Abra a aba Planejador e adicione quem você quer evoluir.</p>')}
-    <p class="note">A lista segue a prioridade do guia de ascensão e se recalcula quando você marca "Feito" ou muda o estado abaixo. Ecos não entram no custo.</p>
+    <p class="note">A lista segue a prioridade do guia de ascensão e se recalcula quando você marca "Feito" ou muda o estado abaixo. ${g.id==='wuwa'?'Ecos não entram no custo.':''}</p>
   </section>
   ${farmH}
   ${ids.length?`<section><h2 class="sec">Estado dos personagens</h2>
@@ -692,6 +693,7 @@ function viewMeuWW(g){
 function setWW(g,pe,f,v){
   const L=g.bl;v=Math.round(+v);if(!isFinite(v))return;
   if(f==='wr'){pe.wr=v;return}
+  if(f==='core'){pe.c.core=Math.max(0,Math.min((L.core?L.core[1].length:1)-1,v));return}
   if(f==='lv')pe.c.lv=Math.max(1,Math.min(L.lvmax||90,v));
   else if(f==='wp')pe.c.wp=Math.max(1,Math.min(L.wmax||90,v));
   else if(f.startsWith('s:'))pe.c.s[f.slice(2)]=Math.max(1,Math.min(L.smax||10,v));
@@ -699,7 +701,7 @@ function setWW(g,pe,f,v){
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-wset]');
   if(b){const g=gameById(st.game),[id,f,v]=b.dataset.wset.split('|'),pe=planOf(g)[id];if(!pe)return;setWW(g,pe,f,v);save();render();return}
-  if(e.target.closest('[data-wall]')){const g=gameById(st.game),p=planOf(g);for(const id in p){const x=p[id];x.c.lv=Math.max(x.c.lv,x.t.lv);x.c.wp=Math.max(x.c.wp,x.t.wp);for(const k in x.t.s)x.c.s[k]=Math.max(x.c.s[k]||1,x.t.s[k])}save();render()}
+  if(e.target.closest('[data-wall]')){const g=gameById(st.game),p=planOf(g);for(const id in p){const x=p[id];x.c.lv=Math.max(x.c.lv,x.t.lv);x.c.wp=Math.max(x.c.wp,x.t.wp);x.c.core=Math.max(x.c.core||0,x.t.core||0);for(const k in x.t.s)x.c.s[k]=Math.max(x.c.s[k]||1,x.t.s[k])}save();render()}
 });
 document.addEventListener('change',e=>{
   const b=e.target.closest&&e.target.closest('[data-wnum]');if(!b)return;
@@ -755,7 +757,7 @@ function render(){
   if(g&&g.id==='sp'&&st.tab==='itens'){st.tab='banco';window.spBancoTab&&spBancoTab('all')}document.documentElement.dataset.game=g?g.id:'all';
   if(!g){app.innerHTML=viewAll();return}
   if(!TABS(g).some(t=>t[0]===st.tab)&&!['ecos','inv','meu'].includes(st.tab))st.tab='conta';
-  app.innerHTML=shell(g,({conta:g=>g.id==='sp'?viewMeus(g):viewConta(g),plano:viewPlano,builds:g=>g.id==='sp'?viewConta(g):viewBuilds(g),itens:viewItens,ascensao:viewAsc,pulls:viewPulls,times:viewTimes,tier:g=>(g.id==='sp'||g.id==='wuwa')?(window.spTierView?window.spTierView(g):'<p class="mut">Carregando…</p>'):(window.pgTierView?window.pgTierView(g):''),banco:g=>g.id==='wuwa'?(window.wwBancoView?window.wwBancoView(g):''):(window.spBancoView?window.spBancoView(g):''),eventos:g=>g.id==='sp'?(window.spEventsView?`<p class="lead">Tudo o que está rolando e o que vem aí: banners, história, eventos e modos.</p>${window.spEventsView()}`:''):(window.pgResetsView?`<p class="lead">Quando cada reset acontece, pra você nunca perder o prazo.</p>${window.pgResetsView(g)}`:''),meu:g=>g.id==='sp'?(window.spPlanView?window.spPlanView(g):''):g.id==='wuwa'?viewMeuWW(g):viewMeuPlano(g),inv:g=>window.spInvView?window.spInvView(g):'',ecos:g=>window.wwEcosView?window.wwEcosView(g):''}[st.tab]||viewConta)(g));
+  app.innerHTML=shell(g,({conta:g=>g.id==='sp'?viewMeus(g):viewConta(g),plano:viewPlano,builds:g=>g.id==='sp'?viewConta(g):viewBuilds(g),itens:viewItens,ascensao:viewAsc,pulls:viewPulls,times:viewTimes,tier:g=>(g.id==='sp'||g.id==='wuwa')?(window.spTierView?window.spTierView(g):'<p class="mut">Carregando…</p>'):(window.pgTierView?window.pgTierView(g):''),banco:g=>g.id==='wuwa'?(window.wwBancoView?window.wwBancoView(g):''):(window.spBancoView?window.spBancoView(g):''),eventos:g=>g.id==='sp'?(window.spEventsView?`<p class="lead">Tudo o que está rolando e o que vem aí: banners, história, eventos e modos.</p>${window.spEventsView()}`:''):(window.pgResetsView?`<p class="lead">Quando cada reset acontece, pra você nunca perder o prazo.</p>${window.pgResetsView(g)}`:''),meu:g=>g.id==='sp'?(window.spPlanView?window.spPlanView(g):''):viewMeuWW(g),inv:g=>window.spInvView?window.spInvView(g):'',ecos:g=>window.wwEcosView?window.wwEcosView(g):''}[st.tab]||viewConta)(g));
   bindPlano(g);
   for(const[id,fn] of [['fel',v=>fel=v],['frar',v=>frar=v],['sort',v=>sortBy=v]]){const el=document.getElementById(id);if(el)el.addEventListener('change',e=>{fn(e.target.value);render()})}
   const qi=document.getElementById('q');if(qi){qi.addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();const pos=e.target.selectionStart;render();const n=document.getElementById('q');n.focus();n.setSelectionRange(pos,pos)})}
