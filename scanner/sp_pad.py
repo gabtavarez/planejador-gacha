@@ -83,7 +83,7 @@ def install_driver():
     if not os.path.exists(msi): return False
     print('  Instalando o driver do controle virtual (ViGEmBus). É só uma vez; aceite a janela que abrir.')
     try:
-        subprocess.run(['msiexec', '/i', msi, '/passive', '/norestart'], check=False)
+        subprocess.run(['msiexec', '/i', msi, '/passive', '/norestart'], check=False, creationflags=0x08000000)
     except Exception as e:
         print('  Falhou:', e); return False
     time.sleep(2)

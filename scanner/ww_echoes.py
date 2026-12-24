@@ -39,7 +39,7 @@ def grid_moved(a, b):
     """O cursor (ou a rolagem) mudou a grade de ecos?"""
     H, W = a.shape[:2]; sl = (slice(int(H * .12), int(H * .88), 3), slice(int(W * .08), int(W * .64), 3))
     d = np.abs(a[sl].astype(np.int16) - b[sl].astype(np.int16)).max(axis=2)
-    return int((d > 40).sum()) > 60
+    return int((d > 40).sum()) > 140
 
 def settle(prev=None):
     """Espera o painel de detalhes parar de mudar (ele atualiza com atraso depois que o cursor anda)."""
@@ -72,7 +72,7 @@ def run_echoes():
     except Exception: pass
     a, _m = S.grab(); total = total_of(a)
     print(f'  Ecos na bolsa: {total or "?"}. Comece com o 1º eco (canto superior esquerdo) selecionado.')
-    out = []; t0 = time.time(); mn = MIN_LV[0]; below = 0; desc = None; stuck = 0
+    out = []; t0 = time.time(); mn = MIN_LV[0]; below = 0; desc = None; dup = 0; last_key = None
     if mn: print(f'  Só ecos com nível +{mn} ou mais (a bolsa precisa estar ordenada por nível, do maior pro menor).')
     S.key('E', .1, 'pad:RIGHT'); time.sleep(.4); S.key('E', .1, 'pad:LEFT'); time.sleep(.5)   # acorda o controle e volta ao 1º eco
     a, _m = S.grab()
@@ -81,6 +81,19 @@ def run_echoes():
         a = settle(); e = read_panel(a)
         if not e.get('stats'): time.sleep(.3); a, _m = S.grab(); e = read_panel(a)      # painel ainda atualizando
         lv = e.get('lv'); skip = False
+        k = key_of(e)
+        if e.get('stats') and k == last_key:
+            dup += 1                      # painel igual ao anterior: o cursor não andou de verdade
+            if dup >= 4: print('  Travou no mesmo eco: fim (confira se o jogo está em primeiro plano).'); break
+            print(f'  mesmo eco de novo, tentando andar ({dup}/3)...')
+            nx = step('pad:RIGHT', a, 1.5)
+            if nx is None:
+                b = step('pad:DOWN', a, 1.2)
+                if b is None: print('  Fim da lista.'); break
+                for _j in range(5): S.key('E', .08, 'pad:LEFT'); time.sleep(.14)
+                time.sleep(.2)
+            continue
+        dup = 0; last_key = k
         if mn and lv is not None:
             if desc is None:
                 desc = lv >= mn

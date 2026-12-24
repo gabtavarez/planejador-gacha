@@ -48,7 +48,7 @@ def auto_update():
     if v <= BUILD: print(f'  Versão {BUILD}: atualizada.'); return
     print(f'  Nova versão {v} (a sua é {BUILD}). Baixando...')
     try:
-        urllib.request.urlretrieve(base + 'SP-Scanner.exe', new)
+        urllib.request.urlretrieve(base + 'Gacha-Scanner.exe', new)
         with open(new, 'rb') as fh: head = fh.read(2)
         if os.path.getsize(new) < 5_000_000 or head != b'MZ': raise RuntimeError('arquivo baixado inválido')
         os.rename(exe, old); os.rename(new, exe)
@@ -127,7 +127,7 @@ def stop_requested():
 
 def to_clipboard(text):
     import subprocess
-    p = subprocess.Popen(['clip'], stdin=subprocess.PIPE, shell=True)
+    p = subprocess.Popen(['clip'], stdin=subprocess.PIPE, shell=True, creationflags=0x08000000)
     p.communicate(text.encode('utf-16-le'))
 
 # ---------------- captura ----------------

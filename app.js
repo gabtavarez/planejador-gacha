@@ -42,7 +42,7 @@ function pageHead(g){
   <span><b>${st.own[g.id].length}</b> de ${g.chars.length} personagens</span>
   <span>Próximo pull: <b>${np?esc(np.c):'nenhum'}</b></span>
   <span class="${miss.length?'bad':'ok'}">Time principal: <b>${miss.length?'falta '+miss.length:'completo'}</b></span></p></div>
-  <div class="phr">${g.id==='sp'?'<a class="refresh dl" href="https://github.com/gabtavarez/planejador-gacha/releases/download/scanner-latest/SP-Scanner.exe" title="Baixa a versão mais recente do SP Scanner (Windows). Ele se atualiza sozinho depois.">Baixar scanner</a>':''}<button class="refresh" data-refresh title="Buscar os dados mais recentes">Atualizar</button></div></header>`;
+  <div class="phr">${g.id==='sp'?'<a class="refresh dl" href="https://github.com/gabtavarez/planejador-gacha/releases/download/scanner-latest/Gacha-Scanner.exe" title="Baixa a versão mais recente do SP Scanner (Windows). Ele se atualiza sozinho depois.">Baixar scanner</a>':''}<button class="refresh" data-refresh title="Buscar os dados mais recentes">Atualizar</button></div></header>`;
 }
 function shell(g,inner){
   const tab=TABS(g).find(x=>x[0]===st.tab)||TABS(g)[0];
