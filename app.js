@@ -307,11 +307,12 @@ function costFor(g,c,e){
   // Motive: o equipado (Meu plano) no Silver Palace; senão o recomendado da build
   let wmiss=false;const b=g.b[c.n];const now=g.id==='sp'&&window.spCharNow?window.spCharNow(c.n):null;
   const mn=(now&&now.mot&&d.mots[now.mot])||(b&&b.w[0]&&d.mots[b.w[0]]);
-  if(g.id==='wuwa'){if(e.t.wp>e.c.wp&&window.wwWpItems)add('wp',wwWpItems(e.c.wp,e.t.wp,e.wr||5))}
+  if(g.id==='wuwa'){if(e.t.wp>e.c.wp&&window.wwWpItems)add('wp',wwWpItems(e.c.wp,e.t.wp,e.wr||recWr(g,c)||5))}
   else if(mn){for(const[L,it]of mn.bt)if(e.c.wp<=L&&L<e.t.wp)add('wp',it)}else if(e.c.wp<e.t.wp)wmiss=true;
   return {m,p,wmiss,xp};
 }
 let ftSel=null;
+const recWr=(g,c)=>{const b=c&&g.b[c.n];return b&&b.w&&b.w[0]&&window.wwWr?window.wwWr(b.w[0]):0};
 function farmBadge(g,c,e){
   if(!DB(g))return '';const r=costFor(g,c,e);if(!r||r.miss)return '';const inv=(st.inv||{})[g.id]||{};
   const ids=Object.keys(r.m);const xt=r.xp?1:0;if(!ids.length&&!xt)return '<span class="pc-farm ok">✓ na meta</span>';
@@ -525,7 +526,7 @@ function editor(g,c,e){
   <div class="pm-body">
     <section data-pp="lv" ${ptab==='lv'?'':'hidden'}>${r('Nível','p-c-lv','p-t-lv',e.c.lv,e.t.lv,L.lvmax,false)}${L.core?`<div class="pm-row"><span class="elab">${L.core[0]}</span><div class="pm-ct">${coreSel('p-c-core',e.c.core,'Core atual')}<i>»</i>${coreSel('p-t-core',e.t.core,'Core meta')}</div></div>`:''}</section>
     <section data-pp="sk" ${ptab==='sk'?'':'hidden'}>${skillOrder(g,c).map(k=>r(skName(g,k),'p-c-s-'+k,'p-t-s-'+k,e.c.s[k]||1,e.t.s[k]||1,L.smax,true)).join('')}<p class="mut small">Na ordem de prioridade da build.</p></section>
-    <section data-pp="wp" ${ptab==='wp'?'':'hidden'}>${motHead}${g.id==='wuwa'?`<div class="pm-wr"><span class="elab">Raridade da arma</span>${[3,4,5].map(n=>`<button type="button" class="pill ${(e.wr||5)===n?'on':''}" data-wr="${n}" aria-pressed="${(e.wr||5)===n}">${n}★</button>`).join('')}</div>`:''}${r(L.wl,'p-c-wp','p-t-wp',e.c.wp,e.t.wp,L.wmax,false)}</section>
+    <section data-pp="wp" ${ptab==='wp'?'':'hidden'}>${motHead}${g.id==='wuwa'?`<div class="pm-wr"><span class="elab">Raridade da arma</span>${[3,4,5].map(n=>`<button type="button" class="pill ${(e.wr||recWr(g,c)||5)===n?'on':''}" data-wr="${n}" aria-pressed="${(e.wr||recWr(g,c)||5)===n}">${n}★</button>`).join('')}</div>`:''}${r(L.wl,'p-c-wp','p-t-wp',e.c.wp,e.t.wp,L.wmax,false)}</section>
     ${g.id==='sp'&&window.spPsyBlock?`<section data-pp="psy" ${ptab==='psy'?'':'hidden'}>${spPsyBlock(c.n)}</section><section data-pp="gear" ${ptab==='gear'?'':'hidden'}>${spGearBlock(c.n)}</section>`:''}
     ${b||g.id==='wuwa'?`<section data-pp="build" ${ptab==='build'?'':'hidden'} class="pm-build">${b?buildBody(g,c.n,b,true):''}${g.id==='wuwa'&&window.wwMyEchoes?window.wwMyEchoes(g,c.n):''}</section>`:''}
   </div>
@@ -646,7 +647,7 @@ function wwCard(g,c,e,id){
   const marks=(lvm===90?[1,20,40,50,60,70,80,90]:[1,...Array.from({length:Math.floor(lvm/10)},(_,i)=>(i+1)*10)]),img=CARDIMG(g,c);
   const trk=(f,cur,mx,lab)=>`<div class="pk c cr-trk" role="group" aria-label="${esc(c.n+': '+lab)}">${marks.filter(x=>x<=mx).map(x=>`<button type="button" data-wset="${id}|${f}|${x}" class="${x<=cur?'on':''}${x===cur?' cur':''}" aria-pressed="${x===cur}">${x}</button>`).join('')}<input type="number" inputmode="numeric" data-wnum="${id}|${f}" min="1" max="${mx}" value="${cur}" aria-label="${esc(c.n+' '+lab+' exato')}" style="width:52px"></div>`;
   const sk=k=>{const v=e.c.s[k]||1;return `<div class="cr-skr"><span class="cr-skn">${esc(skName(g,k).replace('Ataque ',''))}</span><div class="cr-seg" role="group" aria-label="${esc(c.n+' '+skName(g,k))}">${Array.from({length:sm},(_,i)=>i+1).map(x=>`<button type="button" data-wset="${id}|s:${k}|${x}" class="${x<=v?'on':''}" aria-label="${esc(skName(g,k))} ${x}" aria-pressed="${x===v}" title="${x}"></button>`).join('')}</div><b class="cr-skv">${v}</b></div>`};
-  const wr=e.wr||5;
+  const wr=e.wr||recWr(g,c)||5;
   return `<article class="cr ${e.c.lv>=e.t.lv&&e.c.wp>=e.t.wp?'full':''}" style="--ec:${col}">
   <div class="cr-id"><span class="cr-art">${img?`<img src="${img}" alt="" loading="lazy">`:''}</span><div class="cr-nm"><b>${esc(c.n)}</b><span>${esc((g.el[c.e]||[c.e])[0])}${c.w?' · '+esc(c.w):''}</span></div></div>
   <div class="cr-mid"><div class="cr-lvh"><span>Nível</span><b>${e.c.lv}<i>/ ${e.t.lv}</i></b></div>${trk('lv',e.c.lv,lvm,'nível')}
@@ -660,8 +661,18 @@ function viewMeuWW(g){
   const np=nextPull(g),team=g.teams.find(t=>t.now)||g.teams[0],miss=teamStatus(g,team);
   const tot=ids.length?Math.round(ids.reduce((a,id)=>a+pct(g,plan[id]),0)/ids.length):0;
   const tagOf=k=>k==='lv'?'Nível':k==='wp'?'Arma':k.startsWith('s:')?'Skill':'Forte';
-  const all=steps.map((x,i)=>({...x,cost:wwStepCost(g,x.c,plan[x.id],x.k),tag:i===0?'Agora':tagOf(x.k)}));
+  const invM=(st.inv||{})[g.id]||{},hasInv=Object.values(invM).some(v=>v>0);
+  let all=steps.map(x=>({...x,cost:wwStepCost(g,x.c,plan[x.id],x.k)}));
+  const ready=x=>!!x.cost&&Object.keys(x.cost).length>0&&Object.entries(x.cost).every(([id,n])=>(invM[id]||0)>=n);
+  if(hasInv){const r=all.filter(ready),o=all.filter(x=>!ready(x));all=[...r,...o];r.forEach(x=>x.rdy=1)}
+  all.forEach((x,i)=>{x.tag=i===0?'Agora':x.rdy?'Pronto':tagOf(x.k)});
+  // gargalo: material que mais trava passos (ignora moeda e EXP)
+  const bn={};for(const x of all)if(x.cost&&!x.rdy)for(const [id,n] of Object.entries(x.cost)){if(id==='1'||id==='exp'||id==='wexp')continue;if((invM[id]||0)<n)bn[id]=(bn[id]||0)+1}
+  const bt=Object.entries(bn).sort((p,q)=>q[1]-p[1])[0],bd0=DB(g),bnH=bt&&bt[1]>=2&&bd0?`<p class="spm-bn"><b>Gargalo:</b> ${esc((bd0.mat[bt[0]]||[bt[0]])[0])} trava ${bt[1]} passos. Farme esse primeiro.</p>`:'';
+  // ecos x build (só com scan importado)
+  const ecoIssues=window.wwEchoCheck&&g.id==='wuwa'?ids.map(id=>{const c=g.chars.find(x=>x.id===id);const r=c&&wwEchoCheck(g,c);return r&&r.length?{c,r}:null}).filter(Boolean):[];
   const li=x=>`<li><span class="spm-tag t-${x.tag}">${x.tag}</span><div><b>${esc(x.c.n)}: ${esc(x.txt)}</b>${wwChips(g,x.cost)}</div><button type="button" class="refresh" data-pgdone="${x.id}|${x.k}">Feito</button></li>`;
+  const eli=x=>x.r.map(t=>`<li><span class="spm-tag t-Ecos">Ecos</span><div><b>${esc(x.c.n)}: ajuste os ecos</b><p>${esc(t)}</p></div></li>`).join('');
   const need={};for(const x of all)if(x.cost)for(const id in x.cost)need[id]=(need[id]||0)+x.cost[id];
   const d=DB(g),inv=(st.inv||{})[g.id]||{};
   const farm=!d?[]:Object.entries(need).map(([id,n])=>[id,n,Math.max(0,n-(inv[id]||0))]).filter(m=>m[2]>0).sort((a,b)=>(a[0]==='1'?-1:b[0]==='1'?1:(d.mat[b[0]]?.[1]||0)-(d.mat[a[0]]?.[1]||0)));
@@ -679,8 +690,10 @@ function viewMeuWW(g){
     <div class="spm-bar" role="img" aria-label="Progresso das metas ${tot}%"><i style="width:${tot}%"></i></div>
   </section>
   <section><h2 class="sec">O que fazer, em ordem</h2>
+    ${bnH}
     ${all.length?`<ol class="spm-todo">${all.slice(0,12).map(li).join('')}</ol>${all.length>12?`<details class="spm-more"><summary>Ver mais ${Math.min(all.length,60)-12} passos</summary><ol class="spm-todo" style="margin-top:10px">${all.slice(12,60).map(li).join('')}</ol></details>`:''}`:(ids.length?'<p>Tudo nas metas. Aumente a meta no Planejador.</p>':'<p class="mut">Nenhum personagem no planejador ainda. Abra a aba Planejador e adicione quem você quer evoluir.</p>')}
-    <p class="note">A lista segue a prioridade do guia de ascensão e se recalcula quando você marca "Feito" ou muda o estado abaixo. ${g.id==='wuwa'?'Ecos não entram no custo.':''}</p>
+    ${ecoIssues.length?`<h3 class="spm-sub">Ecos que não batem com a build</h3><ol class="spm-todo">${ecoIssues.map(eli).join('')}</ol>`:''}
+    <p class="note">${hasInv?'Passos com todo o material no seu inventário vêm primeiro ("Pronto"). ':''}A lista segue a prioridade do guia de ascensão e se recalcula quando você marca "Feito" ou muda o estado abaixo. ${g.id==='wuwa'?'Ecos não entram no custo.':''}</p>
   </section>
   ${farmH}
   ${ids.length?`<section><h2 class="sec">Estado dos personagens</h2>
@@ -798,6 +811,9 @@ document.addEventListener('click',e=>{
 window.pgFresh=function(path,val){const s=(st.scanSeen=st.scanSeen||{});const k=path.join('|');const nv=JSON.stringify(val);const ch=s[k]!==nv;s[k]=nv;return ch};
 function wwApplyScan(j){
   const g=gameById('wuwa');if(!g)return 0;
+  if(j.inv&&typeof j.inv==='object'&&!Array.isArray(j.inv)&&j.app==='ww-scanner'){const g=gameById('wuwa'),d=DB(g);if(!d)return false;const nk=s=>String(s||'').toLowerCase().replace(/\bmap\b/g,'').replace(/[^a-z0-9à-ú]/g,'');const idx={};for(const id in d.mat)idx[nk(d.mat[id][0])]=id;
+    st.inv=st.inv||{};const iv=(st.inv.wuwa=st.inv.wuwa||{});let ok=0;const bad=[];for(const [n,q] of Object.entries(j.inv)){const id=idx[nk(n)];if(id&&isFinite(+q)){iv[id]=+q;ok++}else bad.push(n)}
+    save();st.game='wuwa';st.tab='meu';render();toast(`Materiais do Wuthering Waves: ${ok} atualizados${bad.length?`, ${bad.length} sem correspondência (${bad.slice(0,3).join(', ')}${bad.length>3?'…':''})`:''}.`);return true}
   if(Array.isArray(j.echoes)){st.ecos=st.ecos||{};st.ecos.wuwa={when:j.when||'',list:j.echoes};save();st.game='wuwa';st.tab='ecos';render();toast(`Scanner do Wuthering Waves: ${j.echoes.length} ecos importados.`);if(!j.chars)return j.echoes.length}
   if(!j.chars)return 0;const plan=planOf(g);let n=0,np=0;
   for(const nm in j.chars){const d=j.chars[nm],c=byName(g,nm);if(!c)continue;n++;

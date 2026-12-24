@@ -153,6 +153,39 @@ window.wwMyEchoes=function(g,n){
   return `<h3>Ecos equipados <span class="mut">${L.length}</span></h3><div class="ecl">${L.map(ecoRow).join('')}</div>`;
 };
 
+
+window.wwWr=name=>{if(!DB)return 0;const x=DB.wm[nk(String(name||'').replace(/\(.*?\)/g,''))];return x?x.r:0};
+// Confere os ecos equipados do personagem com a build (set e atributo principal). Só avisa quando tem certeza.
+const ELM={electro:/electro|elet|raio/i,glacio:/glacio|gelo/i,fusion:/fusion|fus[aã]o|fogo/i,aero:/aero|vento/i,spectro:/spectro|espectro/i,havoc:/havoc|devast|caos/i};
+function mainOk(tok,lab,val){
+  const t=tok.trim().toLowerCase(),pct=/%/.test(val);
+  if(/crit/.test(t))return /crit/i.test(lab);
+  for(const k in ELM)if(t.includes(k))return ELM[k].test(lab);
+  if(/^er\b|recarga|energy/.test(t))return /recarga|energy|regen/i.test(lab);
+  if(/heal|cura/.test(t))return /cura|heal/i.test(lab);
+  if(/atk|atq/.test(t))return /atq|atk|ataque/i.test(lab)&&pct;
+  if(/hp/.test(t))return /\bhp\b|vida/i.test(lab)&&pct;
+  if(/def/.test(t))return /\bdef/i.test(lab)&&pct;
+  return null;
+}
+window.wwEchoCheck=function(g,c){
+  const E=((PG.st().ecos||{}).wuwa||{}).list;if(!E||!E.length||!DB)return null;
+  const b=g.b[c.n];if(!b)return [];
+  const mine=E.filter(e=>e.by&&isChar(e.by,c.n)),out=[];
+  if(!mine.length)return null;
+  if(mine.length<5)out.push(`só ${mine.length} de 5 slots de eco equipados`);
+  const sets=setsIn(b.set||[]);
+  if(sets.length){const ids=sets.map(s=>+s.id);let fit=0,known=0;
+    for(const e of mine){const d=echoByName(e.n);if(!d||!d.g)continue;known++;if(d.g.some(x=>ids.includes(x)))fit++}
+    if(known>=3&&fit<2)out.push(`quase nenhum eco fecha o set da build (${sets.map(s=>s.n).join(' / ')})`)}
+  const parts=String(b.main||'').split('/').map(s=>s.trim()).filter(Boolean);
+  if(parts.length){for(const e of mine){const m=(e.stats||[])[0];if(!m||!e.cost)continue;
+    let toks=parts.length===3?[parts[e.cost===4?0:e.cost===3?1:2]]:parts;
+    if(e.cost===1&&parts.length===3&&/ATK|HP|DEF/i.test(parts[2])===false)continue;
+    const r=toks.map(t=>mainOk(t,m[0],m[1]));
+    if(r.every(x=>x===false))out.push(`${e.n||'eco'} (custo ${e.cost}) tem ${m[0]} como principal; a build pede ${toks.join(' / ')}`)}}
+  return out;
+};
 // ---------- Resumo da conta em texto, pra colar no chat ----------
 window.wwSummaryText=function(g){
   const st=PG.st(),plan=(st.plan||{}).wuwa||{},own=new Set((st.own||{}).wuwa||[]),E=((st.ecos||{}).wuwa||{}),list=E.list||[],B=g.bl;

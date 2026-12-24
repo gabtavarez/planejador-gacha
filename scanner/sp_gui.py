@@ -19,6 +19,7 @@ sys.stdout = QW(); sys.stderr = QW()          # o exe sem console não tem stdou
 import sp_scanner as S
 import ww_scanner as W
 import ww_echoes as WE
+import ww_inv as WI
 
 BG, RAIL, CARD, CARD2, CARD3 = '#16120f', '#110e0b', '#1f1a16', '#2a231e', '#332b25'
 LINE, INK, MU, GOOD, BAD = '#362d26', '#f1e8da', '#a3968a', '#93c99c', '#e2826f'
@@ -112,6 +113,7 @@ SP_SCANS = [
 WW_SCANS = [
     ('Personagens (nível e arma)', 0x74, W.run_chars, 'Abra o menu do Ressonador (tecla C) com um personagem à mostra. Lê nome, nível e arma de todos, trocando de personagem sozinho.'),
     ('Ecos (bolsa)', 0x75, WE.run_echoes, 'Abra a bolsa de Ecos com o 1º eco (canto superior esquerdo) selecionado. Lê nome, custo, nível e atributos de cada eco. Versão de teste.'),
+    ('Materiais (bolsa)', 0x76, WI.run_inventory, 'Abra a bolsa na aba de materiais com o 1º item (canto superior esquerdo) selecionado. Lê nome e quantidade de cada item. Versão de teste.'),
 ]
 
 
