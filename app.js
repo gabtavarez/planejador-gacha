@@ -19,7 +19,7 @@ function setAcc(){const g=gameById(st.game);document.documentElement.style.setPr
 const lead3=g=>{const t=g.teams.find(t=>t.now)||g.teams[0];return t.m.map(n=>byName(g,n)).filter(Boolean).slice(0,3)};
 const emb=g=>`<span class="emb" style="--c:${g.acc}" aria-hidden="true">${esc(g.mono)}</span>`;
 const imgOf=(g,c)=>c&&ICON[g.id]&&ICON[g.id][c.id]?`<img src="${ICON[g.id][c.id]}" alt="">`:'';
-const TABS=g=>[['conta',g.id==='sp'?'Meus personagens':'Minha conta'],...(g.id==='wuwa'?[['ecos','Meus ecos']]:[]),['meu','Meu plano'],['plano','Planejador'],...(g.id==='sp'?[['inv','Inventário']]:[]),['builds','Builds'],...(window.GDB&&GDB[g.id]&&g.id!=='sp'&&g.id!=='wuwa'?[['itens','Itens']]:[]),['ascensao','Guia de ascensão'],['pulls','Pulls'],['eventos',g.id==='sp'?'Eventos':'Resets'],['times','Times'],...(g.id==='ic'||g.id==='sp'||g.id==='wuwa'?[['tier','Tier list']]:[]),...(g.id==='sp'||g.id==='wuwa'?[['banco','Banco']]:[])];
+const TABS=g=>[['conta',g.id==='sp'?'Meus personagens':'Minha conta'],...(g.id==='wuwa'?[['ecos','Meus ecos']]:[]),['meu','Meu plano'],['plano','Planejador'],...(g.id==='sp'||g.id==='wuwa'?[['inv','Inventário']]:[]),['builds','Builds'],...(window.GDB&&GDB[g.id]&&g.id!=='sp'&&g.id!=='wuwa'?[['itens','Itens']]:[]),['ascensao','Guia de ascensão'],['pulls','Pulls'],['eventos',g.id==='sp'?'Eventos':'Resets'],['times','Times'],...(g.id==='ic'||g.id==='sp'||g.id==='wuwa'?[['tier','Tier list']]:[]),...(g.id==='sp'||g.id==='wuwa'?[['banco','Banco']]:[])];
 const NAVG=[['Conta',['conta','ecos','meu','inv']],['Planejar',['plano','pulls','eventos','ascensao']],['Consultar',['builds','times','tier','banco','itens']]];
 const SVG=p=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const NICO={eventos:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M7 14h4M13 17h4"/>',conta:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',meu:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/>',plano:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',inv:'<path d="M3.5 8 12 3.5 20.5 8v8L12 20.5 3.5 16Z"/><path d="M3.5 8 12 12.5 20.5 8M12 12.5v8"/>',builds:'<path d="M14.5 4.5 19.5 9.5 9 20H4v-5Z"/><path d="m12.5 6.5 5 5"/>',itens:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',ascensao:'<path d="M4 20h5v-5h5v-5h6"/><path d="m16 6 4 4-4 0"/>',pulls:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.8 6.7 19.4l1.2-6L3.4 9.3l6-.7Z"/>',times:'<circle cx="8" cy="9" r="3"/><circle cx="16.5" cy="9" r="3"/><path d="M2.5 20c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5M11.5 18.5c.9-2.3 2.7-3.5 5-3.5 2.5 0 4.4 1.7 5 5"/>',banco:'<path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3Z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',all:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>'};
@@ -726,6 +726,35 @@ function viewMeuWW(g){
   <section><h2 class="sec">Próximos pulls</h2>${pulls.length?`<ol class="tasks">${pulls.map(p=>`<li class="mpst"><b>${esc(p.c)}</b><span>${esc(p.win)}: ${esc(p.why)}</span><span class="pill ok">${esc(p.dec)}</span></li>`).join('')}</ol>`:'<p>Nada pendente.</p>'}
     <p class="note">Veja os times na aba Times.</p></section></div>`;
 }
+
+let wwiq='';
+function viewWWInv(g){
+  const d=DB(g);if(!d)return '<p class="mut">Carregando…</p>';
+  const inv=(st.inv||{})[g.id]||{},need=(window.PG&&PG.needs&&PG.needs(g))||{},last=st.wwinv;
+  const ids=Object.keys(d.mat).filter(id=>id!=='1');
+  const q=wwiq.trim().toLowerCase(),have=ids.filter(id=>(inv[id]||0)>0).length;
+  const row=id=>{const m=d.mat[id],h=inv[id]||0,n=need[id]||0;
+    return `<label class="wiv r${m[1]}" data-q="${esc(m[0].toLowerCase())}">${d.icons[id]?`<img src="${d.icons[id]}" alt="" width="36" height="36" loading="lazy">`:'<span class="wiv-i"></span>'}<span class="wiv-n"><b>${esc(m[0])}</b>${n?`<small class="${h>=n?'ok':'bad'}">${h>=n?'✓ ':'falta '+nf(n-h)+' · '}precisa de ${nf(n)}</small>`:''}</span><input type="number" min="0" inputmode="numeric" data-ftinv="${id}" value="${h||''}" placeholder="0" aria-label="Quantos ${esc(m[0])} eu tenho"></label>`};
+  const list=ids.filter(id=>!q||d.mat[id][0].toLowerCase().includes(q)||(window.__wwptr&&(window.__wwptr[id]||'').toLowerCase().includes(q)))
+    .sort((x,y)=>((inv[y]||0)>0)-((inv[x]||0)>0)||(need[y]||0)-(need[x]||0)||(d.mat[y][1]-d.mat[x][1]));
+  return `<p class="lead">O que você tem de material. O "Meu plano" usa isso pra mostrar o que falta farmar e o que já dá pra fazer agora.</p>
+  <section class="wiv-imp"><h2 class="sec">Importar do scanner</h2>
+    <p class="mut">Rode o scanner em "Materiais (bolsa)" e aperte Ctrl+V aqui (em qualquer aba), ou cole o texto abaixo.</p>
+    <textarea id="wwinv-ta" rows="3" placeholder='{"app": "ww-scanner", "inv": {...}}' aria-label="Resultado do scanner de materiais"></textarea>
+    <div class="tools"><button type="button" class="pri" data-wwinvimp>Importar</button>${have?`<button type="button" data-wwinvclr>Zerar inventário</button>`:''}</div>
+    ${last?`<p class="${last.bad.length?'mut':'ok'}">Último import${last.when?' ('+esc(last.when)+')':''}: ${last.ok} materiais atualizados${last.bad.length?`, ${last.bad.length} sem correspondência`:''}.</p>
+    ${last.bad.length?`<details class="spm-more"><summary>Sem correspondência (${last.bad.length})</summary><p class="mut">${last.bad.map(esc).join(' · ')}</p></details>`:''}`:''}
+  </section>
+  <section><h2 class="sec">Materiais <span class="mut">${have} com quantidade</span></h2>
+    <input id="wwinv-q" type="search" class="wpk-q" placeholder="Buscar material…" value="${esc(wwiq)}" aria-label="Buscar material">
+    <div class="wiv-g">${list.slice(0,200).map(row).join('')||'<p class="mut">Nada encontrado.</p>'}</div>${list.length>200?`<p class="mut">Mostrando 200 de ${list.length}. Use a busca.</p>`:''}
+  </section>`;
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-wwinvimp]')){const t=document.getElementById('wwinv-ta').value.trim();if(!t||!importScan(t))toast('Não reconheci esse texto. Cole o resultado do scanner de materiais.');return}
+  if(e.target.closest('[data-wwinvclr]')&&confirm('Zerar o inventário de materiais do Wuthering Waves?')){st.inv=st.inv||{};st.inv.wuwa={};st.wwinv=null;save();render()}
+});
+document.addEventListener('input',e=>{const q=e.target.closest&&e.target.closest('#wwinv-q');if(!q)return;wwiq=q.value;const pos=q.selectionStart;render();const n=document.getElementById('wwinv-q');if(n){n.focus();n.setSelectionRange(pos,pos)}});
 function setWW(g,pe,f,v){
   const L=g.bl;v=Math.round(+v);if(!isFinite(v))return;
   if(f==='wr'){pe.wr=v;return}
@@ -793,7 +822,7 @@ function render(){
   if(g&&g.id==='sp'&&st.tab==='itens'){st.tab='banco';window.spBancoTab&&spBancoTab('all')}document.documentElement.dataset.game=g?g.id:'all';
   if(!g){app.innerHTML=viewAll();return}
   if(!TABS(g).some(t=>t[0]===st.tab)&&!['ecos','inv','meu'].includes(st.tab))st.tab='conta';
-  app.innerHTML=shell(g,({conta:g=>g.id==='sp'?viewMeus(g):viewConta(g),plano:viewPlano,builds:g=>g.id==='sp'?viewConta(g):viewBuilds(g),itens:viewItens,ascensao:viewAsc,pulls:viewPulls,times:viewTimes,tier:g=>(g.id==='sp'||g.id==='wuwa')?(window.spTierView?window.spTierView(g):'<p class="mut">Carregando…</p>'):(window.pgTierView?window.pgTierView(g):''),banco:g=>g.id==='wuwa'?(window.wwBancoView?window.wwBancoView(g):''):(window.spBancoView?window.spBancoView(g):''),eventos:g=>g.id==='sp'?(window.spEventsView?`<p class="lead">Tudo o que está rolando e o que vem aí: banners, história, eventos e modos.</p>${window.spEventsView()}`:''):(window.pgResetsView?`<p class="lead">Quando cada reset acontece, pra você nunca perder o prazo.</p>${window.pgResetsView(g)}`:''),meu:g=>g.id==='sp'?(window.spPlanView?window.spPlanView(g):''):viewMeuWW(g),inv:g=>window.spInvView?window.spInvView(g):'',ecos:g=>window.wwEcosView?window.wwEcosView(g):''}[st.tab]||viewConta)(g));
+  app.innerHTML=shell(g,({conta:g=>g.id==='sp'?viewMeus(g):viewConta(g),plano:viewPlano,builds:g=>g.id==='sp'?viewConta(g):viewBuilds(g),itens:viewItens,ascensao:viewAsc,pulls:viewPulls,times:viewTimes,tier:g=>(g.id==='sp'||g.id==='wuwa')?(window.spTierView?window.spTierView(g):'<p class="mut">Carregando…</p>'):(window.pgTierView?window.pgTierView(g):''),banco:g=>g.id==='wuwa'?(window.wwBancoView?window.wwBancoView(g):''):(window.spBancoView?window.spBancoView(g):''),eventos:g=>g.id==='sp'?(window.spEventsView?`<p class="lead">Tudo o que está rolando e o que vem aí: banners, história, eventos e modos.</p>${window.spEventsView()}`:''):(window.pgResetsView?`<p class="lead">Quando cada reset acontece, pra você nunca perder o prazo.</p>${window.pgResetsView(g)}`:''),meu:g=>g.id==='sp'?(window.spPlanView?window.spPlanView(g):''):viewMeuWW(g),inv:g=>g.id==='wuwa'?viewWWInv(g):(window.spInvView?window.spInvView(g):''),ecos:g=>window.wwEcosView?window.wwEcosView(g):''}[st.tab]||viewConta)(g));
   bindPlano(g);
   for(const[id,fn] of [['fel',v=>fel=v],['frar',v=>frar=v],['sort',v=>sortBy=v]]){const el=document.getElementById(id);if(el)el.addEventListener('change',e=>{fn(e.target.value);render()})}
   const qi=document.getElementById('q');if(qi){qi.addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();const pos=e.target.selectionStart;render();const n=document.getElementById('q');n.focus();n.setSelectionRange(pos,pos)})}
@@ -835,8 +864,12 @@ window.pgFresh=function(path,val){const s=(st.scanSeen=st.scanSeen||{});const k=
 function wwApplyScan(j){
   const g=gameById('wuwa');if(!g)return 0;
   if(j.inv&&typeof j.inv==='object'&&!Array.isArray(j.inv)&&j.app==='ww-scanner'){const g=gameById('wuwa'),d=DB(g);if(!d)return false;const nk=s=>String(s||'').toLowerCase().replace(/\bmap\b/g,'').replace(/[^a-z0-9à-ú]/g,'');const idx={};for(const id in d.mat)idx[nk(d.mat[id][0])]=id;for(const [pt,en] of Object.entries(window.__wwpt||{})){const id=Object.keys(d.mat).find(i=>nk(d.mat[i][0])===nk(en));if(id)idx[nk(pt)]=id}
-    st.inv=st.inv||{};const iv=(st.inv.wuwa=st.inv.wuwa||{});let ok=0;const bad=[];for(const [n,q] of Object.entries(j.inv)){const id=idx[nk(n)];if(id&&isFinite(+q)){iv[id]=+q;ok++}else bad.push(n)}
-    save();st.game='wuwa';st.tab='meu';render();toast(`Materiais do Wuthering Waves: ${ok} atualizados${bad.length?`, ${bad.length} sem correspondência (${bad.slice(0,3).join(', ')}${bad.length>3?'…':''})`:''}.`);return true}
+    st.inv=st.inv||{};const iv=(st.inv.wuwa=st.inv.wuwa||{});let ok=0;const bad=[];let xp=0,wxp=0;const VX={'basic':1000,'basica':1000,'basico':1000,'medi':3000,'avanc':8000,'exclu':20000,'premi':20000,'super':20000};
+    const vx=n=>{const s=n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');for(const k in VX)if(s.includes(k))return VX[k];return 0};
+    for(const [n,q] of Object.entries(j.inv)){if(/^po[cç][aã]o de resson[aâ]ncia/i.test(n)&&vx(n)){xp+=vx(n)*(+q||0);continue}
+      if(/^n[uú]cleo de energia/i.test(n)&&vx(n)){wxp+=vx(n)*(+q||0);continue}
+      const id=idx[nk(n)];if(id&&isFinite(+q)){iv[id]=+q;ok++}else bad.push(n)}
+    if(xp){iv.exp=xp;ok++}if(wxp){iv.wexp=wxp;ok++}st.wwinv={when:j.when||'',ok,bad};save();st.game='wuwa';st.tab='inv';render();toast(`Materiais do Wuthering Waves: ${ok} atualizados${bad.length?`, ${bad.length} sem correspondência (${bad.slice(0,3).join(', ')}${bad.length>3?'…':''})`:''}.`);return true}
   if(Array.isArray(j.echoes)){st.ecos=st.ecos||{};st.ecos.wuwa={when:j.when||'',list:j.echoes};save();st.game='wuwa';st.tab='ecos';render();toast(`Scanner do Wuthering Waves: ${j.echoes.length} ecos importados.`);if(!j.chars)return j.echoes.length}
   if(!j.chars)return 0;const plan=planOf(g);let n=0,np=0;
   for(const nm in j.chars){const d=j.chars[nm],c=byName(g,nm);if(!c)continue;n++;
