@@ -9,7 +9,8 @@ const hashOf=st=>{try{const{tab,game,upd,...r}=st;return JSON.stringify(r)}catch
 const isEmpty=st=>!st||!Object.values(st.own||{}).some(a=>a&&a.length)&&!['inv','bdone','plan','ecos'].some(k=>st[k]&&Object.keys(st[k]).length);
 const PG=()=>window.PG;
 
-const mapUser=u=>({id:u.uid,email:u.email,user_metadata:{full_name:u.displayName,avatar_url:u.photoURL},app_metadata:{provider:'google'}});
+const dprof=()=>{try{return JSON.parse(localStorage.getItem('pg-dprof')||'{}')}catch(e){return{}}};
+const mapUser=u=>{const d=String(u.uid).startsWith('discord:');const p=d?dprof():{};return{id:u.uid,email:u.email,user_metadata:{full_name:d?p.name:u.displayName,avatar_url:d?p.av:u.photoURL},app_metadata:{provider:d?'discord':'google'}}};
 let pending=false;
 async function client(){
   if(sb)return sb;
@@ -82,7 +83,7 @@ function draw(msg){
   }else{
     h=`<h2>Minha conta</h2>
     <p class="mut">Sem conta, tudo fica salvo só neste navegador. Entre pra guardar uma cópia e abrir o planejador em outro aparelho.</p>
-    ${ON?`<div class="acl col"><button class="btn prov g" data-prov="google" type="button">${GI}<span>Continuar com Google</span></button></div>`:
+    ${ON?`<div class="acl col"><button class="btn prov g" data-prov="google" type="button">${GI}<span>Continuar com Google</span></button>${C.discordClientId?`<button class="btn prov d" data-prov="discord" type="button">${DI}<span>Continuar com Discord</span></button>`:''}</div>`:
     `<div class="acl col"><button class="btn prov g" type="button" disabled>${GI}<span>Continuar com Google</span></button></div><p class="acs"><i style="background:var(--mut)"></i><span>Login em breve. Por enquanto seus dados ficam só neste navegador.</span></p>`}
     <p class="mut sm">${n?`Hoje há ${n} personagens marcados neste navegador. Eles vão pra sua conta quando você entrar.`:'Este navegador está zerado.'}</p>
     <div class="acl"><button class="btn ghost" data-exp type="button">Exportar dados</button><button class="btn ghost" data-imp type="button">Importar dados</button><button class="btn ghost warn" data-wipe type="button">Zerar este navegador</button></div>`;
@@ -95,6 +96,14 @@ function close(){const d=document.getElementById('pg-acct');if(d){d.classList.re
 // ---------- login ----------
 async function login(provider){
   try{
+    if(provider==='discord'){
+      const cid=C.discordClientId;if(!cid){draw('Login com Discord ainda não configurado.');return}
+      const st=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+      document.cookie='pg_ds='+st+'; Path=/; Max-Age=600; SameSite=Lax; Secure';
+      try{localStorage.setItem('pg-auth-on','1')}catch(e){}
+      location.href='https://discord.com/oauth2/authorize?client_id='+cid+'&response_type=code&scope=identify&redirect_uri='+encodeURIComponent(location.origin+'/api/discord')+'&state='+st;
+      return;
+    }
     const c=await client();pending=true;try{localStorage.setItem('pg-auth-on','1')}catch(e){}
     const p=new firebase.auth.GoogleAuthProvider();
     try{await c.auth.signInWithPopup(p)}catch(e){
@@ -167,6 +176,15 @@ function ask(cloud,when){
 // ---------- início ----------
 async function init(){
   if(!ON){window.addEventListener('pg-ready',()=>refreshChips());return}
+  const h=new URLSearchParams(location.hash.slice(1)),q=new URLSearchParams(location.search);
+  if(h.get('dtoken')){
+    const tok=h.get('dtoken');try{localStorage.setItem('pg-dprof',JSON.stringify({name:h.get('dname')||'Discord',av:h.get('dav')||''}))}catch(e){}
+    history.replaceState(null,'',location.pathname);
+    try{const c=await client();await c.auth.signInWithCustomToken(tok)}catch(e){pending=false;status='Erro: '+(e.message||e)}
+  }else if(q.get('derr')){
+    const m=q.get('derr');history.replaceState(null,'',location.pathname);
+    setTimeout(()=>{try{PG().toast(m)}catch(e){}},1500);
+  }
   let flag=false;try{flag=localStorage.getItem('pg-auth-on')==='1'}catch(e){}
   if(flag){
     try{
