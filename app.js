@@ -4,8 +4,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const KEY='gacha-planner-v1';
 let st;try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
 if(!st)st={game:'all',tab:'conta',own:{}};if(st.game!=='all'&&!window.GDATA.games.some(g=>g.id===st.game))st.game='all';if(!st.tab)st.tab='conta';
-for(const g of G.games)if(!st.own[g.id])st.own[g.id]=g.def.slice();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+for(const g of G.games)if(!st.own[g.id])st.own[g.id]=[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}try{window.PGAuth&&PGAuth.changed(st)}catch(e){}};
 const gameById=id=>G.games.find(g=>g.id===id);
 const owned=(g,id)=>st.own[g.id].includes(id);
 const byName=(g,n)=>g.chars.find(c=>c.n.toLowerCase()===n.toLowerCase());
@@ -25,11 +25,12 @@ const SVG=p=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke
 const NICO={eventos:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M7 14h4M13 17h4"/>',conta:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',meu:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/>',plano:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',inv:'<path d="M3.5 8 12 3.5 20.5 8v8L12 20.5 3.5 16Z"/><path d="M3.5 8 12 12.5 20.5 8M12 12.5v8"/>',builds:'<path d="M14.5 4.5 19.5 9.5 9 20H4v-5Z"/><path d="m12.5 6.5 5 5"/>',itens:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',ascensao:'<path d="M4 20h5v-5h5v-5h6"/><path d="m16 6 4 4-4 0"/>',pulls:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.8 6.7 19.4l1.2-6L3.4 9.3l6-.7Z"/>',times:'<circle cx="8" cy="9" r="3"/><circle cx="16.5" cy="9" r="3"/><path d="M2.5 20c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5M11.5 18.5c.9-2.3 2.7-3.5 5-3.5 2.5 0 4.4 1.7 5 5"/>',banco:'<path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3Z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',all:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>'};
 let railMin=(()=>{try{return localStorage.getItem('pg-rail')==='min'}catch(e){return false}})();
 const GINI={zzz:'ZZZ',wuwa:'WW',sp:'SP',ic:'IC'};
+const meChip=()=>window.PGAuth?PGAuth.chip():'';
 function rail(g){
   const tabs=g?TABS(g):[],has=k=>tabs.some(t=>t[0]===k),lab=k=>(tabs.find(t=>t[0]===k)||[])[1];
   return `<aside class="rail ${railMin?'min':''}"><div class="rtop"><div class="brand">${railMin?'<span class="mono">P</span>':'Planejador<small>Contas gacha</small>'}</div>
   <button class="rtog" data-railtog type="button" aria-label="${railMin?'Abrir barra lateral':'Recolher barra lateral'}" title="${railMin?'Abrir barra lateral':'Recolher barra lateral'}" aria-expanded="${!railMin}">${SVG(railMin?'<path d="m9 6 6 6-6 6"/>':'<path d="m15 6-6 6 6 6"/>')}</button></div>
-  <button class="srch-btn" data-search type="button" aria-label="Buscar (Ctrl+K)" title="Buscar (Ctrl+K)">${SVG(NICO.search)}<span class="rl">Buscar</span><kbd>Ctrl K</kbd></button>
+  ${meChip()}<button class="srch-btn" data-search type="button" aria-label="Buscar (Ctrl+K)" title="Buscar (Ctrl+K)">${SVG(NICO.search)}<span class="rl">Buscar</span><kbd>Ctrl K</kbd></button>
   <nav class="rgroup" aria-label="Jogo"><button class="gbtn back" data-g="all" type="button" title="Voltar à tela inicial"><i class="gi">${SVG('<path d="m15 6-6 6 6 6"/>')}</i><span class="rl">Todos os jogos</span><em></em></button>
   ${g?`<div class="gcur" style="--c:${accOf(g)}"><i class="gi gt gimg"><img src="/img/game/${g.id}.webp?v=1" alt="" onerror="this.parentNode.classList.remove('gimg');this.replaceWith(document.createTextNode('${GINI[g.id]||''}'))"></i><span class="rl">${esc(g.name)}</span></div>`:''}</nav>
   ${g?NAVG.map(([gn,ks])=>{const L=ks.filter(has);return L.length?`<nav class="nav rgroup" role="tablist" aria-label="${gn}"><span>${gn}</span>${L.map(k=>`<button role="tab" data-t="${k}" aria-selected="${st.tab===k}" title="${esc(lab(k))}">${SVG(NICO[k]||NICO.itens)}<span class="rl">${esc(lab(k))}</span></button>`).join('')}</nav>`:''}).join(''):''}
@@ -60,7 +61,7 @@ function nextPull(g){return g.pulls.find(p=>p.dec!=='Pular'&&!pullGone(p)&&!(byN
 
 function viewAll(){
   return `<div class="app home"><main class="page">
-  <header class="ph hometop" style="grid-template-columns:1fr auto"><div><h1>Planejador gacha</h1><p class="facts"><span>Escolha um jogo pra marcar o elenco, planejar upgrades e decidir os próximos pulls.</span></p></div><button class="srch-btn" data-search type="button" aria-label="Buscar (Ctrl+K)">${SVG(NICO.search)}<span class="rl">Buscar</span><kbd>Ctrl K</kbd></button><button class="lnk" data-lang title="PT / EN" style="margin-left:10px">${window.LANG==='en'?'PT':'EN'}</button></header>
+  <header class="ph hometop" style="grid-template-columns:1fr auto auto auto"><div><h1>Planejador gacha</h1><p class="facts"><span>Escolha um jogo pra marcar o elenco, planejar upgrades e decidir os próximos pulls.</span></p></div>${meChip()}<button class="srch-btn" data-search type="button" aria-label="Buscar (Ctrl+K)">${SVG(NICO.search)}<span class="rl">Buscar</span><kbd>Ctrl K</kbd></button><button class="lnk" data-lang title="PT / EN" style="margin-left:10px">${window.LANG==='en'?'PT':'EN'}</button></header>
   <div class="accts">${G.games.map(g=>{const np=nextPull(g);const t=g.teams.find(t=>t.now)||g.teams[0];const miss=teamStatus(g,t);
   return `<button class="acct" data-g="${g.id}" style="--c:${accOf(g)}">
   <div><h2>${esc(g.name)}</h2><div class="sub">${st.own[g.id].length} de ${g.chars.length} personagens na conta</div></div>
@@ -104,6 +105,7 @@ function viewConta(g){
 
 function viewAsc(g){
   const a=g.asc;
+  if(!a.prio||!a.prio.length||!a.order)return `<p class="lead">${esc(a.lead||'')}</p><p class="mut">Ainda não tem guia de ascensão pra este jogo.</p>`;
   return `<p class="lead">${esc(a.lead)}</p>
   <h2 class="sec">Prioridade entre personagens</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Personagem</th><th>Papel</th><th>Time</th><th>Status</th></tr></thead><tbody>
@@ -256,7 +258,7 @@ function exportState(){const txt=JSON.stringify({app:'planejador-gacha',v:1,stat
 function importState(){modal(`<h2>Importar marcações</h2><p class="mut">Cole aqui o texto exportado (do app antigo ou de outro aparelho). Substitui as marcações atuais.</p><textarea class="ta" id="impta" placeholder='{"app":"planejador-gacha",...}'></textarea><div class="sact"><button class="pri" data-doimport>Importar</button></div><p id="impmsg" class="smsg"></p>`)}
 function doImport(){const v=document.getElementById('impta').value;let j;try{j=JSON.parse(v)}catch(e){document.getElementById('impmsg').textContent='Texto inválido: copie de novo o conteúdo inteiro.';return}
   const s=j.state||j;if(!s.own){document.getElementById('impmsg').textContent='Esse texto não tem marcações do planejador.';return}
-  st={...st,...s};for(const g of G.games)if(!st.own[g.id])st.own[g.id]=g.def.slice();save();closeModal();render()}
+  st={...st,...s};for(const g of G.games)if(!st.own[g.id])st.own[g.id]=[];save();closeModal();render()}
 
 
 /* ---------- Builds ---------- */
@@ -687,6 +689,7 @@ document.addEventListener('click',e=>{
   const fo=e.target.closest('[data-fown]');if(fo){const[gid,id]=fo.dataset.fown.split(':');const a=st.own[gid];const i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);save();openFicha(gid,id);render();return}
   const tt=e.target.closest('[data-tt]');if(tt){timesTab=tt.dataset.tt;render();return}
   if(e.target.closest('[data-refresh]')){refreshData();return}
+  if(e.target.closest('[data-me]')){window.PGAuth&&PGAuth.open();return}
   if(e.target.closest('[data-export]')){exportState();return}
   if(e.target.closest('[data-import]')){importState();return}
   if(e.target.closest('[data-doimport]')){doImport();return}
@@ -736,5 +739,5 @@ document.addEventListener('change',e=>{const i=e.target.closest('[data-ftinv]');
 // roda do mouse nunca muda valor: campo numérico em foco perde o foco ao rolar
 document.addEventListener('wheel',e=>{const a=document.activeElement;if(a&&a.type==='number'&&a.contains(e.target))a.blur()},{passive:true});
 render();
-window.PG={viewScan:g=>DB(g)?viewScan(g):'',openFicha,goItems:(q)=>{iq=String(q||'').toLowerCase();ity='all';if(st.game==='sp'){st.tab='banco';window.spBancoTab&&spBancoTab('all')}else st.tab='itens';save();render()},viewItens:g=>viewItens(g),CARDIMG,DB,nf,needs:g=>{const plan=planOf(g),tot={};for(const id of planIds(g,plan)){const c=g.chars.find(x=>x.id===id);const r=costFor(g,c,plan[id]);if(r&&!r.miss)addC(tot,Object.entries(r.m))}return tot},esc,elCol,elIco,ICON,TORD,ctier,teamPool,teamRow,resolve,owned,save,render,gameById,skName,loadKits:window.loadKits,closeModal,st:()=>st};
+window.PG={viewScan:g=>DB(g)?viewScan(g):'',openFicha,goItems:(q)=>{iq=String(q||'').toLowerCase();ity='all';if(st.game==='sp'){st.tab='banco';window.spBancoTab&&spBancoTab('all')}else st.tab='itens';save();render()},viewItens:g=>viewItens(g),CARDIMG,DB,nf,needs:g=>{const plan=planOf(g),tot={};for(const id of planIds(g,plan)){const c=g.chars.find(x=>x.id===id);const r=costFor(g,c,plan[id]);if(r&&!r.miss)addC(tot,Object.entries(r.m))}return tot},esc,elCol,elIco,ICON,TORD,ctier,teamPool,teamRow,resolve,owned,save,render,gameById,skName,loadKits:window.loadKits,closeModal,modal,toast,st:()=>st,getState:()=>st,setState:(s,keepView)=>{const v={game:st.game,tab:st.tab};st=s||{game:'all',tab:'conta',own:{}};if(keepView){st.game=v.game;st.tab=v.tab}if(!st.own)st.own={};if(!st.tab)st.tab='conta';if(st.game!=='all'&&!gameById(st.game))st.game='all';for(const g of G.games)if(!st.own[g.id])st.own[g.id]=[];try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}render()}};
 }

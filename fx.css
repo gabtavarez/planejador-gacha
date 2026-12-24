@@ -1,0 +1,98 @@
+/* ===== Camada de movimento: cor que muda por jogo, entrada de telas, toques e conta ===== */
+@property --acc{syntax:'<color>';inherits:true;initial-value:#d4b06a}
+:root{transition:--acc .7s ease;--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1)}
+
+/* fundo vivo: duas manchas da cor do jogo derivando devagar */
+body::before,body::after{content:"";position:fixed;z-index:0;pointer-events:none;border-radius:50%;filter:blur(90px);opacity:.16;will-change:transform}
+body::before{width:46vmax;height:46vmax;left:-12vmax;top:-18vmax;background:var(--acc);animation:fxDriftA 38s ease-in-out infinite alternate}
+body::after{width:38vmax;height:38vmax;right:-14vmax;bottom:-16vmax;background:color-mix(in oklab,var(--acc) 55%,#6f5cff);opacity:.11;animation:fxDriftB 46s ease-in-out infinite alternate}
+.app,#app{position:relative;z-index:1}
+@keyframes fxDriftA{to{transform:translate(18vmax,14vmax) scale(1.18)}}
+@keyframes fxDriftB{to{transform:translate(-20vmax,-12vmax) scale(1.22)}}
+
+/* entrada de tela: só quando o jogo ou a aba muda */
+@keyframes fxUp{from{opacity:0;transform:translateY(14px)}}
+@keyframes fxIn{from{opacity:0;transform:translateY(10px) scale(.97)}}
+@keyframes fxSlide{from{opacity:0;transform:translateX(-10px)}}
+@keyframes fxBar{from{transform:scaleY(0)}}
+.fx-go .page>*{animation:fxUp .5s var(--ease) backwards;animation-delay:calc(var(--i,0)*55ms)}
+.fx-go .fx-it{animation:fxIn .45s var(--ease) backwards;animation-delay:calc(120ms + var(--i,0)*24ms)}
+.fx-go .rail .nav button,.fx-go .rail .gbtn,.fx-go .rail .gcur,.fx-go .rail .me,.fx-go .rail .srch-btn{animation:fxSlide .4s var(--ease) backwards;animation-delay:calc(var(--i,0)*35ms)}
+.fx-go .nav button[aria-selected=true]::before{animation:fxBar .45s var(--spring) .15s backwards}
+.nav button[aria-selected=true]{position:relative}
+.nav button[aria-selected=true]::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:3px;background:var(--acc);transform-origin:center}
+
+/* hover e toque */
+.nav button,.gbtn,.btn,.seg button,.pill,.srch-btn,.me,.acct,.team,.gc,.lnk,button.open{transition:transform .22s var(--ease),background-color .2s,border-color .2s,box-shadow .25s,color .2s}
+.nav button:hover{transform:translateX(3px)}
+.nav button svg,.gbtn .gi,.me .mav{transition:transform .3s var(--spring)}
+.nav button:hover svg{transform:scale(1.14) rotate(-4deg)}
+.gbtn:hover .gi{transform:scale(1.1)}
+.gc:hover{box-shadow:0 14px 30px -14px var(--ec),0 0 0 1px color-mix(in oklab,var(--ec) 35%,transparent)}
+.gc:active{transform:scale(.97)}
+.team:hover{transform:translateY(-2px);box-shadow:0 14px 30px -18px var(--acc)}
+.accts .acct:hover{transform:translateX(6px)}
+.btn:hover,.seg button:hover{transform:translateY(-1px)}
+.btn:active,.seg button:active,.nav button:active,.me:active,.srch-btn:active,.gbtn:active,.pill:active{transform:scale(.96)}
+.me:hover,.srch-btn:hover{border-color:color-mix(in oklab,var(--acc) 55%,var(--line))}
+.btn,.seg button,.me,.srch-btn,.gbtn,.nav button,[data-ch]{position:relative;overflow:hidden}
+.fx-rip{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.2;transform:scale(0);animation:fxRip .6s ease-out forwards}
+@keyframes fxRip{to{transform:scale(1);opacity:0}}
+@keyframes fxPop{40%{transform:scale(1.07)}}
+.gc.fx-pop{animation:fxPop .38s var(--spring)}
+
+/* janelas e aviso */
+@keyframes fxFade{from{opacity:0}}
+@keyframes fxPopIn{from{opacity:0;transform:translateY(18px) scale(.96)}}
+#modal:not([hidden]) .mbg,#pg-acct:not([hidden]) .mbg{animation:fxFade .25s ease-out;backdrop-filter:blur(5px)}
+#modal:not([hidden]) .mbox,#pg-acct:not([hidden]) .mbox{animation:fxPopIn .34s var(--spring)}
+#pg-toast{animation:fxPopIn .4s var(--spring)}
+
+/* carregando */
+@keyframes fxPulse{50%{opacity:.45}}
+.page>p.mut:only-child{animation:fxPulse 1.4s ease-in-out infinite}
+
+/* marca com brilho passando de tempos em tempos */
+.brand{background:linear-gradient(100deg,var(--ink) 40%,var(--acc) 50%,var(--ink) 60%) 100%/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fxShine 7s ease-in-out infinite}
+.brand small{-webkit-text-fill-color:var(--mut)}
+@keyframes fxShine{0%,70%{background-position:100% 0}100%{background-position:0 0}}
+
+/* chip da conta */
+.me{display:flex;align-items:center;gap:10px;width:100%;margin:12px 0 0;min-height:46px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);text-align:left}
+.me .mav{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:color-mix(in oklab,var(--acc) 22%,var(--card2));color:var(--ink);font-weight:700;position:relative}
+.me .mav img,.mav.lg img{width:100%;height:100%;object-fit:cover}
+.me .mn{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.me .mn b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me .mn small{font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me.on .mav::after{content:"";position:absolute;right:0;bottom:0;width:8px;height:8px;border-radius:50%;background:var(--good,#5fc48a);box-shadow:0 0 0 2px var(--card);animation:fxLive 2.4s ease-in-out infinite}
+@keyframes fxLive{50%{box-shadow:0 0 0 2px var(--card),0 0 0 5px color-mix(in oklab,var(--good,#5fc48a) 30%,transparent)}}
+.rail.min .me{width:44px;padding:0;justify-content:center;margin:0}
+.rail.min .me .mn{display:none}
+.hometop .me{width:auto;margin:0 10px 0 0;padding-right:16px}
+@media(max-width:820px){.me{width:auto;margin:0}.me .mn small{display:none}}
+
+/* janela da conta */
+#pg-acct{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px}
+#pg-acct[hidden]{display:none}
+.acbox{width:min(440px,100%);padding:28px 26px}
+.acbox h2{font-size:26px;margin-bottom:8px}
+.acbox h3{font-size:14px;margin:18px 0 8px;color:var(--mut);font-family:var(--ui);font-weight:600}
+.acbox .sm{font-size:12.5px;margin:14px 0 0}
+.acbox code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:12px}
+.acp{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.acp h2{margin:0;font-size:22px}.acp p{margin:2px 0 0;font-size:13px;word-break:break-all}
+.mav.lg{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;overflow:hidden;font:700 22px var(--ui);background:color-mix(in oklab,var(--acc) 25%,var(--card2))}
+.acl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.acl.col{flex-direction:column}.acl.end{justify-content:flex-end}
+.acbox .btn,#modal .acl .btn{min-height:42px;padding:0 16px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:var(--on-acc,#17120a);font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:10px;letter-spacing:.02em;text-transform:none;font-size:14px}
+.acbox .btn.ghost,#modal .acl .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line2)}
+.acbox .btn.ghost:hover,#modal .acl .btn.ghost:hover{border-color:var(--acc)}
+.acbox .btn.warn:hover{border-color:var(--bad,#e5675b);color:var(--bad,#e5675b)}
+.acbox .btn.prov{justify-content:flex-start;padding:0 16px;background:var(--card);color:var(--ink);border-color:var(--line2);min-height:48px}
+.acbox .btn.prov.g:hover{border-color:#ea4335}.acbox .btn.prov.d{background:#5865f2;border-color:#5865f2;color:#fff}.acbox .btn.prov.d:hover{background:#6d78f5}
+.acs{display:flex;align-items:center;gap:8px;font-size:13px;margin:12px 0 0;color:var(--mut)}
+.acs i{width:8px;height:8px;border-radius:50%;background:var(--good,#5fc48a);flex:none}
+.acs.err{color:var(--bad,#e5675b)}.acs.err i{background:var(--bad,#e5675b)}
+
+@media (prefers-reduced-motion:reduce){body::before,body::after{animation:none}.brand{animation:none;color:var(--ink);-webkit-text-fill-color:currentColor;background:none}}
+.brand .mono{-webkit-text-fill-color:var(--ink)}
+.acbox .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}

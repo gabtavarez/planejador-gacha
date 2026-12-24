@@ -27,23 +27,12 @@ const SKN={bas:'Ataque Básico',ski:'Skill',ult:'Ultimate',tac:'Tactical Assault
 const ELM={'The Detective':'Gravitas','Susan':'Gravitas','Feys':'Gravitas','Captain Kaboom':'Radiatio','Firtho':'Radiatio','Cinderella':'Ignis','Cordelia':'Ignis','Alf':'Ignis','Tinsley':'Alba','Cynthia II':'Alba'};
 
 /* ---------- estado ---------- */
-const SEED_CH={
-  'Cinderella':{lv:50,cap:50,s:{bas:4,ski:1,ult:1,tac:1},pas:false},
-  'The Detective':{lv:50,cap:50,s:{bas:2,ski:5,ult:1,tac:1},pas:true,lock:{ski:true}},
-  'Tinsley':{lv:50,cap:50},'Cynthia II':{lv:50,cap:50},'Firtho':{lv:40,cap:40},
-  'Captain Kaboom':{lv:30,cap:30},'Susan':{lv:30,cap:30},'Feys':{lv:20,cap:20},
-  'Cordelia':{lv:40,cap:40},'Alf':{lv:40,cap:50},'Argos':{lv:20,cap:20},
-  'Gucia':{lv:1,cap:20},'Skink':{lv:1,cap:20},'Bentham':{lv:1,cap:20},'Grimm':{lv:1,cap:20},'Lorin':{lv:1,cap:20}
-};
 function S(){
   const st=P.st();
-  if(!st.sp){
-    st.sp={acc:{cl:3,rep:36,xp:1745,vit:0,stab:11,oz:1100000},ch:JSON.parse(JSON.stringify(SEED_CH)),team1:['Cinderella','Tinsley','Cynthia II','Firtho'],team2:['The Detective','Captain Kaboom','Susan','Feys'],done:{}};
-    save();
-  }
-  st.sp.done=st.sp.done||{};
-  if(!st.sp.seeded){const g=gameById('sp');for(const n in SEED_CH){const c=g&&g.chars.find(x=>x.n===n);if(c&&!st.own.sp.includes(c.id))st.own.sp.push(c.id)}st.sp.seeded=1;save()}
-  return st.sp;
+  const sp=st.sp=st.sp||{};
+  if(!sp.acc)sp.acc={cl:1,rep:0,xp:0,vit:0,stab:0,oz:0};
+  sp.ch=sp.ch||{};sp.team1=sp.team1||[];sp.team2=sp.team2||[];sp.done=sp.done||{};
+  return sp;
 }
 const rosterOf=g=>g.chars.filter(c=>P.owned(g,c.id));
 const chOf=(sp,n)=>sp.ch[n]||(sp.ch[n]={lv:1,cap:20});
