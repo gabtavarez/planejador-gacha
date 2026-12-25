@@ -196,11 +196,20 @@ function spCatOut(g,names){
   const usedSets=new Set();
   return `<ul class="cdist">${slot.map(x=>`<li><img src="${P.CARDIMG(g,x.ch)}" alt="" data-info="${x.ch.id}" role="button" tabindex="0" class="cd-go" title="Ver build de ${esc(x.ch.n)}"><div><b data-info="${x.ch.id}" role="button" tabindex="0" class="cd-go" title="Ver build de ${esc(x.ch.n)}">${esc(x.ch.n)}</b><span>${x.cats.length?x.cats.map(c=>`<span class="cd-c" data-tip="cat:${esc(c.n)}" data-cat="${esc(c.n)}" role="button" tabindex="0">${c.img?`<img src="${esc(c.img)}" alt="">`:''}${esc(ptn('cat',c.n))}${all&&!own.has(c.n)?' <em class="cd-miss">não tem</em>':''}</span>`).join(''):'<em>nenhum</em>'}</span>${spGear(g,x.ch.n,usedSets)}</div><i>${x.cats.reduce((s,_,k)=>s+SLOTC[k],0)}</i></li>`).join('')}</ul><p class="mut small">Potência usada: ${spent} de ${R}.</p>`}
 
+
+/* stats das epifanias (data/auto/sp-eps-stats.json, lido de silverpalacebuild.com/epiphanies pela rotina diária) */
+const STPT={'ATK':'ATQ','CRIT Rate':'Taxa CRIT','CRIT DMG':'Dano CRIT','DMG Bonus':'Bônus de Dano','Ultimate Charge Efficiency':'Eficiência de Carga da Ultimate','Max HP':'HP Máx.','Break Exploit':'Exploração de Quebra','Non Break DMG':'Dano Não-Quebra','DEF':'DEF','Healing Efficiency':'Eficiência de Cura'};
+const stPT=s=>STPT[s]||STPT[String(s||'').replace(/\b\w/g,c=>c.toUpperCase())]||s;
+let epSt='all';
+fetch('/data/auto/sp-eps-stats.json').then(r=>r.ok?r.json():null).then(j=>{if(j){window.SPEPS=j;try{rerender()}catch(_){}}}).catch(()=>{});
+const epStats=(n,tip)=>{const s=window.SPEPS&&SPEPS[n];if(!s)return '';const m=s.main;
+  return `<div class="ep-st">${m?`<span class="ep-m"><b>${esc(stPT(m[0]))}</b> ${esc(m[1])}</span>`:''}${s.lv?`<span class="ep-lv">Nv ${s.lv}</span>`:''}${(s.subs||[]).map(([l,v])=>`<span class="ep-s">${esc(stPT(l))} <b>${esc(v)}</b></span>`).join('')}</div>`};
+window.spEpStats=epStats;
 /* tooltip ao passar o mouse: set, epifania e catalisador */
 (function(){let T,cur;
 function html(k,n){const D=window.spSBdata&&spSBdata();
  if(k==='set'){const S=D&&D.suits[n];if(!S)return '';const I=window.spIMG;return `<div class="tp-h">${['Head','Neck','Secondary Weapon','Accessory'].map(sl=>S.i[sl]?`<img src="${I(S.i[sl])}" alt="">`:'').join('')}<div><b>${esc(ptn('set',n))}</b><em>Implements · efeito de 4 peças</em></div></div><p>${esc(clean(ptd('set',n,S.d))).replace(/\n/g,'<br>')}</p>`}
- if(k==='ep'){const E=D&&D.eps[n];if(!E)return '';return `<div class="tp-h"><img class="r${E.r}" src="${spIMG(E.i)}" alt=""><div><b>${esc(ptn('ep',n))}</b><em>Epifania · ${'★'.repeat(E.r||0)}</em></div></div><p>${esc(clean(ptd('ep',n,E.d))).replace(/\n/g,'<br>')}</p>`}
+ if(k==='ep'){const E=D&&D.eps[n];if(!E)return '';return `<div class="tp-h"><img class="r${E.r}" src="${spIMG(E.i)}" alt=""><div><b>${esc(ptn('ep',n))}</b><em>Epifania · ${'★'.repeat(E.r||0)}</em></div></div>${epStats(n)}<p>${esc(clean(ptd('ep',n,E.d))).replace(/\n/g,'<br>')}</p>`}
  if(k==='mot'){const m=D&&D.mots[n];if(!m)return '';let d=m.d||'';(m.p||[]).forEach((v,i)=>{d=d.split('{'+i+'}').join(v)});return `<div class="tp-h"><img class="r${m.r}" src="${spIMG(m.i)}" alt=""><div><b>${esc(ptn('mot',n))}</b><em>Motive · ${'★'.repeat(m.r||0)}</em></div></div><p>${esc(clean(d)).replace(/\n/g,'<br>')}</p>`}
  if(k==='cat'){const c=catalysts().find(x=>x.n===n);if(!c)return '';return `<div class="tp-h">${c.img?`<img src="${esc(c.img)}" alt="">`:''}<div><b>${esc(ptn('cat',n))}</b><em>Catalisador</em></div></div><p>${esc(clean(ptd('cat',n,c.d))).replace(/\n/g,'<br>')}</p><small>Clique para ver quem usa</small>`}
  return ''}
@@ -295,15 +304,23 @@ function bancoView(g){
     const L=Object.entries(SBD.suits||{}).filter(([n,s])=>!q||norm(n+' '+s.d+' '+((where[n]||{}).pt||'')).includes(q));
     body=impSet&&SBD.suits&&SBD.suits[impSet]?impSetView(impSet,SBD.suits[impSet],SBD.eq):`${q||impCat!=='all'?'':window.spImpFarmView(g)}<h2 class="bk-h2">Todos os sets</h2>${impSetsList(SBD,where,q)}`;
   }else{
-    const L=Object.entries(SBD.eps||{}).filter(([n,s])=>!q||norm(n+' '+s.d).includes(q)).sort((a,b)=>b[1].r-a[1].r);
-    body=`<div class="bk-list">${L.map(([n,s])=>`<article class="bk-c r${s.r}"><img src="/img/spb/${esc(s.i)}.webp" alt="" loading="lazy"><div><h3>${esc(ptn('ep',n))} <small>1★–5★</small></h3><p>${esc(clean((PTN.epd&&PTN.epd[n])||s.d))}</p></div></article>`).join('')}</div>`;
+    if(!SPBD&&window.loadSPB)loadSPB().then(d=>{SPBD=d||{};rerender()});
+    const eu={};for(const [cn,c] of Object.entries((SPBD&&SPBD.chars)||{}))(c.ep||[]).forEach((x,i)=>{(eu[x.n]=eu[x.n]||[]).push([cn,i===0])});
+    const who=n=>(eu[n]||[]).sort((a,b)=>b[1]-a[1]).map(([cn,best])=>{const ch=g.chars.find(c=>c.n===cn);return ch?`<span class="ep-u${best?' best':''}${P.owned(g,ch.id)?'':' no'}" data-info="${ch.id}" role="button" tabindex="0" title="${esc(cn)}${best?' (recomendada)':' (alternativa)'}"><img src="${P.CARDIMG(g,ch)}" alt="${esc(cn)}" loading="lazy"></span>`:''}).join('');
+    const MS=n=>{const s=window.SPEPS&&SPEPS[n];return s&&s.main?s.main[0]:''};
+    const stats=[...new Set(Object.keys(SBD.eps||{}).map(MS).filter(Boolean))];
+    const L=Object.entries(SBD.eps||{}).filter(([n,s])=>(!q||norm(n+' '+s.d).includes(q))&&(epSt==='all'||MS(n)===epSt)).sort((a,b)=>b[1].r-a[1].r);
+    body=`<div class="ep-how"><b>Como conseguir:</b> nos baús de recompensa do Hilbert's Hotel. Livros azuis e verdes saem até a Dificuldade III e os épicos na Dificuldade IV (Nível de Crise 4). No Epiphany Archive, nas Argent Docks, dá para comprar qualquer uma por 1.000 Fate Clippings.</div>
+    ${stats.length?`<div class="bk-f"><div class="seg" role="group" aria-label="Atributo principal">${['all',...stats].map(k=>`<button data-epst="${esc(k)}" aria-pressed="${epSt===k}">${k==='all'?'Todas':esc(stPT(k))}</button>`).join('')}</div></div>`:''}
+    <div class="bk-list">${L.map(([n,s])=>`<article class="bk-c r${s.r}" data-tip="ep:${esc(n)}"><img src="/img/spb/${esc(s.i)}.webp" alt="" loading="lazy"><div><h3>${esc(ptn('ep',n))} <small>1★–5★</small></h3>${epStats(n)}<p>${esc(clean(ptd('ep',n,(PTN.epd&&PTN.epd[n])||s.d)))}</p>${eu[n]?`<div class="ep-who"><span>Quem usa</span>${who(n)}</div>`:''}</div></article>`).join('')}</div>
+    <p class="note">Stats do cartão no nível máximo; os valores são do SilverPalaceBuild e mudam com as cópias e a rolagem dos Adendos.</p>`;
   }
   return `<p class="lead">Catálogo do jogo pra consulta rápida. Também dá pra achar qualquer coisa com Ctrl+K.</p>
   <div class="bk-top"><div class="seg" role="tablist">${tabs.map(([k,v])=>`<button role="tab" data-bk="${k}" aria-pressed="${bk===k}">${v}</button>`).join('')}</div>
   ${bk==='all'?'':`<input type="search" data-bq placeholder="Filtrar nesta lista" value="${esc(bq)}" aria-label="Filtrar">`}</div>${body}`;
 }
 window.spBancoView=bancoView;window.spBancoTab=k=>{bk=k};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(b){bk=b.dataset.bk;bq='';rerender();return}const r=e.target.closest('[data-brar]');if(r){brar=r.dataset.brar;rerender()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(b){bk=b.dataset.bk;bq='';rerender();return}const r=e.target.closest('[data-brar]');if(r){brar=r.dataset.brar;rerender()}const es=e.target.closest('[data-epst]');if(es){epSt=es.dataset.epst;rerender()}});
 document.addEventListener('click',e=>{const t=e.target;let x;
   if(x=t.closest('[data-impset]')){impSet=x.dataset.impset;rerender();window.scrollTo(0,0);return}
   if(t.closest('[data-impback]')){impSet=null;rerender();return}
