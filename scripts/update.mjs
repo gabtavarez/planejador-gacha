@@ -634,7 +634,7 @@ async function spbEps() {
     for (const t of head) { const m = t.match(/^([A-Za-z][A-Za-z .]*?)\s*\+\s*([\d.]+%?)(?:\s*[·•]\s*LV\.?\s*(\d+))?/i); if (m && !r.main) { r.main = [m[1].trim(), '+' + m[2]]; if (m[3]) r.lv = +m[3]; } const l = t.match(/LV\.?\s*(\d+)/i); if (l && !r.lv) r.lv = +l[1]; }
     if (si >= 0 && !r.subs.length) {
       const s = seg.slice(si + 1);
-      for (let j = 0; j < s.length && r.subs.length < 4; j++) {
+      for (let j = 0; j < s.length && r.subs.length < 3; j++) {
         const one = s[j].match(/^([A-Za-z][A-Za-z .]*?)\s*\+\s*([\d.]+%?)$/);
         if (one) { r.subs.push([one[1].trim(), '+' + one[2]]); continue; }
         if (/^[A-Za-z][A-Za-z .]+$/.test(s[j]) && s[j + 1] && /^\+\s*[\d.]+%?$/.test(s[j + 1])) { r.subs.push([s[j].trim(), s[j + 1].replace(/\s+/g, '')]); j++; } else if (r.subs.length) break;

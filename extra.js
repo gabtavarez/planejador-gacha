@@ -198,7 +198,7 @@ function spCatOut(g,names){
 
 
 /* stats das epifanias (data/auto/sp-eps-stats.json, lido de silverpalacebuild.com/epiphanies pela rotina diária) */
-const STPT={'ATK':'ATQ','CRIT Rate':'Taxa CRIT','CRIT DMG':'Dano CRIT','DMG Bonus':'Bônus de Dano','Ultimate Charge Efficiency':'Eficiência de Carga da Ultimate','Max HP':'HP Máx.','Break Exploit':'Exploração de Quebra','Non Break DMG':'Dano Não-Quebra','DEF':'DEF','Healing Efficiency':'Eficiência de Cura'};
+const STPT={'ATK':'ATQ','CRIT Rate':'Taxa CRIT','CRIT DMG':'Dano CRIT','DMG Bonus':'Bônus de Dano','Ultimate Charge Efficiency':'Carga da Ultimate','Ult. Charge':'Carga da Ultimate','Max HP':'HP Máx.','Break Exploit':'Exploração de Quebra','Non Break DMG':'Dano Não-Quebra','DEF':'DEF','Healing Efficiency':'Eficiência de Cura'};
 const stPT=s=>STPT[s]||STPT[String(s||'').replace(/\b\w/g,c=>c.toUpperCase())]||s;
 let epSt='all';
 fetch('/data/auto/sp-eps-stats.json').then(r=>r.ok?r.json():null).then(j=>{if(j){window.SPEPS=j;try{rerender()}catch(_){}}}).catch(()=>{});
