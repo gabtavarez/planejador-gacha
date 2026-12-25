@@ -612,9 +612,35 @@ async function spIcons() {
 // ---------- WuWa: nomes dos materiais de cada personagem (ascensão e forte) ----------
 // Lê o "Total" de wuthering.th.gl/ascension-planner/char_<id>. Os itens têm contagens fixas, então o papel de cada um sai da quantidade:
 // 29/40/52/61 = drops comuns LF/MF/HF/FF, 46 = chefe, 60 = item local, 25/28/55/67 = forja (4 níveis), 26 = chefe semanal.
+
+// Materiais de ARMA do WuWa: nomes reais por arma (drop comum x4 tiers + forja x4 tiers), em EN e PT, e ícones. Roda antes de wuwaMats (que grava ícones e mapa PT).
+const WW_EXTRA = { icons: {}, pt: {} };
+async function wuwaWpMats() {
+  const ws = (await readJSON(D('auto', 'wuwa-db.json'), {})).weapons || [];
+  const out = {};
+  const clean = (h) => h.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/&amp;/g, '&').replace(/&#x27;|&#39;|&apos;/g, "'").replace(/&nbsp;/g, ' ');
+  const rowsOf = (html) => { const t = html.replace(/<\/(tr|li|p|div|h\d)>/g, '\n').replace(/<\/(td|th)>/g, ' | ').replace(/<[^>]+>/g, ''); const r = []; for (const l of t.split('\n')) { const m = l.match(/^\s*([A-Za-zÀ-ÿ][^|]{2,70}?)\s*\|\s*(\d[\d.,]*)\s*\|/); if (m) r.push([m[1].replace(/\s*(Map|Mapa)$/, '').trim(), +m[2].replace(/[.,]/g, '')]); } return r; };
+  const split = (rows) => { const bl = []; let cur = []; for (const [n, q] of rows) { if (q >= 5000) { bl.push({ m: cur, c: q }); cur = []; } else cur.push(n); } const st = bl.findIndex((b) => [6000, 8000, 10000].includes(b.c)); if (st < 0) return null; const B = bl.slice(st, st + 6); if (B.length < 6) return null; const a = [B[0].m[0], B[1].m[0], B[2].m[0], B[4].m[0]], b = [B[1].m[1], B[2].m[1], B[3].m[1], B[4].m[1]]; return [...a, ...b].some((x) => !x) ? null : { a, b }; };
+  const grab = (html, name) => { if (WW_EXTRA.icons[name]) return; const i = html.indexOf('>' + name); const k = i >= 0 ? i : html.indexOf(name); if (k <= 0) return; const seg = html.slice(Math.max(0, k - 900), k); const im = [...seg.matchAll(/<img[^>]*>/g)].pop(); if (!im) return; let u = (im[0].match(/\ssrc="([^"]+)"/) || [])[1] || ''; const q = u.match(/[?&]url=([^&]+)/); if (q) u = decodeURIComponent(q[1]); if (!u) return; const tg = im[0], op = tg.match(/object-position:\s*(-?\d+)px\s+(-?\d+)px/), w = +(tg.match(/\swidth="(\d+)"/) || [])[1], h = +(tg.match(/\sheight="(\d+)"/) || [])[1]; WW_EXTRA.icons[name] = { u: new URL(u, 'https://wuthering.th.gl').href, x: op ? -op[1] : 0, y: op ? -op[2] : 0, w: w || 0, h: h || 0, sprite: !!op }; };
+  const seen = {};   // todas as armas da mesma família repetem os mesmos materiais: só baixa páginas novas
+  await pool(ws, 4, async (w) => {
+    try {
+      const html = clean(await getText(`https://wuthering.th.gl/ascension-planner/weapon_${w.id}`));
+      const r = split(rowsOf(html)); if (!r) return;
+      out[w.id] = r;
+      const key = [...r.a, ...r.b].join('|');
+      for (const n of [...r.a, ...r.b]) grab(html, n);
+      if (seen[key]) return; seen[key] = 1;
+      try { const p = split(rowsOf(clean(await getText(`https://wuthering.th.gl/pt/ascension-planner/weapon_${w.id}`)))); if (p) ['a', 'b'].forEach((k) => p[k].forEach((n, i) => { WW_EXTRA.pt[n] = r[k][i]; })); } catch {}
+    } catch {}
+  });
+  if (Object.keys(out).length) await writeJSON(D('auto', 'wuwa-wp-mats.json'), out, true);
+  return { armas: Object.keys(out).length, de: ws.length, ptNomes: Object.keys(WW_EXTRA.pt).length };
+}
+
 async function wuwaMats() {
   const ch = JSON.parse(await fs.readFile(path.join(ROOT, 'data', 'auto', 'wuwa.json'), 'utf8')).chars || [];
-  const out = {}, dbg = {}, icons = {}, ptMap = {};
+  const out = {}, dbg = {}, icons = { ...WW_EXTRA.icons }, ptMap = { ...WW_EXTRA.pt };
   const SIG = { 29: ['e', 0], 40: ['e', 1], 52: ['e', 2], 61: ['e', 3], 46: ['b'], 60: ['s'], 25: ['f', 0], 28: ['f', 1], 55: ['f', 2], 67: ['f', 3], 26: ['w'] };
   const clean = (n) => n.replace(/\s*Map$/, '').trim();
   await pool(ch, 4, async (c) => {
@@ -672,6 +698,7 @@ const jobs = [
   ['wuwa-db', wuwaDb],
   ['wuwa-art', wuwaArt],
   ['wuwa-full', wuwaFull],
+  ['wuwa-wp-mats', wuwaWpMats],
   ['wuwa-mats', wuwaMats],
   ['prydwen-zzz', () => tiers('zzz', null, 'https://www.prydwen.gg/zenless/tier-list', '.custom-tier-list-zzz', 'Shiyu Defense e Deadly Assault')],
   ['prydwen-wuwa', () => tiers('wuwa', 'https://www.prydwen.gg/wuthering-waves/team-tier-list', 'https://www.prydwen.gg/wuthering-waves/tier-list', '.custom-tier-list-ww', 'Tower of Adversity')],

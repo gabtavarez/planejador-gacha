@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scripts/update.mjs']
+    paths: ['scripts/update.mjs', 'scripts/translate.mjs']
 permissions:
   contents: write
 jobs:
@@ -17,6 +17,7 @@ jobs:
         with: { node-version: 20 }
       - run: npm install --no-audit --no-fund
       - run: node scripts/update.mjs
+      - run: node scripts/translate.mjs || true
       - name: Commit se mudou
         run: |
           git config user.name "planejador-bot"

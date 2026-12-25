@@ -12,11 +12,14 @@ window.wwLvCost=(a,b)=>{const x=Math.round(expAt(b)-expAt(a));return [x,Math.cei
 const WR={5:{exp:2692400,asc:330000,A:[6,6,10,12],B:[6,8,6,20]},4:{exp:2289200,asc:264000,A:[5,5,9,11],B:[5,7,5,17]},3:{exp:1373520,asc:198000,A:[4,4,7,8],B:[4,5,4,13]}};
 const WFR=[5,10,15,20,40,80],WLV=[20,40,50,60,70,80];
 const WN={wexp:'EXP de arma',A:['Arma · drop comum LF','Arma · drop comum MF','Arma · drop comum HF','Arma · drop comum FF'],B:['Arma · forja T1','Arma · forja T2','Arma · forja T3','Arma · forja T4']};
-const WSPLIT=[[0,1],[1,1/3],[1,2/3],[2,1/3],[2,2/3],[3,1]];   // por ascensão: [tier, fração do total daquele tier]
+// Distribuição real por ascensão (conferida em th.gl, 5★): [tier, fração do total daquele tier]. Créditos: 10k,20k,40k,60k,80k,120k de 330k.
+const WSA=[[0,1],[1,1],[2,.4],[2,.6],[3,1/3],[3,2/3]],WSB=[null,[0,1],[1,1],[2,1],[3,.4],[3,.6]],WCR=[10,20,40,60,80,120];
 window.wwWpCost=(a,b,r)=>{const R=WR[r]||WR[r<3?3:5];const x=Math.round(window.wwLvCost(a,b)[0]*R.exp/2438000);return [x,Math.ceil(x*0.4)]};
-window.wwWpItems=(a,b,r)=>{const R=WR[r]||WR[r<3?3:5],out=[];let left={A:R.A.slice(),B:R.B.slice()},credLeft=R.asc;
-  WLV.forEach((L,i)=>{const last=i===5;const cr=last?credLeft:Math.round(R.asc*WFR[i]/170);credLeft-=cr;const it=[[CR,cr]];
-    const [t,f]=WSPLIT[i];for(const k of ['A','B']){const tot=R[k][t];let q;if(f===1)q=left[k][t];else if(f<.5)q=Math.round(tot/3);else q=tot-Math.round(tot/3);left[k][t]-=q;it.push(['w:'+WN[k][t],q])}
+window.wwWpItems=(a,b,r,wid)=>{const R=WR[r]||WR[r<3?3:5],out=[],P=window.__wwwp&&window.__wwwp[wid];const left={A:R.A.slice(),B:R.B.slice()};let credLeft=R.asc;
+  const nm=(k,t)=>'w:'+(P?P[k.toLowerCase()][t]:WN[k][t]);
+  WLV.forEach((L,i)=>{const cr=i===5?credLeft:Math.round(R.asc*WCR[i]/330);credLeft-=cr;const it=[[CR,cr]];
+    for(const k of ['A','B']){const S=k==='A'?WSA:WSB,s=S[i];if(!s)continue;const [t,f]=s;const lastUse=!S.slice(i+1).some(x=>x&&x[0]===t);
+      const q=lastUse?left[k][t]:Math.round(R[k][t]*f);left[k][t]-=q;it.push([nm(k,t),q])}
     if(a<=L&&L<b)out.push(...it)});
   const [x,cr]=window.wwWpCost(a,b,r);if(x)out.push(['wexp',x],[CR,cr]);return out};
 // Ascensão: [nível, créditos, item local, drop comum (tier 0-3), qtd comum, chefe]
@@ -33,6 +36,7 @@ window.buildWWDB=(mats,g)=>{
   const mat={[CR]:['Shell Credits',3,'Currency'],exp:['EXP de Ressonador',5,'Exp'],wexp:[WN.wexp,5,'Exp']};
   ['A','B'].forEach(k=>WN[k].forEach((n,i)=>{mat['w:'+n]=[n,[2,3,4,5][i],k==='A'?'Drop':'Forja']}));
   const reg=(name,r,t)=>{const id='w:'+name;if(!mat[id])mat[id]=[name,r,t];return id};
+  for(const P of Object.values(window.__wwwp||{})){P.a.forEach((n,i)=>reg(n,[2,3,4,5][i],'Drop'));P.b.forEach((n,i)=>reg(n,[2,3,4,5][i],'Forja'))}
   const chars={};
   for(const c of g.chars){
     const m=Object.assign({},(mats&&mats[c.id])||{});

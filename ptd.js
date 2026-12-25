@@ -84,4 +84,6 @@ cat:{
 "Lotus Agate":"Ativa depois de usar o Ataque Tático. Concede Batismo a todos do time por Xs. Batismo: converte a perda de HP de Sangramento/Sacrifício de Sangue em recuperação de HP. Ganha {1} adicional quando a Devoção é aplicada.",
 "Fluorescent Uranium":"Quando equipado junto com Trauma, aumenta a duração do Trauma para Xs."
 }};
-window.ptd=(k,n,fb)=>{if(window.LANG==='en')return fb;const t=window.PTD&&PTD[k]&&PTD[k][n];return t||fb};
+/* tradução automática (gerada pela rotina diária) fica em data/auto/ptd-auto.json; a manual acima sempre vence */
+fetch('/data/auto/ptd-auto.json').then(r=>r.ok?r.json():{}).then(j=>{window.PTDA=j}).catch(()=>{});
+window.ptd=(k,n,fb)=>{if(window.LANG==='en')return fb;const t=window.PTD&&PTD[k]&&PTD[k][n];if(t)return t;const a=window.PTDA&&PTDA[k]&&PTDA[k][n];return a&&a.t||fb};

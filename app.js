@@ -307,7 +307,7 @@ function costFor(g,c,e){
   // Motive: o equipado (Meu plano) no Silver Palace; senão o recomendado da build
   let wmiss=false;const b=g.b[c.n];const now=g.id==='sp'&&window.spCharNow?window.spCharNow(c.n):null;
   const mn=(now&&now.mot&&d.mots[now.mot])||(b&&b.w[0]&&d.mots[b.w[0]]);
-  if(g.id==='wuwa'){if(e.t.wp>e.c.wp&&window.wwWpItems)add('wp',wwWpItems(e.c.wp,e.t.wp,wwRar(g,c,e)))}
+  if(g.id==='wuwa'){if(e.t.wp>e.c.wp&&window.wwWpItems)add('wp',wwWpItems(e.c.wp,e.t.wp,wwRar(g,c,e),((window.wwWeapon&&wwWeapon(wpName(g,c,e)))||{}).id))}
   else if(mn){for(const[L,it]of mn.bt)if(e.c.wp<=L&&L<e.t.wp)add('wp',it)}else if(e.c.wp<e.t.wp)wmiss=true;
   return {m,p,wmiss,xp};
 }
