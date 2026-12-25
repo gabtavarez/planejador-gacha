@@ -200,6 +200,7 @@ function spCatOut(g,names){
 function html(k,n){const D=window.spSBdata&&spSBdata();
  if(k==='set'){const S=D&&D.suits[n];if(!S)return '';const I=window.spIMG;return `<div class="tp-h">${['Head','Neck','Secondary Weapon','Accessory'].map(sl=>S.i[sl]?`<img src="${I(S.i[sl])}" alt="">`:'').join('')}<div><b>${esc(ptn('set',n))}</b><em>Implements · efeito de 4 peças</em></div></div><p>${esc(clean(ptd('set',n,S.d))).replace(/\n/g,'<br>')}</p>`}
  if(k==='ep'){const E=D&&D.eps[n];if(!E)return '';return `<div class="tp-h"><img class="r${E.r}" src="${spIMG(E.i)}" alt=""><div><b>${esc(ptn('ep',n))}</b><em>Epifania · ${'★'.repeat(E.r||0)}</em></div></div><p>${esc(clean(ptd('ep',n,E.d))).replace(/\n/g,'<br>')}</p>`}
+ if(k==='mot'){const m=D&&D.mots[n];if(!m)return '';let d=m.d||'';(m.p||[]).forEach((v,i)=>{d=d.split('{'+i+'}').join(v)});return `<div class="tp-h"><img class="r${m.r}" src="${spIMG(m.i)}" alt=""><div><b>${esc(ptn('mot',n))}</b><em>Motive · ${'★'.repeat(m.r||0)}</em></div></div><p>${esc(clean(d)).replace(/\n/g,'<br>')}</p>`}
  if(k==='cat'){const c=catalysts().find(x=>x.n===n);if(!c)return '';return `<div class="tp-h">${c.img?`<img src="${esc(c.img)}" alt="">`:''}<div><b>${esc(ptn('cat',n))}</b><em>Catalisador</em></div></div><p>${esc(clean(ptd('cat',n,c.d))).replace(/\n/g,'<br>')}</p><small>Clique para ver quem usa</small>`}
  return ''}
 function hide(){if(T)T.hidden=true;cur=null}

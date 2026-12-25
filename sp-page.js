@@ -58,10 +58,10 @@ function prio(B,E){
   if(!B||!B.sk.length)return '';const ab=E?E.ab:[];
   return `<div class="spprio"><span class="lab">Upar skills nessa ordem</span><ol>${B.sk.map(s=>{const a=ab.find(x=>x.t===s.t);return `<li>${a?`<img src="${IMG(a.i)}" alt="">`:'<span class="noimg"></span>'}<span>${esc(s.n)}</span></li>`}).join('')}</ol></div>`;
 }
-function rankList(items,get,first,clk){
+function rankList(items,get,first,clk,kind){
   return items.map((it,i)=>{const o=get(it.n);const lab=lbl(it.l);
     if(i===0)return first(it,o,lab);
-    return `<div class="rk2${clk?' clk':''}"${clk?` data-mot="${esc(it.n)}" role="button" tabindex="0"`:''}>${o&&o.img?o.img:'<span class="noimg"></span>'}<span class="rkn">${i+1}</span><b>${esc(clk?ptn('mot',it.n):it.n)}</b>${clk?passTag(it.n):''}${lab?`<span class="tag">${esc(lab)}</span>`:''}</div>`}).join('');
+    return `<div class="rk2${clk?' clk':''}"${kind?` data-tip="${kind}:${esc(it.n)}"`:''}${clk?` data-mot="${esc(it.n)}" role="button" tabindex="0"`:''}>${o&&o.img?o.img:'<span class="noimg"></span>'}<span class="rkn">${i+1}</span><b>${esc(ptn(kind||'mot',it.n))}</b>${clk?passTag(it.n):''}${lab?`<span class="tag">${esc(lab)}</span>`:''}</div>`}).join('');
 }
 
 /* Motives 3★: só a mesma Identidade (senão a passiva não ativa) e só o elemento do personagem */
@@ -129,10 +129,10 @@ function buildSec(g,c,D){
   const motO=n=>{const m=D&&D.mots[n];return m&&{m,img:`<img class="r${m.r}" src="${IMG(m.i)}" alt="">`}};
   const setO=n=>{const S=D&&D.suits[n];return S&&{S,img:`<span class="set4">${['Head','Neck','Secondary Weapon','Accessory'].map(sl=>S.i[sl]?`<img src="${IMG(S.i[sl])}" alt="">`:'').join('')}</span>`}};
   const epO=n=>{const e=D&&D.eps[n];return e&&{e,img:`<img class="r${e.r}" src="${IMG(e.i)}" alt="">`}};
-  const mot=rankList(B.mot,motO,(it,o,lab)=>`<article class="spi clk" data-mot="${esc(it.n)}" role="button" tabindex="0">${o?`<img class="ico r${o.m.r}" src="${IMG(o.m.i)}" alt="">`:'<span class="ico"></span>'}<div><span class="lab">Motive${lab?' · '+esc(lab):''}</span><h3>${esc(ptn('mot',it.n))} ${passTag(it.n)}</h3>${o&&o.m.d?`<p>${fill(o.m.d,o.m.p)}</p>`:''}</div></article>`,true);
-  const sets=rankList(B.set,setO,(it,o,lab)=>`<article class="spi set">${o?`<div class="slots">${o.img.replace(/^<span class="set4">|<\/span>$/g,'')}</div>`:'<span class="ico"></span>'}<div><span class="lab">Implements · 4 peças${lab?' · '+esc(lab):''}</span><h3>${esc(ptn('set',it.n))}</h3>${it.note?`<span class="tag">${esc(it.note)}</span>`:''}${o?`<p>${esc(clean(window.ptd?ptd('set',it.n,o.S.d):o.S.d))}</p>`:''}</div></article>`);
-  const eps=B.ep.length?rankList(B.ep,epO,(it,o,lab)=>`<article class="spi">${o?`<img class="ico r${o.e.r}" src="${IMG(o.e.i)}" alt="">`:'<span class="ico"></span>'}<div><span class="lab">Epiphany${lab?' · '+esc(lab):''}</span><h3>${esc(ptn('ep',it.n))}</h3>${o?`<p>${fill(window.ptd?ptd("ep",it.n,o.e.d):o.e.d)}</p>`:''}</div></article>`):'';
-  const cat=B.cat.length?`<article class="spi cats"><div class="catl">${B.cat.map(n=>{const cs=D&&D.cats[n];return `<figure class="clk" data-cat="${esc(n)}" role="button" tabindex="0">${cs?`<img src="${IMG(cs[0].i)}" alt="">`:'<span class="noimg"></span>'}<figcaption>${esc(ptn('cat',n))}</figcaption></figure>`}).join('')}</div><div><span class="lab">Catalisadores</span>${B.cat.map(n=>{const cs=D&&D.cats[n];return cs?`<p><b>${esc(ptn('cat',n))}</b> ${fill(cs[0].d)}</p>`:''}).join('')}</div></article>`:'';
+  const mot=rankList(B.mot,motO,(it,o,lab)=>`<article class="spi clk" data-tip="mot:${esc(it.n)}" data-mot="${esc(it.n)}" role="button" tabindex="0">${o?`<img class="ico r${o.m.r}" src="${IMG(o.m.i)}" alt="">`:'<span class="ico"></span>'}<div><span class="lab">Motive${lab?' · '+esc(lab):''}</span><h3>${esc(ptn('mot',it.n))} ${passTag(it.n)}</h3>${o&&o.m.d?`<p>${fill(o.m.d,o.m.p)}</p>`:''}</div></article>`,true,'mot');
+  const sets=rankList(B.set,setO,(it,o,lab)=>`<article class="spi set" data-tip="set:${esc(it.n)}">${o?`<div class="slots">${o.img.replace(/^<span class="set4">|<\/span>$/g,'')}</div>`:'<span class="ico"></span>'}<div><span class="lab">Implements · 4 peças${lab?' · '+esc(lab):''}</span><h3>${esc(ptn('set',it.n))}</h3>${it.note?`<span class="tag">${esc(it.note)}</span>`:''}${o?`<p>${esc(clean(window.ptd?ptd('set',it.n,o.S.d):o.S.d))}</p>`:''}</div></article>`,false,'set');
+  const eps=B.ep.length?rankList(B.ep,epO,(it,o,lab)=>`<article class="spi" data-tip="ep:${esc(it.n)}">${o?`<img class="ico r${o.e.r}" src="${IMG(o.e.i)}" alt="">`:'<span class="ico"></span>'}<div><span class="lab">Epiphany${lab?' · '+esc(lab):''}</span><h3>${esc(ptn('ep',it.n))}</h3>${o?`<p>${fill(window.ptd?ptd("ep",it.n,o.e.d):o.e.d)}</p>`:''}</div></article>`,false,'ep'):'';
+  const cat=B.cat.length?`<article class="spi cats"><div class="catl">${B.cat.map(n=>{const cs=D&&D.cats[n];return `<figure class="clk" data-tip="cat:${esc(n)}" data-cat="${esc(n)}" role="button" tabindex="0">${cs?`<img src="${IMG(cs[0].i)}" alt="">`:'<span class="noimg"></span>'}<figcaption>${esc(ptn('cat',n))}</figcaption></figure>`}).join('')}</div><div><span class="lab">Catalisadores</span>${B.cat.map(n=>{const cs=D&&D.cats[n];return cs?`<p><b>${esc(ptn('cat',n))}</b> ${fill(cs[0].d)}</p>`:''}).join('')}</div></article>`:'';
   return `<section id="sp-build">${head}
   ${B.fallback?`<p class="fb">${esc(SRC[bsrc])} não tem build pra ${esc(c.n)}. Mostrando a do ${esc(SRC[B.src])}.</p>`:''}
   <div class="spgrid">
