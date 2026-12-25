@@ -184,7 +184,7 @@ window.spDistFor=names=>{const g=P.gameById('sp'),sp=spS(),cl=Math.min(7,Math.ma
 function spGear(g,n){
   const D=window.spSBdata&&spSBdata(),B=window.spPickB&&spPickB(g,n);if(!D||!B)return '';
   const s=B.set&&B.set[0],e=B.ep&&B.ep[0],S=s&&D.suits[s.n],E=e&&D.eps[e.n],I=window.spIMG;if(!S&&!E)return '';
-  return `<span class="cd-g">${S?`<span class="cd-s" title="Implements: ${esc(ptn('set',s.n))}"><span class="set4">${['Head','Neck','Secondary Weapon','Accessory'].map(sl=>S.i[sl]?`<img src="${I(S.i[sl])}" alt="">`:'').join('')}</span><span><em>Implements</em>${esc(ptn('set',s.n))}</span></span>`:''}${E?`<span class="cd-e" title="Epifania: ${esc(ptn('ep',e.n))}"><img class="r${E.r}" src="${I(E.i)}" alt=""><span><em>Epifania</em>${esc(ptn('ep',e.n))}</span></span>`:''}</span>`;
+  return `<span class="cd-g">${S?`<span class="cd-s" data-tip="set:${esc(s.n)}"><span class="set4">${['Head','Neck','Secondary Weapon','Accessory'].map(sl=>S.i[sl]?`<img src="${I(S.i[sl])}" alt="">`:'').join('')}</span><span><em>Implements</em>${esc(ptn('set',s.n))}</span></span>`:''}${E?`<span class="cd-e" data-tip="ep:${esc(e.n)}"><img class="r${E.r}" src="${I(E.i)}" alt=""><span><em>Epifania</em>${esc(ptn('ep',e.n))}</span></span>`:''}</span>`;
 }
 /* Setup de catalisadores de um time (nomes): usado no Banco e na aba Times */
 function spCatOut(g,names){
@@ -193,7 +193,24 @@ function spCatOut(g,names){
   const sp=spS(),own=myCats(),cl=Math.min(7,Math.max(1,(sp.acc&&sp.acc.cl)|0||3)),all=sp.catMode==='all',R=all&&sp.catR?sp.catR:REACT[cl-1];
   if(!all&&!own.size)return '<p class="mut">Marque os catalisadores que você tem em Banco › Catalisadores, ou veja o melhor possível.</p>';
   const {slot,spent}=distribute(chs,all?new Set(catalysts().map(c=>c.n)):own,R);
-  return `<ul class="cdist">${slot.map(x=>`<li><img src="${P.CARDIMG(g,x.ch)}" alt=""><div><b>${esc(x.ch.n)}</b><span>${x.cats.length?x.cats.map(c=>`<span class="cd-c" data-cat="${esc(c.n)}" role="button" tabindex="0">${c.img?`<img src="${esc(c.img)}" alt="">`:''}${esc(ptn('cat',c.n))}${all&&!own.has(c.n)?' <em class="cd-miss">não tem</em>':''}</span>`).join(''):'<em>nenhum</em>'}</span>${spGear(g,x.ch.n)}</div><i>${x.cats.reduce((s,_,k)=>s+SLOTC[k],0)}</i></li>`).join('')}</ul><p class="mut small">Potência usada: ${spent} de ${R}.</p>`}
+  return `<ul class="cdist">${slot.map(x=>`<li><img src="${P.CARDIMG(g,x.ch)}" alt=""><div><b>${esc(x.ch.n)}</b><span>${x.cats.length?x.cats.map(c=>`<span class="cd-c" data-tip="cat:${esc(c.n)}" data-cat="${esc(c.n)}" role="button" tabindex="0">${c.img?`<img src="${esc(c.img)}" alt="">`:''}${esc(ptn('cat',c.n))}${all&&!own.has(c.n)?' <em class="cd-miss">não tem</em>':''}</span>`).join(''):'<em>nenhum</em>'}</span>${spGear(g,x.ch.n)}</div><i>${x.cats.reduce((s,_,k)=>s+SLOTC[k],0)}</i></li>`).join('')}</ul><p class="mut small">Potência usada: ${spent} de ${R}.</p>`}
+
+/* tooltip ao passar o mouse: set, epifania e catalisador */
+(function(){let T,cur;
+function html(k,n){const D=window.spSBdata&&spSBdata();
+ if(k==='set'){const S=D&&D.suits[n];if(!S)return '';const I=window.spIMG;return `<div class="tp-h">${['Head','Neck','Secondary Weapon','Accessory'].map(sl=>S.i[sl]?`<img src="${I(S.i[sl])}" alt="">`:'').join('')}<div><b>${esc(ptn('set',n))}</b><em>Implements · efeito de 4 peças</em></div></div><p>${esc(clean(S.d)).replace(/\n/g,'<br>')}</p>`}
+ if(k==='ep'){const E=D&&D.eps[n];if(!E)return '';return `<div class="tp-h"><img class="r${E.r}" src="${spIMG(E.i)}" alt=""><div><b>${esc(ptn('ep',n))}</b><em>Epifania · ${'★'.repeat(E.r||0)}</em></div></div><p>${esc(clean(E.d)).replace(/\n/g,'<br>')}</p>`}
+ if(k==='cat'){const c=catalysts().find(x=>x.n===n);if(!c)return '';return `<div class="tp-h">${c.img?`<img src="${esc(c.img)}" alt="">`:''}<div><b>${esc(ptn('cat',n))}</b><em>Catalisador</em></div></div><p>${esc(c.d).replace(/\n/g,'<br>')}</p><small>Clique para ver quem usa</small>`}
+ return ''}
+function hide(){if(T)T.hidden=true;cur=null}
+function place(e){if(!T||T.hidden)return;const w=T.offsetWidth,h=T.offsetHeight;let x=e.clientX+16,y=e.clientY+16;if(x+w>innerWidth-8)x=e.clientX-w-12;if(y+h>innerHeight-8)y=innerHeight-h-8;T.style.left=Math.max(8,x)+'px';T.style.top=Math.max(8,y)+'px'}
+document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(!el){if(cur)hide();return}if(el===cur)return;
+ const [k,...r]=el.dataset.tip.split(':');const h=html(k,r.join(':'));if(!h){hide();return}
+ if(!T){T=document.createElement('div');T.id='gtip';T.hidden=true;document.body.appendChild(T)}
+ cur=el;T.innerHTML=h;T.hidden=false;place(e)});
+document.addEventListener('mousemove',place);
+document.addEventListener('scroll',hide,true);document.addEventListener('click',hide,true);
+})();
 window.spCatOut=spCatOut;
 const catModeBtns=all=>`<div class="cmode" role="tablist"><button type="button" role="tab" data-cmode="mine" aria-selected="${!all}">Com os que tenho</button><button type="button" role="tab" data-cmode="all" aria-selected="${all}">Melhor possível (todos)</button></div>`;
 window.spCatModeBtns=()=>catModeBtns(spS().catMode==='all');
