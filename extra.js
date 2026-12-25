@@ -198,9 +198,9 @@ function spCatOut(g,names){
 /* tooltip ao passar o mouse: set, epifania e catalisador */
 (function(){let T,cur;
 function html(k,n){const D=window.spSBdata&&spSBdata();
- if(k==='set'){const S=D&&D.suits[n];if(!S)return '';const I=window.spIMG;return `<div class="tp-h">${['Head','Neck','Secondary Weapon','Accessory'].map(sl=>S.i[sl]?`<img src="${I(S.i[sl])}" alt="">`:'').join('')}<div><b>${esc(ptn('set',n))}</b><em>Implements · efeito de 4 peças</em></div></div><p>${esc(clean(S.d)).replace(/\n/g,'<br>')}</p>`}
- if(k==='ep'){const E=D&&D.eps[n];if(!E)return '';return `<div class="tp-h"><img class="r${E.r}" src="${spIMG(E.i)}" alt=""><div><b>${esc(ptn('ep',n))}</b><em>Epifania · ${'★'.repeat(E.r||0)}</em></div></div><p>${esc(clean(E.d)).replace(/\n/g,'<br>')}</p>`}
- if(k==='cat'){const c=catalysts().find(x=>x.n===n);if(!c)return '';return `<div class="tp-h">${c.img?`<img src="${esc(c.img)}" alt="">`:''}<div><b>${esc(ptn('cat',n))}</b><em>Catalisador</em></div></div><p>${esc(c.d).replace(/\n/g,'<br>')}</p><small>Clique para ver quem usa</small>`}
+ if(k==='set'){const S=D&&D.suits[n];if(!S)return '';const I=window.spIMG;return `<div class="tp-h">${['Head','Neck','Secondary Weapon','Accessory'].map(sl=>S.i[sl]?`<img src="${I(S.i[sl])}" alt="">`:'').join('')}<div><b>${esc(ptn('set',n))}</b><em>Implements · efeito de 4 peças</em></div></div><p>${esc(clean(ptd('set',n,S.d))).replace(/\n/g,'<br>')}</p>`}
+ if(k==='ep'){const E=D&&D.eps[n];if(!E)return '';return `<div class="tp-h"><img class="r${E.r}" src="${spIMG(E.i)}" alt=""><div><b>${esc(ptn('ep',n))}</b><em>Epifania · ${'★'.repeat(E.r||0)}</em></div></div><p>${esc(clean(ptd('ep',n,E.d))).replace(/\n/g,'<br>')}</p>`}
+ if(k==='cat'){const c=catalysts().find(x=>x.n===n);if(!c)return '';return `<div class="tp-h">${c.img?`<img src="${esc(c.img)}" alt="">`:''}<div><b>${esc(ptn('cat',n))}</b><em>Catalisador</em></div></div><p>${esc(clean(ptd('cat',n,c.d))).replace(/\n/g,'<br>')}</p><small>Clique para ver quem usa</small>`}
  return ''}
 function hide(){if(T)T.hidden=true;cur=null}
 function place(e){if(!T||T.hidden)return;const w=T.offsetWidth,h=T.offsetHeight;let x=e.clientX+16,y=e.clientY+16;if(x+w>innerWidth-8)x=e.clientX-w-12;if(y+h>innerHeight-8)y=innerHeight-h-8;T.style.left=Math.max(8,x)+'px';T.style.top=Math.max(8,y)+'px'}
@@ -411,7 +411,7 @@ async function openCatalyst(name){
   el.innerHTML=`<div class="pm-box mo" role="dialog" aria-modal="true" aria-label="${esc(ptn('cat',name))}">
     <header class="mo-top">${c.img?`<img src="${esc(c.img)}" alt="">`:''}<div><span class="mo-k">Catalisador${c.tag?' · '+esc(c.tag):''}</span><h3>${ptnH('cat',name,esc)}</h3>${c.src?`<span class="mo-st">${esc(c.src)}</span>`:''}</div><button class="pm-ic" data-moclose title="Fechar (Esc)">✕</button></header>
     <div class="mo-body">
-      <section><h4>Efeito</h4><p>${esc(c.d).replace(/\n/g,'<br>')}</p>
+      <section><h4>Efeito</h4><p>${esc(clean(ptd('cat',name,c.d))).replace(/\n/g,'<br>')}</p>
       ${c.pair||c.pair2?`<p class="mut small">${c.pair?`Par de <b data-cat="${esc(c.pair)}" class="lnk2">${esc(ptn('cat',c.pair))}</b>. `:''}${c.pair2?`Combina com <b data-cat="${esc(c.pair2)}" class="lnk2">${esc(ptn('cat',c.pair2))}</b>.`:''}</p>`:''}
       ${combo?`<p class="note">Combo ${esc(combo.n)}: ${combo.c.map(x=>x===name?`<b>${esc(ptn('cat',x))}</b>`:`<b data-cat="${esc(x)}" class="lnk2">${esc(ptn('cat',x))}</b>`).join(' + ')}, ${esc(combo.who)}.</p>`:''}</section>
       <section><h4>Em quem usar</h4>${rows.length?`<ul class="mo-u">${rows.map(card).join('')}</ul>`:`<p class="mut">${esc(note||'Nenhuma fonte recomenda pra um personagem específico.')}</p>`}</section>
