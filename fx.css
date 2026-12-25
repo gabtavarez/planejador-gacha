@@ -163,3 +163,10 @@ body::after{width:38vmax;height:38vmax;right:-14vmax;bottom:-16vmax;background:c
 .cdist .cd-s,.cdist .cd-e{display:flex;width:100%;box-sizing:border-box}
 .cdist .cd-s>span:last-child,.cdist .cd-e>span:last-child{display:block}
 @media (min-width:1500px){.cdist .cd-g{grid-template-columns:1.3fr 1fr}}
+#gtip{max-width:400px;min-width:280px;padding:14px 16px;font-size:14.5px;line-height:1.55;border-radius:12px}
+#gtip .tp-h{gap:12px;margin-bottom:9px}
+#gtip .tp-h>img{width:46px;height:46px}
+#gtip .tp-h b{font-size:16px}
+#gtip .tp-h em{font-size:12.5px}
+#gtip .tp-h:has(>img+img) {align-items:center}
+#gtip small{font-size:12px;margin-top:8px}
