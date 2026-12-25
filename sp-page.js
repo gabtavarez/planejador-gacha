@@ -194,7 +194,7 @@ window.spBuildsView=function(g){
 };
 document.addEventListener('click',e=>{const f=e.target.closest('[data-bf]');if(f){bfilt=f.dataset.bf;render();return}
   const sbt=e.target.closest('[data-bsrc]');if(sbt){setSrc(sbt.dataset.bsrc);render();const el=document.getElementById('spp');if(el&&!el.hidden&&el._cur){const y=el.scrollTop;openSPPage(el._cur[0],el._cur[1]).then(()=>{el.scrollTop=y})}}});
-loadSB();loadSPB();window.loadSPB=loadSPB;window.spMot3=(D,n)=>mot3(D,n);window.spPickB=pickB;window.spIMG=IMG;
+loadSB();loadSPB();window.loadSPB=loadSPB;window.spMot3=(D,n)=>mot3(D,n);window.spPickB=pickB;window.spSBdata=()=>SB.data;window.spIMG=IMG;
 
 /* ---------- Tier list (Silver Palace) ---------- */
 let trole='all',tmine=false;

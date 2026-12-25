@@ -179,7 +179,13 @@ function distribute0(team,owned,budget){
   if(fill&&(fill.cost>best.spent||(fill.cost===best.spent&&fill.v>best.v)))return {slot:team.map((ch,ci)=>({ch,cats:fill.S[ci]})),spent:fill.cost};
   return {slot:team.map((ch,ci)=>({ch,cats:best.sets[ci].map(x=>x.c)})),spent:best.spent};
 }
-window.spDistFor=names=>{const g=P.gameById('sp'),sp=spS(),cl=Math.min(7,Math.max(1,(sp.acc&&sp.acc.cl)|0||3));const chs=names.map(n=>g.chars.find(c=>c.n===n)).filter(Boolean);if(!BN||!CATD){Promise.all([loadBN(),loadCAT()]).then(()=>P.render());return null}if(!chs.length||!(sp.cats||[]).length)return null;return distribute(chs,myCats(),REACT[cl-1])};
+window.spDistFor=names=>{const g=P.gameById('sp'),sp=spS(),cl=Math.min(7,Math.max(1,(sp.acc&&sp.acc.cl)|0||3));const chs=names.map(n=>g.chars.find(c=>c.n===n)).filter(Boolean);if(!BN||!CATD||!(window.spSBdata&&spSBdata())){Promise.all([loadBN(),loadCAT(),window.loadSB?loadSB():0]).then(()=>P.render());return null}if(!chs.length||!(sp.cats||[]).length)return null;return distribute(chs,myCats(),REACT[cl-1])};
+/* Implements (set de 4 peças) e epifania recomendados pra cada personagem, com ícones */
+function spGear(g,n){
+  const D=window.spSBdata&&spSBdata(),B=window.spPickB&&spPickB(g,n);if(!D||!B)return '';
+  const s=B.set&&B.set[0],e=B.ep&&B.ep[0],S=s&&D.suits[s.n],E=e&&D.eps[e.n],I=window.spIMG;if(!S&&!E)return '';
+  return `<span class="cd-g">${S?`<span class="cd-s" title="Implements: ${esc(ptn('set',s.n))}"><span class="set4">${['Head','Neck','Secondary Weapon','Accessory'].map(sl=>S.i[sl]?`<img src="${I(S.i[sl])}" alt="">`:'').join('')}</span><span><em>Implements</em>${esc(ptn('set',s.n))}</span></span>`:''}${E?`<span class="cd-e" title="Epifania: ${esc(ptn('ep',e.n))}"><img class="r${E.r}" src="${I(E.i)}" alt=""><span><em>Epifania</em>${esc(ptn('ep',e.n))}</span></span>`:''}</span>`;
+}
 /* Setup de catalisadores de um time (nomes): usado no Banco e na aba Times */
 function spCatOut(g,names){
   const chs=(names||[]).map(n=>g.chars.find(c=>c.n===n)).filter(Boolean);if(!chs.length)return '<p class="mut">Escolha os personagens do time.</p>';
@@ -187,7 +193,7 @@ function spCatOut(g,names){
   const sp=spS(),own=myCats(),cl=Math.min(7,Math.max(1,(sp.acc&&sp.acc.cl)|0||3)),all=sp.catMode==='all',R=all&&sp.catR?sp.catR:REACT[cl-1];
   if(!all&&!own.size)return '<p class="mut">Marque os catalisadores que você tem em Banco › Catalisadores, ou veja o melhor possível.</p>';
   const {slot,spent}=distribute(chs,all?new Set(catalysts().map(c=>c.n)):own,R);
-  return `<ul class="cdist">${slot.map(x=>`<li><img src="${P.CARDIMG(g,x.ch)}" alt=""><div><b>${esc(x.ch.n)}</b><span>${x.cats.length?x.cats.map(c=>`<span class="cd-c" data-cat="${esc(c.n)}" role="button" tabindex="0">${c.img?`<img src="${esc(c.img)}" alt="">`:''}${esc(ptn('cat',c.n))}${all&&!own.has(c.n)?' <em class="cd-miss">não tem</em>':''}</span>`).join(''):'<em>nenhum</em>'}</span></div><i>${x.cats.reduce((s,_,k)=>s+SLOTC[k],0)}</i></li>`).join('')}</ul><p class="mut small">Potência usada: ${spent} de ${R}.</p>`}
+  return `<ul class="cdist">${slot.map(x=>`<li><img src="${P.CARDIMG(g,x.ch)}" alt=""><div><b>${esc(x.ch.n)}</b><span>${x.cats.length?x.cats.map(c=>`<span class="cd-c" data-cat="${esc(c.n)}" role="button" tabindex="0">${c.img?`<img src="${esc(c.img)}" alt="">`:''}${esc(ptn('cat',c.n))}${all&&!own.has(c.n)?' <em class="cd-miss">não tem</em>':''}</span>`).join(''):'<em>nenhum</em>'}</span>${spGear(g,x.ch.n)}</div><i>${x.cats.reduce((s,_,k)=>s+SLOTC[k],0)}</i></li>`).join('')}</ul><p class="mut small">Potência usada: ${spent} de ${R}.</p>`}
 window.spCatOut=spCatOut;
 const catModeBtns=all=>`<div class="cmode" role="tablist"><button type="button" role="tab" data-cmode="mine" aria-selected="${!all}">Com os que tenho</button><button type="button" role="tab" data-cmode="all" aria-selected="${all}">Melhor possível (todos)</button></div>`;
 window.spCatModeBtns=()=>catModeBtns(spS().catMode==='all');

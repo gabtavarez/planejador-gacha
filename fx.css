@@ -122,3 +122,7 @@ body::after{width:38vmax;height:38vmax;right:-14vmax;bottom:-16vmax;background:c
 .wiv{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--card);box-shadow:0 0 0 1px var(--line)}
 .wiv img,.wiv-i{width:36px;height:36px;flex:none;border-radius:6px;object-fit:contain}.wiv-n{flex:1;display:grid;min-width:0;font-size:13.5px}.wiv-n small{font-size:12px}.wiv-n small.ok{color:#93c99c}.wiv-n small.bad{color:#e2826f}
 .wiv input{width:84px;min-height:38px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 8px;text-align:right}
+.cd-g{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:8px}
+.cd-s,.cd-e{display:inline-flex;align-items:center;gap:8px;font-size:12.5px}
+.cd-s>span:last-child,.cd-e>span:last-child{display:grid;line-height:1.2}.cd-g em{font-style:normal;color:var(--mut);font-size:11px}
+.cd-g .set4{display:inline-flex;gap:2px}.cd-g .set4 img{width:26px;height:26px;object-fit:contain}.cd-e>img{width:30px;height:30px;object-fit:contain}
