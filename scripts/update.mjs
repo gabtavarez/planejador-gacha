@@ -620,13 +620,22 @@ async function wuwaWpMats() {
   const out = {};
   const clean = (h) => h.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/&amp;/g, '&').replace(/&#x27;|&#39;|&apos;/g, "'").replace(/&nbsp;/g, ' ');
   const rowsOf = (html) => { const t = html.replace(/<\/(tr|li|p|div|h\d)>/g, '\n').replace(/<\/(td|th)>/g, ' | ').replace(/<[^>]+>/g, ''); const r = []; for (const l of t.split('\n')) { const m = l.match(/^\s*([A-Za-zÀ-ÿ][^|]{2,70}?)\s*\|\s*(\d[\d.,]*)\s*\|/); if (m) r.push([m[1].replace(/\s*(Map|Mapa)$/, '').trim(), +m[2].replace(/[.,]/g, '')]); } return r; };
-  const split = (rows) => { const bl = []; let cur = []; for (const [n, q] of rows) { if (q >= 5000) { bl.push({ m: cur, c: q }); cur = []; } else cur.push(n); } const st = bl.findIndex((b) => [6000, 8000, 10000].includes(b.c)); if (st < 0) return null; const B = bl.slice(st, st + 6); if (B.length < 6) return null; const a = [B[0].m[0], B[1].m[0], B[2].m[0], B[4].m[0]], b = [B[1].m[1], B[2].m[1], B[3].m[1], B[4].m[1]]; return [...a, ...b].some((x) => !x) ? null : { a, b }; };
+  const split = (rows) => {   // aceita créditos antes OU depois dos materiais de cada ascensão
+    const isC = (r) => r[1] >= 5000, ci = []; rows.forEach((r, k) => { if (isC(r)) ci.push(k); });
+    const s0 = ci.findIndex((k) => [6000, 8000, 10000].includes(rows[k][1])); if (s0 < 0 || ci.length < s0 + 6) return null;
+    const c = ci.slice(s0, s0 + 6), mid = (k) => rows.slice(c[k] + 1, c[k + 1]).map((r) => r[0]);
+    let A;   // A[0..5] = materiais das 6 ascensões
+    if (mid(0).length === 2) A = [[rows[c[0] - 1][0]], mid(0), mid(1), mid(2), mid(3), mid(4)];
+    else A = [mid(0), mid(1), mid(2), mid(3), mid(4), rows.slice(c[5] + 1, c[5] + 3).map((r) => r[0])];
+    const a = [A[0][0], A[1][0], A[2][0], A[4][0]], b = [A[1][1], A[2][1], A[3][1], A[4][1]];
+    return [...a, ...b].some((x) => !x) ? null : { a, b };
+  };
   const grab = (html, name) => { if (WW_EXTRA.icons[name]) return; const i = html.indexOf('>' + name); const k = i >= 0 ? i : html.indexOf(name); if (k <= 0) return; const seg = html.slice(Math.max(0, k - 900), k); const im = [...seg.matchAll(/<img[^>]*>/g)].pop(); if (!im) return; let u = (im[0].match(/\ssrc="([^"]+)"/) || [])[1] || ''; const q = u.match(/[?&]url=([^&]+)/); if (q) u = decodeURIComponent(q[1]); if (!u) return; const tg = im[0], op = tg.match(/object-position:\s*(-?\d+)px\s+(-?\d+)px/), w = +(tg.match(/\swidth="(\d+)"/) || [])[1], h = +(tg.match(/\sheight="(\d+)"/) || [])[1]; WW_EXTRA.icons[name] = { u: new URL(u, 'https://wuthering.th.gl').href, x: op ? -op[1] : 0, y: op ? -op[2] : 0, w: w || 0, h: h || 0, sprite: !!op }; };
   const seen = {};   // todas as armas da mesma família repetem os mesmos materiais: só baixa páginas novas
   await pool(ws, 4, async (w) => {
     try {
       const html = clean(await getText(`https://wuthering.th.gl/ascension-planner/weapon_${w.id}`));
-      const r = split(rowsOf(html)); if (!r) return;
+      const rw = rowsOf(html), r = split(rw); if (!r) { if (!WW_EXTRA.dbg) WW_EXTRA.dbg = { id: w.id, rows: rw.slice(0, 40), head: html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 900) }; return; }
       out[w.id] = r;
       const key = [...r.a, ...r.b].join('|');
       for (const n of [...r.a, ...r.b]) grab(html, n);
@@ -635,6 +644,7 @@ async function wuwaWpMats() {
     } catch {}
   });
   if (Object.keys(out).length) await writeJSON(D('auto', 'wuwa-wp-mats.json'), out, true);
+  if (WW_EXTRA.dbg) await writeJSON(D('auto', '_wp-dbg.json'), WW_EXTRA.dbg, true);
   return { armas: Object.keys(out).length, de: ws.length, ptNomes: Object.keys(WW_EXTRA.pt).length };
 }
 
