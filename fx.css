@@ -170,3 +170,7 @@ body::after{width:38vmax;height:38vmax;right:-14vmax;bottom:-16vmax;background:c
 #gtip .tp-h em{font-size:12.5px}
 #gtip .tp-h:has(>img+img) {align-items:center}
 #gtip small{font-size:12px;margin-top:8px}
+#gtip .tp-h>img:not(:only-of-type){width:30px;height:30px}
+#gtip .tp-h{flex-wrap:wrap}
+#gtip .tp-h>div{flex:1 1 100%;min-width:0}
+#gtip .tp-h>img:only-of-type+div{flex:1 1 0}
