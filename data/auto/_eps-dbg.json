@@ -1,0 +1,212 @@
+{
+ "found": 80,
+ "withStats": 29,
+ "tokens": [
+  "Skip to content",
+  "Builds",
+  "Guides",
+  "Tips",
+  "New",
+  "Best Teams",
+  "Tier List",
+  "Tools",
+  "Interactive Map",
+  "Achievements",
+  "New",
+  "Quests",
+  "New",
+  "Requirements",
+  "Pull Calculator",
+  "New",
+  "Ascension Planner",
+  "New",
+  "Database",
+  "Characters",
+  "Motives",
+  "Implements",
+  "Epiphanies",
+  "Catalysts",
+  "Materials",
+  "Enemies",
+  "Explore",
+  "Release Date",
+  "Codes",
+  "Events",
+  "Banners",
+  "News",
+  "Patch Notes",
+  "Trailers",
+  "Top Up",
+  "−25%",
+  "Discord",
+  "Unofficial fan site",
+  "An independent fan guide to Silver Palace, the free-to-play detective ARPG by Elementa: builds, teams, tier list, a database of every Motive, Implement and Catalyst, and the gacha rules.",
+  "Builds",
+  "Builds",
+  "Guides",
+  "Tips",
+  "Best Teams",
+  "Tier List",
+  "Tools",
+  "Interactive Map",
+  "Achievements",
+  "Quests",
+  "Requirements",
+  "Pull Calculator",
+  "Ascension Planner",
+  "Database",
+  "Characters",
+  "Motives",
+  "Implements",
+  "Epiphanies",
+  "Catalysts",
+  "Materials",
+  "Enemies",
+  "Explore",
+  "Release Date",
+  "Codes",
+  "Events",
+  "Banners",
+  "News",
+  "Patch Notes",
+  "Trailers",
+  "About and sources",
+  "Guides",
+  "Gacha rates and pity",
+  "Combat styles",
+  "Resonance system",
+  "Introduction to Silver Palace",
+  "All guides",
+  "Edited by",
+  "Lorenzo Bruno (Yieng)",
+  ". Unofficial fan resource, not affiliated with Elementa. Game art and trademarks belong to their owners.",
+  "Privacy",
+  "Privacy settings",
+  "Contact",
+  "Discord",
+  "Home",
+  "›",
+  "Epiphanies",
+  "Silver Palace Epiphanies",
+  "Updated 25 December 2026 · 29 Epiphanies · 5 main stats",
+  "Silver Palace has 29 Epiphanies, the fifth gear slot next to the four Implements.",
+  "Each one has a main stat, substats and its own effect. ATK is the most common main stat, on 9 of them. Figures depend on the copy: a grey or green book gives less than an Epic or Masterwork one of the same title.",
+  "Epiphanies come from the reward chests of Hilbert's Hotel",
+  ": blue and green books up to Difficulty III, Epic ones from Difficulty IV (Crisis Level 4). From there you can also",
+  "choose the title",
+  ": each tier lists seven. The Epiphany Archive at the Argent Docks sells any listed one for 1,000 Fate Clippings from Hilbert's Hotel. The four other gear slots are on the",
+  "Implements page",
+  "; how to farm, Perfect and roll Addendums on them is in the",
+  "gearing guide",
+  ".",
+  "All Epiphanies",
+  "Main stat",
+  "All",
+  "ATK",
+  "Ultimate Charge Efficiency",
+  "Max HP",
+  "DMG Bonus",
+  "Break Exploit",
+  "Search name, effect or stat",
+  "29 Epiphanies",
+  "Break Exploit +100",
+  "Bloodline Feud",
+  "Break Exploit +100",
+  "Bloodline Feud",
+  "Break Exploit +100 · Lv. 40",
+  "Effect",
+  "Increases the holder's Break Exploit by 60. When their Break Exploit exceeds 180, each 1 point of Break Exploit over 180 grants 0.2% ATK, up to a maximum of 40%.",
+  "Substats",
+  "ATK",
+  "+12%",
+  "Non Break DMG",
+  "+18.75%",
+  "DMG Bonus"
+ ],
+ "sample": [
+  [
+   "Bloodline Feud",
+   {
+    "main": [
+     "Break Exploit",
+     "+100"
+    ],
+    "lv": 40,
+    "subs": [
+     [
+      "ATK",
+      "+12%"
+     ],
+     [
+      "Non Break DMG",
+      "+18.75%"
+     ],
+     [
+      "DMG Bonus",
+      "+9%"
+     ],
+     [
+      "ATK",
+      "+24%"
+     ]
+    ]
+   }
+  ],
+  [
+   "Cinderella",
+   {
+    "main": [
+     "ATK",
+     "+24%"
+    ],
+    "lv": 60,
+    "subs": [
+     [
+      "CRIT Rate",
+      "+20%"
+     ],
+     [
+      "CRIT DMG",
+      "+50%"
+     ],
+     [
+      "DMG Bonus",
+      "+12%"
+     ],
+     [
+      "Ult. Charge",
+      "+30%"
+     ]
+    ]
+   }
+  ],
+  [
+   "Death of a Clerk",
+   {
+    "main": [
+     "Ult. Charge",
+     "+30%"
+    ],
+    "lv": 60,
+    "subs": [
+     [
+      "ATK",
+      "+16%"
+     ],
+     [
+      "Max HP",
+      "+16%"
+     ],
+     [
+      "DMG Bonus",
+      "+12%"
+     ],
+     [
+      "Max HP",
+      "+24%"
+     ]
+    ]
+   }
+  ]
+ ]
+}

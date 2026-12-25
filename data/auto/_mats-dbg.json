@@ -18,28 +18,28 @@
   "saved": 173,
   "sample": [
    [
-    "LF Whisperin Core",
+    "LF Howler Core",
     "https://cdn.th.gl/wuthering-waves/icons/icons.9abd118a93f782260f9f8c7c8265d238.webp",
-    1234,
+    313,
+    4423,
+    60,
+    60
+   ],
+   [
+    "MF Howler Core",
+    "https://cdn.th.gl/wuthering-waves/icons/icons.9abd118a93f782260f9f8c7c8265d238.webp",
+    1298,
     4358,
     62,
     62
    ],
    [
-    "MF Whisperin Core",
+    "HF Howler Core",
     "https://cdn.th.gl/wuthering-waves/icons/icons.9abd118a93f782260f9f8c7c8265d238.webp",
-    3276,
-    4358,
-    61,
-    61
-   ],
-   [
-    "HF Whisperin Core",
-    "https://cdn.th.gl/wuthering-waves/icons/icons.9abd118a93f782260f9f8c7c8265d238.webp",
-    2312,
-    2642,
-    64,
-    64
+    3287,
+    4423,
+    59,
+    59
    ]
   ]
  }
