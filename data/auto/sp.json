@@ -1,6 +1,6 @@
 {
  "game": "sp",
- "updated": "2026-12-25T04:48:19.015Z",
+ "updated": "2026-12-25T16:39:37.738Z",
  "version": "",
  "chars": [
   {
@@ -188,6 +188,16 @@
    "n": "Hugin",
    "r": "5",
    "e": "Gravitas",
+   "s": "Skill Striker",
+   "o": 0,
+   "img": true,
+   "new": true
+  },
+  {
+   "id": "1501",
+   "n": "Ashley",
+   "r": "5",
+   "e": "Ignis",
    "s": "Skill Striker",
    "o": 0,
    "img": true,
