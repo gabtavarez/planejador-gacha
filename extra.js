@@ -181,10 +181,10 @@ function distribute0(team,owned,budget){
 }
 window.spDistFor=names=>{const g=P.gameById('sp'),sp=spS(),cl=Math.min(7,Math.max(1,(sp.acc&&sp.acc.cl)|0||3));const chs=names.map(n=>g.chars.find(c=>c.n===n)).filter(Boolean);if(!BN||!CATD||!(window.spSBdata&&spSBdata())){Promise.all([loadBN(),loadCAT(),window.loadSB?loadSB():0]).then(()=>P.render());return null}if(!chs.length||!(sp.cats||[]).length)return null;return distribute(chs,myCats(),REACT[cl-1])};
 /* Implements (set de 4 peças) e epifania recomendados pra cada personagem, com ícones */
-function spGear(g,n){
+function spGear(g,n,used){
   const D=window.spSBdata&&spSBdata(),B=window.spPickB&&spPickB(g,n);if(!D||!B)return '';
-  const s=B.set&&B.set[0],e=B.ep&&B.ep[0],S=s&&D.suits[s.n],E=e&&D.eps[e.n],I=window.spIMG;if(!S&&!E)return '';
-  return `<span class="cd-g">${S?`<span class="cd-s" data-tip="set:${esc(s.n)}"><span class="set4">${['Head','Neck','Secondary Weapon','Accessory'].map(sl=>S.i[sl]?`<img src="${I(S.i[sl])}" alt="">`:'').join('')}</span><span><em>Implements</em>${esc(ptn('set',s.n))}</span></span>`:''}${E?`<span class="cd-e" data-tip="ep:${esc(e.n)}"><img class="r${E.r}" src="${I(E.i)}" alt=""><span><em>Epifania</em>${esc(ptn('ep',e.n))}</span></span>`:''}</span>`;
+  const sl=(B.set||[]).filter(x=>D.suits[x.n]),s=(used&&sl.find(x=>!used.has(x.n)))||sl[0],alt=s&&sl[0]&&s!==sl[0];if(used&&s)used.add(s.n);const e=B.ep&&B.ep[0],S=s&&D.suits[s.n],E=e&&D.eps[e.n],I=window.spIMG;if(!S&&!E)return '';
+  return `<span class="cd-g">${S?`<span class="cd-s" data-tip="set:${esc(s.n)}"><span class="set4">${S.i.Head?`<img src="${I(S.i.Head)}" alt="">`:''}</span><span><em>Implements${alt?' · alternativa':''}</em>${esc(ptn('set',s.n))}</span></span>`:''}${E?`<span class="cd-e" data-tip="ep:${esc(e.n)}"><img class="r${E.r}" src="${I(E.i)}" alt=""><span><em>Epifania</em>${esc(ptn('ep',e.n))}</span></span>`:''}</span>`;
 }
 /* Setup de catalisadores de um time (nomes): usado no Banco e na aba Times */
 function spCatOut(g,names){
@@ -193,7 +193,8 @@ function spCatOut(g,names){
   const sp=spS(),own=myCats(),cl=Math.min(7,Math.max(1,(sp.acc&&sp.acc.cl)|0||3)),all=sp.catMode==='all',R=all&&sp.catR?sp.catR:REACT[cl-1];
   if(!all&&!own.size)return '<p class="mut">Marque os catalisadores que você tem em Banco › Catalisadores, ou veja o melhor possível.</p>';
   const {slot,spent}=distribute(chs,all?new Set(catalysts().map(c=>c.n)):own,R);
-  return `<ul class="cdist">${slot.map(x=>`<li><img src="${P.CARDIMG(g,x.ch)}" alt="" data-info="${x.ch.id}" role="button" tabindex="0" class="cd-go" title="Ver build de ${esc(x.ch.n)}"><div><b data-info="${x.ch.id}" role="button" tabindex="0" class="cd-go" title="Ver build de ${esc(x.ch.n)}">${esc(x.ch.n)}</b><span>${x.cats.length?x.cats.map(c=>`<span class="cd-c" data-tip="cat:${esc(c.n)}" data-cat="${esc(c.n)}" role="button" tabindex="0">${c.img?`<img src="${esc(c.img)}" alt="">`:''}${esc(ptn('cat',c.n))}${all&&!own.has(c.n)?' <em class="cd-miss">não tem</em>':''}</span>`).join(''):'<em>nenhum</em>'}</span>${spGear(g,x.ch.n)}</div><i>${x.cats.reduce((s,_,k)=>s+SLOTC[k],0)}</i></li>`).join('')}</ul><p class="mut small">Potência usada: ${spent} de ${R}.</p>`}
+  const usedSets=new Set();
+  return `<ul class="cdist">${slot.map(x=>`<li><img src="${P.CARDIMG(g,x.ch)}" alt="" data-info="${x.ch.id}" role="button" tabindex="0" class="cd-go" title="Ver build de ${esc(x.ch.n)}"><div><b data-info="${x.ch.id}" role="button" tabindex="0" class="cd-go" title="Ver build de ${esc(x.ch.n)}">${esc(x.ch.n)}</b><span>${x.cats.length?x.cats.map(c=>`<span class="cd-c" data-tip="cat:${esc(c.n)}" data-cat="${esc(c.n)}" role="button" tabindex="0">${c.img?`<img src="${esc(c.img)}" alt="">`:''}${esc(ptn('cat',c.n))}${all&&!own.has(c.n)?' <em class="cd-miss">não tem</em>':''}</span>`).join(''):'<em>nenhum</em>'}</span>${spGear(g,x.ch.n,usedSets)}</div><i>${x.cats.reduce((s,_,k)=>s+SLOTC[k],0)}</i></li>`).join('')}</ul><p class="mut small">Potência usada: ${spent} de ${R}.</p>`}
 
 /* tooltip ao passar o mouse: set, epifania e catalisador */
 (function(){let T,cur;
