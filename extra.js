@@ -364,36 +364,52 @@ window.spFarmView=function(g){
 const TB={};
 const ROLE_PT={dps:'DPS',stunner:'Stunner',amplifier:'Amplificador',sustain:'Sustain',support:'Suporte',sub:'Sub-DPS'};
 function roleOf(g,n){const t=P.ctier(g,n);const r=t&&t.role?String(t.role).toLowerCase():'';return r.includes('dps')?'dps':r.includes('stun')?'stunner':r.includes('ampl')||r.includes('buff')||r.includes('support')?'amplifier':r.includes('sus')||r.includes('heal')?'sustain':r||''}
+const elI=(g,c)=>{const u=window.GEL&&GEL[g.id]&&GEL[g.id][c.e];return u?`<img class="tb-el" src="${u}" alt="" title="${esc(c.e||'')}">`:''};
+const tierTag=(g,n)=>{const t=P.ctier(g,n);return t&&t.tier?`<span class="tb-t">${esc(t.tier)}</span>`:''};
 window.teamBuilderView=function(g){
   const sel=TB[g.id]=TB[g.id]||[null,null,null,null];
   const mine=g.chars.filter(c=>P.owned(g,c.id)),pool=mine.length>=4?mine:g.chars;
-  const opt=(i)=>`<select data-tb="${i}" aria-label="Vaga ${i+1}"><option value="">— vaga ${i+1} —</option>${pool.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(c=>`<option value="${esc(c.n)}" ${sel[i]===c.n?'selected':''} ${sel.includes(c.n)&&sel[i]!==c.n?'disabled':''}>${esc(c.n)}</option>`).join('')}</select>`;
   const chosen=sel.filter(Boolean);
-  const slot=(i)=>{const c=sel[i]?g.chars.find(x=>x.n===sel[i]):null;return `<div class="tb-s" style="--ec:${c?P.elCol(g,c):'var(--line2)'}">${c?`<img src="${P.CARDIMG(g,c)}" alt="" loading="lazy"><span class="tb-r">${esc(ROLE_PT[roleOf(g,c.n)]||c.s||'')}</span>`:'<span class="tb-e">+</span>'}${opt(i)}</div>`};
+  const slot=(i)=>{const c=sel[i]?g.chars.find(x=>x.n===sel[i]):null;
+    return `<div class="tb-s${c?' on':''}" style="--ec:${c?P.elCol(g,c):'var(--line2)'}"><button type="button" class="tb-open" data-tbopen="${i}" aria-label="${c?'Trocar '+esc(c.n):'Escolher personagem da vaga '+(i+1)}">${c?`<img src="${P.CARDIMG(g,c)}" alt="" loading="lazy"><span class="tb-r">${elI(g,c)}${esc(ROLE_PT[roleOf(g,c.n)]||c.s||'')}</span>${tierTag(g,c.n)}<span class="tb-n"><b>${esc(c.n)}</b><small>Trocar</small></span>`:`<span class="tb-e"><i>+</i><b>Vaga ${i+1}</b><small>Escolher personagem</small></span>`}</button>${c?`<button type="button" class="tb-x" data-tbrm="${i}" title="Tirar da vaga" aria-label="Tirar ${esc(c.n)}">✕</button>`:''}</div>`};
   let an='';
   if(chosen.length){
-    const roles=chosen.map(n=>roleOf(g,n));const need=['dps','stunner','amplifier','sustain'].filter(r=>!(g.id==='sp'&&r==='stunner'&&false));
+    const roles=chosen.map(n=>roleOf(g,n));
     const has=r=>roles.includes(r);
     const teams=P.teamPool(g).map(t=>{const hit=t.slots.filter(s=>s.some(n=>chosen.includes(n))).length;return [hit,t]}).filter(a=>a[0]>=Math.min(2,chosen.length)).sort((a,b)=>b[0]-a[0]||P.TORD(a[1].tier)-P.TORD(b[1].tier)).slice(0,3);
-    // sugestão pra vaga vazia: quem mais aparece nos times parecidos e você tem
     const cnt={};for(const [,t] of teams)for(const s of t.slots)for(const n of s)if(!chosen.includes(n)&&pool.some(c=>c.n===n))cnt[n]=(cnt[n]||0)+1;
-    const sug=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3).map(a=>a[0]);
-    // sinergia de elemento (SP): suporte cujo kit cita o elemento do DPS
+    const sug=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,4).map(a=>a[0]);
     let syn=[];const K=window.GKIT&&GKIT[g.id];
-    if(K){for(const n of chosen){const c=g.chars.find(x=>x.n===n);if(!c||roleOf(g,n)!=='dps')continue;const el=c.e;for(const m of chosen){if(m===n)continue;const k=K[m];if(!k)continue;const txt=[...(k.sk||[]).map(s=>s[3]||s[2]),...(k.ps||[]).map(p=>p[1])].join(' ');if(el&&new RegExp('\\b'+el+'\\b','i').test(txt))syn.push(`${m} reforça dano ${el} (${n})`)}}}
+    if(K){for(const n of chosen){const c=g.chars.find(x=>x.n===n);if(!c||roleOf(g,n)!=='dps')continue;const el=c.e;for(const m of chosen){if(m===n)continue;const k=K[m];if(!k)continue;const txt=[...(k.sk||[]).map(s=>s[3]||s[2]),...(k.ps||[]).map(p=>p[1])].join(' ');if(el&&new RegExp('\\b'+el+'\\b','i').test(txt))syn.push([m,n,el])}}}
     else if(window.loadKits&&g.id==='sp')loadKits('sp').then(rerender);
+    const face=n=>{const c=g.chars.find(x=>x.n===n);return c?`<img class="tb-f" src="${P.CARDIMG(g,c)}" alt="">`:''};
     an=`<div class="tb-an">
-      <div class="tb-roles">${['dps','stunner','amplifier','sustain'].map(r=>`<span class="tg ${has(r)?'who':'miss'}">${has(r)?'✓':'✗'} ${ROLE_PT[r]}</span>`).join('')}</div>
-      ${syn.length?`<ul class="tb-syn">${syn.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}
-      ${sug.length&&chosen.length<4?`<p><b>Sugestão pra completar:</b> ${sug.map(n=>`<button class="tg add" data-tbadd="${esc(n)}">+ ${esc(n)}</button>`).join(' ')}</p>`:''}
-      ${teams.length?`<p class="mut">Times conhecidos mais parecidos:</p><div class="tlist">${teams.map(([h,t])=>P.teamRow(g,P.resolve(g,t))).join('')}</div>`:'<p class="mut">Nenhum time conhecido com esses personagens juntos.</p>'}
+      <section class="tb-c"><h3>Funções cobertas</h3><div class="tb-roles">${['dps','stunner','amplifier','sustain'].map(r=>`<span class="tb-role ${has(r)?'ok':'no'}"><i>${has(r)?'✓':'✗'}</i>${ROLE_PT[r]}</span>`).join('')}</div></section>
+      ${syn.length?`<section class="tb-c"><h3>Quem reforça quem</h3><ul class="tb-syn">${syn.map(([m,n,el])=>`<li>${face(m)}<span><b>${esc(m)}</b> reforça o dano ${elI(g,{e:el})}<b>${esc(el)}</b> de <b>${esc(n)}</b></span></li>`).join('')}</ul></section>`:''}
+      ${sug.length&&chosen.length<4?`<section class="tb-c"><h3>Sugestão pra completar</h3><div class="tb-sug">${sug.map(n=>{const c=g.chars.find(x=>x.n===n);return `<button type="button" class="tb-sg" data-tbadd="${esc(n)}" style="--ec:${c?P.elCol(g,c):'var(--line2)'}">${face(n)}<span><b>${esc(n)}</b><small>${c?esc(ROLE_PT[roleOf(g,n)]||c.s||''):''}</small></span><i>+</i></button>`}).join('')}</div></section>`:''}
+      <section class="tb-c"><h3>Times conhecidos mais parecidos</h3>${teams.length?`<div class="tlist">${teams.map(([h,t])=>P.teamRow(g,P.resolve(g,t))).join('')}</div>`:'<p class="mut">Nenhum time conhecido com esses personagens juntos.</p>'}</section>
     </div>`;
   }
-  return `<section class="tb"><p class="mut">Escolha até 4 personagens${mine.length>=4?' da sua conta':''}. Mostro as funções cobertas, quem reforça quem e os times conhecidos mais parecidos.</p>
-    <div class="tb-slots">${[0,1,2,3].map(slot).join('')}</div>${chosen.length?'<button class="ghost tb-clr" data-tbclr>Limpar</button>':''}${an}</section>`;
+  return `<section class="tb"><div class="tb-top"><p class="mut">Escolha até 4 personagens${mine.length>=4?' da sua conta':''}. Mostro as funções cobertas, quem reforça quem e os times conhecidos mais parecidos.</p>${chosen.length?'<button type="button" class="pill tb-clr" data-tbclr>Limpar time</button>':''}</div>
+    <div class="tb-slots">${[0,1,2,3].map(slot).join('')}</div>${an}</section>`;
 };
-document.addEventListener('change',e=>{const s=e.target.closest('[data-tb]');if(!s)return;const g=P.gameById(P.st().game);TB[g.id][+s.dataset.tb]=s.value||null;rerender()});
-document.addEventListener('click',e=>{const a=e.target.closest('[data-tbadd]');if(a){const g=P.gameById(P.st().game);const t=TB[g.id];const i=t.indexOf(null);if(i>=0)t[i]=a.dataset.tbadd;rerender();return}
+function openTbPicker(i){window.__tbSlot=i;
+  const g=P.gameById(P.st().game),sel=TB[g.id]=TB[g.id]||[null,null,null,null];
+  const mine=g.chars.filter(c=>P.owned(g,c.id)),pool=(mine.length>=4?mine:g.chars).slice().sort((a,b)=>{const ta=P.ctier(g,a.n),tb=P.ctier(g,b.n);return (ta?P.TORD(ta.tier):99)-(tb?P.TORD(tb.tier):99)||a.n.localeCompare(b.n)});
+  document.getElementById('tbk')?.remove();const d=document.createElement('div');d.id='tbk';d.className='wpk';
+  const row=c=>{const taken=sel.includes(c.n)&&sel[i]!==c.n;return `<button type="button" class="tbk-i${sel[i]===c.n?' on':''}${taken?' taken':''}" ${taken?'disabled':''} data-tbpick="${esc(c.n)}" data-q="${esc((c.n+' '+(c.e||'')+' '+(ROLE_PT[roleOf(g,c.n)]||c.s||'')).toLowerCase())}" style="--ec:${P.elCol(g,c)}"><img src="${P.CARDIMG(g,c)}" alt="" loading="lazy"><span><b>${esc(c.n)}</b><small>${elI(g,c)}${esc(ROLE_PT[roleOf(g,c.n)]||c.s||'')}${taken?' · já no time':''}</small></span>${tierTag(g,c.n)}</button>`};
+  d.innerHTML=`<div class="wpk-bg" data-tbclose></div><div class="wpk-box tbk-box" role="dialog" aria-label="Escolher personagem"><div class="wpk-h"><b>Vaga ${i+1}</b><button type="button" class="pill" data-tbclose>Fechar</button></div>
+    <input type="search" placeholder="Buscar nome, elemento ou função…" class="wpk-q tbk-q" aria-label="Buscar personagem"><div class="tbk-l">${pool.map(row).join('')}</div></div>`;
+  document.body.appendChild(d);d.querySelector('.tbk-q').focus();
+}
+document.addEventListener('input',e=>{const q=e.target.closest&&e.target.closest('.tbk-q');if(!q)return;const v=q.value.toLowerCase();document.querySelectorAll('.tbk-i').forEach(b=>b.hidden=!!v&&!b.dataset.q.includes(v))});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('tbk')?.remove()});
+document.addEventListener('click',e=>{
+  const o=e.target.closest('[data-tbopen]');if(o){openTbPicker(+o.dataset.tbopen);return}
+  if(e.target.closest('[data-tbclose]')){document.getElementById('tbk')?.remove();return}
+  const p=e.target.closest('[data-tbpick]');if(p){const g=P.gameById(P.st().game),t=TB[g.id],o=document.querySelector('#tbk .tbk-i.on'),i=[...document.querySelectorAll('#tbk')].length?window.__tbSlot:0;t[window.__tbSlot]=p.dataset.tbpick;document.getElementById('tbk')?.remove();rerender();return}
+  const r=e.target.closest('[data-tbrm]');if(r){const g=P.gameById(P.st().game);TB[g.id][+r.dataset.tbrm]=null;rerender();return}
+  const a=e.target.closest('[data-tbadd]');if(a){const g=P.gameById(P.st().game);const t=TB[g.id];const i=t.indexOf(null);if(i>=0)t[i]=a.dataset.tbadd;rerender();return}
   if(e.target.closest('[data-tbclr]')){const g=P.gameById(P.st().game);TB[g.id]=[null,null,null,null];rerender()}});
 /* ---------------- Página do Catalisador ---------------- */
 // rank por personagem: 1 = recomendação da build (Prydwen), 2 = combina com o kit (lista Gaming Deputy)
