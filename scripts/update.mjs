@@ -613,6 +613,42 @@ async function spIcons() {
 // Lê o "Total" de wuthering.th.gl/ascension-planner/char_<id>. Os itens têm contagens fixas, então o papel de cada um sai da quantidade:
 // 29/40/52/61 = drops comuns LF/MF/HF/FF, 46 = chefe, 60 = item local, 25/28/55/67 = forja (4 níveis), 26 = chefe semanal.
 
+
+// Stats das epifanias (atributo principal, nível e substats do cartão) — silverpalacebuild.com/epiphanies
+async function spbEps() {
+  const base = 'https://www.silverpalacebuild.com';
+  const html = await getText(base + '/epiphanies'); const $ = cheerio.load(html);
+  const names = Object.keys((await readJSON(D('auto', 'sp-build.json'), {})).eps || {});
+  const toks = [];
+  const walk = (el) => { for (const n of el.children || []) { if (n.type === 'text') { const t = n.data.replace(/\s+/g, ' ').trim(); if (t) toks.push(t); } else if (n.type === 'tag') { if (n.name === 'script' || n.name === 'style') continue; walk(n); } } };
+  walk($('body')[0]);
+  const lower = new Map(names.map((n) => [n.toLowerCase(), n]));
+  const idx = []; toks.forEach((t, i) => { const n = lower.get(t.toLowerCase()); if (n) idx.push([i, n]); });
+  const out = {};
+  const VAL = /^[+-]?\d[\d.,]*%?$/;
+  idx.forEach(([i, n], k) => {
+    const seg = toks.slice(i + 1, k + 1 < idx.length ? idx[k + 1][0] : i + 40);
+    const r = out[n] || (out[n] = { main: null, lv: null, subs: [] });
+    const si = seg.findIndex((t) => /^substats$/i.test(t));
+    const head = si >= 0 ? seg.slice(0, si) : seg.slice(0, 6);
+    for (const t of head) { const m = t.match(/^([A-Za-z][A-Za-z .]*?)\s*\+\s*([\d.]+%?)(?:\s*[·•]\s*LV\.?\s*(\d+))?/i); if (m && !r.main) { r.main = [m[1].trim(), '+' + m[2]]; if (m[3]) r.lv = +m[3]; } const l = t.match(/LV\.?\s*(\d+)/i); if (l && !r.lv) r.lv = +l[1]; }
+    if (si >= 0 && !r.subs.length) {
+      const s = seg.slice(si + 1);
+      for (let j = 0; j < s.length && r.subs.length < 4; j++) {
+        const one = s[j].match(/^([A-Za-z][A-Za-z .]*?)\s*\+\s*([\d.]+%?)$/);
+        if (one) { r.subs.push([one[1].trim(), '+' + one[2]]); continue; }
+        if (/^[A-Za-z][A-Za-z .]+$/.test(s[j]) && s[j + 1] && /^\+\s*[\d.]+%?$/.test(s[j + 1])) { r.subs.push([s[j].trim(), s[j + 1].replace(/\s+/g, '')]); j++; } else if (r.subs.length) break;
+      }
+    }
+  });
+  const got = Object.entries(out).filter(([, v]) => v.main || v.subs.length);
+  const dbg = { found: idx.length, withStats: got.length, tokens: toks.slice(0, 120), sample: got.slice(0, 3) };
+  await writeJSON(D('auto', '_eps-dbg.json'), dbg, true);
+  if (got.length < 5) throw new Error('poucas epifanias lidas: ' + got.length + ' de ' + names.length);
+  await writeJSON(D('auto', 'sp-eps-stats.json'), Object.fromEntries(got));
+  return { epifanias: got.length, de: names.length };
+}
+
 // Materiais de ARMA do WuWa: nomes reais por arma (drop comum x4 tiers + forja x4 tiers), em EN e PT, e ícones. Roda antes de wuwaMats (que grava ícones e mapa PT).
 const WW_EXTRA = { icons: {}, pt: {} };
 async function wuwaWpMats() {
@@ -715,6 +751,7 @@ const jobs = [
   ['encore-abismo', async () => { const o = await abyssRaw(); await writeJSON(D('auto', 'abyss-raw.json'), o); await writeJSON(D('auto', 'abyss.json'), { updated: today, list: Object.entries(o.pages).map(([id, p]) => parseAbyss(id, p.text)).filter((a) => a.floors.length) }); return { paginas: Object.keys(o.pages).length }; }],
   ['prydwen-sp-icones', spIcons],
   ['silverpalacebuild', spbBuilds],
+  ['sp-epifanias', spbEps],
   ['game-icons', gameIcons],
   ['event-imgs', eventImgs],
   ['mat-icons', matIcons],
