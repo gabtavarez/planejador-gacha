@@ -335,7 +335,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-wpclose]')){document.getElementById('wpk')?.remove();return}
   const s=e.target.closest('[data-wpset]');if(s){const g=gameById(st.game),[id,...nm]=s.dataset.wpset.split('|'),pe=planOf(g)[id],w=wwWeapon(nm.join('|'));if(pe&&w){pe.wn=w.n;pe.wr=w.r;save()}document.getElementById('wpk')?.remove();render()}
 });
-fetch('/data/auto/wuwa-mats-pt.json').then(r=>r.ok?r.json():{}).then(j=>{window.__wwpt=j}).catch(()=>{});
+fetch('/data/auto/wuwa-mats-pt.json').then(r=>r.ok?r.json():{}).then(j=>{window.__wwpt=j;window.__wwen=null;try{render()}catch(e){}}).catch(()=>{});
 const recWr=(g,c)=>{const b=c&&g.b[c.n];return b&&b.w&&b.w[0]&&window.wwWr?window.wwWr(b.w[0]):0};
 function farmBadge(g,c,e){
   if(!DB(g))return '';const r=costFor(g,c,e);if(!r||r.miss)return '';const inv=(st.inv||{})[g.id]||{};
@@ -659,12 +659,14 @@ function wwStepCost(g,c,e,k){
   if(k==='lv')e2.t.lv=e.t.lv;else if(k==='wp')e2.t.wp=e.t.wp;else if(k.startsWith('s:')){const s=k.slice(2);e2.t.s[s]=e.t.s[s]}else return null;
   const r=costFor(g,c,e2);return r&&!r.miss?r.m:null;
 }
+function wwMN(d,id){const n=((d&&d.mat||{})[id]||[id])[0];if(!window.__wwen&&window.__wwpt){const e={};for(const k in window.__wwpt)e[window.__wwpt[k]]=k;window.__wwen=e}return (window.__wwen&&window.__wwen[n])||n}
+const WWSRC={Drop:'Inimigos do mundo (núcleos)',Forja:'Domínio de forja, Desafio de Simulação',Local:'Mundo aberto (item regional)',Chefe:'Chefe de Tacet (Desafio de Chefe)',Semanal:'Chefe semanal',Exp:'EXP: poções e Simulação',Currency:'Créditos Shell'};
 function wwChips(g,m){
   const d=DB(g),inv=(st.inv||{})[g.id]||{};if(!d||!m)return '';
   const ids=Object.keys(m).sort((x,y)=>(x==='1'?-1:y==='1'?1:(d.mat[y]?.[1]||0)-(d.mat[x]?.[1]||0)));
   if(!ids.length)return '';
   return `<div class="spm-cost">${ids.map(id=>{const i=d.mat[id]||[id,1],n=m[id],h=inv[id]||0,ok=h>=n;
-    return `<span class="spm-mc ${ok?'ok':'bad'}" title="${esc(i[0])}: você tem ${nf(h)}, precisa de ${nf(n)}">${d.icons[id]?`<img src="${d.icons[id]}" alt="" width="20" height="20" loading="lazy">`:''}<b>${nf(n)}</b><em>${esc(i[0])}</em>${ok?'<i>✓</i>':`<i>falta ${nf(n-h)}</i>`}</span>`}).join('')}</div>`;
+    const nm=wwMN(d,id);return `<span class="spm-mc ${ok?'ok':'bad'}" title="${esc(nm)}: você tem ${nf(h)}, precisa de ${nf(n)}">${d.icons[id]?`<img src="${d.icons[id]}" alt="" width="20" height="20" loading="lazy">`:''}<b>${nf(n)}</b><em>${esc(nm)}</em>${ok?'<i>✓</i>':(h>0?`<i>falta ${nf(n-h)}</i>`:'')}</span>`}).join('')}</div>`;
 }
 function wwCard(g,c,e,id){
   const L=g.bl,col=elCol(g,c),lvm=L.lvmax||90,wm=L.wmax||90,sm=L.smax||10;
@@ -686,12 +688,17 @@ function viewMeuWW(g){
   const tagOf=k=>k==='lv'?'Nível':k==='wp'?'Arma':k.startsWith('s:')?'Skill':'Forte';
   const invM=(st.inv||{})[g.id]||{},hasInv=Object.values(invM).some(v=>v>0);
   let all=steps.map(x=>({...x,cost:wwStepCost(g,x.c,plan[x.id],x.k)}));
+  // ordem: mais ganho por material gasto. Time principal na frente; passo caro de quem está fora do time vira "Depois".
+  {const d0=DB(g),tm=new Set((team&&team.m)||[]);
+   const cost1=x=>{if(!x.cost||!d0)return 3;let s=0;for(const [id,n] of Object.entries(x.cost)){const m=d0.mat[id];if(id==='1')s+=n/100000;else if(id==='exp'||id==='wexp')s+=n/600000;else s+=n*((m&&m[1])||3)/6}return s};
+   all.forEach((x,i)=>{const idx=ids.indexOf(x.id),inT=tm.has(x.c.n),w=inT?3:.6+1/(1+.12*Math.max(0,idx)),tw=x.k.startsWith('s:')?1.3:x.k==='wp'?.9:1;x.cs=cost1(x);x.sc=w*tw/(.5+x.cs);x.i0=i;x.later=!inT&&x.cs>20});
+   all.sort((p,q)=>(p.later-q.later)||(q.sc-p.sc)||(p.i0-q.i0))}
   const ready=x=>!!x.cost&&Object.keys(x.cost).length>0&&Object.entries(x.cost).every(([id,n])=>(invM[id]||0)>=n);
   if(hasInv){const r=all.filter(ready),o=all.filter(x=>!ready(x));all=[...r,...o];r.forEach(x=>x.rdy=1)}
-  all.forEach((x,i)=>{x.tag=i===0?'Agora':x.rdy?'Pronto':tagOf(x.k)});
+  all.forEach((x,i)=>{x.tag=i===0?'Agora':x.rdy?'Pronto':x.later?'Depois':tagOf(x.k)});
   // gargalo: material que mais trava passos (ignora moeda e EXP)
   const bn={};for(const x of all)if(x.cost&&!x.rdy)for(const [id,n] of Object.entries(x.cost)){if(id==='1'||id==='exp'||id==='wexp')continue;if((invM[id]||0)<n)bn[id]=(bn[id]||0)+1}
-  const bt=Object.entries(bn).sort((p,q)=>q[1]-p[1])[0],bd0=DB(g),bnH=bt&&bt[1]>=2&&bd0?`<p class="spm-bn"><b>Gargalo:</b> ${esc((bd0.mat[bt[0]]||[bt[0]])[0])} trava ${bt[1]} passos. Farme esse primeiro.</p>`:'';
+  const bt=Object.entries(bn).sort((p,q)=>q[1]-p[1])[0],bd0=DB(g),bnH=bt&&bt[1]>=2&&bd0?`<p class="spm-bn"><b>Gargalo:</b> ${esc(wwMN(bd0,bt[0]))} trava ${bt[1]} passos. Farme esse primeiro${bd0.mat[bt[0]]&&WWSRC[bd0.mat[bt[0]][2]]?' em: '+esc(WWSRC[bd0.mat[bt[0]][2]]):''}.</p>`:'';
   // ecos x build (só com scan importado)
   const ecoIssues=window.wwEchoCheck&&g.id==='wuwa'?ids.map(id=>{const c=g.chars.find(x=>x.id===id);const r=c&&wwEchoCheck(g,c);return r&&r.length?{c,r}:null}).filter(Boolean):[];
   const li=x=>`<li><span class="spm-tag t-${x.tag}">${x.tag}</span><div><b>${esc(x.c.n)}: ${esc(x.txt)}</b>${wwChips(g,x.cost)}</div><button type="button" class="refresh" data-pgdone="${x.id}|${x.k}">Feito</button></li>`;
@@ -699,8 +706,10 @@ function viewMeuWW(g){
   const need={};for(const x of all)if(x.cost)for(const id in x.cost)need[id]=(need[id]||0)+x.cost[id];
   const d=DB(g),inv=(st.inv||{})[g.id]||{};
   const farm=!d?[]:Object.entries(need).map(([id,n])=>[id,n,Math.max(0,n-(inv[id]||0))]).filter(m=>m[2]>0).sort((a,b)=>(a[0]==='1'?-1:b[0]==='1'?1:(d.mat[b[0]]?.[1]||0)-(d.mat[a[0]]?.[1]||0)));
-  const farmH=farm.length?`<section><h2 class="sec">O que farmar</h2><p class="mut">Soma do que os passos acima pedem, menos o que você tem. Preencha o que tem tocando num material em Planejador.</p>
-    <ul class="spm-farm">${farm.map(([id,n,f])=>{const m=d.mat[id]||[id,1];return `<li class="r${m[1]}">${d.icons[id]?`<img src="${d.icons[id]}" alt="" width="32" height="32" loading="lazy">`:''}<div><b>${esc(m[0])}</b><span>faltam ${nf(f)} de ${nf(n)}</span></div></li>`}).join('')}</ul></section>`:'';
+  const fli=([id,n,f])=>{const m=d.mat[id]||[id,1];return `<li class="r${m[1]}">${d.icons[id]?`<img src="${d.icons[id]}" alt="" width="32" height="32" loading="lazy">`:''}<div><b>${esc(wwMN(d,id))}</b><span>faltam ${nf(f)} de ${nf(n)}</span></div></li>`};
+  const fgrp={};for(const m of farm){const t=(d.mat[m[0]]||[])[2]||'Exp';(fgrp[t]=fgrp[t]||[]).push(m)}
+  const farmH=farm.length?`<section><h2 class="sec">O que farmar</h2><p class="mut">Soma do que os passos acima pedem, menos o que você tem, separada por onde se farma. Preencha o que tem tocando num material em Planejador.</p>
+    ${['Drop','Forja','Chefe','Semanal','Local','Exp','Currency'].filter(t=>fgrp[t]).map(t=>`<h3 class="spm-sub">${esc(WWSRC[t]||t)}</h3><ul class="spm-farm">${fgrp[t].map(fli).join('')}</ul>`).join('')}</section>`:'';
   const cks=[['w',g.bl.w],['set',g.bl.set],['main',g.bl.main]];
   const builds=ids.map(id=>{const c=g.chars.find(x=>x.id===id),b=c&&g.b[c.n];if(!b)return '';const dd=bd[id]||{};
     const val={w:(b.w||[]).slice(0,3).join(' › '),set:(b.set||[]).join(' · '),main:b.main||''};
@@ -716,7 +725,7 @@ function viewMeuWW(g){
     ${bnH}
     ${all.length?`<ol class="spm-todo">${all.slice(0,12).map(li).join('')}</ol>${all.length>12?`<details class="spm-more"><summary>Ver mais ${Math.min(all.length,60)-12} passos</summary><ol class="spm-todo" style="margin-top:10px">${all.slice(12,60).map(li).join('')}</ol></details>`:''}`:(ids.length?'<p>Tudo nas metas. Aumente a meta no Planejador.</p>':'<p class="mut">Nenhum personagem no planejador ainda. Abra a aba Planejador e adicione quem você quer evoluir.</p>')}
     ${ecoIssues.length?`<h3 class="spm-sub">Ecos que não batem com a build</h3><ol class="spm-todo">${ecoIssues.map(eli).join('')}</ol>`:''}
-    <p class="note">${hasInv?'Passos com todo o material no seu inventário vêm primeiro ("Pronto"). ':''}A lista segue a prioridade do guia de ascensão e se recalcula quando você marca "Feito" ou muda o estado abaixo. ${g.id==='wuwa'?'Ecos não entram no custo.':''}</p>
+    <p class="note">${hasInv?'Passos com todo o material no seu inventário vêm primeiro ("Pronto"). ':''}A ordem põe o time principal na frente e o que rende mais por material gasto; passos caros de quem está fora do time viram "Depois". Recalcula quando você marca "Feito" ou muda o estado abaixo. ${g.id==='wuwa'?'Ecos não entram no custo.':''}</p>
   </section>
   ${farmH}
   ${ids.length?`<section><h2 class="sec">Estado dos personagens</h2>
