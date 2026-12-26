@@ -315,7 +315,7 @@ let ftSel=null;
 const wpName=(g,c,e)=>e&&e.wn||(g.b[c.n]&&g.b[c.n].w&&g.b[c.n].w[0])||'';
 const wwRar=(g,c,e)=>{const w=window.wwWeapon&&wwWeapon(wpName(g,c,e));return w?w.r:((e&&e.wr)||0)||5};
 function wwWpBlock(g,c,e,id){
-  const w=window.wwWeapon&&wwWeapon(wpName(g,c,e)),rec=wwWeapon&&g.b[c.n]&&g.b[c.n].w&&wwWeapon(g.b[c.n].w[0]),isRec=!e.wn||(rec&&w&&rec.n===w.n);
+  const w=window.wwWeapon&&wwWeapon(wpName(g,c,e)),rec=window.wwWeapon&&g.b[c.n]&&g.b[c.n].w&&wwWeapon(g.b[c.n].w[0]),isRec=!e.wn||(rec&&w&&rec.n===w.n);
   return `<div class="wp-sel">${w?`<img class="wp-img" src="/img/wuwa-db/w${w.id}.webp" alt="" onerror="this.style.visibility='hidden'">`:'<span class="wp-img"></span>'}
     <div><span class="wp-st r${w?w.r:5}">${'★'.repeat(w?w.r:5)}</span><b>${esc(w?w.n:(wpName(g,c,e).replace(/\(.*?\)/g,'').trim()||'Arma não definida'))}</b>${isRec?'<em class="wp-tag">recomendada</em>':''}${w&&wwWeaponSub(w)?`<small>${esc(wwWeaponSub(w))}</small>`:''}</div>
     <button type="button" class="pill" data-wpick="${id}">Trocar arma</button></div>`;
