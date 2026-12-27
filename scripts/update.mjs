@@ -411,6 +411,15 @@ async function zzzDb() {
     const key = x.class + '|' + n; if (seen.has(key)) continue; seen.add(key);
     const ic = base(x.icon); out.items[id] = [n, x.rank, x.class, ic]; imgs.add(ic);
   }
+  // arte grande dos agentes (IconRoleNN no nanoka) -> img/zzz-full/<id>.webp
+  const chars = await J(`${B}/character.json`);
+  let gotC = 0;
+  await pool(Object.entries(chars).filter(([, c]) => c.icon && c.rank >= 3), 6, async ([id, c]) => {
+    const f = path.join(ROOT, 'img', 'zzz-full', id + '.webp'); if (await exists(f)) return;
+    const r = await fetch(`https://static.nanoka.cc/assets/zzz/${c.icon}.webp`, { headers: UA }); if (!r.ok) return;
+    await fs.mkdir(path.dirname(f), { recursive: true });
+    await sharp(Buffer.from(await r.arrayBuffer())).resize({ height: 1000, withoutEnlargement: true }).webp({ quality: 85 }).toFile(f); gotC++;
+  });
   let got = 0, miss = 0;
   await pool([...imgs], 8, async (k) => {
     const f = path.join(ROOT, 'img', 'zzz', k + '.webp'); if (await exists(f)) return;
@@ -421,7 +430,7 @@ async function zzzDb() {
   const prev = await readJSON(D('auto', 'zzz-db.json'), {});
   const { updated: _a, ...a } = prev; const { updated: _b, ...b } = out;
   if (JSON.stringify(a) !== JSON.stringify(b)) await writeJSON(D('auto', 'zzz-db.json'), out);
-  return { ver, itens: Object.keys(out.items).length, wengines: Object.keys(out.wp).length, discos: Object.keys(out.eq).length, novasImagens: got, semImagem: miss };
+  return { ver, itens: Object.keys(out.items).length, wengines: Object.keys(out.wp).length, discos: Object.keys(out.eq).length, novasImagens: got, artes: gotC, semImagem: miss };
 }
 
 
