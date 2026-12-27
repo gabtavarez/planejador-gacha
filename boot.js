@@ -24,6 +24,15 @@
       els[gid] = cur.elimg || {};
       tiers[gid] = tl;
     });
+    for (const gid of ['wuwa', 'zzz']) {
+      try {
+        const g = games.find((x) => x.id === gid), ab = (await get(`/data/auto/builds-${gid}.json`)).b || {};
+        const byN = Object.fromEntries(g.chars.map((c) => [c.n.toLowerCase().replace(/[^a-z0-9]/g, ''), c.n]));
+        g.b = { ...g.b };
+        for (const k in ab) { const n = byN[k.toLowerCase().replace(/[^a-z0-9]/g, '')]; if (n && !g.b[n]) g.b[n] = { ...ab[k], auto: 1 }; }
+        g.bmiss = g.chars.map((c) => c.n).filter((n) => !g.b[n]);
+      } catch (e) {}
+    }
     window.GDATA = { games, meta };
     window.GICONS = icons;
     window.GEL = els;

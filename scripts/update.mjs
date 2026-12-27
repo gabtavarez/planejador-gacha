@@ -785,10 +785,71 @@ async function wuwaMats() {
   return { personagens: Object.keys(out).length, de: ch.length, icones: ok };
 }
 
+// ---------- Prydwen: build recomendada de TODOS os personagens (WuWa e ZZZ) ----------
+async function prydBuilds(game) {
+  const cfg = game === 'wuwa'
+    ? { base: 'https://www.prydwen.gg/wuthering-waves', skm: { 'res. skill': 'ski', 'forte circuit': 'for', 'res. liberation': 'lib', 'basic attack': 'bas', 'intro skill': 'int' } }
+    : { base: 'https://www.prydwen.gg/zenless', skm: { 'basic attack': 'bas', dodge: 'dod', assist: 'ast', 'special attack': 'spe', 'chain attack': 'cha', 'core skill': 'cor' } };
+  const idx = cheerio.load(await getText(cfg.base + '/characters'));
+  const slugs = [...new Set(idx(`a[href^="${new URL(cfg.base).pathname}/characters/"]`).map((_, a) => (idx(a).attr('href') || '').split('/')[3]).get().filter(Boolean))];
+  const T = (e) => e.text().replace(/\s+/g, ' ').trim();
+  const out = {};
+  await pool(slugs, 4, async (slug) => {
+    try {
+      const $ = cheerio.load(await getText(`${cfg.base}/characters/${slug}`));
+      const name = (($('title').text() || '').split(' Best Build')[0] || '').trim();
+      const root = $('.build-tips').first().closest('.tab-inside');
+      if (!name || !root.length) return;
+      const items = (tip) => tip.children('.single-item').map((_, it) => {
+        const $it = $(it); const nm = T($it.find('img').first().length ? $it.find('.zzz-weapon-name,.ww-weapon-name,.pw-accordion-button').first() : $it);
+        const info = $it.next('.information'); return { n: nm.replace(/^[\d.%\s]+(?=[A-Za-z])/, '').trim() || T($it).replace(/^[\d.%\s]+/, ''), d: T(info) };
+      }).get();
+      const tips = root.find('.build-tips').toArray().map((x) => $(x));
+      const b = { src: `${cfg.base}/characters/${slug}` };
+      if (game === 'wuwa') {
+        const wt = tips.find((t) => t.find('.ww-weapon-name').length);
+        b.w = wt ? wt.find('.ww-weapon-name').map((_, e) => T($(e))).get() : [];
+        b.wd = wt ? wt.children('.information').map((_, e) => T($(e)).slice(0, 320)).get() : [];
+        const st = tips.find((t) => t.find('h6').length);
+        b.set = []; b.sd = []; b.eco = [];
+        if (st) st.children('.single-item').each((_, it) => { const nm = T($(it)).replace(/^\d+/, '').trim(); b.set.push(nm); const inf = $(it).next('.information'); b.sd.push(T(inf.find('p').first()).slice(0, 300)); inf.find('.ww-echo-name').each((__, e) => { const en = T($(e)); if (!b.eco.includes(en)) b.eco.push(en); }); });
+        b.x = b.eco[0] || '';
+        const mt = tips.find((t) => t.find('strong').length && /\bcost\b/i.test(t.text()) && /Substats/i.test(t.text()));
+        if (mt) {
+          const rows = mt.find('strong').map((_, e) => [[T($(e)), T($(e).parent().next())]]).get().filter((r) => /cost/i.test(r[0]));
+          b.ec = rows.map((r) => [r[0].replace(/\s*cost/i, ''), r[1]]);
+          b.main = [...new Set(rows.map((r) => r[0].replace(/\s*cost/i, '') + 'c: ' + r[1]))].join(' · ');
+          b.sub = T(mt.find('p:contains("Substats")').first()).replace(/^Substats:?\s*/i, '');
+        }
+      } else {
+        const wt = tips.find((t) => t.find('.zzz-weapon-name,.zzz-engine').length && /W-Engine/i.test(t.text()));
+        const dt = tips.find((t) => /Disk 4/i.test(t.text()));
+        const items2 = (tip) => tip.children('.single-item').map((_, it) => ({ n: T($(it).find('img').first().attr('alt') ? $(it).find('img').first() : $(it)) , raw: T($(it)), d: T($(it).next('.information')).slice(0, 320) })).get();
+        if (wt) { const it = items2(wt); b.w = it.map((x) => x.n || x.raw); b.wd = it.map((x) => x.d); }
+        const dtips = tips.filter((t) => t !== dt && t.find('.zzz-weapon-name').length && !/W-Engine/i.test(t.text()));
+        const st = dtips[0] || tips.find((t) => /\(4-PC\)|\(2-PC\)/.test(t.text()));
+        if (st) { const it = st.children('.single-item').map((_, e) => T($(e)).replace(/^\d+/, '').trim()).get(); b.set = it; b.sd = st.children('.information').map((_, e) => T($(e)).slice(0, 300)).get(); }
+        if (dt) { const tx = dt.text().replace(/\s+/g, ' '); const g = (n) => (tx.match(new RegExp('Disk ' + n + '\\s*(.*?)(?=Disk \\d|Substats|$)')) || [])[1]; b.main = ['4', '5', '6'].map((n) => 'Disco ' + n + ': ' + (g(n) || '').trim()).join(' · '); b.sub = ((tx.match(/Substats:?\s*(.*?)(?= Disk|$)/) || [])[1] || '').trim(); }
+      }
+      const sk = root.find('.skill-priority .skill').map((_, e) => cfg.skm[T($(e)).toLowerCase()]).get().filter(Boolean);
+      if (sk.length) b.sk = sk;
+      const endTxt = []; root.find('.section-analysis li').each((_, e) => endTxt.push(T($(e))));
+      if (endTxt.length) b.end = endTxt;
+      const nt = T(root.find('.section-analysis .review p').first()); if (nt) b.note = nt.slice(0, 300);
+      if ((b.w || []).length) out[name] = b;
+    } catch (e) { log('prydBuilds', game, slug, String(e.message).slice(0, 80)); }
+  });
+  if (Object.keys(out).length < 5) throw new Error('poucas builds lidas ' + game);
+  await writeJSON(D('auto', `builds-${game}.json`), { updated: today, b: out });
+  return { game, builds: Object.keys(out).length, de: slugs.length };
+}
+
 const jobs = [
   ['nanoka-zzz', () => nanoka('zzz', 'zzz')],
   ['nanoka-wuwa', () => nanoka('wuwa', 'ww')],
   ['wuwa-db', wuwaDb],
+  ['builds-wuwa', () => prydBuilds('wuwa')],
+  ['builds-zzz', () => prydBuilds('zzz')],
   ['wuwa-art', wuwaArt],
   ['wuwa-full', wuwaFull],
   ['wuwa-wp-mats', wuwaWpMats],
