@@ -558,6 +558,23 @@ function editor(g,c,e){
   </div>`;
 }
 function addToPlan(g,c){const plan=planOf(g);if(plan[c.id])return;const e={c:blank(g),t:makePreset(g,c,'rec')};const d=g.id==='sp'&&window.spGetChar?spGetChar(c.n):null;if(d){if(d.lv)e.c.lv=d.lv;if(d.wp)e.c.wp=d.wp;for(const k in d.s||{})if(d.s[k])e.c.s[k]=d.s[k]}plan[c.id]=e}
+
+/* escolher personagem pro planejador: ícones, busca, inclui quem você ainda não tem */
+function openPlanPicker(){
+  const g=gameById(st.game);if(!g)return;const plan=planOf(g);
+  const pool=g.chars.filter(c=>!plan[c.id]).sort((x,y)=>{const ta=ctier(g,x.n),tb=ctier(g,y.n);return (ta?TORD(ta.tier):99)-(tb?TORD(tb.tier):99)||x.n.localeCompare(y.n)});
+  const mine=pool.filter(c=>owned(g,c.id)),rest=pool.filter(c=>!owned(g,c.id));
+  document.getElementById('tbk')?.remove();const d=document.createElement('div');d.id='tbk';d.className='wpk';
+  const row=c=>{const t=ctier(g,c.n);return `<button type="button" class="tbk-i" data-ppick="${c.id}" data-q="${esc((c.n+' '+(c.e||'')+' '+(c.s||'')).toLowerCase())}" style="--ec:${elCol(g,c)}"><img src="${CARDIMG(g,c)}" alt="" loading="lazy"><span><b>${esc(c.n)}</b><small>${elIco(g,c.e)}${esc(c.s||'')}</small></span>${t?`<span class="tb-t">${esc(t.tier)}</span>`:''}</button>`};
+  const grp=(t,l)=>l.length?`<h4 class="tbk-g" data-grp>${t}</h4>${l.map(row).join('')}`:'';
+  d.innerHTML=`<div class="wpk-bg" data-tbclose></div><div class="wpk-box tbk-box" role="dialog" aria-label="Adicionar personagem ao planejador"><div class="wpk-h"><b>Adicionar ao planejador</b><button type="button" class="pill" data-tbclose>Fechar</button></div>
+    <input type="search" placeholder="Buscar nome, elemento ou função…" class="wpk-q tbk-q" aria-label="Buscar personagem"><div class="tbk-l">${grp('Na sua conta',mine)}${grp('Ainda não tenho — farmar antes de conseguir',rest)}${pool.length?'':'<p class="mut">Todos os personagens já estão no planejador.</p>'}</div></div>`;
+  document.body.appendChild(d);d.querySelector('.tbk-q').focus();
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-pickplan]')){openPlanPicker();return}
+  const p=e.target.closest('[data-ppick]');if(p){const g=gameById(st.game),id=p.dataset.ppick,c=g.chars.find(x=>x.id===id);document.getElementById('tbk')?.remove();if(!c)return;addToPlan(g,c);selPlan=id;planOpen=true;ptab='lv';save();render()}
+});
 /* Meus personagens (SP): tudo que o scanner leu, guardado aqui; o planejador só tem quem você escolher */
 function viewMeus(g){
   const plan=planOf(g),own=g.chars.filter(c=>owned(g,c.id));
@@ -607,11 +624,11 @@ function viewPlano(g){
   return `<div class="plan">
   ${sel&&planOpen?`<div class="pmodal side" data-pbg>${editor(g,sel,plan[selPlan])}</div>`:''}
   <div class="pmain">
-    <div class="tools"><select id="padd" aria-label="Adicionar personagem"><option value="">+ Adicionar personagem da conta</option>${cand.map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('')}</select>
+    <div class="tools"><button type="button" class="padd-btn" data-pickplan="1">+ Adicionar personagem</button>
     <button type="button" data-preall="rec">Meta recomendada em todos</button>${ids.length?`<button type="button" data-pclear="1">Esvaziar planejador</button>`:''}<span class="mut">Clique num personagem pra editar nível, skills e ${g.id==='wuwa'?'nós do Forte':'Motive'}.</span></div>
     <div class="pcards">${ids.map(id=>{const c=g.chars.find(x=>x.id===id);if(!c)return '';const e=plan[id],p=pct(g,e);return `<button class="pcard gc pc" data-sel="${id}" aria-pressed="true" style="--ec:${elCol(g,c)}">
       <span class="gc-art">${CARDIMG(g,c)?`<img src="${CARDIMG(g,c)}" alt="" loading="lazy" decoding="async">`:''}</span>
-      <span class="pc-x" data-rm="${id}" role="button" tabindex="0" aria-label="Tirar ${esc(c.n)} do planejador" title="Tirar do planejador">×</span><span class="pc-pct ${p>=100?'ok':''}">${p}%</span>
+      <span class="pc-x" data-rm="${id}" role="button" tabindex="0" aria-label="Tirar ${esc(c.n)} do planejador" title="Tirar do planejador">×</span><span class="pc-pct ${p>=100?'ok':''}">${p}%</span>${owned(g,c.id)?'':'<span class="pc-no" title="Você ainda não tem este personagem. O planejador mostra o que farmar até conseguir.">Ainda não tenho</span>'}
       <div class="pi"><div class="pt"><span class="gc-meta">${elIco(g,c.e)}${esc(c.s||'')}</span><b class="gc-nm" style="--fs:${Math.max(...c.n.split(' ').map(w=>w.length))>9?16:19}px">${esc(c.n)}</b></div>
       ${dims(g,e).map(([l,a,t])=>`<div class="bar2"><span>${esc(l)}</span><div class="trk"><i style="width:${t?Math.min(100,100*Math.min(a,t)/t):100}%"></i></div><em>${l===g.bl.core?.[0]?g.bl.core[1][a]+'/'+g.bl.core[1][t]:a+'/'+t}</em></div>`).join('')}${farmBadge(g,c,e)}</div></button>`}).join('')}</div>
     ${g.id==='sp'&&DB(g)?viewScan(g):''}
@@ -802,7 +819,7 @@ function bindPlano(g){
   const sd=document.getElementById('sdrop');if(sd){sd.addEventListener('dragover',ev=>{ev.preventDefault();sd.classList.add('hov')});sd.addEventListener('dragleave',()=>sd.classList.remove('hov'));sd.addEventListener('drop',ev=>{ev.preventDefault();scanFiles([...ev.dataTransfer.files].filter(f=>f.type.startsWith('image/')))})}
   document.querySelectorAll('[data-son],[data-sid],[data-sq]').forEach(el=>el.addEventListener('change',ev=>{const t=ev.target;if(t.dataset.son!=null)SCAN.res[t.dataset.son].on=t.checked;if(t.dataset.sid!=null){const r=SCAN.res[t.dataset.sid];r.id=t.value||null;r.on=!!r.id}if(t.dataset.sq!=null)SCAN.res[t.dataset.sq].qty=Math.max(0,parseInt(t.value,10)||0);render()}));
   document.querySelectorAll('[data-inv]').forEach(inp=>inp.addEventListener('change',ev=>{st.inv[g.id][ev.target.dataset.inv]=Math.max(0,parseInt(ev.target.value,10)||0);save();const id=ev.target.dataset.inv;render();const n=document.querySelector(`[data-inv="${id}"]`);if(n)n.focus()}));const plan=planOf(g);const e=selPlan&&plan[selPlan];
-  const add=document.getElementById('padd');if(add)add.addEventListener('change',ev=>{const id=ev.target.value;if(!id)return;const c=g.chars.find(x=>x.id===id);addToPlan(g,c);selPlan=id;planOpen=true;ptab='lv';save();render()});
+  
   if(!e)return;
   const setPlan=(id,val,focusSel)=>{
     const el=document.getElementById(id);const max=el&&+el.max||999;const v=Math.max(0,Math.min(max,val));

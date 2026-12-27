@@ -419,7 +419,7 @@ function openTbPicker(i){window.__tbSlot=i;
     <input type="search" placeholder="Buscar nome, elemento ou função…" class="wpk-q tbk-q" aria-label="Buscar personagem"><div class="tbk-l">${pool.map(row).join('')}</div></div>`;
   document.body.appendChild(d);d.querySelector('.tbk-q').focus();
 }
-document.addEventListener('input',e=>{const q=e.target.closest&&e.target.closest('.tbk-q');if(!q)return;const v=q.value.toLowerCase();document.querySelectorAll('.tbk-i').forEach(b=>b.hidden=!!v&&!b.dataset.q.includes(v))});
+document.addEventListener('input',e=>{const q=e.target.closest&&e.target.closest('.tbk-q');if(!q)return;const v=q.value.toLowerCase();document.querySelectorAll('.tbk-i').forEach(b=>b.hidden=!!v&&!b.dataset.q.includes(v));document.querySelectorAll('.tbk-g').forEach(h=>{let n=h.nextElementSibling,any=false;while(n&&!n.classList.contains('tbk-g')){if(!n.hidden)any=true;n=n.nextElementSibling}h.hidden=!any})});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('tbk')?.remove()});
 document.addEventListener('click',e=>{
   const o=e.target.closest('[data-tbopen]');if(o){openTbPicker(+o.dataset.tbopen);return}
