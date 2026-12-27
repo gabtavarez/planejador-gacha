@@ -385,6 +385,46 @@ async function spBuild() {
 }
 
 
+// ---------- ZZZ: itens, W-Engines e discos (nanoka.cc) ----------
+async function zzzDb() {
+  const J = async (u) => { const r = await fetch(u, { headers: UA }); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); };
+  const man = await J('https://static.nanoka.cc/manifest.json');
+  const ver = man.zzz.latest, B = `https://static.nanoka.cc/zzz/${ver}`;
+  const [wp, eq, it] = await Promise.all([J(`${B}/weapon.json`), J(`${B}/equipment.json`), J(`${B}/en/item.json`)]);
+  const clean = (t) => String(t || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  const base = (p) => String(p).split('/').pop().replace(/\.png$/i, '');
+  const imgs = new Set();
+  const out = { updated: today, ver, items: {}, wp: {}, eq: {} };
+  for (const [id, w] of Object.entries(wp)) {
+    const n = w.en; if (!n || /^Item_/.test(n)) continue;
+    out.wp[id] = [n, w.rank, w.type, w.atk, w.sub || '', w.icon, clean(w.desc)]; imgs.add(w.icon);
+  }
+  for (const [id, e] of Object.entries(eq)) {
+    const x = e.en; if (!x || !x.name) continue;
+    const ic = base(e.icon); out.eq[id] = [x.name, clean(x.desc2), clean(x.desc4), ic]; imgs.add(ic);
+  }
+  const KEEP = new Set([2, 4, 6, 10, 12, 13, 14, 17, 29, 37, 71, 73]);
+  const seen = new Set();
+  for (const [id, x] of Object.entries(it)) {
+    const n = clean(x.name); if (!n || /^Item_|_name$|\{0\}|^test-|Coop_Message|Skin_/i.test(n)) continue;
+    if (!(KEEP.has(x.class) || (x.class === 1 && x.rank >= 3))) continue;
+    const key = x.class + '|' + n; if (seen.has(key)) continue; seen.add(key);
+    const ic = base(x.icon); out.items[id] = [n, x.rank, x.class, ic]; imgs.add(ic);
+  }
+  let got = 0, miss = 0;
+  await pool([...imgs], 8, async (k) => {
+    const f = path.join(ROOT, 'img', 'zzz', k + '.webp'); if (await exists(f)) return;
+    const r = await fetch(`https://static.nanoka.cc/assets/zzz/${k}.webp`, { headers: UA }); if (!r.ok) { miss++; return; }
+    await fs.mkdir(path.dirname(f), { recursive: true });
+    await sharp(Buffer.from(await r.arrayBuffer())).resize({ height: 128, withoutEnlargement: true }).webp({ quality: 88 }).toFile(f); got++;
+  });
+  const prev = await readJSON(D('auto', 'zzz-db.json'), {});
+  const { updated: _a, ...a } = prev; const { updated: _b, ...b } = out;
+  if (JSON.stringify(a) !== JSON.stringify(b)) await writeJSON(D('auto', 'zzz-db.json'), out);
+  return { ver, itens: Object.keys(out.items).length, wengines: Object.keys(out.wp).length, discos: Object.keys(out.eq).length, novasImagens: got, semImagem: miss };
+}
+
+
 // ---------- ícones oficiais dos jogos (ícone do app na App Store) ----------
 async function eventImgs() {
   // imagens dos eventos do Silver Palace (calendário): baixa uma vez e guarda em img/ev/<nome>.webp
@@ -758,6 +798,7 @@ const jobs = [
   ['event-imgs', eventImgs],
   ['mat-icons', matIcons],
   ['ic-imgs', icImgs],
+  ['zzz-db', zzzDb],
 ];
 let anyOk = false;
 for (const [k, fn] of jobs) {
