@@ -794,6 +794,7 @@ async function prydBuilds(game) {
   const slugs = [...new Set(idx(`a[href^="${new URL(cfg.base).pathname}/characters/"]`).map((_, a) => (idx(a).attr('href') || '').split('/')[3]).get().filter(Boolean))];
   const T = (e) => e.text().replace(/\s+/g, ' ').trim();
   const out = {};
+  const CL = (x) => { x = String(x || '').trim(); while (/^[\d.]*%/.test(x)) x = x.replace(/^[\d.]*%/, ''); return x.trim(); };
   const getR = async (u) => { for (let i = 0; i < 5; i++) { try { return await getText(u); } catch (e) { if (!/429|503/.test(e.message) || i === 4) throw e; await new Promise((r) => setTimeout(r, 2500 * (i + 1))); } } };
   await pool(slugs, 2, async (slug) => {
     try {
@@ -827,11 +828,11 @@ async function prydBuilds(game) {
         const wt = tips.find((t) => t.find('.zzz-weapon-name,.zzz-engine').length && /W-Engine/i.test(t.text()));
         const dt = tips.find((t) => /Disk 4/i.test(t.text()));
         const items2 = (tip) => tip.children('.single-item').map((_, it) => ({ n: T($(it).find('img').first().attr('alt') ? $(it).find('img').first() : $(it)) , raw: T($(it)), d: T($(it).next('.information')).slice(0, 320) })).get();
-        if (wt) { const it = items2(wt); b.w = it.map((x) => x.n || x.raw); b.wd = it.map((x) => x.d); }
+        if (wt) { const it = items2(wt); b.w = it.map((x) => CL(x.n || x.raw)); b.wd = it.map((x) => x.d); }
         const dtips = tips.filter((t) => t !== dt && t.find('.zzz-weapon-name').length && !/W-Engine/i.test(t.text()));
         const st = dtips[0] || tips.find((t) => /\(4-PC\)|\(2-PC\)/.test(t.text()));
-        if (st) { const it = st.children('.single-item').map((_, e) => T($(e)).replace(/^\d+/, '').trim()).get(); b.set = it; b.sd = st.children('.information').map((_, e) => T($(e)).slice(0, 300)).get(); }
-        if (dt) { const tx = dt.text().replace(/\s+/g, ' '); const g = (n) => (tx.match(new RegExp('Disk ' + n + '\\s*(.*?)(?=Disk \\d|Substats|$)')) || [])[1]; b.main = ['4', '5', '6'].map((n) => 'Disco ' + n + ': ' + (g(n) || '').trim()).join(' · '); b.sub = ((tx.match(/Substats:?\s*(.*?)(?= Disk|$)/) || [])[1] || '').trim(); }
+        if (st) { const it = st.children('.single-item').map((_, e) => T($(e)).replace(/^\d+/, '').trim()).get(); b.set = it.map(CL); b.sd = st.children('.information').map((_, e) => T($(e)).slice(0, 300)).get(); }
+        if (dt) { const tx = dt.text().replace(/\s+/g, ' '); const g = (n) => (tx.match(new RegExp('Disk ' + n + '\\s*(.*?)(?=Disk \\d|Substats|$)')) || [])[1]; b.main = ['4', '5', '6'].map((n) => 'Disco ' + n + ': ' + (g(n) || '').trim()).join(' · '); b.sub = (((tx.match(/Substats:?\s*(.*?)(?= Disk|$)/) || [])[1] || '').split(/Best Endgame/)[0]).trim(); }
       }
       const sk = root.find('.skill-priority .skill').map((_, e) => cfg.skm[T($(e)).toLowerCase()]).get().filter(Boolean);
       if (sk.length) b.sk = sk;
