@@ -75,9 +75,10 @@ function viewAll(){
 let q='',filt='all',fel='all',frar='all',sortBy='def',frole='all';
 const TCOL={'T0':'#ff5c8a','T0.5':'#ff8a3d','T1':'#f2c94c','T1.5':'#b58cff','T2':'#5aa9ff','T3':'#4fd1c5','T4':'#8a93a6','T5':'#8a93a6'};
 const CARDIMG=(g,c)=>g.id==='sp'?`/img/card/sp/${c.id}.webp?v=2`:(ICON[g.id]&&ICON[g.id][c.id])||'';
+let GALV=false;
 function gcard(g,c,r){
   const own=owned(g,c.id),col=elCol(g,c),ct=ctier(g,c.n),tc=ct?(TCOL[ct.tier]||'#8a93a6'):null,fb=(ICON[g.id]&&ICON[g.id][c.id])||'';
-  const sp=g.id==='sp';
+  const sp=g.id==='sp'||GALV;
   const inner=`<span class="gc-art">${CARDIMG(g,c)?`<img src="${CARDIMG(g,c)}" alt="" loading="lazy" decoding="async"${fb&&sp?` onerror="this.onerror=null;this.src='${fb}';this.classList.add('fb')"`:''}>`:''}</span>
     ${ct?`<span class="gc-tier" style="--tc:${tc}" title="Tier ${esc(ct.tier)} (Prydwen)">${esc(ct.tier)}</span>`:''}
     <span class="gc-rk">${esc(g.rshort[r]||r)}</span>
@@ -86,12 +87,15 @@ function gcard(g,c,r){
     ?`<div class="gc" data-info="${c.id}" role="button" tabindex="0" aria-pressed="${own}" aria-label="Abrir ${esc(c.n)}" style="--ec:${col}"><span class="otog" data-otog="${c.id}" role="button" tabindex="0" aria-label="${own?'Tirar da conta':'Marcar como meu'}" title="${own?'Na sua conta':'Marcar como meu'}">${own?'✓':'+'}</span>${inner}<span class="gc-go" aria-hidden="true">↗</span></div>`
     :`<button class="gc" data-id="${c.id}" aria-pressed="${own}" style="--ec:${col}"><span class="info" data-info="${c.id}" role="button" tabindex="0" aria-label="Ficha de ${esc(c.n)}" title="Ver ficha">↗</span><span class="gc-own" aria-hidden="true">✓</span>${inner}</button>`;
 }
-function viewConta(g){
+function viewConta(g,gal){
+  GALV=!!gal;try{return viewContaX(g,gal)}finally{GALV=false}
+}
+function viewContaX(g,gal){
   const SORT={def:null,new:(a,b)=>b.o-a.o,old:(a,b)=>a.o-b.o,az:(a,b)=>a.n.localeCompare(b.n),za:(a,b)=>b.n.localeCompare(a.n)};
   const list=g.chars.filter(c=>{const t=(c.n+' '+c.e+' '+(c.s||'')).toLowerCase();if(q&&!t.includes(q))return false;if(fel!=='all'&&c.e!==fel)return false;if(frar!=='all'&&c.r!==frar)return false;if(frole!=='all'&&c.s!==frole)return false;if(filt==='own')return owned(g,c.id);if(filt==='miss')return !owned(g,c.id);return true});
   if(SORT[sortBy])list.sort(SORT[sortBy]);
   const groups=[...new Set(g.chars.map(c=>c.r))];
-  return `<p class="lead">Toque nos personagens que você tem. Pulls e times se ajustam na hora. ${g.always.length?esc(g.always.join(', '))+' já conta como seu.':''}</p>
+  return `<p class="lead">${gal?'Toque num personagem pra abrir a build completa. O + marca quem você tem.':'Toque nos personagens que você tem. Pulls e times se ajustam na hora.'} ${g.always.length?esc(g.always.join(', '))+' já conta como seu.':''}</p>
   <div class="tools"><input id="q" type="search" placeholder="Buscar nome, elemento ou função" value="${esc(q)}" aria-label="Buscar">
   <div class="seg" role="group" aria-label="Mostrar">${['all:Todos','own:Tenho','miss:Não tenho'].map(x=>{const[k,v]=x.split(':');return `<button data-f="${k}" aria-pressed="${filt===k}">${v}</button>`}).join('')}</div>
   <select id="frar" aria-label="Raridade"><option value="all">Todas as raridades</option>${groups.map(r=>`<option value="${esc(r)}" ${frar===r?'selected':''}>${esc(g.rlabel[r]||r)}</option>`).join('')}</select>
@@ -225,6 +229,7 @@ async function openFicha(gid,id){
   const g=gameById(gid),c=g.chars.find(x=>x.id===id);if(!c)return;
   if(gid==='sp'&&window.openSPPage){closeModal();return openSPPage(g,c)}
   if(gid==='wuwa'&&window.openWWPage){closeModal();return openWWPage(g,c)}
+  if(gid==='zzz'&&window.openZZPage){closeModal();return openZZPage(g,c)}
   const kits=await loadKits(gid);const k=g.id==='sp'?kits[c.n]:kits[c.id];
   const ct=ctier(g,c.n),b=g.b[c.n],teams=teamPool(g).filter(t=>t.slots.some(s=>s.includes(c.n)));
   const tabs=[['kit','Kit'],['build','Build'],['times','Times'],['cons',g.id==='zzz'?'Mindscapes':g.id==='wuwa'?'Sequências':'Psyche']];
@@ -277,8 +282,7 @@ function buildBody(g,n,b,compact){
 }
 function viewBuilds(g){
   if(g.id==='sp'&&window.spBuildsView)return window.spBuildsView(g);
-  if(g.id==='wuwa'&&window.wwBuildsView)return window.wwBuildsView(g);
-  if(g.id==='zzz'&&window.zzBuildsView)return window.zzBuildsView(g);
+  if(g.id==='wuwa'||g.id==='zzz')return viewConta(g,true);
   const names=Object.keys(g.b);
   names.sort((a,b)=>(hasName(g,b)?1:0)-(hasName(g,a)?1:0));
   return `<p class="lead">Builds recomendadas pelo Prydwen. Os seus aparecem primeiro.</p>
@@ -857,7 +861,7 @@ function render(){
 
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-close]')){closeModal();return}
-  const ot=e.target.closest('[data-otog]');if(ot){e.stopPropagation();const a=st.own.sp;const i=a.indexOf(ot.dataset.otog);i<0?a.push(ot.dataset.otog):a.splice(i,1);save();render();return}
+  const ot=e.target.closest('[data-otog]');if(ot){e.stopPropagation();const a=(st.own[st.game]=st.own[st.game]||[]);const i=a.indexOf(ot.dataset.otog);i<0?a.push(ot.dataset.otog):a.splice(i,1);save();render();return}
   const inf=e.target.closest('[data-info]');if(inf){e.preventDefault();e.stopPropagation();fichaTab=(inf.closest('.gc')||inf.classList.contains('info'))?'kit':'build';openFicha(modalCtx?modalCtx.gid:st.game,inf.dataset.info);return}
   const ft=e.target.closest('[data-ftab]');if(ft&&modalCtx){fichaTab=ft.dataset.ftab;openFicha(modalCtx.gid,modalCtx.id);return}
   const fo=e.target.closest('[data-fown]');if(fo){const[gid,id]=fo.dataset.fown.split(':');const a=st.own[gid];const i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);save();openFicha(gid,id);render();return}

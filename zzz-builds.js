@@ -20,32 +20,40 @@ function setsIn(arr){ // "4pc Monument of the Star + 2pc Woodpecker Electro" →
   return out}
 function alts(arr){return (arr||[]).filter(l=>/^alt:/i.test(l)).map(l=>l.replace(/^alt:\s*/i,''))}
 function stats(s){return String(s||'').split(/\s*[\/>]\s*/).filter(Boolean)}
-window.zzBuildsView=function(g){
-  if(!Z){loadZ();return '<p class="mut">Carregando builds…</p>'}
-  const own=n=>{const c=g.chars.find(x=>x.n===n);return c&&P.owned(g,c.id)};
-  let names=Object.keys(g.b).sort((a,b)=>(own(b)?1:0)-(own(a)?1:0));
-  const nMine=names.filter(own).length;
-  if(zbf==='mine'&&nMine)names=names.filter(own);
-  const none=g.bmiss||[];
-  const card=n=>{
-    const c=g.chars.find(x=>x.n===n),b=g.b[n];if(!c)return '';
+
+let KZ=null;const loadKZ=()=>KZ||(KZ=fetch('/data/auto/kits-zzz.json').then(r=>r.ok?r.json():{}).catch(()=>({})));
+const SKL={bas:'Ataque básico',dod:'Esquiva',ast:'Assistência',spe:'Ataque especial',cha:'Cadeia e Ultimate'};
+const tidy=t=>esc(String(t||'').replace(/<[^>]+>/g,'')).replace(/\n/g,'<br>');
+window.openZZPage=async function(g,c){
+  if(!Z){loadZ();await new Promise(r=>{const t=setInterval(()=>{if(Z){clearInterval(t);r()}},60);setTimeout(()=>{clearInterval(t);r()},4000)})}
+  Z=Z||{d:{},wm:{},em:{}};
+  const kits=await loadKZ(),k=kits[c.id]||null,b=g.b[c.n],ct=P.ctier(g,c.n),has=P.owned(g,c.id),col=P.elCol(g,c);
+  const teams=P.teamPool(g).filter(t=>t.slots.some(s=>s.includes(c.n))).sort((a,b)=>P.TORD(a.tier)-P.TORD(b.tier));
+  let build='';
+  if(b){
     const ws=b.w.map(w=>({sig:/assinatura/i.test(w),n:w.replace(/\s*\(.*?\)/g,'').trim()})).map(w=>({...w,d:Z.wm[norm(w.n)]}));
-    const w0=ws[0],rest=ws.slice(1);
     const st=setsIn(b.set),al=alts(b.set);
-    const sk=(b.sk||[]).map(k=>P.skName(g,k));
-    const ct=P.ctier(g,n);
-    return `<article class="bc" data-info="${c.id}" role="button" tabindex="0" style="--ec:${P.elCol(g,c)}" aria-label="Build de ${esc(n)}">
-    <header>${P.CARDIMG(g,c)?`<img class="bust" src="${P.CARDIMG(g,c)}" alt="">`:''}<div><h3>${esc(n)}</h3><span class="bmeta">${P.elIco(g,c.e,'')}${esc(c.s||'')}</span></div>${ct?`<span class="tier t${String(P.TORD(ct.tier)).replace('.','_')}">${esc(ct.tier)}</span>`:''}${own(n)?'':'<span class="pill">Não tem</span>'}</header>
-    <div class="brow"><div class="bitem big">${wImg(w0&&w0.d)}<div><span class="lab">W-Engine${w0&&w0.sig?' · assinatura':''}${w0&&w0.d?` · ATK ${w0.d.atk}`:''}</span><b>${esc(w0?w0.n:'—')}</b>${rest.length?`<span class="sm">ou ${esc(rest.map(x=>x.n).join(', '))}</span>`:''}</div></div></div>
-    <div class="brow"><div class="bitem"><span class="zset">${st.map(s=>dImg(s.e)).join('')||dImg(null)}</span><div><span class="lab">Drive Discs</span><b>${st.length?st.map(s=>`${s.pc}pc ${esc(s.n)}`).join(' + '):esc((b.set||[]).join(' / '))}</b>${al.length?`<span class="sm">ou ${esc(al.join(' · '))}</span>`:''}</div></div></div>
-    <div class="brow"><div class="bitem"><div><span class="lab">Main stats (discos 4/5/6)</span><div class="zst">${stats(b.main).map(x=>`<span class="stat">${esc(x)}</span>`).join('')}</div></div></div></div>
-    <div class="bfoot"><div><span class="lab">Substats</span><b class="wsub">${esc(b.sub)}</b></div><div><span class="lab">Skills (prioridade)</span><span class="wsk">${sk.map(esc).join(' › ')}</span></div></div>
-    ${b.note?`<p class="zn">${esc(b.note)}</p>`:''}
-    </article>`};
-  return `<div class="bhead"><p class="lead">Toque num agente pra ver a ficha completa. Builds do Prydwen, com W-Engines e discos do nanoka.cc.</p>
-  <div class="bctl"><div class="seg" role="group"><button data-zbf="mine" aria-pressed="${zbf==='mine'}">Os meus (${nMine})</button><button data-zbf="all" aria-pressed="${zbf==='all'}">Todos (${Object.keys(g.b).length})</button></div></div></div>
-  <div class="bgrid">${names.map(card).join('')}</div>
-  ${none.length?`<p class="note">Sem build publicada ainda: ${none.map(esc).join(', ')}.</p>`:''}`;
+    const sk=(b.sk||[]).map(x=>P.skName(g,x));
+    build=`<section id="zz-build"><h2>Build</h2>
+    <div class="wpb"><div class="wpc"><span class="lab">W-Engines</span>${ws.map((w,i)=>`<div class="bitem${i?'':' big'}">${wImg(w.d)}<div><b>${esc(w.n)}</b><span class="sm">${i?'Alternativa':(w.sig?'Assinatura · melhor':'Melhor')}${w.d?` · ATK ${w.d.atk}${w.d.sub?' · '+esc(w.d.sub):''}`:''}</span>${w.d&&w.d.d&&!i?`<span class="sm">${esc(w.d.d.slice(0,170))}${w.d.d.length>170?'…':''}</span>`:''}</div></div>`).join('')}</div>
+    <div class="wpc"><span class="lab">Drive Discs</span>${st.length?st.map(s=>`<div class="bitem">${dImg(s.e)}<div><b>${s.pc}pc ${esc(s.n)}</b>${s.e?`<span class="sm">${esc(s.pc==='4'?s.e.d4:s.e.d2).slice(0,150)}</span>`:''}</div></div>`).join(''):`<b>${esc((b.set||[]).join(' / '))}</b>`}
+      ${al.length?`<span class="lab">Alternativa</span><b>${esc(al.join(' · '))}</b>`:''}</div>
+    <div class="wpc"><span class="lab">Main stats (discos 4/5/6)</span><div class="zst">${stats(b.main).map(x=>`<span class="stat">${esc(x)}</span>`).join('')}</div><span class="lab">Substats</span><b class="wsub">${esc(b.sub)}</b>${b.note?`<span class="lab">Nota</span><b>${esc(b.note)}</b>`:''}</div></div>
+    ${sk.length?`<div class="spprio"><span class="lab">Upar skills nessa ordem</span><ol>${sk.map(x=>`<li><span class="noimg"></span><span>${esc(x)}</span></li>`).join('')}</ol></div>`:''}
+    ${b.src?`<p class="note">Fonte: <a href="${esc(b.src)}" target="_blank" rel="noopener">Prydwen</a></p>`:''}</section>`;
+  }else build=`<section id="zz-build"><h2>Build</h2><p class="mut">Sem build publicada ainda no Prydwen. Veja o kit abaixo e os times que usam ${esc(c.n)}.</p></section>`;
+  const kit=k?`<section id="zz-kit"><h2>Habilidades</h2>${k.bio&&!/_ProfileDesc/.test(k.bio)?`<p class="note">${tidy(k.bio.split('\n')[0])}</p>`:''}
+    ${k.core&&k.core.length?`<h3>Passiva principal</h3>${k.core.map(([n,d])=>`<details class="wdd"><summary>${esc(n)}</summary><p>${tidy(d)}</p></details>`).join('')}`:''}
+    ${Object.entries(SKL).map(([key,lab])=>(k.sk&&k.sk[key]||[]).length?`<h3>${lab}</h3>${k.sk[key].map(([n,d])=>`<details class="wdd"><summary>${esc(n)}</summary><p>${tidy(d)}</p></details>`).join('')}`:'').join('')}
+    ${k.tal&&k.tal.length?`<h3>Mindscapes</h3>${k.tal.map(([n,d],i)=>`<details class="wdd"><summary>M${i+1} · ${esc(n)}</summary><p>${tidy(d)}</p></details>`).join('')}`:''}</section>`:'';
+  const tm=teams.length?`<section id="zz-times"><h2>Times</h2><div class="tlist">${teams.map(t=>P.teamRow(g,P.resolve(g,t,new Set(),false,c.n))).join('')}</div></section>`:'';
+  let el=document.getElementById('spp');if(!el){el=document.createElement('div');el.id='spp';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
+  const art=`/img/zzz-full/${c.id}.webp`,fb=P.CARDIMG(g,c)||'';
+  el.innerHTML=`<div class="spp-bar"><button class="back" data-spclose>‹ Voltar</button><nav><a href="#zz-build">Build</a>${kit?'<a href="#zz-kit">Habilidades</a>':''}${tm?'<a href="#zz-times">Times</a>':''}</nav><button class="own ${has?'on':''}" data-zzown="${c.id}">${has?'Na sua conta':'Marcar como meu'}</button></div>
+  <div class="spp-in"><header class="sph" style="--ec:${col}"><div class="sph-art"><img src="${art}" alt="" onerror="this.onerror=null;this.src='${fb}'"></div>
+  <div class="sph-txt">${k&&k.f&&!/^Camp[A-Z]|_/.test(k.f)?`<p class="sph-t">${esc(k.f)}</p>`:''}<h1>${esc(c.n)}</h1><div class="sph-chips"><span class="chip">${P.elIco(g,c.e,'')}${esc((g.el[c.e]||[c.e])[0])}</span>${c.s?`<span class="chip">${esc(c.s)}</span>`:''}<span class="chip">${esc(g.rlabel[c.r]||c.r)}</span>${ct?`<span class="chip tierc"><span class="tier t${String(P.TORD(ct.tier)).replace('.','_')}">${esc(ct.tier)}</span>${esc(ct.role)}</span>`:''}</div></div></header>
+  ${build}${kit}${tm}<p class="note">Textos do jogo em inglês · dados do Prydwen e nanoka.cc.</p></div>`;
+  el._cur=[g,c];el.hidden=false;el.scrollTop=0;document.body.style.overflow='hidden';el.querySelector('.back').focus();
 };
-document.addEventListener('click',e=>{const f=e.target.closest('[data-zbf]');if(f){zbf=f.dataset.zbf;P.render()}});
+document.addEventListener('click',e=>{const o=e.target.closest('[data-zzown]');if(!o)return;const g=P.gameById('zzz'),id=o.dataset.zzown,arr=(P.st().own.zzz=P.st().own.zzz||[]),i=arr.indexOf(id);i<0?arr.push(id):arr.splice(i,1);P.save();P.render();window.openZZPage(g,g.chars.find(x=>x.id===id))});
 })();
