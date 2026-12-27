@@ -1,10 +1,10 @@
 {
- "updated": "2026-12-27T16:19:41.504Z",
+ "updated": "2026-12-27T16:22:41.408Z",
  "note": "Dados iniciais",
  "sources": {
   "nanoka-zzz": {
    "ok": true,
-   "at": "2026-12-27T16:19:41.504Z",
+   "at": "2026-12-27T16:22:41.408Z",
    "live": "3.4",
    "latest": "3.5.3+21449960",
    "chars": 67,
@@ -15,79 +15,79 @@
   },
   "nanoka-wuwa": {
    "ok": true,
-   "at": "2026-12-27T16:19:41.504Z",
+   "at": "2026-12-27T16:22:41.408Z",
    "live": "4.0",
    "latest": "4.0",
    "chars": 59,
    "novos": []
   },
   "prydwen-zzz": {
-   "ok": false,
-   "at": "2026-12-27T16:19:41.504Z",
+   "ok": true,
+   "at": "2026-12-27T16:22:41.408Z",
    "teams": 0,
    "chars": 64
   },
   "prydwen-wuwa": {
-   "ok": false,
-   "at": "2026-12-27T16:19:41.504Z",
+   "ok": true,
+   "at": "2026-12-27T16:22:41.408Z",
    "teams": 34,
    "chars": 62
   },
   "prydwen-sp": {
-   "ok": false,
-   "at": "2026-12-27T16:19:41.504Z",
+   "ok": true,
+   "at": "2026-12-27T16:22:41.408Z",
    "teams": 6,
    "chars": 19
   },
   "everness-sp": {
    "ok": true,
-   "at": "2026-12-27T16:19:41.504Z",
+   "at": "2026-12-27T16:22:41.408Z",
    "chars": 21
   },
   "everness-sp-build": {
    "ok": true,
-   "at": "2026-12-27T16:19:41.504Z",
+   "at": "2026-12-27T16:22:41.408Z",
    "chars": 21,
    "novasImagens": 0
   },
   "silverpalacebuild": {
    "ok": true,
-   "at": "2026-12-27T16:19:41.504Z",
+   "at": "2026-12-27T16:22:41.408Z",
    "chars": 20
   },
   "game-icons": {
    "ok": true,
-   "at": "2026-12-27T16:19:41.504Z",
+   "at": "2026-12-27T16:22:41.408Z",
    "zzz": "ok",
    "wuwa": "ok",
    "sp": "ok"
   },
   "event-imgs": {
    "ok": true,
-   "at": "2026-12-27T16:19:41.504Z"
+   "at": "2026-12-27T16:22:41.408Z"
   },
   "mat-icons": {
    "ok": true,
-   "at": "2026-12-27T16:19:41.504Z"
+   "at": "2026-12-27T16:22:41.408Z"
   },
   "ic-imgs": {
    "ok": true,
-   "at": "2026-12-27T16:19:41.504Z",
+   "at": "2026-12-27T16:22:41.408Z",
    "novas": 0
   },
   "encore-abismo": {
    "ok": true,
-   "at": "2026-12-27T16:19:41.504Z",
+   "at": "2026-12-27T16:22:41.408Z",
    "paginas": 3
   },
   "encore-inimigos": {
    "ok": true,
-   "at": "2026-12-27T16:19:41.504Z",
+   "at": "2026-12-27T16:22:41.408Z",
    "falta": 0
   },
   "wuwa-db": {
    "ok": true,
-   "at": "2026-12-27T16:19:41.504Z",
+   "at": "2026-12-27T16:22:41.408Z",
    "v": "4.0",
    "armas": 138,
    "ecos": 209,
@@ -95,44 +95,47 @@
   },
   "wuwa-art": {
    "ok": true,
-   "at": "2026-12-27T16:19:41.504Z",
+   "at": "2026-12-27T16:22:41.408Z",
    "baixados": 67,
    "total": 67
   },
   "wuwa-full": {
    "ok": true,
-   "at": "2026-12-27T16:19:41.504Z",
+   "at": "2026-12-27T16:22:41.408Z",
    "baixados": 59,
    "faltam": 0
   },
   "prydwen-sp-icones": {
-   "ok": false,
-   "at": "2026-12-27T16:19:41.504Z",
-   "error": "Error: https://www.prydwen.gg/silver-palace/tier-list 429"
+   "ok": true,
+   "at": "2026-12-27T16:22:41.408Z",
+   "novos": [],
+   "faltam": [
+    "Hugin"
+   ]
   },
   "wuwa-mats": {
    "ok": true,
-   "at": "2026-12-27T16:19:41.504Z",
+   "at": "2026-12-27T16:22:41.408Z",
    "personagens": 59,
    "de": 59,
    "icones": 173
   },
   "wuwa-wp-mats": {
    "ok": true,
-   "at": "2026-12-27T16:19:41.504Z",
+   "at": "2026-12-27T16:22:41.408Z",
    "armas": 73,
    "de": 138,
    "ptNomes": 60
   },
   "sp-epifanias": {
    "ok": true,
-   "at": "2026-12-27T16:19:41.504Z",
+   "at": "2026-12-27T16:22:41.408Z",
    "epifanias": 29,
    "de": 29
   },
   "zzz-db": {
    "ok": true,
-   "at": "2026-12-27T16:19:41.504Z",
+   "at": "2026-12-27T16:22:41.408Z",
    "ver": "3.5.3+21449960",
    "itens": 341,
    "wengines": 108,
@@ -143,16 +146,16 @@
   },
   "builds-wuwa": {
    "ok": true,
-   "at": "2026-12-27T16:19:41.504Z",
+   "at": "2026-12-27T16:22:41.408Z",
    "game": "wuwa",
    "builds": 62,
    "de": 68
   },
   "builds-zzz": {
    "ok": true,
-   "at": "2026-12-27T16:19:41.504Z",
+   "at": "2026-12-27T16:22:41.408Z",
    "game": "zzz",
-   "builds": 29,
+   "builds": 64,
    "de": 68
   }
  }
