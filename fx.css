@@ -237,7 +237,7 @@ body::after{width:38vmax;height:38vmax;right:-14vmax;bottom:-16vmax;background:c
 
 .spm-tag.t-Depois{background:#ffffff0d;color:var(--mut)}
 
-.padd-btn{padding:9px 16px;border-radius:999px;background:var(--acc);color:#14110a;font-weight:700;border:0;cursor:pointer}
+.tools .padd-btn,.padd-btn{padding:9px 16px;border-radius:999px;background:var(--acc);color:#14110a;font-weight:700;border:0;cursor:pointer}
 .tbk-g{grid-column:1/-1;margin:10px 0 2px;font-size:.78rem;color:var(--mut);font-weight:600}.tbk-g:first-child{margin-top:0}
 .tbk-g[hidden]{display:none}
 .pc-no{position:absolute;left:8px;top:42px;z-index:2;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:600;background:#0009;border:1px solid #ffffff30;color:#e7e1d4;backdrop-filter:blur(4px)}
