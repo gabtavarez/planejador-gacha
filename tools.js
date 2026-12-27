@@ -365,3 +365,5 @@ document.addEventListener('click',e=>{const m=e.target.closest('[data-tlmine]');
 
 ;(function(){const s=document.createElement('script');s.src='/gear.js'+(window.PGBUST||'');document.body.appendChild(s)})();
 ;(function(){const s=document.createElement('script');s.src='/wwdb.js'+(window.PGBUST||'');document.body.appendChild(s)})();
+;(function(){const s=document.createElement('script');s.src='/zzz-builds.js'+(window.PGBUST||'');document.body.appendChild(s)})();
+;(function(){const s=document.createElement('script');s.src='/zzz-inv.js'+(window.PGBUST||'');document.body.appendChild(s)})();
