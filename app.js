@@ -137,14 +137,14 @@ function recChars(g){
 }
 function recView(g){
   if(!(GTIER[g.id]||{}).teams)return '';const L=recChars(g);if(!L.length)return '';
-  const av=(n,me)=>{const c=byName(g,n);const im=c&&CARDIMG(g,c);return `<span class="rcav${me?' me':''}${c&&owned(g,c.id)?'':' no'}" title="${esc(n)}${me?' (falta)':''}">${im?`<img src="${im}" alt="" loading="lazy">`:''}<em>${esc(n.split(' ')[0])}</em></span>`};
+  const av=(n,me)=>{const c=byName(g,n);const im=c&&CARDIMG(g,c);return `<span class="rcav${me?' me':''}${c&&owned(g,c.id)?'':' no'}" ${c?`data-info="${c.id}" role="button" tabindex="0"`:''} title="${esc(n)}${me?' (falta)':''}">${im?`<img src="${im}" alt="" loading="lazy">`:''}<em>${esc(n.split(' ')[0])}</em></span>`};
   return `<h2 class="sec">Outros bons personagens pra sua conta</h2><p class="lead">Ranqueados por quanto ajudam o que você já tem: times fortes que ficam completos com eles, e o tier do personagem. Não tenho a data de banner deles, então confira no jogo.</p>
   <div class="rcl">${L.map((x,i)=>{const one=x.why.filter(w=>w.k===1).sort((a,b)=>TORD(a.tier)-TORD(b.tier));const two=x.why.filter(w=>w.k===2).sort((a,b)=>TORD(a.tier)-TORD(b.tier));
     const tm=w=>`<div class="rct"><span class="rcn">${esc(w.t)} <span class="mut">${esc(w.tier)}</span></span><span class="rcm">${w.m.map(n=>av(n,n===x.n)).join('')}</span></div>`;
     const teams=(one.length?one:two).slice(0,3);
     return `<article class="rc" style="--ec:${elCol(g,x.c)}"><span class="rk">${i+1}</span>
     <div class="rcp" data-info="${x.c.id}" role="button" tabindex="0">${CARDIMG(g,x.c)?`<img src="${CARDIMG(g,x.c)}" alt="" loading="lazy">`:''}</div>
-    <div class="rcb"><h3>${esc(x.n)} ${x.ct?`<span class="pill">${esc(x.ct.tier)}</span>`:''}${x.inPull?' <span class="pill ok">na lista acima</span>':''}</h3>
+    <div class="rcb"><h3 data-info="${x.c.id}" role="button" tabindex="0" style="cursor:pointer">${esc(x.n)} ${x.ct?`<span class="pill">${esc(x.ct.tier)}</span>`:''}${x.inPull?' <span class="pill ok">na lista acima</span>':''}</h3>
       <span class="mut">${esc(x.c.s||'')}</span>
       <p class="rcw">${one.length?`Fecha ${one.length===1?'este time':one.length+' times'} que você já quase tem:`:two.length?'Entra em times fortes (faltam mais peças):':'Bem ranqueado, mas não encaixa nos seus times agora.'}</p>
       ${teams.map(tm).join('')}</div></article>`}).join('')}</div>`;
@@ -857,7 +857,7 @@ function render(){
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-close]')){closeModal();return}
   const ot=e.target.closest('[data-otog]');if(ot){e.stopPropagation();const a=st.own.sp;const i=a.indexOf(ot.dataset.otog);i<0?a.push(ot.dataset.otog):a.splice(i,1);save();render();return}
-  const inf=e.target.closest('[data-info]');if(inf){e.preventDefault();e.stopPropagation();fichaTab='kit';openFicha(modalCtx?modalCtx.gid:st.game,inf.dataset.info);return}
+  const inf=e.target.closest('[data-info]');if(inf){e.preventDefault();e.stopPropagation();fichaTab=(inf.closest('.gc')||inf.classList.contains('info'))?'kit':'build';openFicha(modalCtx?modalCtx.gid:st.game,inf.dataset.info);return}
   const ft=e.target.closest('[data-ftab]');if(ft&&modalCtx){fichaTab=ft.dataset.ftab;openFicha(modalCtx.gid,modalCtx.id);return}
   const fo=e.target.closest('[data-fown]');if(fo){const[gid,id]=fo.dataset.fown.split(':');const a=st.own[gid];const i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);save();openFicha(gid,id);render();return}
   const tt=e.target.closest('[data-tt]');if(tt){timesTab=tt.dataset.tt;render();return}
