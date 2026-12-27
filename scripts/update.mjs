@@ -369,6 +369,8 @@ async function spBuild() {
   for (const v of Object.values(out.eps)) { v.rs.sort((a, b) => a - b); delete v._c; }
   for (const x of (await q('{items(locale:"en",limit:5000){id name iconUrl desc}}')).items.filter((x) => /^215/.test(x.id)))
     (out.cats[x.name] ||= []).push({ d: x.desc, i: want('cat/' + x.iconUrl.split('/').pop().replace('.webp', ''), x.iconUrl, 96) });
+  // Cinderella não existe na API do Everness: arte oficial vem do silverpalacebuild
+  out.extra = { Cinderella: { portrait: want('portrait/cin', 'https://www.silverpalacebuild.com/images/characters/cinderella/cinderella-official.webp', 760) } };
   let got = 0;
   await pool(Object.entries(imgs), 8, async ([k, [u, h]]) => {
     const f = path.join(ROOT, 'img', 'spb', k + '.webp'); if (await exists(f)) return;
