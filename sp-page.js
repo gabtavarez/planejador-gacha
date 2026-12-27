@@ -17,7 +17,7 @@ function parseX(x){const o={ep:[],cat:[]};String(x||'').split('·').forEach(p=>{
 function chain(s){return String(s||'').split(/\s*(>|=)\s*/).filter(Boolean)}
 
 function hero(g,c,k,E,ct){
-  const col=elCol(g,c);const por=E&&E.portrait?IMG(E.portrait):(ICON.sp&&ICON.sp[c.id])||'';
+  const col=elCol(g,c);const por=E&&E.portrait?IMG(E.portrait):`/img/card/sp/${c.id}.webp?v=2`||(ICON.sp&&ICON.sp[c.id])||'';
   return `<header class="sph" style="--ec:${col}">
   <div class="sph-art">${por?`<img src="${por}" alt="">`:''}</div>
   <div class="sph-txt">
