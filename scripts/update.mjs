@@ -794,9 +794,11 @@ async function prydBuilds(game) {
   const slugs = [...new Set(idx(`a[href^="${new URL(cfg.base).pathname}/characters/"]`).map((_, a) => (idx(a).attr('href') || '').split('/')[3]).get().filter(Boolean))];
   const T = (e) => e.text().replace(/\s+/g, ' ').trim();
   const out = {};
-  await pool(slugs, 4, async (slug) => {
+  const getR = async (u) => { for (let i = 0; i < 5; i++) { try { return await getText(u); } catch (e) { if (!/429|503/.test(e.message) || i === 4) throw e; await new Promise((r) => setTimeout(r, 2500 * (i + 1))); } } };
+  await pool(slugs, 2, async (slug) => {
     try {
-      const $ = cheerio.load(await getText(`${cfg.base}/characters/${slug}`));
+      await new Promise((r) => setTimeout(r, 300));
+      const $ = cheerio.load(await getR(`${cfg.base}/characters/${slug}`));
       const name = (($('title').text() || '').split(' Best Build')[0] || '').trim();
       const root = $('.build-tips').first().closest('.tab-inside');
       if (!name || !root.length) return;
@@ -814,7 +816,7 @@ async function prydBuilds(game) {
         b.set = []; b.sd = []; b.eco = [];
         if (st) st.children('.single-item').each((_, it) => { const nm = T($(it)).replace(/^\d+/, '').trim(); b.set.push(nm); const inf = $(it).next('.information'); b.sd.push(T(inf.find('p').first()).slice(0, 300)); inf.find('.ww-echo-name').each((__, e) => { const en = T($(e)); if (!b.eco.includes(en)) b.eco.push(en); }); });
         b.x = b.eco[0] || '';
-        const mt = tips.find((t) => t.find('strong').length && /\bcost\b/i.test(t.text()) && /Substats/i.test(t.text()));
+        const mt = tips.find((t) => t.find('strong').length && /cost/i.test(t.text()) && /Substats/i.test(t.text()));
         if (mt) {
           const rows = mt.find('strong').map((_, e) => [[T($(e)), T($(e).parent().next())]]).get().filter((r) => /cost/i.test(r[0]));
           b.ec = rows.map((r) => [r[0].replace(/\s*cost/i, ''), r[1]]);
