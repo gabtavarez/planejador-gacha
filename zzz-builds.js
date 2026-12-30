@@ -39,14 +39,14 @@ window.openZZPage=async function(g,c){
     <div class="wpc"><span class="lab">Drive Discs</span>${st.length?st.map(s=>`<div class="bitem">${dImg(s.e)}<div><b>${s.pc}pc ${esc(s.n)}</b>${s.e?`<span class="sm">${esc(s.pc==='4'?s.e.d4:s.e.d2).slice(0,150)}</span>`:''}</div></div>`).join(''):`<b>${esc((b.set||[]).join(' / '))}</b>`}
       ${al.length?`<span class="lab">Alternativa</span><b>${esc(al.join(' · '))}</b>`:''}</div>
     <div class="wpc"><span class="lab">Main stats (discos 4/5/6)</span><div class="zst">${stats(b.main).map(x=>`<span class="stat">${esc(x)}</span>`).join('')}</div><span class="lab">Substats</span><b class="wsub">${esc(b.sub)}</b>${b.note?`<span class="lab">Nota</span><b>${esc(b.note)}</b>`:''}</div></div>
-    ${sk.length?`<div class="spprio"><span class="lab">Upar skills nessa ordem</span><ol>${sk.map(x=>`<li><span class="noimg"></span><span>${esc(x)}</span></li>`).join('')}</ol></div>`:''}
+    ${sk.length?`<div class="spprio"><span class="lab">Upar skills nessa ordem</span><ol>${(b.sk||[]).map((x,i)=>`<li><img src="/img/zzz-sk/${x}.webp" alt="" onerror="this.outerHTML='<span class=&quot;noimg n&quot;>${i+1}</span>'"><span>${esc(P.skName(g,x))}</span></li>`).join('')}</ol></div>`:''}
     ${b.src?`<p class="note">Fonte: <a href="${esc(b.src)}" target="_blank" rel="noopener">Prydwen</a></p>`:''}</section>`;
   }else build=`<section id="zz-build"><h2>Build</h2><p class="mut">Sem build publicada ainda no Prydwen. Veja o kit abaixo e os times que usam ${esc(c.n)}.</p></section>`;
   const kit=k?`<section id="zz-kit"><h2>Habilidades</h2>${k.bio&&!/_ProfileDesc/.test(k.bio)?`<p class="note">${tidy(k.bio.split('\n')[0])}</p>`:''}
     ${k.core&&k.core.length?`<h3>Passiva principal</h3>${k.core.map(([n,d])=>`<details class="wdd"><summary>${esc(n)}</summary><p>${tidy(d)}</p></details>`).join('')}`:''}
     ${Object.entries(SKL).map(([key,lab])=>(k.sk&&k.sk[key]||[]).length?`<h3>${lab}</h3>${k.sk[key].map(([n,d])=>`<details class="wdd"><summary>${esc(n)}</summary><p>${tidy(d)}</p></details>`).join('')}`:'').join('')}
     ${k.tal&&k.tal.length?`<h3>Mindscapes</h3>${k.tal.map(([n,d],i)=>`<details class="wdd"><summary>M${i+1} · ${esc(n)}</summary><p>${tidy(d)}</p></details>`).join('')}`:''}</section>`:'';
-  const tm=teams.length?`<section id="zz-times"><h2>Times</h2><div class="tlist">${teams.map(t=>P.teamRow(g,P.resolve(g,t,new Set(),false,c.n))).join('')}</div></section>`:'';
+  const tm=`<section id="zz-times"><h2>Times</h2>${P.bestTeamHTML(g,c)}<div class="tlist">${teams.map(t=>P.teamRow(g,P.resolve(g,t,new Set(),false,c.n))).join('')}</div></section>`;
   let el=document.getElementById('spp');if(!el){el=document.createElement('div');el.id='spp';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
   const art=`/img/zzz-full/${c.id}.webp`,fb=P.CARDIMG(g,c)||'';
   el.innerHTML=`<div class="spp-bar"><button class="back" data-spclose>‹ Voltar</button><nav><a href="#zz-build">Build</a>${kit?'<a href="#zz-kit">Habilidades</a>':''}${tm?'<a href="#zz-times">Times</a>':''}</nav><button class="own ${has?'on':''}" data-zzown="${c.id}">${has?'Na sua conta':'Marcar como meu'}</button></div>

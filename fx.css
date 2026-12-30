@@ -260,3 +260,6 @@ body::after{width:38vmax;height:38vmax;right:-14vmax;bottom:-16vmax;background:c
 .zdi p{margin:6px 0 0;font-size:12.5px;line-height:1.4;color:var(--mut)}.zdi .lab{color:var(--ink);font-weight:700}
 .zdh{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;cursor:pointer;color:var(--ink)}
 .zdh img{width:44px;height:44px;border-radius:10px;object-fit:contain;background:#262b38}.zdh b{flex:1;font-size:14px}.zck{font-size:12px;color:var(--mut)}.zdi.on .zck{color:var(--acc);font-weight:700}
+
+.bestteam{margin:0 0 18px;padding:12px;border:1px solid var(--acc);border-radius:14px;background:color-mix(in srgb,var(--acc) 7%,transparent)}.bestteam h3{margin:0 0 6px;font-size:1rem}
+.spprio .noimg.n{display:inline-grid;place-items:center;font-weight:700;font-size:.85rem;color:var(--acc);border:1px solid var(--acc);border-radius:50%}

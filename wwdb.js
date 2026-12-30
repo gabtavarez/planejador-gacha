@@ -127,13 +127,13 @@ window.openWWPage=async function(g,c){
     <div class="wpc"><span class="lab">Set de ecos</span>${sets.length?sets.map(s=>`<div class="bitem">${simg(s,'sq')}<div><b>${esc(s.n)}</b></div></div>`).join(''):`<b>${esc(b.set.join(' / '))}</b>`}
     ${eco?`<span class="lab">${esc(g.bl.x||'Echo principal')}</span><div class="bitem">${eimg(eco).replace('class="wdi"','class="sq"')}<div><b>${esc(eco.n)}</b></div></div>`:''}</div>
     <div class="wpc"><span class="lab">Atributo principal</span><b>${esc(b.main)}</b><span class="lab">Substats</span><b class="wsub">${esc(b.sub)}</b></div></div>
-    ${(b.sk||[]).length?`<div class="spprio"><span class="lab">Upar skills nessa ordem</span><ol>${b.sk.map(x=>`<li><span class="noimg"></span><span>${esc(PG.skName(g,x))}</span></li>`).join('')}</ol></div>`:''}
+    ${(b.sk||[]).length?`<div class="spprio"><span class="lab">Upar skills nessa ordem</span><ol>${b.sk.map((x,i)=>`<li><span class="noimg n">${i+1}</span><span>${esc(PG.skName(g,x))}</span></li>`).join('')}</ol></div>`:''}
     ${b.src?`<p class="note">Fonte: <a href="${esc(b.src)}" target="_blank" rel="noopener">Prydwen</a></p>`:''}</section>`;
   }
   const myE=window.wwMyEchoes(g,c.n);
   if(myE)build=build?build.replace(/<\/section>$/,myE+'</section>'):`<section id="ww-build"><h2>Build</h2>${myE}</section>`;
   const kit=k&&k.sk&&k.sk.length?`<section id="ww-kit"><h2>Habilidades</h2>${k.bio?`<p class="note">${tidy(k.bio.split('\n')[0])}</p>`:''}${k.sk.map(([n,d])=>`<details class="wdd"><summary>${esc(n)}</summary><p>${tidy(d)}</p></details>`).join('')}${k.ch&&k.ch.length?`<h3>Sequências</h3>${k.ch.map((x,i)=>`<details class="wdd"><summary>S${i+1}${Array.isArray(x)?' · '+esc(x[0]):''}</summary><p>${tidy(Array.isArray(x)?x[1]:x)}</p></details>`).join('')}`:''}</section>`:'';
-  const tm=teams.length?`<section id="ww-times"><h2>Times</h2><div class="tlist">${teams.map(t=>PG.teamRow(g,PG.resolve(g,t,new Set(),false,c.n))).join('')}</div></section>`:'';
+  const tm=`<section id="ww-times"><h2>Times</h2>${PG.bestTeamHTML(g,c)}<div class="tlist">${teams.map(t=>PG.teamRow(g,PG.resolve(g,t,new Set(),false,c.n))).join('')}</div></section>`;
   let el=document.getElementById('spp');if(!el){el=document.createElement('div');el.id='spp';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
   el.innerHTML=`<div class="spp-bar"><button class="back" data-spclose>‹ Voltar</button><nav>${build?'<a href="#ww-build">Build</a>':''}${kit?'<a href="#ww-kit">Habilidades</a>':''}${tm?'<a href="#ww-times">Times</a>':''}</nav><button class="own ${has?'on':''}" data-wwown="${c.id}">${has?'Na sua conta':'Marcar como meu'}</button></div>
   <div class="spp-in"><header class="sph" style="--ec:${col}"><div class="sph-art"><img src="${art}" alt="" onerror="this.onerror=null;this.src='/img/wuwa-art/${c.id}.webp'"></div>

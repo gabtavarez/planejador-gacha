@@ -711,7 +711,8 @@ async function wuwaWpMats() {
     const k = rows.findIndex((r) => r[1] >= 5000); if (k < 0) return null;
     const m = rows.slice(k + 1, k + 9).map((r) => r[0]); if (m.length < 8) return null;
     const a = [m[0], m[1], m[3], m[6]], b = [m[2], m[4], m[5], m[7]];
-    return !en || /^LF\b/.test(a[0]) && /^MF\b/.test(a[1]) && /^HF\b/.test(a[2]) && /^FF\b/.test(a[3]) ? { a, b } : null;
+    const lw = (x) => String(x).trim().split(/\s+/).pop(), fam = (x) => x.every((n) => lw(n) === lw(x[0]));
+    return !en || (/^LF\b/.test(a[0]) && /^MF\b/.test(a[1]) && /^HF\b/.test(a[2]) && /^FF\b/.test(a[3])) || (fam(a) && fam(b) && lw(a[0]) !== lw(b[0])) ? { a, b } : null;
   };
   const grab = (html, name) => { if (WW_EXTRA.icons[name]) return; const i = html.indexOf('>' + name); const k = i >= 0 ? i : html.indexOf(name); if (k <= 0) return; const seg = html.slice(Math.max(0, k - 900), k); const im = [...seg.matchAll(/<img[^>]*>/g)].pop(); if (!im) return; let u = (im[0].match(/\ssrc="([^"]+)"/) || [])[1] || ''; const q = u.match(/[?&]url=([^&]+)/); if (q) u = decodeURIComponent(q[1]); if (!u) return; const tg = im[0], op = tg.match(/object-position:\s*(-?\d+)px\s+(-?\d+)px/), w = +(tg.match(/\swidth="(\d+)"/) || [])[1], h = +(tg.match(/\sheight="(\d+)"/) || [])[1]; WW_EXTRA.icons[name] = { u: new URL(u, 'https://wuthering.th.gl').href, x: op ? -op[1] : 0, y: op ? -op[2] : 0, w: w || 0, h: h || 0, sprite: !!op }; };
   const seen = {};   // todas as armas da mesma família repetem os mesmos materiais: só baixa páginas novas
@@ -793,7 +794,7 @@ async function prydBuilds(game) {
   const idx = cheerio.load(await getText(cfg.base + '/characters'));
   const slugs = [...new Set(idx(`a[href^="${new URL(cfg.base).pathname}/characters/"]`).map((_, a) => (idx(a).attr('href') || '').split('/')[3]).get().filter(Boolean))];
   const T = (e) => e.text().replace(/\s+/g, ' ').trim();
-  const out = {};
+  const out = {}, skIcons = {};
   const CL = (x) => { x = String(x || '').trim(); while (/^[\d.]*%/.test(x)) x = x.replace(/^[\d.]*%/, ''); return x.trim(); };
   const getR = async (u) => { for (let i = 0; i < 5; i++) { try { return await getText(u); } catch (e) { if (!/429|503/.test(e.message) || i === 4) throw e; await new Promise((r) => setTimeout(r, 2500 * (i + 1))); } } };
   await pool(slugs, 2, async (slug) => {
@@ -835,6 +836,7 @@ async function prydBuilds(game) {
         if (dt) { const tx = dt.text().replace(/\s+/g, ' '); const g = (n) => (tx.match(new RegExp('Disk ' + n + '\\s*(.*?)(?=Disk \\d|Substats|$)')) || [])[1]; b.main = ['4', '5', '6'].map((n) => 'Disco ' + n + ': ' + (g(n) || '').trim()).join(' · '); b.sub = (((tx.match(/Substats:?\s*(.*?)(?= Disk|$)/) || [])[1] || '').split(/Best Endgame/)[0]).trim(); }
       }
       const sk = root.find('.skill-priority .skill').map((_, e) => cfg.skm[T($(e)).toLowerCase()]).get().filter(Boolean);
+      if (game === 'zzz') root.find('.skill-priority .skill').each((_, e) => { const k = cfg.skm[T($(e)).toLowerCase()], u = $(e).find('img').attr('src'); if (k && u && /^https:/.test(u)) skIcons[k] = u; });
       if (sk.length) b.sk = sk;
       const endTxt = []; root.find('.section-analysis li').each((_, e) => endTxt.push(T($(e))));
       if (endTxt.length) b.end = endTxt;
@@ -843,6 +845,7 @@ async function prydBuilds(game) {
     } catch (e) { log('prydBuilds', game, slug, String(e.message).slice(0, 80)); }
   });
   if (Object.keys(out).length < 5) throw new Error('poucas builds lidas ' + game);
+  for (const [k, u] of Object.entries(skIcons)) { const f = path.join(ROOT, 'img', 'zzz-sk', k + '.webp'); if (await exists(f)) continue; try { await fs.mkdir(path.dirname(f), { recursive: true }); await iconPlain(u, f, 64); } catch (e) { log('zzz-sk', k, String(e.message).slice(0, 60)); } }
   await writeJSON(D('auto', `builds-${game}.json`), { updated: today, b: out });
   return { game, builds: Object.keys(out).length, de: slugs.length };
 }

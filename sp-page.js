@@ -3,7 +3,7 @@
 const {esc,elCol,elIco,ICON,TORD,ctier,teamPool,teamRow,resolve,owned,save,render,gameById,skName}=window.PG;
 const SB={data:null,p:null};
 const IMG=k=>k?`/img/spb/${k}.webp`:'';
-async function loadSB(){if(SB.data)return SB.data;if(!SB.p)SB.p=fetch('/data/auto/sp-build.json'+(window.PGBUST||'')).then(r=>r.ok?r.json():null).catch(()=>null);SB.data=await SB.p;try{const P=SB.data&&SB.data.pt;if(P&&P.loc&&window.LANG!=='en'){const N=window.PTN=window.PTN||{};N.ep={};N.epd={};N.set={};N.setd={};for(const k in P.eps){N.ep[k]=P.eps[k].n;N.epd[k]=P.eps[k].d}for(const k in P.suits){N.set[k]=P.suits[k].n;N.setd[k]=P.suits[k].d}N.mot=Object.assign({},P.mots,N.mot||{})}}catch(e){}return SB.data}
+async function loadSB(){if(SB.data)return SB.data;if(!SB.p)SB.p=fetch('/data/auto/sp-build.json'+(window.PGBUST||'')).then(r=>r.ok?r.json():null).catch(()=>null);SB.data=await SB.p;try{const d=SB.data;if(d&&d.chars&&!d.chars.Cinderella&&d.chars.Ashley&&d.chars.Ashley.title==='Cinderella'){d.chars.Cinderella={...d.chars.Ashley,portrait:(d.extra&&d.extra.Cinderella&&d.extra.Cinderella.portrait)||d.chars.Ashley.portrait}}}catch(e){}try{const P=SB.data&&SB.data.pt;if(P&&P.loc&&window.LANG!=='en'){const N=window.PTN=window.PTN||{};N.ep={};N.epd={};N.set={};N.setd={};for(const k in P.eps){N.ep[k]=P.eps[k].n;N.epd[k]=P.eps[k].d}for(const k in P.suits){N.set[k]=P.suits[k].n;N.setd[k]=P.suits[k].d}N.mot=Object.assign({},P.mots,N.mot||{})}}catch(e){}return SB.data}
 window.loadSB=loadSB;
 
 const clean=s=>String(s||'').replace(/<[^>]+>/g,'').replace(/\{\d+\}\|plural\(one=([^,]*),other=([^)]*)\)/g,'$2').replace(/(\d+(?:\.\d+)?)\s*\|plural\(one=([^,]*),other=([^)]*)\)/g,(m,n,a,b)=>n+' '+(+n===1?a:b));
@@ -233,10 +233,10 @@ window.openSPPage=async function(g,c){
   let el=document.getElementById('spp');
   if(!el){el=document.createElement('div');el.id='spp';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
   el.innerHTML=`<div class="spp-bar"><button class="back" data-spclose>‹ Voltar</button>
-    <nav><a href="#sp-build">Build</a><a href="#sp-kit">Habilidades</a>${k&&k.ps&&k.ps.length?'<a href="#sp-psy">Psyche</a>':''}${teams.length||generic.length?'<a href="#sp-times">Times</a>':''}</nav>
+    <nav><a href="#sp-build">Build</a><a href="#sp-kit">Habilidades</a>${k&&k.ps&&k.ps.length?'<a href="#sp-psy">Psyche</a>':''}<a href="#sp-times">Times</a></nav>
     <button class="own ${has?'on':''}" data-spown="${c.id}">${has?'Na sua conta':'Marcar como meu'}</button></div>
   <div class="spp-in">${hero(g,c,k,E,ct)}${prio(B,E)}${buildSec(g,c,D)}${kitSec(k,E)}${psySec(k,E,B,c.n)}
-  ${teams.length||generic.length?`<section id="sp-times"><h2>Times</h2>${generic.length?`<p class="note">Entra como suporte intercambiável (Gratia, Firtho ou Feys) nos times de ${generic.map(t=>esc(t.name.replace(/ DPS.*/,''))).join(', ')}.</p>`:''}<div class="tlist">${teams.map(t=>teamRow(g,resolve(g,t,new Set(),false,c.n))).join('')}</div></section>`:''}
+  <section id="sp-times"><h2>Times</h2>${window.PG.bestTeamHTML(g,c)}${generic.length?`<p class="note">Entra como suporte intercambiável (Gratia, Firtho ou Feys) nos times de ${generic.map(t=>esc(t.name.replace(/ DPS.*/,''))).join(', ')}.</p>`:''}<div class="tlist">${teams.map(t=>teamRow(g,resolve(g,t,new Set(),false,c.n))).join('')}</div></section>
   <p class="note">Textos do jogo em inglês · dados do SP Everness e Prydwen.</p></div>`;
   el._cur=[g,c];el.hidden=false;el.scrollTop=0;document.body.style.overflow='hidden';el.querySelector('.back').focus();
 };

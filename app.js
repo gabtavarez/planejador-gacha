@@ -925,5 +925,39 @@ document.addEventListener('change',e=>{const i=e.target.closest('[data-ftinv]');
 // roda do mouse nunca muda valor: campo numérico em foco perde o foco ao rolar
 document.addEventListener('wheel',e=>{const a=document.activeElement;if(a&&a.type==='number'&&a.contains(e.target))a.blur()},{passive:true});
 render();
-window.PG={viewScan:g=>DB(g)?viewScan(g):'',openFicha,goItems:(q)=>{iq=String(q||'').toLowerCase();ity='all';if(st.game==='sp'){st.tab='banco';window.spBancoTab&&spBancoTab('all')}else st.tab='itens';save();render()},viewItens:g=>viewItens(g),CARDIMG,DB,nf,needs:g=>{const plan=planOf(g),tot={};for(const id of planIds(g,plan)){const c=g.chars.find(x=>x.id===id);const r=costFor(g,c,plan[id]);if(r&&!r.miss)addC(tot,Object.entries(r.m))}return tot},esc,elCol,elIco,ICON,TORD,ctier,teamPool,teamRow,resolve,owned,save,render,gameById,skName,loadKits:window.loadKits,closeModal,modal,toast,st:()=>st,getState:()=>st,setState:(s,keepView)=>{const v={game:st.game,tab:st.tab};st=s||{game:'all',tab:'conta',own:{}};if(keepView){st.game=v.game;st.tab=v.tab}if(!st.own)st.own={};if(!st.tab)st.tab='conta';if(st.game!=='all'&&!gameById(st.game))st.game='all';for(const g of G.games)if(!st.own[g.id])st.own[g.id]=[];try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}render()}};
+// ---------- Melhor time de um personagem ----------
+function bestTeam(g,c){
+  const pool=teamPool(g).map(t=>({...t,_k:1}));
+  const cur=(g.teams||[]).filter(t=>t.m&&t.m.length).map(t=>({name:t.name,tier:'1',tags:t.now===false?'futuro':'',slots:t.m.map(n=>[canon(g,n)]),src:(t.src||[]).join(', ')||'Guia',note:t.note,_k:2}));
+  const has=t=>t.slots.some(sl=>sl.includes(c.n));
+  const cand=[...pool,...cur].filter(has);
+  const score=t=>{const r=resolve(g,t,new Set(),false,c.n);return {t,r,v:r.miss.length*10+TORD(t.tier)+(t.slots.some(sl=>sl[0]===c.n)?0:.2)}};
+  if(cand.length){const b=cand.map(score).sort((a,b)=>a.v-b.v)[0];return {r:b.r,kind:'tier'}}
+  // sem time publicado: adapta o melhor time cujo carry combina (mesmo elemento) trocando o slot de papel parecido
+  const roleOf=n=>{const x=ctier(g,n);const r=x&&x.role?x.role:'';const ch=byName(g,n);return (r+' '+((ch&&ch.s)||'')).toLowerCase()};
+  const isSup=r=>/suporte|support|healer|debuffer|sub/.test(r)&&!/dps/.test(r);
+  const mine=roleOf(c.n),supp=isSup(mine)||/support|healer/.test(mine);
+  const sameEl=pool.filter(t=>{const carry=byName(g,t.slots[0][0]);return carry&&carry.e===c.e});
+  const list=[...sameEl,...pool.filter(t=>!sameEl.includes(t))];
+  for(const t of list){
+    const slots=t.slots.map(x=>x.slice());let idx=-1;
+    if(supp){
+      for(let i=1;i<slots.length;i++){if(slots[i].some(n=>isSup(roleOf(n)))&&slots[i].length<3){idx=i;break}}
+      if(idx<0)for(let i=slots.length-1;i>=1;i--){if(slots[i].length<3){idx=i;break}}
+    }else idx=0;
+    if(idx<0)continue;
+    if(!supp&&sameEl.length&&!sameEl.includes(t))continue;
+    slots[idx]=[c.n];
+    const r=resolve(g,{...t,name:t.name+' (adaptado)',slots,src:'Adaptado do '+t.name},new Set(),false,c.n);
+    return {r,kind:'adapt',from:t.name,replaced:t.slots[idx],supp};
+  }
+  return null;
+}
+function bestTeamHTML(g,c){
+  const b=bestTeam(g,c);if(!b)return '';
+  const note=b.kind==='adapt'?`<p class="note">Sem time publicado com ${esc(c.n)}. Montei a partir do melhor time com o mesmo elemento do carry, trocando ${b.replaced.map(esc).join('/')} por ${esc(c.n)}. É uma estimativa pelo kit, não um ranking oficial.</p>`:(b.r.t.note?`<p class="note">${esc(b.r.t.note)}</p>`:'');
+  return `<div class="bestteam"><h3>Melhor time com ${esc(c.n)}</h3>${note}<div class="tlist">${teamRow(g,b.r)}</div></div>`;
+}
+
+window.PG={bestTeamHTML,viewScan:g=>DB(g)?viewScan(g):'',openFicha,goItems:(q)=>{iq=String(q||'').toLowerCase();ity='all';if(st.game==='sp'){st.tab='banco';window.spBancoTab&&spBancoTab('all')}else st.tab='itens';save();render()},viewItens:g=>viewItens(g),CARDIMG,DB,nf,needs:g=>{const plan=planOf(g),tot={};for(const id of planIds(g,plan)){const c=g.chars.find(x=>x.id===id);const r=costFor(g,c,plan[id]);if(r&&!r.miss)addC(tot,Object.entries(r.m))}return tot},esc,elCol,elIco,ICON,TORD,ctier,teamPool,teamRow,resolve,owned,save,render,gameById,skName,loadKits:window.loadKits,closeModal,modal,toast,st:()=>st,getState:()=>st,setState:(s,keepView)=>{const v={game:st.game,tab:st.tab};st=s||{game:'all',tab:'conta',own:{}};if(keepView){st.game=v.game;st.tab=v.tab}if(!st.own)st.own={};if(!st.tab)st.tab='conta';if(st.game!=='all'&&!gameById(st.game))st.game='all';for(const g of G.games)if(!st.own[g.id])st.own[g.id]=[];try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}render()}};
 }
