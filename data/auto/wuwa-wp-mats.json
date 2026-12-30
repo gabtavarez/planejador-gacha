@@ -139,6 +139,20 @@
    "Waveworn Residue 239"
   ]
  },
+ "21010045": {
+  "a": [
+   "Fractured Exoswarm Pendant",
+   "Worn Exoswarm Pendant",
+   "Chipped Exoswarm Pendant",
+   "Intact Exoswarm Pendant"
+  ],
+  "b": [
+   "LF Carved Crystal",
+   "MF Carved Crystal",
+   "HF Carved Crystal",
+   "FF Carved Crystal"
+  ]
+ },
  "21010046": {
   "a": [
    "LF Whisperin Core",
@@ -209,6 +223,20 @@
    "Waveworn Residue 239"
   ]
  },
+ "21010066": {
+  "a": [
+   "Fractured Exoswarm Pendant",
+   "Worn Exoswarm Pendant",
+   "Chipped Exoswarm Pendant",
+   "Intact Exoswarm Pendant"
+  ],
+  "b": [
+   "LF Carved Crystal",
+   "MF Carved Crystal",
+   "HF Carved Crystal",
+   "FF Carved Crystal"
+  ]
+ },
  "21010074": {
   "a": [
    "LF Whisperin Core",
@@ -221,6 +249,20 @@
    "Waveworn Residue 226",
    "Waveworn Residue 235",
    "Waveworn Residue 239"
+  ]
+ },
+ "21010076": {
+  "a": [
+   "Fractured Exoswarm Pendant",
+   "Worn Exoswarm Pendant",
+   "Chipped Exoswarm Pendant",
+   "Intact Exoswarm Pendant"
+  ],
+  "b": [
+   "LF Carved Crystal",
+   "MF Carved Crystal",
+   "HF Carved Crystal",
+   "FF Carved Crystal"
   ]
  },
  "21010084": {
@@ -643,6 +685,272 @@
    "Layered Wing Polarizer"
   ]
  },
+ "21030013": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Impure Phlogiston",
+   "Extracted Phlogiston",
+   "Refined Phlogiston",
+   "Flawless Phlogiston"
+  ]
+ },
+ "21030015": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Impure Phlogiston",
+   "Extracted Phlogiston",
+   "Refined Phlogiston",
+   "Flawless Phlogiston"
+  ]
+ },
+ "21030016": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Impure Phlogiston",
+   "Extracted Phlogiston",
+   "Refined Phlogiston",
+   "Flawless Phlogiston"
+  ]
+ },
+ "21030023": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Impure Phlogiston",
+   "Extracted Phlogiston",
+   "Refined Phlogiston",
+   "Flawless Phlogiston"
+  ]
+ },
+ "21030024": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Impure Phlogiston",
+   "Extracted Phlogiston",
+   "Refined Phlogiston",
+   "Flawless Phlogiston"
+  ]
+ },
+ "21030026": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Impure Phlogiston",
+   "Extracted Phlogiston",
+   "Refined Phlogiston",
+   "Flawless Phlogiston"
+  ]
+ },
+ "21030034": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Impure Phlogiston",
+   "Extracted Phlogiston",
+   "Refined Phlogiston",
+   "Flawless Phlogiston"
+  ]
+ },
+ "21030036": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Impure Phlogiston",
+   "Extracted Phlogiston",
+   "Refined Phlogiston",
+   "Flawless Phlogiston"
+  ]
+ },
+ "21030043": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Impure Phlogiston",
+   "Extracted Phlogiston",
+   "Refined Phlogiston",
+   "Flawless Phlogiston"
+  ]
+ },
+ "21030044": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Impure Phlogiston",
+   "Extracted Phlogiston",
+   "Refined Phlogiston",
+   "Flawless Phlogiston"
+  ]
+ },
+ "21030045": {
+  "a": [
+   "Fractured Exoswarm Pendant",
+   "Worn Exoswarm Pendant",
+   "Chipped Exoswarm Pendant",
+   "Intact Exoswarm Pendant"
+  ],
+  "b": [
+   "Incomplete Combustor",
+   "Aftertune Combustor",
+   "Remnant Combustor",
+   "Reverb Combustor"
+  ]
+ },
+ "21030046": {
+  "a": [
+   "Fractured Exoswarm Pendant",
+   "Worn Exoswarm Pendant",
+   "Chipped Exoswarm Pendant",
+   "Intact Exoswarm Pendant"
+  ],
+  "b": [
+   "Incomplete Combustor",
+   "Aftertune Combustor",
+   "Remnant Combustor",
+   "Reverb Combustor"
+  ]
+ },
+ "21030053": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Impure Phlogiston",
+   "Extracted Phlogiston",
+   "Refined Phlogiston",
+   "Flawless Phlogiston"
+  ]
+ },
+ "21030056": {
+  "a": [
+   "Fractured Exoswarm Pendant",
+   "Worn Exoswarm Pendant",
+   "Chipped Exoswarm Pendant",
+   "Intact Exoswarm Pendant"
+  ],
+  "b": [
+   "Incomplete Combustor",
+   "Aftertune Combustor",
+   "Remnant Combustor",
+   "Reverb Combustor"
+  ]
+ },
+ "21030064": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Impure Phlogiston",
+   "Extracted Phlogiston",
+   "Refined Phlogiston",
+   "Flawless Phlogiston"
+  ]
+ },
+ "21030066": {
+  "a": [
+   "Fractured Exoswarm Pendant",
+   "Worn Exoswarm Pendant",
+   "Chipped Exoswarm Pendant",
+   "Intact Exoswarm Pendant"
+  ],
+  "b": [
+   "Incomplete Combustor",
+   "Aftertune Combustor",
+   "Remnant Combustor",
+   "Reverb Combustor"
+  ]
+ },
+ "21030074": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Impure Phlogiston",
+   "Extracted Phlogiston",
+   "Refined Phlogiston",
+   "Flawless Phlogiston"
+  ]
+ },
+ "21030076": {
+  "a": [
+   "Fractured Exoswarm Pendant",
+   "Worn Exoswarm Pendant",
+   "Chipped Exoswarm Pendant",
+   "Intact Exoswarm Pendant"
+  ],
+  "b": [
+   "Incomplete Combustor",
+   "Aftertune Combustor",
+   "Remnant Combustor",
+   "Reverb Combustor"
+  ]
+ },
+ "21030084": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Impure Phlogiston",
+   "Extracted Phlogiston",
+   "Refined Phlogiston",
+   "Flawless Phlogiston"
+  ]
+ },
  "21030086": {
   "a": [
    "LF Artificial Core",
@@ -655,6 +963,34 @@
    "Aftertune Shell",
    "Remnant Shell",
    "Reverb Shell"
+  ]
+ },
+ "21030094": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Impure Phlogiston",
+   "Extracted Phlogiston",
+   "Refined Phlogiston",
+   "Flawless Phlogiston"
+  ]
+ },
+ "21030104": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Impure Phlogiston",
+   "Extracted Phlogiston",
+   "Refined Phlogiston",
+   "Flawless Phlogiston"
   ]
  },
  "21040013": {
@@ -937,6 +1273,174 @@
    "Cadence Blossom"
   ]
  },
+ "21050013": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Lento Helix",
+   "Adagio Helix",
+   "Andante Helix",
+   "Presto Helix"
+  ]
+ },
+ "21050015": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Lento Helix",
+   "Adagio Helix",
+   "Andante Helix",
+   "Presto Helix"
+  ]
+ },
+ "21050016": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Lento Helix",
+   "Adagio Helix",
+   "Andante Helix",
+   "Presto Helix"
+  ]
+ },
+ "21050017": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Lento Helix",
+   "Adagio Helix",
+   "Andante Helix",
+   "Presto Helix"
+  ]
+ },
+ "21050023": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Lento Helix",
+   "Adagio Helix",
+   "Andante Helix",
+   "Presto Helix"
+  ]
+ },
+ "21050024": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Lento Helix",
+   "Adagio Helix",
+   "Andante Helix",
+   "Presto Helix"
+  ]
+ },
+ "21050026": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Lento Helix",
+   "Adagio Helix",
+   "Andante Helix",
+   "Presto Helix"
+  ]
+ },
+ "21050027": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Lento Helix",
+   "Adagio Helix",
+   "Andante Helix",
+   "Presto Helix"
+  ]
+ },
+ "21050034": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Lento Helix",
+   "Adagio Helix",
+   "Andante Helix",
+   "Presto Helix"
+  ]
+ },
+ "21050036": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Lento Helix",
+   "Adagio Helix",
+   "Andante Helix",
+   "Presto Helix"
+  ]
+ },
+ "21050043": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Lento Helix",
+   "Adagio Helix",
+   "Andante Helix",
+   "Presto Helix"
+  ]
+ },
+ "21050044": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Lento Helix",
+   "Adagio Helix",
+   "Andante Helix",
+   "Presto Helix"
+  ]
+ },
  "21050045": {
   "a": [
    "LF Exoswarm Core",
@@ -949,6 +1453,90 @@
    "Broken String",
    "Solidified String",
    "Melodic String"
+  ]
+ },
+ "21050046": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Lento Helix",
+   "Adagio Helix",
+   "Andante Helix",
+   "Presto Helix"
+  ]
+ },
+ "21050053": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Lento Helix",
+   "Adagio Helix",
+   "Andante Helix",
+   "Presto Helix"
+  ]
+ },
+ "21050056": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Lento Helix",
+   "Adagio Helix",
+   "Andante Helix",
+   "Presto Helix"
+  ]
+ },
+ "21050064": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Lento Helix",
+   "Adagio Helix",
+   "Andante Helix",
+   "Presto Helix"
+  ]
+ },
+ "21050066": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Lento Helix",
+   "Adagio Helix",
+   "Andante Helix",
+   "Presto Helix"
+  ]
+ },
+ "21050074": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Lento Helix",
+   "Adagio Helix",
+   "Andante Helix",
+   "Presto Helix"
   ]
  },
  "21050076": {
@@ -965,6 +1553,20 @@
    "Melodic String"
   ]
  },
+ "21050084": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Lento Helix",
+   "Adagio Helix",
+   "Andante Helix",
+   "Presto Helix"
+  ]
+ },
  "21050086": {
   "a": [
    "LF Exoswarm Core",
@@ -979,6 +1581,20 @@
    "Melodic String"
   ]
  },
+ "21050094": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Lento Helix",
+   "Adagio Helix",
+   "Andante Helix",
+   "Presto Helix"
+  ]
+ },
  "21050096": {
   "a": [
    "LF Exoswarm Core",
@@ -991,6 +1607,20 @@
    "Broken String",
    "Solidified String",
    "Melodic String"
+  ]
+ },
+ "21050104": {
+  "a": [
+   "Crude Ring",
+   "Basic Ring",
+   "Improved Ring",
+   "Tailored Ring"
+  ],
+  "b": [
+   "Lento Helix",
+   "Adagio Helix",
+   "Andante Helix",
+   "Presto Helix"
   ]
  },
  "21050116": {
