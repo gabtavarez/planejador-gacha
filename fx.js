@@ -27,3 +27,18 @@ document.addEventListener('click',e=>{
   setTimeout(()=>{const n=app.querySelector(`.gc[data-id="${CSS.escape(id)}"]`);if(n){n.classList.add('fx-pop');setTimeout(()=>n.classList.remove('fx-pop'),450)}},0);
 },true);
 })();
+// teclado no celular: sem zoom do iOS e o campo focado sempre visível
+(function(){
+  const vv=window.visualViewport;if(!vv)return;
+  let box=null;
+  const fixedAnc=el=>{for(let e=el.parentElement;e&&e!==document.body;e=e.parentElement){if(getComputedStyle(e).position==='fixed')return e}return null};
+  const fit=()=>{if(!box)return;box.style.top=vv.offsetTop+'px';box.style.height=vv.height+'px';box.style.bottom='auto'};
+  const reset=()=>{if(!box)return;box.style.top=box.style.height=box.style.bottom='';box=null};
+  document.addEventListener('focusin',e=>{
+    const t=e.target;if(!t.matches||!t.matches('input[type=number],input[type=text],input[type=search],textarea'))return;
+    box=fixedAnc(t);fit();
+    setTimeout(()=>{fit();try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}},320);
+  });
+  document.addEventListener('focusout',()=>setTimeout(()=>{if(!document.activeElement||!document.activeElement.matches('input,textarea'))reset()},120));
+  vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);
+})();
