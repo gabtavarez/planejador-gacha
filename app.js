@@ -369,9 +369,9 @@ function farmTiles(g,m,xp){
       <p class="${f?'bad':'ok'}">${f?`Faltam ${nf(f)} INS (${nf(Math.ceil(f/20000))} Vol. IV) pra esta meta`:'Você tem EXP suficiente pra esta meta'} · você tem ${nf(h)} INS</p></div>`})():'';
   const pop=sel&&sel!=='xp'?(()=>{const info=d.mat[sel]||[sel,1],h=inv[sel]||0,need=m[sel],all=(window.PG&&PG.needs?PG.needs(g)[sel]:0)||need,f=Math.max(0,need-h),fa=Math.max(0,all-h);
     return `<div class="ft-pop"><div class="ft-pop-h">${d.icons[sel]?`<img src="${d.icons[sel]}" alt="">`:''}<b>${esc(info[0])}</b></div>
-      <div class="ft-pop-g"><span><b>${nf(need)}</b>precisa pra meta</span><span class="${f?'bad':'ok'}"><b>${nf(f)}</b>falta pra meta</span>
+      <div class="ft-pop-g"><span><b>${nf(need)}</b>pra esta meta</span><span><b>${nf(all)}</b>pra todas as metas</span>
       <label><b><input type="number" min="0" inputmode="numeric" data-ftinv="${sel}" value="${h}" aria-label="Quantos ${esc(info[0])} eu tenho"></b>eu tenho</label></div>
-      <p class="${f?'bad':'ok'}">${f?`Faltam ${nf(f)} pra esta meta`:'Você tem o suficiente pra esta meta'}</p></div>`})():'';
+      <p class="${f?'bad':'ok'}">${f?`Faltam ${nf(f)} pra esta meta`:'Você tem o suficiente pra esta meta'}${fa&&fa!==f?` · ${nf(fa)} pra todas`:''}</p></div>`})():'';
   return `<div class="ft-g">${t}</div>${popXp}${pop}<p class="ft-s ${miss?'':'ok'}">${miss?`Falta farmar ${miss} de ${tot} materiais`:'Você já tem tudo pra essa meta'}</p>`;
 }
 function matList(g,m,inv,editable){
