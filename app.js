@@ -352,7 +352,7 @@ function farmBadge(g,c,e){
 function xpTile(d,xp){
   const h=window.spInsTotal?spInsTotal():0,f=Math.max(0,xp-h),v4=Math.ceil(f/20000);
   const ico=(d.icons&&d.icons['11201004'])||'/img/mat/sp/11201004.webp';
-  return {miss:f?1:0,html:`<div class="ft r4 xp ${f?'':'ok'}" title="EXP de personagem: precisa ${nf(xp)} INS, você tem ${nf(h)} INS em livros (Inventário)"><img src="${ico}" alt="Volume IV"><i>${xp>=1e6?(xp/1e6).toFixed(2).replace('.',',')+' mi':nf(Math.round(xp/1000))+' mil'}</i><b>${f?`falta ${nf(v4)} IV`:'✓ tem'}</b></div>`};
+  return {miss:f?1:0,html:`<button type="button" data-ft="xp" class="ft r4 xp ${f?'':'ok'} ${ftSel==='xp'?'sel':''}" title="EXP de personagem: precisa ${nf(xp)} INS, você tem ${nf(h)} INS em livros (Inventário)"><img src="${ico}" alt="Volume IV"><i>${xp>=1e6?(xp/1e6).toFixed(2).replace('.',',')+' mi':nf(Math.round(xp/1000))+' mil'}</i><b>${f?`falta ${nf(v4)} IV`:'✓ tem'}</b></button>`};
 }
 function farmTiles(g,m,xp){
   const d=DB(g),inv=(st.inv||{})[g.id]||{};
@@ -362,13 +362,17 @@ function farmTiles(g,m,xp){
   let miss=X?X.miss:0;const tot=ids.length+(X?1:0);
   const t=(X?X.html:'')+ids.map(id=>{const info=d.mat[id]||[id,1],need=m[id],h=inv[id]||0,f=Math.max(0,need-h);if(f)miss++;
     return `<button type="button" class="ft r${info[1]} ${f?'':'ok'} ${ftSel===id?'sel':''}" data-ft="${id}" title="${esc(info[0])}: precisa ${nf(need)}, tem ${nf(h)}">${d.icons[id]?`<img src="${d.icons[id]}" alt="">`:`<span class="ftn">${esc(info[0])}</span>`}<i>${nf(need)}</i><b>${f?'falta '+nf(f):'✓ tem'}</b></button>`}).join('');
-  const sel=ftSel&&m[ftSel]!=null?ftSel:null;
-  const pop=sel?(()=>{const info=d.mat[sel]||[sel,1],h=inv[sel]||0,need=m[sel],all=(window.PG&&PG.needs?PG.needs(g)[sel]:0)||need,f=Math.max(0,need-h),fa=Math.max(0,all-h);
+  const sel=ftSel&&(m[ftSel]!=null||(ftSel==='xp'&&X))?ftSel:null;
+  const popXp=sel==='xp'?(()=>{const h=window.spInsTotal?spInsTotal():0,f=Math.max(0,xp-h);
+    return `<div class="ft-pop"><div class="ft-pop-h">${d.icons&&d.icons['11201004']?`<img src="${d.icons['11201004']}" alt="">`:''}<b>Livros de EXP</b></div>
+      <div class="xpbooks">${[['11201001','I'],['11201002','II'],['11201003','III'],['11201004','IV']].map(([id,r])=>`<label><span>Vol. ${r}</span><input type="number" min="0" inputmode="numeric" data-inv="${id}" value="${inv[id]||0}" aria-label="Livros de EXP volume ${r} que tenho"></label>`).join('')}</div>
+      <p class="${f?'bad':'ok'}">${f?`Faltam ${nf(f)} INS (${nf(Math.ceil(f/20000))} Vol. IV) pra esta meta`:'Você tem EXP suficiente pra esta meta'} · você tem ${nf(h)} INS</p></div>`})():'';
+  const pop=sel&&sel!=='xp'?(()=>{const info=d.mat[sel]||[sel,1],h=inv[sel]||0,need=m[sel],all=(window.PG&&PG.needs?PG.needs(g)[sel]:0)||need,f=Math.max(0,need-h),fa=Math.max(0,all-h);
     return `<div class="ft-pop"><div class="ft-pop-h">${d.icons[sel]?`<img src="${d.icons[sel]}" alt="">`:''}<b>${esc(info[0])}</b></div>
       <div class="ft-pop-g"><span><b>${nf(need)}</b>pra esta meta</span><span><b>${nf(all)}</b>pra todas as metas</span>
       <label><b><input type="number" min="0" inputmode="numeric" data-ftinv="${sel}" value="${h}" aria-label="Quantos ${esc(info[0])} eu tenho"></b>eu tenho</label></div>
       <p class="${f?'bad':'ok'}">${f?`Faltam ${nf(f)} pra esta meta`:'Você tem o suficiente pra esta meta'}${fa&&fa!==f?` · ${nf(fa)} pra todas`:''}</p></div>`})():'';
-  return `<div class="ft-g">${t}</div>${pop}<p class="ft-s ${miss?'':'ok'}">${miss?`Falta farmar ${miss} de ${tot} materiais`:'Você já tem tudo pra essa meta'}</p>`;
+  return `<div class="ft-g">${t}</div>${popXp}${pop}<p class="ft-s ${miss?'':'ok'}">${miss?`Falta farmar ${miss} de ${tot} materiais`:'Você já tem tudo pra essa meta'}</p>`;
 }
 function matList(g,m,inv,editable){
   const d=DB(g);const ids=Object.keys(m).sort((a,b)=>(a==='1'?-1:b==='1'?1:(d.mat[b]?.[1]||0)-(d.mat[a]?.[1]||0)));
@@ -546,7 +550,7 @@ function editor(g,c,e){
     const lab={lv:'Nível',sk:'Skills',wp:L.wl||'Motive'};
     return Object.keys(lab).map(k=>`<div data-pcost="${k}" ${(ptab===k||(ptab==='build'&&k==='lv'))?'':'hidden'}><div class="ft-h"><span>Custo de ${esc(lab[k])}</span></div>${farmTiles(g,rr.p[k],k==='lv'?rr.xp:0)}</div>`).join('')
       +`<details class="ft-tot"><summary>Total do personagem</summary>${farmTiles(g,rr.m,rr.xp)}</details>`
-      +(g.id==='sp'&&window.spInsTotal?`<div class="xpbooks"><b>Meus livros de EXP</b>${[['11201001','I'],['11201002','II'],['11201003','III'],['11201004','IV']].map(([id,r])=>`<label><span>Vol. ${r}</span><input type="number" min="0" inputmode="numeric" data-inv="${id}" value="${(((st.inv||{})[g.id]||{})[id])||0}" aria-label="Livros de EXP volume ${r} que tenho"></label>`).join('')}</div><p class="mut small ft-exp">EXP de personagem já entra na conta (o bloco dos livros, em Vol. IV equivalentes; você tem <b>${nf(spInsTotal())} INS</b>). EXP de Motive ainda não: falta a tabela de EXP por nível. Seus marcadores somam <b>${nf(window.spMotExpTotal?spMotExpTotal():0)}</b> de EXP de Motive.</p>`:'')})();
+      +(g.id==='sp'&&window.spInsTotal?`<p class="mut small ft-exp">EXP de personagem já entra na conta (o bloco dos livros, em Vol. IV equivalentes; você tem <b>${nf(spInsTotal())} INS</b>). EXP de Motive ainda não: falta a tabela de EXP por nível. Seus marcadores somam <b>${nf(window.spMotExpTotal?spMotExpTotal():0)}</b> de EXP de Motive.</p>`:'')})();
   return `<div class="pm-box" role="dialog" aria-modal="true" aria-label="Metas de ${esc(c.n)}">
   <header class="pm-top" style="--ec:${elCol(g,c)}">${pic(g,c,elCol(g,c))}<div class="pm-tt"><h3>${esc(c.n)}</h3><span>${pct(g,e)}% da meta</span></div>
     <div class="pm-pre">${PRESETS.map(([k,v])=>`<button data-pre="${k}" title="Meta ${esc(v)}">${v}</button>`).join('')}</div>
@@ -920,7 +924,7 @@ function importScan(txt){let j;try{j=JSON.parse(txt)}catch(e){return false}if(j&
   save();st.game='sp';if(!['inv','meu','plano','conta'].includes(st.tab))st.tab='conta';SCAN.msg=`Scanner importado: ${ni} materiais${nc?` e ${nc} personagens`:''}.`;render();return true}
 document.addEventListener('paste',ev=>{const tx=ev.clipboardData?.getData('text');if(tx&&(tx.includes('sp-scanner')||tx.includes('ww-scanner'))&&importScan(tx)){ev.preventDefault();return}
   const g=gameById(st.game);if(!g||!['plano','inv'].includes(st.tab)||!DB(g)||g.id!=='sp')return;if(st.tab==='inv'&&tx&&window.spPasteList&&spPasteList(tx)){ev.preventDefault();return}const fs=[...(ev.clipboardData?.items||[])].filter(x=>x.type.startsWith('image/')).map(x=>x.getAsFile()).filter(Boolean);if(fs.length){ev.preventDefault();scanFiles(fs)}});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-ft]');if(!t)return;ftSel=ftSel===t.dataset.ft?null:t.dataset.ft;render();const i=document.querySelector('[data-ftinv]:not([hidden])');if(i)i.focus({preventScroll:true})});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-ft]');if(!t)return;ftSel=ftSel===t.dataset.ft?null:t.dataset.ft;render();const i=document.querySelector('[data-ftinv]:not([hidden]),.ft-pop .xpbooks input');if(i)i.focus({preventScroll:true})});
 document.addEventListener('change',e=>{const i=e.target.closest('[data-ftinv]');if(!i)return;st.inv=st.inv||{};st.inv[st.game]=st.inv[st.game]||{};st.inv[st.game][i.dataset.ftinv]=Math.max(0,parseInt(i.value,10)||0);if(i.dataset.ftinv==='1'&&window.spAcc)spAcc().oz=st.inv[st.game]['1'];save();setTimeout(render,0)});
 // roda do mouse nunca muda valor: campo numérico em foco perde o foco ao rolar
 document.addEventListener('wheel',e=>{const a=document.activeElement;if(a&&a.type==='number'&&a.contains(e.target))a.blur()},{passive:true});
