@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T17:18:40.577Z",
+ "updated": "2027-01-01T17:33:31.145Z",
  "src": "https://www.prydwen.gg/zenless/tier-list",
  "mode": "Shiyu Defense e Deadly Assault",
  "teams": [],
@@ -96,19 +96,11 @@
    "tier": "T0.5",
    "role": "DPS"
   },
-  "Alice": {
-   "tier": "T0.5",
-   "role": "sec-dps"
-  },
   "Aria": {
    "tier": "T0.5",
    "role": "sec-dps"
   },
-  "Burnice": {
-   "tier": "T0.5",
-   "role": "sec-dps"
-  },
-  "Miyabi": {
+  "Kafka": {
    "tier": "T0.5",
    "role": "sec-dps"
   },
@@ -164,19 +156,15 @@
    "tier": "T1",
    "role": "DPS"
   },
-  "Grace": {
+  "Alice": {
    "tier": "T1",
    "role": "sec-dps"
   },
-  "Jane Doe": {
+  "Burnice": {
    "tier": "T1",
    "role": "sec-dps"
   },
-  "Piper": {
-   "tier": "T1",
-   "role": "sec-dps"
-  },
-  "Yanagi": {
+  "Miyabi": {
    "tier": "T1",
    "role": "sec-dps"
   },
@@ -207,6 +195,22 @@
   "Zhu Yuan": {
    "tier": "T1.5",
    "role": "DPS"
+  },
+  "Grace": {
+   "tier": "T1.5",
+   "role": "sec-dps"
+  },
+  "Jane Doe": {
+   "tier": "T1.5",
+   "role": "sec-dps"
+  },
+  "Piper": {
+   "tier": "T1.5",
+   "role": "sec-dps"
+  },
+  "Yanagi": {
+   "tier": "T1.5",
+   "role": "sec-dps"
   },
   "Koleda": {
    "tier": "T1.5",
@@ -378,22 +382,12 @@
    "role": "dps"
   },
   {
-   "n": "Alice",
-   "tier": "T0.5",
-   "role": "sec-dps"
-  },
-  {
    "n": "Aria",
    "tier": "T0.5",
    "role": "sec-dps"
   },
   {
-   "n": "Burnice",
-   "tier": "T0.5",
-   "role": "sec-dps"
-  },
-  {
-   "n": "Miyabi",
+   "n": "Kafka",
    "tier": "T0.5",
    "role": "sec-dps"
   },
@@ -463,22 +457,17 @@
    "role": "dps"
   },
   {
-   "n": "Grace",
+   "n": "Alice",
    "tier": "T1",
    "role": "sec-dps"
   },
   {
-   "n": "Jane Doe",
+   "n": "Burnice",
    "tier": "T1",
    "role": "sec-dps"
   },
   {
-   "n": "Piper",
-   "tier": "T1",
-   "role": "sec-dps"
-  },
-  {
-   "n": "Yanagi",
+   "n": "Miyabi",
    "tier": "T1",
    "role": "sec-dps"
   },
@@ -516,6 +505,26 @@
    "n": "Zhu Yuan",
    "tier": "T1.5",
    "role": "dps"
+  },
+  {
+   "n": "Grace",
+   "tier": "T1.5",
+   "role": "sec-dps"
+  },
+  {
+   "n": "Jane Doe",
+   "tier": "T1.5",
+   "role": "sec-dps"
+  },
+  {
+   "n": "Piper",
+   "tier": "T1.5",
+   "role": "sec-dps"
+  },
+  {
+   "n": "Yanagi",
+   "tier": "T1.5",
+   "role": "sec-dps"
   },
   {
    "n": "Koleda",
@@ -584,5 +593,5 @@
   }
  ],
  "charsSrc": "https://www.prydwen.gg/zenless/tier-list",
- "charsUpdated": "2026-12-31T17:18:40.577Z"
+ "charsUpdated": "2027-01-01T17:33:31.145Z"
 }

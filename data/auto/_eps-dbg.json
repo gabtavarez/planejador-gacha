@@ -39,8 +39,7 @@
   "Top Up",
   "−25%",
   "Discord",
-  "Yieng",
-  "on YouTube",
+  "Our YouTube",
   "NEW",
   "Unofficial fan site",
   "An independent fan guide to Silver Palace, the free-to-play detective ARPG by Elementa: builds, teams, tier list, a database of every Motive, Implement and Catalyst, and the gacha rules.",
@@ -91,7 +90,7 @@
   "›",
   "Epiphanies",
   "Silver Palace Epiphanies",
-  "Updated 30 December 2026 · 29 Epiphanies · 5 main stats",
+  "Updated 1 January 2027 · 29 Epiphanies · 5 main stats",
   "Silver Palace has 29 Epiphanies, the fifth gear slot next to the four Implements.",
   "Each one has a main stat, substats and its own effect. ATK is the most common main stat, on 10 of them. Figures depend on the copy: a grey or green book gives less than an Epic or Masterwork one of the same title.",
   "Epiphanies come from the reward chests of Hilbert's Hotel",
@@ -121,7 +120,8 @@
   "Break Exploit +100 · Lv. 40",
   "Effect",
   "Increases the holder's Break Exploit by 60. When their Break Exploit exceeds 180, each 1 point of Break Exploit over 180 grants 0.2% ATK, up to a maximum of 40%.",
-  "Substats"
+  "Substats",
+  "ATK"
  ],
  "sample": [
   [
