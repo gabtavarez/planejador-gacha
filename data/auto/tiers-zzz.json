@@ -1,13 +1,9 @@
 {
- "updated": "2027-01-01T17:33:31.145Z",
+ "updated": "2027-01-02T16:23:13.085Z",
  "src": "https://www.prydwen.gg/zenless/tier-list",
  "mode": "Shiyu Defense e Deadly Assault",
  "teams": [],
  "chars": {
-  "Claret": {
-   "tier": "T0",
-   "role": "DPS"
-  },
   "Severian": {
    "tier": "T0",
    "role": "DPS"
@@ -68,31 +64,7 @@
    "tier": "T0",
    "role": "Suporte"
   },
-  "Banyue": {
-   "tier": "T0.5",
-   "role": "DPS"
-  },
-  "Billy - Starlight": {
-   "tier": "T0.5",
-   "role": "DPS"
-  },
-  "Cissia": {
-   "tier": "T0.5",
-   "role": "DPS"
-  },
-  "Pyrois": {
-   "tier": "T0.5",
-   "role": "DPS"
-  },
-  "Seed": {
-   "tier": "T0.5",
-   "role": "DPS"
-  },
-  "Yidhari": {
-   "tier": "T0.5",
-   "role": "DPS"
-  },
-  "Yixuan": {
+  "Claret": {
    "tier": "T0.5",
    "role": "DPS"
   },
@@ -132,27 +104,31 @@
    "tier": "T0.5",
    "role": "Suporte"
   },
-  "Anby: Soldier 0": {
+  "Banyue": {
    "tier": "T1",
    "role": "DPS"
   },
-  "Evelyn": {
+  "Billy - Starlight": {
    "tier": "T1",
    "role": "DPS"
   },
-  "Harumasa": {
+  "Cissia": {
    "tier": "T1",
    "role": "DPS"
   },
-  "Nekomata": {
+  "Pyrois": {
    "tier": "T1",
    "role": "DPS"
   },
-  "Orphie & Magus": {
+  "Seed": {
    "tier": "T1",
    "role": "DPS"
   },
-  "Soldier 11": {
+  "Yidhari": {
+   "tier": "T1",
+   "role": "DPS"
+  },
+  "Yixuan": {
    "tier": "T1",
    "role": "DPS"
   },
@@ -180,19 +156,27 @@
    "tier": "T1",
    "role": "Suporte"
   },
-  "Ellen": {
+  "Anby: Soldier 0": {
    "tier": "T1.5",
    "role": "DPS"
   },
-  "Hugo": {
+  "Evelyn": {
    "tier": "T1.5",
    "role": "DPS"
   },
-  "Manato": {
+  "Harumasa": {
    "tier": "T1.5",
    "role": "DPS"
   },
-  "Zhu Yuan": {
+  "Nekomata": {
+   "tier": "T1.5",
+   "role": "DPS"
+  },
+  "Orphie & Magus": {
+   "tier": "T1.5",
+   "role": "DPS"
+  },
+  "Soldier 11": {
    "tier": "T1.5",
    "role": "DPS"
   },
@@ -228,11 +212,19 @@
    "tier": "T1.5",
    "role": "Suporte"
   },
-  "Billy": {
+  "Ellen": {
    "tier": "T2",
    "role": "DPS"
   },
-  "Corin": {
+  "Hugo": {
+   "tier": "T2",
+   "role": "DPS"
+  },
+  "Manato": {
+   "tier": "T2",
+   "role": "DPS"
+  },
+  "Zhu Yuan": {
    "tier": "T2",
    "role": "DPS"
   },
@@ -248,29 +240,32 @@
    "tier": "T2",
    "role": "Suporte"
   },
-  "Anton": {
+  "Billy": {
    "tier": "T3",
    "role": "DPS"
   },
-  "Ben": {
+  "Corin": {
    "tier": "T3",
    "role": "DPS"
-  },
-  "Anby": {
-   "tier": "T3",
-   "role": "Suporte"
   },
   "Seth": {
    "tier": "T3",
    "role": "Suporte"
+  },
+  "Anton": {
+   "tier": "T4",
+   "role": "DPS"
+  },
+  "Ben": {
+   "tier": "T4",
+   "role": "DPS"
+  },
+  "Anby": {
+   "tier": "T4",
+   "role": "Suporte"
   }
  },
  "list": [
-  {
-   "n": "Claret",
-   "tier": "T0",
-   "role": "dps"
-  },
   {
    "n": "Severian",
    "tier": "T0",
@@ -347,37 +342,7 @@
    "role": "support"
   },
   {
-   "n": "Banyue",
-   "tier": "T0.5",
-   "role": "dps"
-  },
-  {
-   "n": "Billy - Starlight",
-   "tier": "T0.5",
-   "role": "dps"
-  },
-  {
-   "n": "Cissia",
-   "tier": "T0.5",
-   "role": "dps"
-  },
-  {
-   "n": "Pyrois",
-   "tier": "T0.5",
-   "role": "dps"
-  },
-  {
-   "n": "Seed",
-   "tier": "T0.5",
-   "role": "dps"
-  },
-  {
-   "n": "Yidhari",
-   "tier": "T0.5",
-   "role": "dps"
-  },
-  {
-   "n": "Yixuan",
+   "n": "Claret",
    "tier": "T0.5",
    "role": "dps"
   },
@@ -427,32 +392,37 @@
    "role": "support"
   },
   {
-   "n": "Anby: Soldier 0",
+   "n": "Banyue",
    "tier": "T1",
    "role": "dps"
   },
   {
-   "n": "Evelyn",
+   "n": "Billy - Starlight",
    "tier": "T1",
    "role": "dps"
   },
   {
-   "n": "Harumasa",
+   "n": "Cissia",
    "tier": "T1",
    "role": "dps"
   },
   {
-   "n": "Nekomata",
+   "n": "Pyrois",
    "tier": "T1",
    "role": "dps"
   },
   {
-   "n": "Orphie & Magus",
+   "n": "Seed",
    "tier": "T1",
    "role": "dps"
   },
   {
-   "n": "Soldier 11",
+   "n": "Yidhari",
+   "tier": "T1",
+   "role": "dps"
+  },
+  {
+   "n": "Yixuan",
    "tier": "T1",
    "role": "dps"
   },
@@ -487,22 +457,32 @@
    "role": "support"
   },
   {
-   "n": "Ellen",
+   "n": "Anby: Soldier 0",
    "tier": "T1.5",
    "role": "dps"
   },
   {
-   "n": "Hugo",
+   "n": "Evelyn",
    "tier": "T1.5",
    "role": "dps"
   },
   {
-   "n": "Manato",
+   "n": "Harumasa",
    "tier": "T1.5",
    "role": "dps"
   },
   {
-   "n": "Zhu Yuan",
+   "n": "Nekomata",
+   "tier": "T1.5",
+   "role": "dps"
+  },
+  {
+   "n": "Orphie & Magus",
+   "tier": "T1.5",
+   "role": "dps"
+  },
+  {
+   "n": "Soldier 11",
    "tier": "T1.5",
    "role": "dps"
   },
@@ -547,12 +527,22 @@
    "role": "support"
   },
   {
-   "n": "Billy",
+   "n": "Ellen",
    "tier": "T2",
    "role": "dps"
   },
   {
-   "n": "Corin",
+   "n": "Hugo",
+   "tier": "T2",
+   "role": "dps"
+  },
+  {
+   "n": "Manato",
+   "tier": "T2",
+   "role": "dps"
+  },
+  {
+   "n": "Zhu Yuan",
    "tier": "T2",
    "role": "dps"
   },
@@ -572,26 +562,36 @@
    "role": "support"
   },
   {
-   "n": "Anton",
+   "n": "Billy",
    "tier": "T3",
    "role": "dps"
   },
   {
-   "n": "Ben",
+   "n": "Corin",
    "tier": "T3",
    "role": "dps"
-  },
-  {
-   "n": "Anby",
-   "tier": "T3",
-   "role": "support"
   },
   {
    "n": "Seth",
    "tier": "T3",
    "role": "support"
+  },
+  {
+   "n": "Anton",
+   "tier": "T4",
+   "role": "dps"
+  },
+  {
+   "n": "Ben",
+   "tier": "T4",
+   "role": "dps"
+  },
+  {
+   "n": "Anby",
+   "tier": "T4",
+   "role": "support"
   }
  ],
  "charsSrc": "https://www.prydwen.gg/zenless/tier-list",
- "charsUpdated": "2027-01-01T17:33:31.145Z"
+ "charsUpdated": "2027-01-02T16:23:13.085Z"
 }
